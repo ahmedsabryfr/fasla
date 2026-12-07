@@ -1,0 +1,162 @@
+{
+ "neutral": {
+  "face": 1300,
+  "marks": 0,
+  "small": 1178,
+  "today": 669,
+  "todayPose": "neutral",
+  "head": 2546
+ },
+ "fresh": {
+  "face": 3069,
+  "marks": 249,
+  "small": 2986,
+  "today": 1085,
+  "todayPose": "fresh",
+  "head": 4614
+ },
+ "bored": {
+  "face": 1935,
+  "marks": 0,
+  "small": 1823,
+  "today": 641,
+  "todayPose": "seated",
+  "head": 3179
+ },
+ "slump": {
+  "face": 1847,
+  "marks": 0,
+  "small": 1854,
+  "today": 968,
+  "todayPose": "slump",
+  "head": 3136
+ },
+ "nudge": {
+  "face": 2644,
+  "marks": 0,
+  "small": 2532,
+  "today": 913,
+  "todayPose": "due",
+  "head": 3888
+ },
+ "plead": {
+  "face": 1685,
+  "marks": 190,
+  "small": 1687,
+  "today": 913,
+  "todayPose": "due",
+  "head": 3166
+ },
+ "sulk": {
+  "face": 2298,
+  "marks": 181,
+  "small": 2186,
+  "today": 968,
+  "todayPose": "slump",
+  "head": 3723
+ },
+ "panic": {
+  "face": 2279,
+  "marks": 859,
+  "small": 2161,
+  "today": 1009,
+  "todayPose": "late",
+  "head": 4438
+ },
+ "shush": {
+  "face": 1709,
+  "marks": 0,
+  "small": 1654,
+  "today": 943,
+  "todayPose": "held",
+  "head": 2951
+ },
+ "strain": {
+  "face": 2892,
+  "marks": 385,
+  "small": 2891,
+  "today": 993,
+  "todayPose": "wrist",
+  "head": 4566
+ },
+ "relief": {
+  "face": 2330,
+  "marks": 178,
+  "small": 2336,
+  "today": 912,
+  "todayPose": "neck",
+  "head": 3800
+ },
+ "proud": {
+  "face": 2235,
+  "marks": 190,
+  "small": 2261,
+  "today": 654,
+  "todayPose": "standing",
+  "head": 3669
+ },
+ "sleepy": {
+  "face": 1840,
+  "marks": 145,
+  "small": 1858,
+  "today": 943,
+  "todayPose": "held",
+  "head": 3278
+ },
+ "celebrate": {
+  "face": 3073,
+  "marks": 249,
+  "small": 3116,
+  "today": 657,
+  "todayPose": "brk",
+  "head": 4615
+ },
+ "surprised": {
+  "face": 1487,
+  "marks": 139,
+  "small": 1367,
+  "today": 913,
+  "todayPose": "due",
+  "head": 2921
+ },
+ "smug": {
+  "face": 2102,
+  "marks": 0,
+  "small": 1999,
+  "today": 547,
+  "todayPose": "pinch",
+  "head": 3350
+ },
+ "ouch": {
+  "face": 1692,
+  "marks": 525,
+  "small": 1687,
+  "today": 993,
+  "todayPose": "wrist",
+  "head": 3508
+ },
+ "deadpan": {
+  "face": 1038,
+  "marks": 0,
+  "small": 1026,
+  "today": 968,
+  "todayPose": "slump",
+  "head": 2284
+ },
+ "suspicious": {
+  "face": 1938,
+  "marks": 0,
+  "small": 1818,
+  "today": 943,
+  "todayPose": "held",
+  "head": 3184
+ },
+ "lookfar": {
+  "face": 2153,
+  "marks": 249,
+  "small": 2077,
+  "today": 650,
+  "todayPose": "look",
+  "head": 3644
+ }
+}

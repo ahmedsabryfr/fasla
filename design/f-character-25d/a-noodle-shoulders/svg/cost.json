@@ -1,0 +1,258 @@
+[
+ {
+  "pose": "neutral",
+  "outfit": "plain",
+  "old": 21960,
+  "tube": 29772,
+  "soft": 31027,
+  "free": 31064
+ },
+ {
+  "pose": "neutral",
+  "outfit": "desk",
+  "old": 46524,
+  "tube": 48020,
+  "soft": 50142,
+  "free": 50174
+ },
+ {
+  "pose": "neutral",
+  "outfit": "knit",
+  "old": 67580,
+  "tube": 66756,
+  "soft": 69048,
+  "free": 68979
+ },
+ {
+  "pose": "neutral",
+  "outfit": "dungas",
+  "old": 51736,
+  "tube": 53173,
+  "soft": 55290,
+  "free": 55322
+ },
+ {
+  "pose": "reachMid",
+  "outfit": "plain",
+  "old": 21826,
+  "tube": 28852,
+  "soft": 30149,
+  "free": 29819
+ },
+ {
+  "pose": "reachMid",
+  "outfit": "desk",
+  "old": 46391,
+  "tube": 47021,
+  "soft": 49191,
+  "free": 48957
+ },
+ {
+  "pose": "reachMid",
+  "outfit": "knit",
+  "old": 66970,
+  "tube": 62256,
+  "soft": 64407,
+  "free": 64127
+ },
+ {
+  "pose": "reachMid",
+  "outfit": "dungas",
+  "old": 51570,
+  "tube": 52141,
+  "soft": 54306,
+  "free": 54072
+ },
+ {
+  "pose": "reach",
+  "outfit": "plain",
+  "old": 22047,
+  "tube": 29123,
+  "soft": 29991,
+  "free": 30151
+ },
+ {
+  "pose": "reach",
+  "outfit": "desk",
+  "old": 46352,
+  "tube": 47229,
+  "soft": 49009,
+  "free": 49165
+ },
+ {
+  "pose": "reach",
+  "outfit": "knit",
+  "old": 66857,
+  "tube": 62365,
+  "soft": 64098,
+  "free": 64298
+ },
+ {
+  "pose": "reach",
+  "outfit": "dungas",
+  "old": 51534,
+  "tube": 52352,
+  "soft": 54127,
+  "free": 54283
+ },
+ {
+  "pose": "side",
+  "outfit": "plain",
+  "old": 23724,
+  "tube": 31522,
+  "soft": 33054,
+  "free": 33140
+ },
+ {
+  "pose": "side",
+  "outfit": "desk",
+  "old": 48286,
+  "tube": 49682,
+  "soft": 52089,
+  "free": 52166
+ },
+ {
+  "pose": "side",
+  "outfit": "knit",
+  "old": 68614,
+  "tube": 71327,
+  "soft": 73825,
+  "free": 73969
+ },
+ {
+  "pose": "side",
+  "outfit": "dungas",
+  "old": 53499,
+  "tube": 54836,
+  "soft": 57238,
+  "free": 57315
+ },
+ {
+  "pose": "shoulder",
+  "outfit": "plain",
+  "old": 28952,
+  "tube": 35735,
+  "soft": 37142,
+  "free": 37011
+ },
+ {
+  "pose": "shoulder",
+  "outfit": "desk",
+  "old": 46155,
+  "tube": 53329,
+  "soft": 55754,
+  "free": 55677
+ },
+ {
+  "pose": "shoulder",
+  "outfit": "knit",
+  "old": 61176,
+  "tube": 75001,
+  "soft": 77315,
+  "free": 78521
+ },
+ {
+  "pose": "shoulder",
+  "outfit": "dungas",
+  "old": 51336,
+  "tube": 58433,
+  "soft": 60853,
+  "free": 60776
+ },
+ {
+  "pose": "hip",
+  "outfit": "plain",
+  "old": null,
+  "tube": 31644,
+  "soft": 32922,
+  "free": 32959
+ },
+ {
+  "pose": "hip",
+  "outfit": "desk",
+  "old": null,
+  "tube": 49820,
+  "soft": 51962,
+  "free": 52052
+ },
+ {
+  "pose": "hip",
+  "outfit": "knit",
+  "old": null,
+  "tube": 71958,
+  "soft": 72422,
+  "free": 72575
+ },
+ {
+  "pose": "hip",
+  "outfit": "dungas",
+  "old": null,
+  "tube": 54920,
+  "soft": 57057,
+  "free": 57147
+ },
+ {
+  "pose": "wave",
+  "outfit": "plain",
+  "old": 22302,
+  "tube": 30095,
+  "soft": 31386,
+  "free": 31428
+ },
+ {
+  "pose": "wave",
+  "outfit": "desk",
+  "old": 46790,
+  "tube": 48300,
+  "soft": 50546,
+  "free": 50532
+ },
+ {
+  "pose": "wave",
+  "outfit": "knit",
+  "old": 67731,
+  "tube": 68436,
+  "soft": 69032,
+  "free": 69075
+ },
+ {
+  "pose": "wave",
+  "outfit": "dungas",
+  "old": 51980,
+  "tube": 53431,
+  "soft": 55672,
+  "free": 55658
+ },
+ {
+  "pose": "slump",
+  "outfit": "plain",
+  "old": 23106,
+  "tube": 29318,
+  "soft": 30609,
+  "free": 30570
+ },
+ {
+  "pose": "slump",
+  "outfit": "desk",
+  "old": 44811,
+  "tube": 47199,
+  "soft": 49375,
+  "free": 49266
+ },
+ {
+  "pose": "slump",
+  "outfit": "knit",
+  "old": 62525,
+  "tube": 67451,
+  "soft": 69566,
+  "free": 69569
+ },
+ {
+  "pose": "slump",
+  "outfit": "dungas",
+  "old": 50003,
+  "tube": 52337,
+  "soft": 54508,
+  "free": 54399
+ }
+]
