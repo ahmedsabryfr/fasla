@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1600">
+<title>Noodle in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../d-character/theme.css">
+<link rel="stylesheet" href="../d-character/shared.css">
+<style>
+.pairs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.pair { display: flex; flex-direction: column; }
+.pair .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pair .stage { height: 320px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; }
+.pair .stage svg { height: 290px; width: auto; }
+.pair .stage img { height: 300px; width: auto; display: block; }
+.pair .lbl { position: absolute; top: 10px; left: 12px; font-family: "Fredoka", sans-serif; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-stage-muted); }
+.pair.key .stage { box-shadow: inset 0 0 0 2px var(--c-pasta); }
+.cap { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+.cap span { display: block; font-weight: 600; color: var(--c-muted); font-size: 12.5px; }
+.zooms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.zoombox { height: 300px; border-radius: 22px; background-repeat: no-repeat; position: relative; overflow: hidden; }
+.zoombox svg { position: absolute; }
+.badge { position: absolute; top: 10px; left: 12px; font-family: "Fredoka", sans-serif; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-stage-muted); background: rgba(0,0,0,.35); padding: 2px 8px; border-radius: 99px; }
+.motion3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.motion3 .stage { height: 440px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; }
+.motion3 .stage img, .motion3 .stage svg { height: 410px; width: auto; display: block; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.grid3 .stage, .grid5 .stage, .grid3 .paper { height: 330px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; }
+.grid3 img, .grid5 img { height: 310px; width: auto; display: block; }
+.vs { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+.vs .stage { height: 360px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; }
+.vs .stage img { height: 340px; width: auto; display: block; }
+.crop { height: 360px; border-radius: 22px; overflow: hidden; position: relative; background: #2b1626; image-rendering: pixelated; }
+.layers3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.checker { background: repeating-conic-gradient(#d9d3c7 0 25%, #f3efe6 0 50%) 0 0 / 18px 18px; border-radius: 22px; height: 330px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; }
+.checker img { height: 310px; }
+.live { display: grid; grid-template-columns: 460px 1fr; gap: 18px; }
+.live .stage { height: 560px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; }
+.live canvas { height: 530px; width: auto; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; align-content: start; }
+.controls label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 800; color: var(--c-muted); }
+.controls select, .controls input[type=color] { font: inherit; font-weight: 700; color: var(--c-ink); height: 38px; border-radius: 10px; border: 1px solid var(--c-line); background: var(--c-surface); padding: 0 8px; }
+.controls input[type=color] { padding: 2px; width: 100%; }
+.controls .row { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.controls button { font: inherit; font-weight: 800; font-size: 13px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); cursor: pointer; }
+.controls button:hover { border-color: var(--c-accent); }
+.controls .t { grid-column: 1 / -1; font-size: 13px; color: var(--c-muted); font-weight: 600; }
+.smallrow { display: flex; align-items: flex-end; gap: 18px; padding: 16px 18px; border-radius: 16px; background: var(--c-topbar); flex-wrap: wrap; }
+.smallrow.light { background: var(--c-paper); box-shadow: inset 0 0 0 1px var(--c-line); }
+.smallrow figure { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #a99aa4; }
+.smallrow.light figure { color: var(--c-muted); }
+.smallrow img, .smallrow svg { display: block; }
+.smallrow .sep { width: 1px; align-self: stretch; background: rgba(255,255,255,.12); margin: 0 6px; }
+.mag img { image-rendering: pixelated; }
+.smalltable { display: grid; grid-template-columns: 200px 1fr; gap: 10px 16px; align-items: center; }
+.smalltable .h { font-size: 13px; font-weight: 800; color: var(--c-muted); }
+table.num { width: 100%; border-collapse: collapse; font-size: 13.5px; font-weight: 600; }
+table.num th { text-align: left; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); padding: 8px 10px; border-bottom: 1px solid var(--c-line); }
+table.num td { padding: 7px 10px; border-bottom: 1px solid var(--c-line); font-variant-numeric: tabular-nums; }
+table.num td.n { text-align: right; font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12.5px; }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cols.two { grid-template-columns: 1fr 1fr; }
+.note p + p { margin-top: 8px; }
+.note p { color: var(--c-ink); }
+.note .m { color: var(--c-muted); }
+.verdict { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+.verdict .note.big { font-size: 15px; }
+.verdict .note.big h3 { font-size: 18px; }
+.yes { color: var(--c-good); } .no { color: var(--c-bad); } .meh { color: var(--c-warn); }
+</style>
+</head>
+<body>
+
+<header class="sheet-head">
+  <div>
+    <div class="kicker">Character round · E · 3D spike</div>
+    <h1>Noodle in 3D, pre-rendered</h1>
+    <p>Variant A ("Noodle, now with arms") built in Blender entirely by script: tube body and limbs swept along joint curves, two-bone IK for elbows and knees, gloves with separate fingers, the face projected onto the head. Every frame below is a Cycles render to a transparent PNG, the only thing GNOME Shell can show. Outfits are not re-rendered: they are tinted from a mask at "runtime". Next to each 3D frame is the 2D frame from <a href="../d-character/01-hose.html">01-hose</a>, drawn live by its own rig.</p>
+  </div>
+  <div class="bet" id="verdict-short"><b>Verdict</b>3D beats 2D on the two hard poses (the shoulder stretch clearly, the wrist stretch narrowly) and on motion. It loses below 48 px, and it costs megabytes where SVG costs kilobytes. Worth it only if the stretch illustrations are the product's main surface.</div>
+</header>
+
+<section>
+  <h2>Pose by pose</h2>
+  <div class="sub">Same outfit on both sides (desk default: egg, mint tee, jeans, coral shoes). The 3D side is the tinted frame, not a colour render. Outlined in yellow: the two poses this spike was for. The R versions are the L pose data mirrored, rendered from the mirrored camera, so the light stays top-left.</div>
+  <div class="pairs" id="pairs"></div>
+</section>
+
+<section>
+  <h2>The test cases, close up</h2>
+  <div class="sub">Hands at 2.4× from the same frames. Left of each pair is 2D, right is 3D.</div>
+  <div class="zooms" id="zooms"></div>
+</section>
+
+<section>
+  <h2>Motion</h2>
+  <div class="sub">Reach up. The 2D sheet's loop is 4 drawn frames at 600 ms. The 3D loop is 24 rendered frames at 12 fps with eased in-betweens; the third panel is the same 3D loop cut to 4 frames at 600 ms, which is what a GNOME file swap would show at 2D's cadence. The fourth is the spinach/hoodie outfit with the beanie layer riding the head through the motion.</div>
+  <div class="motion3">
+    <div><div class="stage" id="m2d"></div><div class="cap">2D · 4 frames, 600 ms</div></div>
+    <div><div class="stage"><img id="m3d" alt="3D reach loop"></div><div class="cap">3D · 24 frames, 12 fps <span>Every frame tinted from base + mask.</span></div></div>
+    <div><div class="stage"><img id="m3d4" alt="3D reach loop, 4 frames"></div><div class="cap">3D · 4 of those frames, 600 ms</div></div>
+    <div><div class="stage"><img id="m3dh" alt="3D reach loop, hoodie with beanie"></div><div class="cap">3D · 24 frames, hoodie + beanie layer <span>The hat is its own transparent layer per frame.</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Outfits by tint, not by render</h2>
+  <div class="sub">Each frame was rendered once with skin, top, bottom and shoes in neutral grey, plus a mask. The outfits below are that one render recoloured (post.py; the live panel further down does the same in the browser). Garment shapes are fixed by the render: this frame set has a tee and trousers, so every tinted outfit has a tee and trousers.</div>
+  <div class="grid3" id="outfits"></div>
+  <div class="grid5" id="flavours" style="margin-top:14px"></div>
+</section>
+
+<section>
+  <h2>Is the tint honest? Tint against a real re-render</h2>
+  <div class="sub">Left of each pair: the tinted frame. Right: the same pose rendered again with real coloured materials (what tinting is trying to fake). Then 4× crops of the edges where a tint usually breaks: the sleeve hem over skin, and glove against sleeve.</div>
+  <div class="vs" id="vs"></div>
+  <div class="vs" id="crops" style="margin-top:14px"></div>
+</section>
+
+<section>
+  <h2>What ships per frame</h2>
+  <div class="sub">The three files behind every 3D frame. Mask channels: red skin, green top, blue bottom, transparent where the shoes are (stored as 1 − shoes, so a browser's premultiplied decode can't destroy it). The hat layer has the body held out, so a hand in front of the hat cuts it correctly.</div>
+  <div class="layers3">
+    <div><div class="checker"><img src="renders/stills/wrist/base.png" alt="base"></div><div class="cap">base.png <span>Grey where tintable; gloves, face, outline and shadow final.</span></div></div>
+    <div><div class="checker"><img src="renders/stills/wrist/mask.png" alt="mask"></div><div class="cap">mask.png <span>R skin · G top · B bottom · A = 1 − shoes.</span></div></div>
+    <div><div class="checker"><img src="renders/stills/neck/hat.png" alt="hat layer"></div><div class="cap">hat.png (neck tilt) <span>The beanie alone; dark notch = the hand in front of it.</span></div></div>
+    <div><div class="checker"><img src="renders/stills/neck/tint_hoodie.png" alt="hoodie with hat"></div><div class="cap">Composited <span>Spinach, plum top, beanie over.</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Recolour it yourself</h2>
+  <div class="sub">This runs tint.js in the page: it loads base.png and mask.png and recolours per pixel, the job the Tauri app (canvas) or the GNOME extension (GdkPixbuf/Cairo, once per outfit change, cached) would do.</div>
+  <div class="live">
+    <div class="stage"><canvas id="live"></canvas></div>
+    <div class="controls">
+      <label>Pose<select id="c-pose"></select></label>
+      <label>Flavour<select id="c-flav"></select></label>
+      <label>Top<input type="color" id="c-top" value="#7ef0c4"></label>
+      <label>Bottom<input type="color" id="c-bottom" value="#4d6ea8"></label>
+      <label>Shoes<input type="color" id="c-shoes" value="#ff6f61"></label>
+      <label>Beanie<select id="c-hat"><option value="">none</option><option value="#ff6f61">tomato</option><option value="#3d6b8f">navy</option><option value="#c792ea">plum</option><option value="#7ef0c4">mint</option></select></label>
+      <label>Tint maths<select id="c-mode"><option value="gradient">gradient map (shade → body → highlight)</option><option value="multiply">plain multiply</option></select></label>
+      <div class="row" id="presets"></div>
+      <div class="t" id="live-t"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Small sizes</h2>
+  <div class="sub">The same tinted renders, downscaled (Lanczos, premultiplied). "Full" is the whole frame at that height, which is what you get if you just scale the asset. "Bust" is a square crop around the head from the same render, the 3D answer to 2D's dedicated head icon. 2D for reference: the full rig at the same height, and its hand-made 24/16 head icons.</div>
+  <div id="smalls"></div>
+</section>
+
+<section>
+  <h2>Cost</h2>
+  <div class="sub" id="cost-sub"></div>
+  <div class="cols two">
+    <div class="note"><h3>Per frame (500 × 600)</h3><table class="num" id="t-frame"></table></div>
+    <div class="note"><h3>Extrapolated to a full set</h3><table class="num" id="t-extra"></table><p class="m" style="margin-top:8px" id="extra-note"></p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Verdict</h2>
+  <div class="verdict" id="verdict">
+    <div class="note big"><h3>Where 3D wins</h3>
+      <p><b>Shoulder stretch:</b> the arm crosses in front of the chest and the other hand hooks it from below. Depth, overlap and the contact shadow make it read at once. The 2D rig draws both arms in one plane, so the cross-body arm reads as a flat band.</p>
+      <p><b>Wrist stretch:</b> better, not solved. The palm-out hand and the hand pulling the fingertips back are readable at 2×. At 1× the two white gloves still merge into one busy shape. The pose works because of staging (the camera angle and the puller above), not because it is 3D.</p>
+      <p><b>Motion:</b> 24 eased in-betweens make the reach loop alive, and they cost the same script as one still. The 2D sheet would need hand-drawn in-betweens or a tweening rig.</p>
+      <p><b>Outfits:</b> the tint holds up. Shading, the outline and the contact shadow survive, and edges are clean at 4×. Every outfit and flavour comes from one render.</p></div>
+    <div class="note big"><h3>Where it loses</h3>
+      <p><b>Small sizes:</b> the full frame reads the pose at 96 px and only the silhouette at 48. At 24/16 it is a speck. The bust crop at 24 reads as a face, but the 2D hand-made icon is cleaner. Keep 2D (or a flat head icon) for the tray.</p>
+      <p><b>Tint limits:</b> it can't change garment shapes (every outfit is a tee and trousers), the beanie has no contact shadow on the head, the blush is fixed and the tinted colours read a little warmer and darker than a real re-render.</p>
+      <p><b>Cost:</b> about 205 KB per frame shipped (base, mask and hat as optimised PNG), about 25 KB if quantised to 256 colours. A set of 60 stills plus 72 loop frames is about 27 MB, or about 3.5 MB quantised, against tens of KB for the SVG rig. Every pose change means a re-render (about 5 s a frame here).</p>
+      <p><b>Advise against 3D if</b> the character mostly lives at tray and notification size, if outfits must change garment shapes, or if nobody will own the Blender script.</p></div>
+  </div>
+</section>
+
+<script src="rig2d.js"></script>
+<script src="tint.js"></script>
+<script>
+{ // block scope: rig2d.js already owns top-level names like L and OUT
+const R = Rig2D;
+const S = 'renders/stills';
+const POSES = [
+  {k: 'neutral', p2: 'neutral', t: 'Neutral', s: 'Arms hang; the glove is a hand from any angle.'},
+  {k: 'reach', p2: 'reach', t: 'Reach up', s: 'Rubber-hose arms stretch 20% to clear the head.'},
+  {k: 'slump', p2: 'slump', t: 'Slump', s: 'The spine curves backwards in depth, not sideways on paper.'},
+  {k: 'wrist', p2: 'wrist', t: 'Wrist stretch, L', s: 'Palm out, fingers bent back; the other hand hooks the tips.', key: 1},
+  {k: 'wrist_R', p2: 'wrist', side: 'R', t: 'Wrist stretch, R', s: 'Mirrored pose data, mirrored camera.', key: 1},
+  {k: 'neck', p2: 'neck', t: 'Neck tilt, L', s: 'Hand over the head; the face rides the tilt.'},
+  {k: 'shoulder', p2: 'shoulder', t: 'Shoulder stretch, L', s: 'Arm across the chest, in front; the other forearm holds it.', key: 1},
+  {k: 'shoulder_R', p2: 'shoulder', side: 'R', t: 'Shoulder stretch, R', s: 'Mirrored.', key: 1},
+  {k: 'neck_R', p2: 'neck', side: 'R', t: 'Neck tilt, R', s: 'Mirrored.'},
+];
+const svg2d = (p, o = 'desk', side = 'L') => R.render(p, o, {side});
+
+document.getElementById('pairs').innerHTML = POSES.map(p => `
+  <div class="pair${p.key ? ' key' : ''}"><div class="two">
+    <div class="stage"><span class="lbl">2D</span>${svg2d(p.p2, 'desk', p.side || 'L')}</div>
+    <div class="stage"><span class="lbl">3D</span><img src="${S}/${p.k}/tint_desk.png" alt="${p.t}, 3D"></div>
+  </div><div class="cap">${p.t}<span>${p.s}</span></div></div>`).join('');
+
+// close-ups: 2D svg viewBox crop vs 3D image crop (x, y, w in source px; 3D frames are 500 x 600)
+const Z = [
+  {t: 'Wrist, L', p2: 'wrist', vb: '112 14 80 90', k: 'wrist', c: [165, 215]},
+  {t: 'Wrist, R', p2: 'wrist', side: 'R', vb: '8 14 80 90', k: 'wrist_R', c: [335, 215]},
+  {t: 'Shoulder, L', p2: 'shoulder', vb: '76 62 96 90', k: 'shoulder', c: [292, 278]},
+  {t: 'Shoulder, R', p2: 'shoulder', side: 'R', vb: '28 62 96 90', k: 'shoulder_R', c: [208, 278]},
+];
+const ZK = 2.4;
+document.getElementById('zooms').innerHTML = Z.map((z, i) => {
+  const s = svg2d(z.p2, 'desk', z.side || 'L').replace(/viewBox="[^"]*"/, `viewBox="${z.vb}"`).replace('<svg ', '<svg style="width:100%;height:100%;left:0;top:0" ');
+  return `<div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+    <div class="zoombox stage">${s}<span class="badge">2D</span></div>
+    <div class="zoombox stage z3" data-i="${i}" style="background-image:url(${S}/${z.k}/tint_desk.png);background-size:${500 * ZK}px ${600 * ZK}px"><span class="badge">3D</span></div>
+  </div><div class="cap">${z.t}</div></div>`;
+}).join('');
+const placeZooms = () => document.querySelectorAll('.z3').forEach(el => { const z = Z[+el.dataset.i];
+  el.style.backgroundPosition = `${el.clientWidth / 2 - z.c[0] * ZK}px ${el.clientHeight / 2 - z.c[1] * ZK}px`; });
+placeZooms(); addEventListener('resize', placeZooms);
+
+// motion
+const loop2 = ['neutral', 'reachMid', 'reach', 'reachMid'];
+document.getElementById('m2d').innerHTML = svg2d('neutral');
+let i2 = 0; setInterval(() => { i2 = (i2 + 1) % 4; document.getElementById('m2d').innerHTML = svg2d(loop2[i2]).replace('<svg ', '<svg style="height:410px;width:auto" '); }, 600);
+document.getElementById('m2d').innerHTML = svg2d('neutral').replace('<svg ', '<svg style="height:410px;width:auto" ');
+const pad = n => String(n).padStart(2, '0');
+const LOOP = 'renders/loop_reach';
+const pre = []; for (let i = 0; i < 24; i++) for (const o of ['desk', 'hoodie']) { const im = new Image(); im.src = `${LOOP}/tint_${o}_${pad(i)}.png`; pre.push(im); }
+let f = 0; const m3 = document.getElementById('m3d'), m3h = document.getElementById('m3dh');
+m3.src = `${LOOP}/tint_desk_00.png`; m3h.src = `${LOOP}/tint_hoodie_00.png`;
+setInterval(() => { f = (f + 1) % 24; m3.src = `${LOOP}/tint_desk_${pad(f)}.png`; m3h.src = `${LOOP}/tint_hoodie_${pad(f)}.png`; }, 1000 / 12);
+let f4 = 0; const m34 = document.getElementById('m3d4'); m34.src = `${LOOP}/tint_desk_00.png`;
+setInterval(() => { f4 = (f4 + 1) % 4; m34.src = `${LOOP}/tint_desk_${pad(f4 * 6)}.png`; }, 600);
+
+// outfits
+const OUT = {desk: 'Desk default · egg, mint, jeans', hoodie: 'Hoodie season · spinach, plum, beanie layer', knit: 'Chef’s special colours · squid ink, cream, brown', tomato: 'Tomato · cream, navy, mint shoes', wheat: 'Whole wheat · mint, plum, navy beanie'};
+document.getElementById('outfits').innerHTML = ['wrist', 'shoulder', 'neutral'].map(k =>
+  ['desk', 'hoodie', 'knit'].map(o => `<div><div class="${o === 'knit' ? 'paper' : 'stage'}"><img src="${S}/${k}/tint_${o}.png" alt=""></div><div class="cap">${POSES.find(p => p.k === k).t} · ${o}<span>${OUT[o]}</span></div></div>`).join('')).join('');
+document.getElementById('flavours').innerHTML = ['desk', 'hoodie', 'knit', 'tomato', 'wheat'].map(o =>
+  `<div><div class="stage"><img src="${S}/reach/tint_${o}.png" alt=""></div><div class="cap">${OUT[o].split(' · ')[0]}<span>${OUT[o].split(' · ')[1]}</span></div></div>`).join('');
+
+// tint vs truth
+document.getElementById('vs').innerHTML = [['neutral', 'desk'], ['wrist', 'knit']].map(([k, o]) =>
+  `<div><div class="stage"><img src="${S}/${k}/tint_${o}.png"><span class="badge">tint</span></div><div class="cap">${k} · ${o} · tinted</div></div>
+   <div><div class="stage"><img src="${S}/${k}/truth_${o}.png"><span class="badge">re-render</span></div><div class="cap">${k} · ${o} · real materials</div></div>`).join('');
+const CROPS = [{k: 'neutral', o: 'desk', x: 150, y: 250, t: 'Sleeve hem over the arm'}, {k: 'shoulder', o: 'desk', x: 178, y: 200, t: 'Glove on sleeve, arm across'}];
+document.getElementById('crops').innerHTML = CROPS.map(c => ['tint', 'truth'].map(w =>
+  `<div><div class="crop" style="background:url(${S}/${c.k}/${w}_${c.o}.png) ${-c.x * 4}px ${-c.y * 4}px / 2000px 2400px no-repeat, #2b1626"></div><div class="cap">${c.t} · ${w === 'tint' ? 'tinted' : 're-render'}, 4×</div></div>`).join('')).join('');
+
+// live
+const TJ = fetch('renders/tint.json').then(r => r.json());
+const livePoses = ['neutral', 'reach', 'wrist', 'wrist_R', 'shoulder', 'shoulder_R', 'neck', 'neck_R', 'slump'];
+const $ = id => document.getElementById(id);
+$('c-pose').innerHTML = livePoses.map(p => `<option>${p}</option>`).join('');
+TJ.then(tj => {
+  $('c-flav').innerHTML = Object.keys(tj.flav).map(k => `<option>${k}</option>`).join('');
+  $('presets').innerHTML = Object.entries(tj.outfits).map(([k]) => `<button data-o="${k}">${k}</button>`).join('');
+  const draw = async () => {
+    const t0 = performance.now();
+    await NoodleTint.tintFrame($('live'), `${S}/${$('c-pose').value}`, '', {flav: tj.flav[$('c-flav').value], top: $('c-top').value, bottom: $('c-bottom').value, shoes: $('c-shoes').value, hat: $('c-hat').value || null}, tj.stops, $('c-mode').value);
+    $('live-t').textContent = `Recoloured in ${Math.round(performance.now() - t0)} ms (load + per-pixel tint of 500 × 600) in this browser.`;
+  };
+  for (const id of ['c-pose', 'c-flav', 'c-top', 'c-bottom', 'c-shoes', 'c-hat', 'c-mode']) $(id).addEventListener('input', draw);
+  $('presets').addEventListener('click', e => { const o = tj.outfits[e.target.dataset.o]; if (!o) return;
+    $('c-flav').value = o.skin; $('c-top').value = o.top; $('c-bottom').value = o.bottom; $('c-shoes').value = o.shoes; $('c-hat').value = o.hat || ''; draw(); });
+  draw();
+});
+
+// small sizes
+const SM = 'renders/small', SZ = [96, 48, 24, 16];
+const tinyState = {neutral: 'upright', reach: 'stretch', slump: 'slump', wrist: 'upright', shoulder: 'upright', neck: 'held'};
+function smallRow(cls, kind) {
+  return `<div class="smallrow ${cls}">` + ['neutral', 'reach', 'wrist', 'shoulder', 'neck', 'slump'].map(p =>
+    SZ.map(s => `<figure><img src="${SM}/${p}_${kind}_${s}.png" width="${kind === 'full' ? Math.round(s * 5 / 6) : s}" height="${s}" alt="">${s}</figure>`).join('') + '<div class="sep"></div>').join('') + '</div>';
+}
+function row2d(cls) {
+  return `<div class="smallrow ${cls}">` + ['neutral', 'reach', 'wrist', 'shoulder', 'neck', 'slump'].map(p =>
+    SZ.map(s => `<figure>${svg2d(p).replace('<svg ', `<svg style="height:${s}px;width:auto" `)}${s}</figure>`).join('') + '<div class="sep"></div>').join('') + '</div>';
+}
+function rowTiny(cls) {
+  return `<div class="smallrow ${cls}">` + ['neutral', 'reach', 'wrist', 'shoulder', 'neck', 'slump'].map(p =>
+    [48, 24, 16].map(s => `<figure>${(s === 48 ? R.render(tinyState[p], 'desk', {mini: true}) : R.renderTiny(tinyState[p], 'desk')).replace('<svg ', `<svg style="height:${s}px;width:${s}px" `)}${s}</figure>`).join('') + '<div class="sep"></div>').join('') + '</div>';
+}
+function rowBust(cls) {
+  return `<div class="smallrow ${cls}">` + ['neutral', 'reach', 'wrist', 'shoulder', 'neck', 'slump'].map(p =>
+    [48, 24, 16].map(s => `<figure><img src="${SM}/${p}_bust_${s}.png" width="${s}" height="${s}" alt="">${s}</figure>`).join('') + '<div class="sep"></div>').join('') + '</div>';
+}
+function rowMag() {
+  return `<div class="smallrow mag">` + ['neutral', 'wrist', 'shoulder', 'slump'].map(p =>
+    [24, 16].map(s => `<figure><img src="${SM}/${p}_full_${s}.png" width="${Math.round(s * 5 / 6) * 5}" height="${s * 5}" alt="">full ${s} ×5</figure><figure><img src="${SM}/${p}_bust_${s}.png" width="${s * 5}" height="${s * 5}" alt="">bust ${s} ×5</figure>`).join('') + '<div class="sep"></div>').join('') + '</div>';
+}
+$('smalls').innerHTML = `<div class="smalltable">
+  <div class="h">3D, full frame, on the top bar</div>${smallRow('', 'full')}
+  <div class="h">2D rig, full figure</div>${row2d('')}
+  <div class="h">3D, full frame, light surface</div>${smallRow('light', 'full')}
+  <div class="h">3D bust crop (48 / 24 / 16)</div>${rowBust('')}
+  <div class="h">2D mini bust and head icons (48 / 24 / 16)</div>${rowTiny('')}
+  <div class="h">3D at 24 and 16, magnified ×5</div>${rowMag()}
+</div>`;
+
+// numbers
+fetch('renders/sizes.json').then(r => r.json()).then(d => {
+  const kb = b => (b / 1024).toFixed(0) + ' KB';
+  const fr = d.log.frames, st = Object.keys(fr).filter(k => !k.startsWith('loop')), lp = Object.keys(fr).filter(k => k.startsWith('loop'));
+  const avg = (keys, f) => { const v = keys.map(k => fr[k][f]).filter(x => x !== undefined); return v.reduce((a, b) => a + b, 0) / v.length; };
+  const avgSize = (f, m = 'optimized') => { const v = Object.values(d.stills).map(r => r[f] && r[f][m]).filter(Boolean); return v.reduce((a, b) => a + b, 0) / v.length; };
+  const rows = [['base pass (96 spp, denoised)', avg(st.concat(lp), 'base').toFixed(2) + ' s', kb(avgSize('base'))],
+                ['mask pass (32 spp, emission only)', avg(st.concat(lp), 'mask').toFixed(2) + ' s', kb(avgSize('mask'))],
+                ['hat layer pass', avg(st.concat(lp), 'hat').toFixed(2) + ' s', kb(avgSize('hat'))],
+                ['re-render with real colours (reference only)', avg(st.concat(lp), 'truth_desk').toFixed(2) + ' s', kb(avgSize('truth_desk'))],
+                ['shipped per frame: base + mask', '', kb(avgSize('base') + avgSize('mask'))],
+                ['same, 256-colour quantised', '', kb(avgSize('base', 'q256') + avgSize('mask', 'q256'))],
+                ['same, at 250 × 300', '', kb(avgSize('base', 'half_optimized') + avgSize('mask', 'half_optimized'))]];
+  $('t-frame').innerHTML = '<tr><th>Pass / file</th><th>Render</th><th>Size (PNG, optimised)</th></tr>' + rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('');
+  const per = avgSize('base') + avgSize('mask'), perHat = avgSize('hat'), sec = avg(st.concat(lp), 'base') + avg(st.concat(lp), 'mask');
+  const stillsN = 20 * 2 + 20, loopsN = 3 * 24;        // 20 poses + mirrors for half + blink twins; three 24-frame loops
+  const total = stillsN + loopsN;
+  const ex = [['Stills: 20 poses, 10 mirrored, 30 blink twins', 60], ['Loops: 3 × 24 frames', 72], ['All frames', total]];
+  $('t-extra').innerHTML = '<tr><th>Set</th><th>Frames</th><th>Render</th><th>Ship (base + mask)</th><th>+1 hat</th></tr>' +
+    ex.map(([t, n]) => `<tr><td>${t}</td><td class="n">${n}</td><td class="n">${(n * sec / 60).toFixed(1)} min</td><td class="n">${(n * per / 1048576).toFixed(1)} MB</td><td class="n">+${(n * perHat / 1048576).toFixed(1)} MB</td></tr>`).join('');
+  $('extra-note').textContent = `Measured: ${st.length} stills and ${lp.length} loop frames, ${d.log.total_sec.toFixed(0)} s for the whole spike run including the reference re-renders and hat layers. Each hat or other overlay adds a layer per frame. Blink twins could be a small face-only overlay instead of full frames.`;
+  $('cost-sub').textContent = `Cycles on the GTX 1660 SUPER (OptiX device, OpenImageDenoise), ${d.log.res.join(' × ')}, ${d.log.samples} samples for the colour passes, ${d.log.mask_samples} for the mask.`;
+});
+}
+</script>
+</body>
+</html>

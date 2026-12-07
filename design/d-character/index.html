@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noodle · Character round</title>
+<style>
+  :root { --bg:#faf6ee; --ink:#2b2622; --muted:#6f665d; --card:#fff; --line:#e6ddcf; --accent:#e8743b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1d1a17; --ink:#f3ece1; --muted:#a89e92; --card:#27231f; --line:#3a342e; --accent:#f08a55; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:48px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 6px; }
+  p.lead { color:var(--muted); margin:0 0 28px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; color:inherit; text-decoration:none; }
+  a.card:hover, a.card:focus-visible { border-color:var(--accent); outline:none; }
+  .tag { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h2 { font-size:19px; margin:4px 0 6px; }
+  .card p { margin:0; color:var(--muted); font-size:14.5px; }
+  .pick { display:inline-block; margin-left:8px; font-size:11px; padding:2px 8px; border-radius:99px; background:var(--accent); color:#fff; vertical-align:middle; letter-spacing:0; text-transform:none; }
+  .brief { margin-top:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Noodle · Character round</h1>
+  <p class="lead">Four takes on the new character with arms. Each sheet shows a neutral pose, the stretches, the app states, outfits and the tray sizes.</p>
+
+  <div class="grid">
+    <a class="card" href="01-hose.html">
+      <span class="tag">Variant A <span class="pick">Lead's pick</span></span>
+      <h2>Noodle, now with arms</h2>
+      <p>Today's tube body, face and voice, with bendy arms, white gloves and short legs. Skin is a pasta flavour.</p>
+    </a>
+    <a class="card" href="02-person.html">
+      <span class="tag">Variant B</span>
+      <h2>A desk mate</h2>
+      <p>A flat-style human with 5 skin tones and 4 hair styles. The most literal stretches; gives up the noodle jokes.</p>
+    </a>
+    <a class="card" href="03-bean.html">
+      <span class="tag">Variant C</span>
+      <h2>Pocket Noodle</h2>
+      <p>A chibi about two heads tall. The big face carries the moods, and the tray icon is the strongest of the four.</p>
+    </a>
+    <a class="card" href="04-line.html">
+      <span class="tag">Variant D</span>
+      <h2>One line</h2>
+      <p>A gangly single-pen-line figure with flat-colour clothes. The clearest instructions and a one-colour top bar icon.</p>
+    </a>
+  </div>
+
+  <div class="grid brief">
+    <a class="card" href="../f-character-25d/a-noodle.html">
+      <span class="tag">Round two · 2.5D</span>
+      <h2>Noodle, now with arms</h2>
+      <p>Variant A redrawn with volume: shaded tubes, cast shadows, a turning face, new gloves and six outfits with real garment shapes.</p>
+    </a>
+    <a class="card" href="../f-character-25d/b-deskmate.html">
+      <span class="tag">Round two · 2.5D</span>
+      <h2>A desk mate</h2>
+      <p>Variant B redrawn as a lanky, deadpan person on a 3D skeleton, with six skin tones, hair options and garment shapes.</p>
+    </a>
+    <a class="card" href="../f-character-25d/a-noodle-poses.html">
+      <span class="tag">Round two · 2.5D</span>
+      <h2>Noodle, posed</h2>
+      <p>Noodle's stretches and app states redone with real stances, a bendy spine and hands that grip, shown next to the earlier poses.</p>
+    </a>
+    <a class="card" href="../f-character-25d/a-noodle-hands.html">
+      <span class="tag">Round two · 2.5D</span>
+      <h2>Noodle, hands</h2>
+      <p>New gloves for Noodle: a jointed three-finger hand with palm and back views, a library of shapes, real grips, and every pose redrawn with them.</p>
+    </a>
+  </div>
+
+  <div class="grid brief">
+    <a class="card" href="00-brief.html">
+      <span class="tag">Brief</span>
+      <h2>The character brief</h2>
+      <p>The concept, the rig, the pose list and what every variant had to have in common.</p>
+    </a>
+    <a class="card" href="../e-character-3d/index.html">
+      <span class="tag">Spike</span>
+      <h2>Variant A in 3D, pre-rendered</h2>
+      <p>Blender renders of the same character, side by side with the 2D poses: the stretches, a motion loop, tinted outfits and the small sizes.</p>
+    </a>
+  </div>
+</main>
+</body>
+</html>

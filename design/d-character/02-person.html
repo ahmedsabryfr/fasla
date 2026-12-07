@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1600x4000">
+<meta name="viewport" content="width=1600">
+<title>Character B · A desk mate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+#stretches, #states { grid-template-columns: repeat(4, 1fr); }
+.pair { grid-column: span 2; }
+.pair .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.side-tag { position: absolute; top: 12px; left: 14px; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 1px; color: var(--c-stage-muted); }
+.paper .side-tag { color: var(--c-muted); }
+.wardrobe { display: grid; grid-template-columns: .7fr 1.5fr 1.2fr 1.2fr; gap: 14px; margin-top: 14px; }
+.ward { background: var(--c-surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--c-line); padding: 14px 16px; }
+.ward h3 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.ward .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-end; }
+.ward .row svg { height: 66px; width: auto; background: var(--c-sunken); border-radius: 10px; }
+.ward .row.tall svg { height: 92px; }
+.ward .lbl { font-size: 12px; color: var(--c-muted); font-weight: 700; margin-top: 6px; }
+.chip { width: 30px; height: 30px; border-radius: 99px; box-shadow: inset 0 0 0 2px rgba(0,0,0,.18); position: relative; }
+.chip i { position: absolute; right: -2px; bottom: -2px; width: 13px; height: 13px; border-radius: 99px; box-shadow: 0 0 0 2px var(--c-surface); }
+.outfits .cap { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+.outfits .cap span { display: block; font-weight: 600; color: var(--c-muted); font-size: 12.5px; }
+.sizes { display: flex; gap: 12px; flex-wrap: wrap; }
+.topbar.s16 .ind svg { height: 16px; }
+.topbar.s24 .ind svg { height: 24px; }
+.topbar.s16 { height: 24px; font-size: 12px; }
+.topbar.s16 .ind { height: 20px; gap: 4px; padding: 0 8px 0 4px; }
+.barlabel { font-size: 12px; font-weight: 700; color: var(--c-muted); margin: 10px 0 4px; }
+.wintray { display: flex; gap: 10px; align-items: center; height: 40px; background: #202020; border-radius: 10px; padding: 0 12px; }
+.wintray svg { height: 16px; width: 16px; display: block; }
+.wintray span { color: #bbb; font-size: 11px; font-weight: 700; margin-left: auto; font-family: "Segoe UI", system-ui, sans-serif; }
+.motion { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.loop { position: relative; height: 320px; }
+.loop svg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); height: 290px; width: auto; visibility: hidden; }
+.loop.f3 svg { animation: f3 2.4s steps(1) infinite; }
+.loop.f4 svg { animation: f4 3.2s steps(1) infinite; }
+.loop.f3 svg:nth-child(1) { animation-delay: 0s; } .loop.f3 svg:nth-child(2) { animation-delay: -1.6s; } .loop.f3 svg:nth-child(3) { animation-delay: -.8s; }
+.loop.f4 svg:nth-child(1) { animation-delay: 0s; } .loop.f4 svg:nth-child(2) { animation-delay: -2.4s; } .loop.f4 svg:nth-child(3) { animation-delay: -1.6s; } .loop.f4 svg:nth-child(4) { animation-delay: -.8s; }
+@keyframes f3 { 0% { visibility: visible; } 33.33% { visibility: hidden; } }
+@keyframes f4 { 0% { visibility: visible; } 25% { visibility: hidden; } }
+.strip { display: flex; gap: 6px; margin-top: 8px; }
+.strip svg { height: 92px; width: auto; background: var(--c-sunken); border-radius: 10px; }
+code { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12.5px; background: var(--c-sunken); padding: 1px 5px; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<header class="sheet-head">
+  <div>
+    <div class="kicker">Character round · B</div>
+    <h1>A desk mate</h1>
+    <p>Noodle becomes a person: a desk worker in their late twenties, about five and a half heads tall, flat editorial style in the app's warm palette. Needy in the first half of the cycle, deadpan in the second. They sit at the same desk you do, and when the break comes they get up first, so you can copy a real body.</p>
+  </div>
+  <div class="bet"><b>The bet</b>Accuracy and self-identification. People copy a human body most easily, so every stretch is unambiguous, and the wardrobe becomes "make it look like me": skin, hair, clothes. The pasta lives on in a yellow hoodie and one noodle-shaped curl.</div>
+</header>
+
+<div class="hero">
+  <div class="stage" id="hero"></div>
+  <div class="notes">
+    <div class="note">
+      <h3>Who they are</h3>
+      <ul>
+        <li>5.4 heads tall (head 38 of 210 units). Natural proportions, slightly stylised: small dot eyes, heavy brows, a nose, real necks, knees and elbows.</li>
+        <li>Face carries the attitude: half-lidded eyes, one brow up, a smirk. The posture does the rest (weight on one hip, mug in hand).</li>
+        <li>Reads gender-neutral by default (short crop, hoodie, chinos). Hair, top and bottom steer it, not the body.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>Name: still Noodle</h3>
+      <ul>
+        <li>"Noodle" becomes the person's nickname, the one the office gave them. The pasta lives on in the default pasta-yellow hoodie, a single noodle-shaped curl over the forehead, and a wavy yellow lanyard.</li>
+        <li>Honest loss: the body jokes in copy.js stop being literal. "I am becoming a croissant", "I lose a vertebra, I had none to begin with", "I melt" all rely on a spineless tube. A human has vertebrae. About a third of the quips need rewriting.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>How the rig works here</h3>
+      <ul>
+        <li><code>render(pose, outfit, opts)</code> returns a static SVG string with literal colours. A pose is a joint list (head, torso S/H, shoulders, elbows, wrists with a hand shape, hips, knees, ankles) plus a face and props.</li>
+        <li>Limbs are two stroked segments (upper and lower) drawn outline-first, so elbows and knees bump like joints. Sleeves and trouser legs are the same paths in the cloth colour, cut at a length. Hair, glasses and headphones live in head space.</li>
+        <li><code>{side:'R'}</code> mirrors a one-sided stretch; the near arm stays in front, so it is anatomically the other arm.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>Wardrobe</h3>
+      <ul>
+        <li>Launch: 5 skin tones (each with a shade colour), 4 hair styles in 6 colours, 4 tops (hoodie, button shirt, tee + cardigan, tee), 4 bottoms (chinos, jeans, skirt, shorts), sneakers in 4 colours, glasses, headphones, lanyard, a mug.</li>
+        <li>Later: seasonal tops, hats (head space), earned items (a 30-day streak hoodie), facial hair, a wheelchair rig (seated poses already exist).</li>
+      </ul>
+    </div>
+    <div class="note wide">
+      <h3>Keeps from today's Noodle / drops</h3>
+      <ul>
+        <li>Keeps: the name, the voice (needy then deadpan), the pasta yellow, the brown outline #4a1a14 family, the mint headphones for "held", the plum stage, file-swap blink.</li>
+        <li>Drops: the tube body and every pose built on bending it (knot, puddle, drape). "Late" is no longer a knot; it is a frazzled person gripping their hair. The tray loses the instantly-ownable yellow blob: a head with hair is a generic avatar shape, so the mini leans on the hoodie colour and a cream sticker rim.</li>
+        <li>Risk to watch: generic corporate illustration. The counter is a face with opinions, not a smiling stock person.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<section>
+  <h2>Stretch demonstrations</h2>
+  <div class="sub">Each one is a joint list. One-sided stretches render with <code>side:'L'</code> or <code>side:'R'</code>.</div>
+  <div class="poses" id="stretches"></div>
+</section>
+
+<section>
+  <h2>App states</h2>
+  <div class="sub">At the desk for the working states, on their feet for the break. "Late" replaces the knot.</div>
+  <div class="poses" id="states"></div>
+</section>
+
+<section>
+  <h2>Outfits</h2>
+  <div class="sub">Same body, same joints, three people. The rig dresses the pose from data.</div>
+  <div class="outfits" id="outfits1"></div>
+  <div class="outfits" id="outfits2" style="margin-top:14px"></div>
+  <div class="wardrobe" id="wardrobe"></div>
+</section>
+
+<section>
+  <h2>Tray</h2>
+  <div class="sub">A head-and-shoulders bust: big hair silhouette, the top colour as one band, a cream sticker rim so dark hair holds on the black bar.</div>
+  <div class="barlabel">GNOME top bar, 24 px</div>
+  <div class="topbar s24" id="bar24"></div>
+  <div class="barlabel">GNOME top bar, 16 px</div>
+  <div class="topbar s16" id="bar16"></div>
+  <div class="barlabel">26 px (the old size) and the static 16 px Windows tray icon</div>
+  <div class="tray-row">
+    <div class="topbar" id="bar26"></div>
+    <div class="wintray" id="wintray"></div>
+  </div>
+  <div class="stage zoom" id="zoom" style="margin-top:14px"></div>
+</section>
+
+<section>
+  <h2>Motion</h2>
+  <div class="sub">What GNOME can do: swap whole files. Each loop is 3 or 4 rendered frames toggled with steps.</div>
+  <div class="motion" id="motion"></div>
+</section>
+
+<script>
+/* ============================================================
+   The rig. Plain JS. render(poseName, outfit, opts) -> static SVG string.
+   ============================================================ */
+const INK = '#4a1a14';      // outline, the app's
+const FEAT = '#2b1410';     // eyes, brows, mouth
+const OW = 1.25;            // outline thickness outside each shape
+const f = n => Math.round(n * 100) / 100;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const len = a => Math.hypot(a[0], a[1]);
+const norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const P = p => `${f(p[0])} ${f(p[1])}`;
+const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+
+/* ---------- palette data ---------- */
+const SKIN = [
+  {base: '#f8d9c3', shade: '#e3ab8d', name: 'Porcelain'},
+  {base: '#ecb68f', shade: '#cf8b63', name: 'Sand'},
+  {base: '#c88b5c', shade: '#a5663d', name: 'Clay'},
+  {base: '#93593a', shade: '#703f25', name: 'Umber'},
+  {base: '#5c3624', shade: '#3e2215', name: 'Espresso'},
+];
+const HAIR = {
+  brown:  {base: '#5a3220', dk: '#3d2015', hi: '#80503a', name: 'Brown'},
+  black:  {base: '#2b1a17', dk: '#160c0b', hi: '#5a3e38', name: 'Black'},
+  auburn: {base: '#b0512a', dk: '#7e3418', hi: '#d77a4d', name: 'Auburn'},
+  blonde: {base: '#e9bd62', dk: '#b98a35', hi: '#f8dc95', name: 'Blonde'},
+  grey:   {base: '#c4bab4', dk: '#8f837d', hi: '#e6dfda', name: 'Silver'},
+  plum:   {base: '#a467c9', dk: '#6e3d8d', hi: '#c995e6', name: 'Plum dye'},
+};
+const CLOTH = {
+  pasta: '#ffc95c', pastaDk: '#ef9a3c', sky: '#8fd6ff', skyDk: '#5aa9da', sage: '#8fd3ae', sageDk: '#5ea47f',
+  cream: '#fff2e0', creamDk: '#e5cfb2', tomato: '#ff6f61', brick: '#c9584a', brickDk: '#9c3b30',
+  denim: '#4b6aa8', denimDk: '#344d82', chino: '#6a72b8', chinoDk: '#4c5292', stone: '#d9c29b', stoneDk: '#b39a70',
+  mint: '#7ef0c4', plum: '#c792ea',
+};
+const dk = c => ({[CLOTH.pasta]: CLOTH.pastaDk, [CLOTH.sky]: CLOTH.skyDk, [CLOTH.sage]: CLOTH.sageDk, [CLOTH.cream]: CLOTH.creamDk,
+  [CLOTH.brick]: CLOTH.brickDk, [CLOTH.denim]: CLOTH.denimDk, [CLOTH.chino]: CLOTH.chinoDk, [CLOTH.stone]: CLOTH.stoneDk,
+  [CLOTH.tomato]: '#d94c3f', [CLOTH.mint]: '#4fc79a', [CLOTH.plum]: '#9a63c0'}[c] || c);
+
+const OUTFITS = {
+  noodle: {name: 'Noodle (default)', note: 'Sand skin, brown crop with the noodle curl, pasta hoodie, periwinkle chinos.',
+    skin: SKIN[1], hair: {style: 'crop', colour: HAIR.brown, curl: true},
+    top: {style: 'hoodie', colour: CLOTH.pasta}, bottom: {style: 'chinos', colour: CLOTH.chino},
+    shoes: {colour: '#fff8ee', stripe: CLOTH.tomato}, acc: []},
+  monday: {name: 'Monday shirt', note: 'Espresso skin, black curls, sky button shirt with rolled sleeves, jeans, glasses, the yellow lanyard.',
+    skin: SKIN[4], hair: {style: 'curly', colour: HAIR.black},
+    top: {style: 'shirt', colour: CLOTH.sky}, bottom: {style: 'jeans', colour: CLOTH.denim},
+    shoes: {colour: CLOTH.mint, stripe: '#fff8ee'}, acc: ['glasses', 'lanyard']},
+  cardigan: {name: 'Cardigan weather', note: 'Porcelain skin, auburn hair tied back, cream tee under a sage cardigan, brick skirt, headphones.',
+    skin: SKIN[0], hair: {style: 'tied', colour: HAIR.auburn},
+    top: {style: 'cardigan', colour: CLOTH.sage, under: CLOTH.cream}, bottom: {style: 'skirt', colour: CLOTH.brick},
+    shoes: {colour: '#fff8ee', stripe: CLOTH.pasta}, acc: ['headphones']},
+};
+
+/* ---------- drawing primitives ---------- */
+// Several stroked segments that read as ONE shape: all outlines first, then all fills.
+function limb(segs, colour, ink = INK, ow = OW) {
+  let o = '', i = '';
+  for (const s of segs) {
+    o += `<path d="${s.d}" fill="none" stroke="${ink}" stroke-width="${f(s.w + 2 * ow)}" stroke-linecap="${s.cap || 'round'}" stroke-linejoin="round"/>`;
+    i += `<path d="${s.d}" fill="none" stroke="${colour}" stroke-width="${f(s.w)}" stroke-linecap="${s.cap || 'round'}" stroke-linejoin="round"/>`;
+  }
+  return o + i;
+}
+const shape = (d, fill, ink = INK, w = OW * 2, extra = '') => `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${f(w)}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const line = (d, c, w, extra = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+// a point a distance along the polyline a-b-c (t in 0..2: 0..1 upper, 1..2 lower)
+function along(a, b, c, t) { return t <= 1 ? lerp(a, b, t) : lerp(b, c, t - 1); }
+function polyTo(a, b, c, t) { return t <= 1 ? `M${P(a)} L${P(lerp(a, b, t))}` : `M${P(a)} L${P(b)} L${P(lerp(b, c, t - 1))}`; }
+
+/* ---------- hands: local space, wrist at 0,0, fingers along +x, thumb toward -y ---------- */
+const HAND = {
+  open: {thumb: 'M2.5 -3 C3.8 -7.4 8 -8.8 8.9 -6.7 C9.6 -5.1 7.6 -3.8 6 -2.5 Z',
+    palm: 'M-.5 -4.3 C3 -5 6.6 -5.3 9.6 -4.9 C14 -4.4 14.3 4.4 9.9 4.9 C6.6 5.3 3 5 -.5 4.3 Z', lines: 'M10.3 -1.5 L13.4 -1.5 M10.3 1.6 L13.3 1.6'},
+  flat: {palm: 'M-.5 -4 C3 -4.6 7 -4.8 10.5 -4.4 C15 -4 15.2 3.6 10.8 4 C7 4.4 3 4.4 -.5 4 Z', lines: 'M11 -1.3 L14.3 -1.3 M11 1.3 L14.2 1.3 M2 -4.2 C5 -3 7.5 -2.8 9.5 -3.2'},
+  fist: {palm: 'M-.5 -4.6 C4 -5.6 8.6 -5.8 10.2 -3.2 C11.4 -1 11.4 1.6 10.2 3.4 C8.6 5.8 4 5.6 -.5 4.6 Z', lines: 'M10.4 -1.6 L7.6 -1.6 M10.6 1 L7.8 1 M3.2 -4.4 C6.2 -3.8 8.2 -2.6 8.6 -.6'},
+  grip: {palm: 'M-.5 -4.6 C4 -5.6 8.6 -5.8 10.2 -3.2 C11.4 -1 11.4 1.6 10.2 3.4 C8.6 5.8 4 5.6 -.5 4.6 Z', lines: 'M10.4 -1.4 L7.4 -1.4 M10.5 1.2 L7.5 1.2 M3 -4.4 C6.4 -4.6 9.4 -3.8 10.2 -2.4'},
+  point: {finger: 'M7.5 -5.1 L16.8 -4.7 C18.9 -4.5 18.9 -1.7 16.8 -1.6 L7.5 -1.4 Z',
+    palm: 'M-.5 -4.6 C4 -5.6 8.6 -5.8 10.2 -3.2 C11.4 -1 11.4 1.6 10.2 3.4 C8.6 5.8 4 5.6 -.5 4.6 Z', lines: 'M10.4 .4 L7.8 .4 M10.2 2.6 L7.8 2.6'},
+  palm: {thumb: 'M3 -3.4 C3.6 -9 8.2 -11 9.4 -8.6 C10.2 -6.8 7.6 -5 6.4 -2.8 Z',
+    fingers: [[8.5, -3.6, 16.2, -5.2], [9.5, -1.2, 17.6, -1.6], [9.5, 1.3, 17.2, 1.9], [8.5, 3.6, 15.2, 5]],
+    palm: 'M-.5 -4.4 C3 -5.2 7 -5.6 10 -4.8 C12.5 -3.5 12.5 3.5 10 4.8 C7 5.6 3 5.2 -.5 4.4 Z', lines: 'M3.4 2.6 C5.6 1.6 7.4 1.8 8.6 2.8'},
+};
+function hand(pos, deg, shapeName, skin, flip, K = {}) {
+  const ink = K.ink || INK, ow = K.ow || OW;
+  const h = HAND[shapeName] || HAND.open;
+  let s = '';
+  if (h.fingers) {
+    const segs = h.fingers.map(([x1, y1, x2, y2]) => ({d: `M${x1} ${y1} L${x2} ${y2}`, w: 2.7}));
+    s += `<path d="${h.thumb}" fill="${skin.base}" stroke="${ink}" stroke-width="${ow * 2}" stroke-linejoin="round"/>`;
+    s += limb(segs.concat([{d: 'M1 0 L9 0', w: 9}]), skin.base, ink, ow);
+    s += `<path d="${h.palm}" fill="${skin.base}"/>`;
+    s += line(h.lines, skin.shade, 1);
+  } else {
+    if (h.thumb) s += shape(h.thumb, skin.base, ink, ow * 2);
+    if (h.finger) s += `<path d="${h.finger}" fill="${skin.base}" stroke="${ink}" stroke-width="${ow * 2}" stroke-linejoin="round"/>`;
+    s += shape(h.palm, skin.base, ink, ow * 2);
+    if (h.finger) s += `<path d="M7.4 -4.6 L9.4 -4.6 L9.4 -2 L7.4 -2Z" fill="${skin.base}"/>`;
+    s += line(h.lines, skin.shade, 1);
+  }
+  return `<g transform="translate(${P(pos)}) rotate(${f(deg)})${flip ? ' scale(1 -1)' : ''}">${s}</g>`;
+}
+
+/* ---------- arms ---------- */
+function arm(A, O, K) {
+  const {s, e, w} = A;
+  const skin = O.skin, top = O.top;
+  const dir = A.abs ?? (ang(e, w) + (A.rot || 0));
+  let out = '';
+  // props held in the hand go under the fingers
+  if (A.hold === 'mug') out += mug(add(w, A.mugAt || [-7, -2]), 1);
+  // skin arm
+  out += `<g data-layer="skin">${limb([{d: `M${P(s)} L${P(e)}`, w: 9.6}, {d: `M${P(e)} L${P(w)}`, w: 8.4}], skin.base)}</g>`;
+  // sleeve
+  const sl = {hoodie: 1.86, shirt: 1.42, cardigan: 1.86, tee: .55}[top.style];
+  const sc = top.style === 'cardigan' ? top.colour : top.colour;
+  if (sl) {
+    const end = along(s, e, w, sl);
+    const segs = sl <= 1 ? [{d: `M${P(s)} L${P(end)}`, w: 13.4}] : [{d: `M${P(s)} L${P(e)}`, w: 13}, {d: `M${P(e)} L${P(end)}`, w: 11.6}];
+    let sv = limb(segs, sc);
+    // cuff
+    const a = sl <= 1 ? s : e;
+    const cd = norm(sub(end, a));
+    const c0 = sub(end, mul(cd, 3.2));
+    if (top.style === 'hoodie' || top.style === 'cardigan') {
+      sv += limb([{d: `M${P(c0)} L${P(end)}`, w: 11.8, cap: 'butt'}], dk(sc));
+    } else if (top.style === 'shirt') {
+      sv += limb([{d: `M${P(sub(end, mul(cd, 4)))} L${P(end)}`, w: 13.2, cap: 'butt'}], sc);
+      sv += line(`M${P(sub(end, mul(cd, 2)))} l${P(mul([-cd[1], cd[0]], 5))} M${P(sub(end, mul(cd, 2)))} l${P(mul([cd[1], -cd[0]], 5))}`, dk(sc), .9);
+    } else {
+      sv += line(`M${P(add(sub(end, mul(cd, 2)), mul([-cd[1], cd[0]], 6.2)))} L${P(add(sub(end, mul(cd, 2)), mul([cd[1], -cd[0]], 6.2)))}`, dk(sc), 1);
+    }
+    out += `<g data-layer="top">${sv}</g>`;
+  }
+  // the hand
+  out += `<g data-layer="skin">${hand(w, dir, A.hand || 'open', skin, A.flip)}</g>`;
+  return out;
+}
+
+/* ---------- legs ---------- */
+function legs(L, O, H, order) {
+  const skin = O.skin, b = O.bottom;
+  let skinL = '', cloth = [], hems = '', shoes = '';
+  for (const k of order) {
+    const g = L[k];
+    skinL += limb([{d: `M${P(g.h)} L${P(g.k)}`, w: 10.5}, {d: `M${P(g.k)} L${P(g.a)}`, w: 9}], skin.base);
+  }
+  const up = sub(H.waist0, H.waist1);
+  let cl = '';
+  if (b.style === 'skirt') {
+    const g1 = L[order[0]], g2 = L[order[1]];
+    const w0 = H.waist0, w1 = H.waist1;
+    // hem at 88% of each thigh, flared outward
+    const hem = g => { const p = lerp(g.h, g.k, .9); return p; };
+    const p1 = hem(g1), p2 = hem(g2);
+    const ctr = lerp(p1, p2, .5);
+    const fl = (p, other) => add(p, mul(norm(sub(p, other)), 9));
+    const a1 = fl(p1, p2), a2 = fl(p2, p1);
+    // perpendicular "down" for the hem curve
+    const dn = norm(sub(ctr, lerp(w0, w1, .5)));
+    const d = `M${P(add(w0, mul(norm(sub(w0, w1)), 1)))} L${P(add(w1, mul(norm(sub(w1, w0)), 1)))} C${P(add(w1, mul(dn, 14)))} ${P(a2)} ${P(a2)} Q${P(add(ctr, mul(dn, 6)))} ${P(a1)} C${P(a1)} ${P(add(w0, mul(dn, 14)))} ${P(add(w0, mul(norm(sub(w0, w1)), 1)))} Z`;
+    cl = `${skinL}<g data-layer="bottom">${shape(d, b.colour)}${line(`M${P(lerp(a1, ctr, .35))} L${P(lerp(H.mid, ctr, .55))}`, dk(b.colour), 1)}</g>`;
+  } else {
+    const t = b.style === 'shorts' ? .72 : 1.0;
+    const segs = [{d: `M${P(H.waist0)} L${P(H.waist1)}`, w: 15}, {d: `M${P(H.waist0)} L${P(H.mid2)} L${P(H.waist1)}`, w: 14}];
+    let det = '';
+    for (const k of order) {
+      const g = L[k];
+      const end = t >= 1 ? lerp(g.k, g.a, .93) : lerp(g.h, g.k, t);
+      segs.push({d: `M${P(g.h)} L${P(t >= 1 ? g.k : end)}`, w: 15.4});
+      if (t >= 1) segs.push({d: `M${P(g.k)} L${P(end)}`, w: 13.4});
+      const dd = norm(sub(end, t >= 1 ? g.k : g.h));
+      const pp = [-dd[1], dd[0]];
+      if (b.style === 'chinos') det += limb([{d: `M${P(sub(end, mul(dd, 3.4)))} L${P(end)}`, w: 14.4, cap: 'butt'}], dk(b.colour));
+      if (b.style === 'jeans') { det += line(`M${P(add(lerp(g.h, g.k, .25), mul(pp, k === 'L' ? 4.5 : -4.5)))} L${P(add(g.k, mul(pp, k === 'L' ? 4 : -4)))} L${P(add(sub(end, mul(dd, 3)), mul(pp, k === 'L' ? 3.6 : -3.6)))}`, '#e9bd62', .8, 'stroke-dasharray="1.6 1.4"');
+        det += line(`M${P(sub(end, mul(dd, 2.4)))} l${P(mul(pp, 6))} M${P(sub(end, mul(dd, 2.4)))} l${P(mul(pp, -6))}`, dk(b.colour), 1); }
+      if (b.style === 'shorts') det += line(`M${P(sub(end, mul(dd, 2.4)))} l${P(mul(pp, 7))} M${P(sub(end, mul(dd, 2.4)))} l${P(mul(pp, -7))}`, dk(b.colour), 1);
+    }
+    cl = `${skinL}<g data-layer="bottom">${limb(segs, b.colour)}${det}</g>`;
+  }
+  for (const k of order) shoes += shoe(L[k].a, L[k].foot ?? (k === 'L' ? -1 : 1), O.shoes);
+  return cl + `<g data-layer="shoes">${shoes}</g>`;
+}
+function shoe(a, dir, S) {
+  if (dir === 0) {
+    return `<g transform="translate(${P(a)})">${shape('M-6 -2 C-6 -5 6 -5 6 -2 L6.6 6 C6.6 8.6 -6.6 8.6 -6.6 6 Z', S.colour)}${shape('M-6.8 5 L6.8 5 L6.8 7 C6.8 9 -6.8 9 -6.8 7 Z', '#fff8ee', INK, 1.6)}</g>`;
+  }
+  return `<g transform="translate(${P(a)}) scale(${dir} 1)">` +
+    shape('M-5.5 -3.5 C-5.5 -6.5 3 -6.5 3.6 -3.2 L11 0.2 C14.6 1.4 15 6.2 12.4 6.2 L-6 6.2 C-7.6 6.2 -7.6 -1.5 -5.5 -3.5 Z', S.colour) +
+    shape('M-7 4.6 L14 4.6 C14.6 5.4 14.4 8 13 8 L-6.4 8 C-7.6 8 -7.8 4.6 -7 4.6 Z', '#fff8ee', INK, 1.6) +
+    line('M0 -1.4 C3 .2 6 1.4 9.6 1.6', S.stripe, 1.8) + `</g>`;
+}
+
+/* ---------- torso + top ---------- */
+function torsoFrame(T) {
+  const d = norm(sub(T.H, T.S));
+  const u = [d[1], -d[0]];
+  const L = len(sub(T.H, T.S));
+  const W = (x, y) => add(add(T.S, mul(u, x)), mul(d, y));
+  return {d, u, L, W};
+}
+function torso(T, O) {
+  const {u, d, L, W} = torsoFrame(T);
+  const top = O.top;
+  const ws = T.ws ?? 21, wh = T.wh ?? 15, bL = T.bulgeL || 0, bR = T.bulgeR || 0;
+  const hem = {hoodie: 8, shirt: 7, cardigan: 11, tee: 5}[top.style];
+  const path = `M${P(W(-ws + 7, 0))} Q${P(W(0, -2))} ${P(W(ws - 7, 0))} Q${P(W(ws, 0))} ${P(W(ws + .6, 8))} C${P(W(ws + 1 + bR, L * .45))} ${P(W(wh + 2 + bR, L * .62))} ${P(W(wh + 1, L + hem))} Q${P(W(0, L + hem + 2))} ${P(W(-wh - 1, L + hem))} C${P(W(-wh - 2 - bL, L * .62))} ${P(W(-ws - 1 - bL, L * .45))} ${P(W(-ws - .6, 8))} Q${P(W(-ws, 0))} ${P(W(-ws + 7, 0))} Z`;
+  const c = top.colour;
+  let s = shape(path, c);
+  const M = `matrix(${f(u[0])} ${f(u[1])} ${f(d[0])} ${f(d[1])} ${f(T.S[0])} ${f(T.S[1])})`;
+  let det = '';
+  const side = T.side3 || 0; // 3/4 shift of centre details
+  if (top.style === 'hoodie') {
+    det += `<path d="M${-wh + 1} ${L + hem - 4.2} Q0 ${L + hem - 2.4} ${wh - 1} ${L + hem - 4.2}" fill="none" stroke="${dk(c)}" stroke-width="1.2"/>`;
+    det += `<path d="M${-10 + side} ${L * .62} L${10 + side} ${L * .62} L${12.5 + side} ${L + hem - 5} L${-12.5 + side} ${L + hem - 5} Z" fill="${dk(c)}" opacity=".55" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>`;
+    det += `<path d="M${-10 + side} ${L * .62} L${-12.5 + side} ${L + hem - 5} M${10 + side} ${L * .62} L${12.5 + side} ${L + hem - 5}" stroke="${INK}" stroke-width="1.4" fill="none"/>`;
+  } else if (top.style === 'shirt') {
+    det += `<path d="M${side} 6 L${side} ${L + hem - 1}" stroke="${dk(c)}" stroke-width="1.2"/>`;
+    for (let i = 0; i < 4; i++) det += `<circle cx="${side + 1.8}" cy="${12 + i * (L - 6) / 4}" r="1" fill="#fff8ee" stroke="${dk(c)}" stroke-width=".5"/>`;
+    det += `<path d="M${-ws + 4} ${L * .45} q4 1 7 0" fill="none" stroke="${dk(c)}" stroke-width="1"/>`;
+  } else if (top.style === 'cardigan') {
+    const u2 = top.under;
+    det += `<path d="M${-6 + side} 0 L${6 + side} 0 L${8 + side} ${L + 4} L${-8 + side} ${L + 4} Z" fill="${u2}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>`;
+    det += `<path d="M${-6 + side} 0 Q${-5 + side} ${L * .5} ${-8.5 + side} ${L + hem} M${6 + side} 0 Q${5 + side} ${L * .5} ${8.5 + side} ${L + hem}" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+    for (let i = 0; i < 3; i++) det += `<circle cx="${-7 + side + i * .5}" cy="${14 + i * 13}" r="1.3" fill="${CLOTH.cream}" stroke="${INK}" stroke-width=".6"/>`;
+    det += `<path d="M${-ws + 3} ${L * .7} l8 0 l0 6 l-8 0 z" fill="${dk(c)}" opacity=".6"/>`;
+    det += `<path d="M${-wh} ${L + hem - 3.4} L${-8.5 + side} ${L + hem - 3.4} M${wh} ${L + hem - 3.4} L${8.5 + side} ${L + hem - 3.4}" stroke="${dk(c)}" stroke-width="1.1"/>`;
+  } else if (top.style === 'tee') {
+    det += `<path d="M${-ws + 5} ${L * .5} q5 1.4 9 0" fill="none" stroke="${dk(c)}" stroke-width="1"/>`;
+  }
+  return `<g data-layer="top">${s}<g transform="${M}">${det}</g></g>`;
+}
+// collar pieces that sit over the neck
+function collar(T, O, behind) {
+  const {u, d, L} = torsoFrame(T);
+  const M = `matrix(${f(u[0])} ${f(u[1])} ${f(d[0])} ${f(d[1])} ${f(T.S[0])} ${f(T.S[1])})`;
+  const top = O.top, c = top.colour;
+  const side = T.side3 || 0;
+  let s = '';
+  if (behind) {
+    if (top.style === 'hoodie') s = `<path d="M${-13 + side} 2 C${-14 + side} -6 ${14 + side} -6 ${13 + side} 2 C${10 + side} 6 ${-10 + side} 6 ${-13 + side} 2 Z" fill="${dk(c)}" stroke="${INK}" stroke-width="${OW * 2}"/>`;
+    return s ? `<g data-layer="top" transform="${M}">${s}</g>` : '';
+  }
+  if (top.style === 'hoodie') {
+    s += `<path d="M${-7.5 + side} -1 Q${side} 7 ${7.5 + side} -1" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+    s += `<path d="M${-3.6 + side} 4 L${-4.2 + side} 17 M${3.6 + side} 4 L${4.4 + side} 15" stroke="${CLOTH.cream}" stroke-width="1.5" stroke-linecap="round"/>`;
+    s += `<rect x="${-5.2 + side}" y="16.4" width="2" height="3" rx=".8" fill="${CLOTH.tomato}"/><rect x="${3.4 + side}" y="14.4" width="2" height="3" rx=".8" fill="${CLOTH.tomato}"/>`;
+  } else if (top.style === 'shirt') {
+    s += shape(`M${-7 + side} -2 L${side} 6 L${-2 + side} 9 L${-9.5 + side} 2 Z`, c, INK, 1.5);
+    s += shape(`M${7 + side} -2 L${side} 6 L${2 + side} 9 L${9.5 + side} 2 Z`, c, INK, 1.5);
+  } else if (top.style === 'cardigan' || top.style === 'tee') {
+    s += `<path d="M${-6 + side} -.8 Q${side} 5 ${6 + side} -.8" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
+    s += `<path d="M${-5.6 + side} .4 Q${side} 5 ${5.6 + side} .4" fill="none" stroke="${dk(top.under || c)}" stroke-width="1"/>`;
+  }
+  if (O.acc.includes('lanyard')) {
+    s += `<path d="M${-6 + side} -1 q-2 4 0 8 q2 4 0 8 q-2 4 0 8 q1 3 4 6 M${6 + side} -1 q2 4 0 8 q-2 4 0 8 q2 4 0 8 q-1 3 -4 6" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`;
+    s += `<path d="M${-6 + side} -1 q-2 4 0 8 q2 4 0 8 q-2 4 0 8 q1 3 4 6 M${6 + side} -1 q2 4 0 8 q-2 4 0 8 q2 4 0 8 q-1 3 -4 6" fill="none" stroke="${CLOTH.pasta}" stroke-width="1.8" stroke-linecap="round"/>`;
+    s += `<rect x="${-4.5 + side}" y="30" width="9" height="11" rx="1.5" fill="#fff8ee" stroke="${INK}" stroke-width="1.2"/><rect x="${-2.6 + side}" y="32" width="5.2" height="4" rx="1" fill="${CLOTH.pasta}"/><path d="M${-2.6 + side} 38.4 L${2.6 + side} 38.4" stroke="${INK}" stroke-width=".8"/>`;
+  }
+  return s ? `<g data-layer="top" transform="${M}">${s}</g>` : '';
+}
+
+/* ---------- head (head space: centre 0,0, skull x +-14.5, top -16.5, chin 19.5) ---------- */
+const FACE = 'M-14.5 0 C-14.5 -22 14.5 -22 14.5 0 C14.5 12 8 19.5 0 19.5 C-8 19.5 -14.5 12 -14.5 0 Z';
+function hairBack(H, K) {
+  const c = H.colour, st = H.style;
+  const ink = K.ink, ow = K.ow;
+  if (st === 'curly') {
+    const cs = [[-17, 5, 6.5], [-18.5, -4, 7], [-15.5, -13.5, 7], [-8, -20, 7.5], [0, -22, 7.5], [8, -20, 7.5], [15.5, -13.5, 7], [18.5, -4, 7], [17, 5, 6.5], [-15, 12, 5], [15, 12, 5]];
+    let o = '', i = '';
+    for (const [x, y, r] of cs) { o += `<circle cx="${x}" cy="${y}" r="${r + ow}" fill="${ink}"/>`; i += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.base}"/>`; }
+    return o + i + `<ellipse cx="0" cy="-6" rx="17" ry="15" fill="${c.base}"/>`;
+  }
+  if (st === 'tied') {
+    return shape('M6 -17 C17 -18 23 -8 21 6 C19.6 16 23.5 25 19 35 C15.5 29 13.6 19 13.8 9 C14 1 11 -7 6 -10 Z', c.base, ink, ow * 2) + line('M17 4 C16.4 14 17.4 22 18.6 30', c.dk, 1);
+  }
+  if (st === 'bun') {
+    return `<circle cx="0" cy="-24" r="${8.5 + ow}" fill="${ink}"/><circle cx="0" cy="-24" r="8.5" fill="${c.base}"/>` + line('M-4 -27 Q0 -30 4 -27 M-5 -23 Q0 -21 5 -23', c.dk, 1);
+  }
+  return '';
+}
+function hairFront(H, K, mess) {
+  const c = H.colour, st = H.style, ink = K.ink, ow = K.ow;
+  let s = '';
+  if (st === 'crop') {
+    s += shape('M-15.6 4 C-17.6 -10 -12 -22.8 1 -22.4 C13 -22 18 -12 15.6 4 L14.2 4 C13.6 -2 12.4 -5.6 9.6 -8.6 C4.6 -6.6 -2.6 -6.8 -7 -10 C-10 -7.6 -13 -2.4 -14 4 Z', c.base, ink, ow * 2);
+    if (!K.mini) s += line('M-6 -17.5 Q0 -15 6.4 -16.4 M-11 -12 Q-8 -13.6 -4 -13.2', c.hi, 1.1);
+  } else if (st === 'curly') {
+    const cs = [[-12, -8, 4.6], [-6, -11.5, 5], [1, -12.6, 5.2], [8, -11, 4.8], [12.6, -6.4, 4], [-14.6, -2, 3.4]];
+    let o = '', i = '';
+    for (const [x, y, r] of cs) { o += `<circle cx="${x}" cy="${y}" r="${r + ow}" fill="${ink}"/>`; i += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.base}"/>`; }
+    s += o + i + `<path d="M-14 -6 Q0 -22 13 -6 L13 -10 Q0 -26 -14 -10Z" fill="${c.base}"/>`;
+    if (!K.mini) s += line('M-8 -12 q2 -2 4 0 M3 -14 q2 -2 4 0 M-2 -19 q2 -2 4 0 M10 -17 q2 -2 4 0', c.hi, 1);
+  } else if (st === 'tied' || st === 'bun') {
+    s += shape('M-15.3 4 C-17 -12 -10 -21.6 1 -21.6 C12 -21.6 17 -12 15.3 4 L14 3 C13.2 -5 9 -10.4 2 -11.4 C-3 -11.4 -9 -9 -12.6 -4 C-13.6 -1 -14 2 -14 4 Z', c.base, ink, ow * 2);
+    if (!K.mini) s += line(st === 'tied' ? 'M2 -21 C4 -16 8 -13 13 -10 M-4 -19 C-2 -15 2 -13 6 -12' : 'M0 -21.4 L0 -12 M-6 -18 C-8 -14 -10 -11 -12 -7 M6 -18 C8 -14 10 -11 12 -7', c.hi, 1);
+    if (st === 'tied') s += `<rect x="11" y="-16" width="4.4" height="5" rx="1.6" transform="rotate(-20 13 -13)" fill="${CLOTH.tomato}" stroke="${ink}" stroke-width="1"/>`;
+  }
+  if (H.curl) {
+    // the noodle curl: one wavy pasta-ish strand over the forehead
+    const cd = 'M-3 -8.6 c-2.6 1.2 -2.6 3 0 3.8 c2.6 .8 2.4 2.6 -.4 3.2';
+    s += `<path d="${cd}" fill="none" stroke="${ink}" stroke-width="${f(2 + ow * 2)}" stroke-linecap="round"/><path d="${cd}" fill="none" stroke="${c.base}" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  if (mess) s += line('M-9 -19 l-4 -6 M-2 -22 l-1 -7 M6 -21 l3 -6 M12 -15 l6 -3', ink, 1.6) ;
+  return s;
+}
+function face(F, H, skin, t, K) {
+  const ex = 5.6, ey = 2.6;
+  const shift = t * 7;
+  const lx = F.look ? F.look[0] : 0, ly = F.look ? F.look[1] : 0;
+  const mini = K.mini;
+  let s = '';
+  // cheeks
+  if (F.blush !== false) s += `<ellipse cx="${f(-8.6 + shift * .7)}" cy="9" rx="3" ry="1.8" fill="#ff7f6e" opacity=".32"/><ellipse cx="${f(8.6 + shift * .7)}" cy="9" rx="3" ry="1.8" fill="#ff7f6e" opacity=".32"/>`;
+  const eyes = F.eyes || 'open';
+  for (const sx of [-1, 1]) {
+    const far = (t > .15 && sx > 0) || (t < -.15 && sx < 0);
+    const sc = far ? .82 : 1;
+    const x = sx * ex * (1 - Math.abs(t) * .25) + shift, y = ey;
+    const g = [];
+    const tk = K.tiny ? 1.3 : 1;
+    const r = mini ? 2.9 * tk : 2.1, ry = mini ? 3.3 * tk : 2.6;
+    if (eyes === 'open' || eyes === 'lid' || eyes === 'tired') {
+      g.push(`<ellipse cx="${f(x + lx)}" cy="${f(y + ly)}" rx="${r}" ry="${ry}" fill="${FEAT}"/>`);
+      if (!mini) g.push(`<circle cx="${f(x + lx + .7)}" cy="${f(y + ly - 1)}" r=".55" fill="#fff"/>`);
+      if (eyes !== 'open') {
+        const cut = eyes === 'tired' ? .6 : -.1;
+        g.push(`<path d="M${f(x - 3.4)} ${f(y + cut)} L${f(x - 3.4)} ${f(y - 4.2)} L${f(x + 3.4)} ${f(y - 4.2)} L${f(x + 3.4)} ${f(y + cut)} Z" fill="${skin.base}"/>`);
+        g.push(line(`M${f(x - 3)} ${f(y + cut)} L${f(x + 3)} ${f(y + cut)}`, FEAT, mini ? 2 : 1.3));
+        if (eyes === 'tired') g.push(line(`M${f(x - 2.2)} ${f(y + 3.8)} Q${f(x)} ${f(y + 4.8)} ${f(x + 2.2)} ${f(y + 3.8)}`, skin.shade, .9));
+      }
+    } else if (eyes === 'wide') {
+      g.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${mini ? 4 : 3.3}" ry="${mini ? 4.4 : 3.7}" fill="#fff" stroke="${FEAT}" stroke-width="${mini ? 1.4 : 1}"/><circle cx="${f(x + lx)}" cy="${f(y + ly)}" r="${mini ? 2 : 1.5}" fill="${FEAT}"/>`);
+    } else if (eyes === 'shut') {
+      g.push(line(`M${f(x - 2.6)} ${f(y)} Q${f(x)} ${f(y + 2.2)} ${f(x + 2.6)} ${f(y)}`, FEAT, mini ? 2 * (K.tiny ? 1.4 : 1) : 1.4));
+    } else if (eyes === 'happy') {
+      g.push(line(`M${f(x - 2.6)} ${f(y + 1)} Q${f(x)} ${f(y - 2.6)} ${f(x + 2.6)} ${f(y + 1)}`, FEAT, mini ? 2.2 * (K.tiny ? 1.4 : 1) : 1.5));
+    } else if (eyes === 'squeeze') {
+      const a = sx < 0 ? -2.4 : 2.4;
+      g.push(line(`M${f(x + a)} ${f(y - 2.2)} L${f(x - a)} ${f(y)} L${f(x + a)} ${f(y + 2.2)}`, FEAT, mini ? 2 * (K.tiny ? 1.4 : 1) : 1.4));
+    }
+    s += `<g transform="translate(${f(x)} ${f(y)}) scale(${sc} 1) translate(${f(-x)} ${f(-y)})">${g.join('')}</g>`;
+    // brows
+    const by = y - 5.4;
+    const bw = mini ? (K.tiny ? 2.8 : 2.2) : 1.7;
+    const b = F.brows || 'flat';
+    const bc = H.colour.dk;
+    let bd = '';
+    if (b === 'flat') bd = `M${f(x - 2.8)} ${f(by)} L${f(x + 2.8)} ${f(by - .2)}`;
+    if (b === 'up') bd = `M${f(x - 2.8)} ${f(by - 1)} Q${f(x)} ${f(by - 3)} ${f(x + 2.8)} ${f(by - 1)}`;
+    if (b === 'one') bd = sx < 0 ? `M${f(x - 2.8)} ${f(by + .3)} L${f(x + 2.8)} ${f(by + .5)}` : `M${f(x - 2.8)} ${f(by - .6)} Q${f(x)} ${f(by - 3.4)} ${f(x + 2.8)} ${f(by - 1.6)}`;
+    if (b === 'worried') bd = sx < 0 ? `M${f(x - 2.8)} ${f(by + .6)} L${f(x + 2.6)} ${f(by - 1.8)}` : `M${f(x - 2.6)} ${f(by - 1.8)} L${f(x + 2.8)} ${f(by + .6)}`;
+    if (b === 'cross') bd = sx < 0 ? `M${f(x - 2.8)} ${f(by - 1)} L${f(x + 2.6)} ${f(by + 1)}` : `M${f(x - 2.6)} ${f(by + 1)} L${f(x + 2.8)} ${f(by - 1)}`;
+    if (b === 'low') bd = `M${f(x - 2.8)} ${f(by + 1.2)} L${f(x + 2.8)} ${f(by + 1)}`;
+    if (bd) s += line(bd, bc, bw);
+  }
+  // nose
+  if (!mini) {
+    const nx = t * 9.5;
+    const sg = t >= 0 ? 1 : -1;
+    s += Math.abs(t) > .15 ? line(`M${f(nx)} 4 Q${f(nx + sg * 2.6)} 8.4 ${f(nx - sg * .6)} 8.8`, skin.shade, 1.4) : line(`M${f(nx - 1.4)} 8.2 Q${f(nx)} 9.2 ${f(nx + 1.4)} 8.2`, skin.shade, 1.4);
+  }
+  // mouth
+  const mx = t * 6.5, my = mini ? 11.5 : 12.6;
+  const m = F.mouth || 'smile';
+  const mw = mini ? (K.tiny ? 2.6 : 1.9) : 1.4;
+  const M = {
+    smile: line(`M${f(mx - 3)} ${my} Q${f(mx)} ${my + 2.6} ${f(mx + 3)} ${my}`, FEAT, mw),
+    smirk: line(`M${f(mx - 3)} ${my + .6} Q${f(mx + .5)} ${my + 1.6} ${f(mx + 3.2)} ${my - .8}`, FEAT, mw),
+    flat: line(`M${f(mx - 2.6)} ${my + .6} L${f(mx + 2.6)} ${my + .6}`, FEAT, mw),
+    frown: line(`M${f(mx - 2.8)} ${my + 1.6} Q${f(mx)} ${my - .6} ${f(mx + 2.8)} ${my + 1.6}`, FEAT, mw),
+    o: `<ellipse cx="${f(mx)}" cy="${my + .8}" rx="${mini ? 2 : 1.6}" ry="${mini ? 2.4 : 2}" fill="#7a2620" stroke="${FEAT}" stroke-width="1"/>`,
+    grin: `<path d="M${f(mx - 4)} ${my - .6} Q${f(mx)} ${my} ${f(mx + 4)} ${my - .6} Q${f(mx + 3.4)} ${my + 5} ${f(mx)} ${my + 5} Q${f(mx - 3.4)} ${my + 5} ${f(mx - 4)} ${my - .6} Z" fill="#7a2620" stroke="${FEAT}" stroke-width="1.1" stroke-linejoin="round"/><path d="M${f(mx - 3.2)} ${my - .1} L${f(mx + 3.2)} ${my - .1} L${f(mx + 2.8)} ${my + 1.2} L${f(mx - 2.8)} ${my + 1.2} Z" fill="#fff"/>`,
+    wobbly: line(`M${f(mx - 4)} ${my + 1} q1 -1.4 2 0 t2 0 t2 0 t2 0`, FEAT, mw),
+    tight: `<path d="M${f(mx - 3.6)} ${my - .4} L${f(mx + 3.6)} ${my - .4} L${f(mx + 3.2)} ${my + 2.6} L${f(mx - 3.2)} ${my + 2.6} Z" fill="#fff" stroke="${FEAT}" stroke-width="1.1" stroke-linejoin="round"/><path d="M${f(mx - 3.4)} ${my + 1.1} L${f(mx + 3.4)} ${my + 1.1} M${f(mx - 1.2)} ${my - .4} L${f(mx - 1.2)} ${my + 2.6} M${f(mx + 1.2)} ${my - .4} L${f(mx + 1.2)} ${my + 2.6}" stroke="${FEAT}" stroke-width=".6"/>`,
+    calm: line(`M${f(mx - 2)} ${my + .3} Q${f(mx)} ${my + 1.6} ${f(mx + 2)} ${my + .3}`, FEAT, mw),
+  };
+  s += M[m] || '';
+  return s;
+}
+function headphones(K, mini) {
+  const ink = K.ink, ow = K.ow;
+  return line('M-17.5 2 C-19.5 -30 19.5 -30 17.5 2', ink, 4.2 + ow * 2) + line('M-17.5 2 C-19.5 -30 19.5 -30 17.5 2', '#5c4152', 3.2) +
+    `<rect x="-22" y="-5" width="8" height="13" rx="3.6" fill="${CLOTH.mint}" stroke="${ink}" stroke-width="${ow * 2}"/><rect x="14" y="-5" width="8" height="13" rx="3.6" fill="${CLOTH.mint}" stroke="${ink}" stroke-width="${ow * 2}"/>`;
+}
+function glasses(t) {
+  const sh = t * 7, x1 = -5.6 * (1 - Math.abs(t) * .25) + sh, x2 = 5.6 * (1 - Math.abs(t) * .25) + sh;
+  return `<circle cx="${f(x1)}" cy="2.6" r="4.4" fill="#fff" fill-opacity=".16" stroke="${FEAT}" stroke-width="1.3"/><circle cx="${f(x2)}" cy="2.6" r="4.4" fill="#fff" fill-opacity=".16" stroke="${FEAT}" stroke-width="1.3"/>` +
+    line(`M${f(x1 + 4.4)} 2 Q${f((x1 + x2) / 2)} .6 ${f(x2 - 4.4)} 2 M${f(x1 - 4.4)} 2 L-14.4 0 M${f(x2 + 4.4)} 2 L14.4 0`, FEAT, 1.1);
+}
+function headSVG(hd, F, O, K = {}) {
+  K = Object.assign({ink: INK, ow: OW}, K);
+  const t = hd.turn || 0, skin = O.skin;
+  const acc = K.acc || O.acc;
+  let s = `<g data-layer="hair">${hairBack(O.hair, K)}</g>`;
+  // ears
+  let ears = '';
+  const earX = [-14.6, 14.6];
+  for (const ex of earX) {
+    const hidden = (t > .25 && ex > 0) || (t < -.25 && ex < 0);
+    if (hidden) continue;
+    const x = ex + (Math.abs(t) > .25 ? (ex < 0 ? t * 6 : t * 6) : 0);
+    ears += `<ellipse cx="${f(x)}" cy="3.2" rx="3.2" ry="4.6" fill="${skin.base}" stroke="${K.ink}" stroke-width="${K.ow * 2}"/>`;
+    if (!K.mini) ears += line(`M${f(x + (ex < 0 ? .4 : -.4))} 1 Q${f(x + (ex < 0 ? -1.2 : 1.2))} 3 ${f(x + (ex < 0 ? .4 : -.4))} 5.4`, skin.shade, 1);
+  }
+  s += `<g data-layer="skin">${ears}${shape(FACE, skin.base, K.ink, K.ow * 2)}</g>`;
+  s += `<g data-layer="face">${face(F, O.hair, skin, t, K)}</g>`;
+  s += `<g data-layer="hair">${hairFront(O.hair, K, F.mess)}</g>`;
+  let a = '';
+  if (acc.includes('glasses')) a += glasses(t);
+  if (acc.includes('headphones')) a += headphones(K);
+  if (a) s += `<g data-layer="acc">${a}</g>`;
+  return `<g transform="translate(${P([hd.x, hd.y])}) rotate(${hd.tilt || 0})${K.scale ? ` scale(${K.scale})` : ''}">${s}</g>`;
+}
+
+/* ---------- props ---------- */
+function mug(c, sc = 1) {
+  return `<g data-layer="prop" transform="translate(${P(c)}) scale(${sc})">` +
+    line('M-6 -9 q-2 -3 0 -6 M0 -10 q-2 -3 0 -6', '#fff2e0', 1.2, 'opacity=".7"') +
+    `<path d="M5 -3 C10 -3 10 4 5 4" fill="none" stroke="${INK}" stroke-width="4.6"/><path d="M5 -3 C10 -3 10 4 5 4" fill="none" stroke="${CLOTH.tomato}" stroke-width="2"/>` +
+    shape('M-6.5 -6.5 L6 -6.5 L5.4 6.2 C5.3 7.6 -5.8 7.6 -5.9 6.2 Z', CLOTH.tomato) + `<ellipse cx="-.2" cy="-6.3" rx="6" ry="1.2" fill="#5a2a1a"/>` + `</g>`;
+}
+function chair(x, y, facing = 1) {
+  const c = '#8a6aa0', cd = '#5e4472';
+  return `<g data-layer="prop" transform="translate(${x} ${y}) scale(${facing} 1)">` +
+    shape('M-30 -64 C-31 -68 -24 -70 -22 -66 L-18 -8 L-27 -8 Z', c) +
+    shape('M-4 4 L4 4 L4 34 L-4 34 Z', cd) +
+    line('M-26 42 L26 42', INK, 6.4) + line('M-26 42 L26 42', cd, 4) +
+    `<circle cx="-26" cy="46" r="4" fill="#2b1a2a" stroke="${INK}" stroke-width="1.6"/><circle cx="26" cy="46" r="4" fill="#2b1a2a" stroke="${INK}" stroke-width="1.6"/><circle cx="0" cy="46" r="4" fill="#2b1a2a" stroke="${INK}" stroke-width="1.6"/>` +
+    shape('M-30 -8 L26 -8 C30 -8 30 4 26 4 L-30 4 C-34 4 -34 -8 -30 -8 Z', c) + line('M-26 -4 L22 -4', '#a88bbd', 1.4) + `</g>`;
+}
+function desk(withMug = true) {
+  return `<g data-layer="prop">` +
+    shape('M187 142 L196 142 L196 228 L187 228 Z', '#b98a5a') +
+    shape('M138 133 L204 133 L204 143 L138 143 Z', '#e1b27a') + line('M140 136 L202 136', '#f3d3a6', 1.4) +
+    // laptop: base and the lid seen edge on, screen glow toward the person
+    shape('M144 128.5 L180 128.5 L180 133 L144 133 Z', '#cfc6d0') +
+    shape('M146.5 129.5 L139.5 99 L143.6 98 L150.6 128.5 Z', '#b8aebb') +
+    `<path d="M139 101 L128 104 L134 126 L146 128 Z" fill="#8fd6ff" opacity=".12"/>` +
+    (withMug ? mug([190, 124], .9) : '') + `</g>`;
+}
+function windowProp() {
+  return `<g data-layer="prop">` + shape('M146 30 L196 30 L196 112 L146 112 Z', '#fff2e0') +
+    `<rect x="150" y="34" width="42" height="74" fill="#8fd6ff"/><circle cx="182" cy="48" r="7" fill="#fff4cf"/>` +
+    `<path d="M150 92 C160 84 168 90 176 86 C184 82 190 88 192 86 L192 108 L150 108 Z" fill="#7ef0c4" opacity=".85"/>` +
+    line('M158 58 q3 -3 6 0 q3 -3 6 0', '#2b1410', 1.3) + line('M171 70 q2 -2 4 0 q2 -2 4 0', '#2b1410', 1.1) +
+    line('M171 34 L171 108 M150 70 L192 70', '#fff2e0', 3) + `<rect x="146" y="30" width="50" height="82" fill="none" stroke="${INK}" stroke-width="2.4"/>` +
+    shape('M142 112 L200 112 L200 117 L142 117 Z', '#e5cfb2') + `</g>`;
+}
+function sweat(x, y, s = 1, r = 0) {
+  return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 -5 C2.5 -1.5 3.4 .6 3.4 2 A3.4 3.4 0 0 1 -3.4 2 C-3.4 .6 -2.5 -1.5 0 -5Z" fill="#8fd6ff" stroke="#2a5a7a" stroke-width=".9"/><ellipse cx="-1.1" cy="1.6" rx=".8" ry="1.2" fill="#fff" opacity=".8"/></g>`;
+}
+function sparkle(x, y, s = 1, c = '#fff4cf') {
+  return `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -6 Q.8 -.8 6 0 Q.8 .8 0 6 Q-.8 .8 -6 0 Q-.8 -.8 0 -6Z" fill="${c}"/>`;
+}
+const MARKS = {
+  sweat: (x, y, s, r) => sweat(x, y, s, r),
+  sparkle: (x, y, s, c) => sparkle(x, y, s, c),
+  zz: (x, y) => `<path d="M${x} ${y} l6 0 l-6 7 l6 0 M${x + 9} ${y - 7} l4 0 l-4 5 l4 0" fill="none" stroke="#c9f8e6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  lines: (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})">${line('M-6 0 L6 0 M-4 5 L4 5 M-4 -5 L4 -5', '#fff2e0', 1.6, 'opacity=".7"')}</g>`,
+  bang: (x, y) => shape(`M${x - 2} ${y - 12} L${x + 2} ${y - 12} L${x + 1} ${y} L${x - 1} ${y} Z`, CLOTH.tomato, INK, 1.4) + `<circle cx="${x}" cy="${y + 4}" r="2" fill="${CLOTH.tomato}" stroke="${INK}" stroke-width="1.2"/>`,
+  clock: (x, y) => `<g transform="translate(${x} ${y})"><circle r="9" fill="#fff2e0" stroke="${INK}" stroke-width="2"/>${line('M0 0 L0 -5.6 M0 0 L4 2', INK, 1.6)}</g>`,
+};
+
+/* ---------- poses: joint lists ---------- */
+// Standing base. L = viewer's left. Units: viewBox 0 0 200 240, ground y 228.
+const STAND = {
+  head: {x: 100, y: 41, tilt: 0, turn: 0},
+  torso: {S: [100, 68], H: [100, 128], ws: 21, wh: 15},
+  arms: {
+    L: {s: [81, 75], e: [76, 106], w: [76, 136], hand: 'open', rot: 0},
+    R: {s: [119, 75], e: [124, 106], w: [124, 136], hand: 'open', flip: true},
+  },
+  legs: {
+    L: {h: [93, 130], k: [92, 176], a: [91, 219], foot: -1},
+    R: {h: [107, 130], k: [108, 176], a: [109, 219], foot: 1},
+  },
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+function pose(over) { const p = clone(STAND); return deepMerge(p, over); }
+function deepMerge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) { a[k] = deepMerge(a[k] || {}, b[k]); } else a[k] = b[k]; } return a; }
+
+// Seated base (side-ish, facing right toward a desk).
+const SIT = {
+  head: {x: 101, y: 86, tilt: 0, turn: .45},
+  torso: {S: [94, 112], H: [88, 168], ws: 14, wh: 13, side3: 3},
+  arms: {
+    L: {s: [96, 120], e: [106, 148], w: [134, 140], hand: 'flat', rot: 4},
+    R: {s: [92, 120], e: [102, 150], w: [132, 137], hand: 'flat', rot: 0},
+  },
+  legs: {
+    L: {h: [90, 170], k: [134, 168], a: [132, 219], foot: 1},
+    R: {h: [86, 172], k: [130, 172], a: [127, 220], foot: 1},
+  },
+  armBack: ['R'], legOrder: ['R', 'L'], chair: [94, 178], desk: true,
+};
+function sit(over) { return deepMerge(clone(SIT), over); }
+
+const POSES = {
+  neutral: pose({
+    head: {tilt: 4, turn: .08},
+    face: {eyes: 'lid', brows: 'one', mouth: 'smirk'},
+    arms: {R: {e: [128, 106], w: [118, 94], hand: 'grip', flip: true, rot: 10, hold: 'mug', mugAt: [-6, -3]}},
+    legs: {L: {h: [93, 131], k: [90, 176], a: [87, 219]}, R: {h: [107, 129], k: [111, 175], a: [111, 219]}},
+  }),
+  blink: null, // filled below
+  neckL: pose({
+    head: {x: 91.6, y: 43, tilt: -24, turn: 0},
+    face: {eyes: 'shut', brows: 'flat', mouth: 'calm'},
+    torso: {S: [100, 68]},
+    arms: {
+      L: {s: [81, 75], e: [62, 47], w: [87, 23], hand: 'flat', abs: 28, flip: true},
+      R: {s: [119, 76], e: [123, 107], w: [123, 137], hand: 'open', flip: true},
+    },
+  }),
+  shoulder: pose({
+    head: {tilt: 6, turn: .3},
+    face: {eyes: 'squeeze', brows: 'worried', mouth: 'flat'},
+    arms: {
+      R: {s: [118, 77], e: [86, 80], w: [54, 80], hand: 'flat', abs: 180, flip: false},
+      L: {s: [82, 77], e: [76, 108], w: [91, 91], hand: 'open', abs: -62, flip: false},
+    },
+    armFront: ['R', 'L'],
+  }),
+  wrist: pose({
+    head: {tilt: 2, turn: -.32},
+    face: {eyes: 'lid', brows: 'flat', mouth: 'flat', look: [-1, 0]},
+    torso: {ws: 17, side3: -4},
+    arms: {
+      L: {s: [87, 76], e: [64, 77], w: [42, 78], hand: 'palm', abs: -100, flip: false},
+      R: {s: [108, 78], e: [80, 100], w: [56, 74], hand: 'grip', abs: -138, flip: true},
+    },
+    armFront: ['L', 'R'],
+  }),
+  reach: pose({
+    head: {y: 42, tilt: 0},
+    face: {eyes: 'shut', brows: 'up', mouth: 'o'},
+    torso: {S: [100, 67]},
+    arms: {
+      L: {s: [82, 73], e: [73, 45], w: [66, 19], hand: 'palm', abs: -78, flip: true},
+      R: {s: [118, 73], e: [127, 45], w: [134, 19], hand: 'palm', abs: -102, flip: false},
+    },
+    marks: [['lines', 48, 26, -30], ['lines', 152, 26, 30]],
+  }),
+  sitReady: sit({
+    head: {x: 112, y: 92, tilt: 8, turn: .5},
+    torso: {S: [104, 118], H: [88, 168]},
+    face: {eyes: 'open', brows: 'flat', mouth: 'flat'},
+    arms: {L: {s: [104, 126], e: [110, 150], w: [124, 164], hand: 'flat', rot: 0}, R: {s: [100, 126], e: [104, 152], w: [120, 168], hand: 'flat'}},
+    desk: false, marks: [['lines', 76, 140, 90]],
+  }),
+  standUp: pose({
+    head: {tilt: -3, turn: .15},
+    face: {eyes: 'open', brows: 'up', mouth: 'smile'},
+    arms: {L: {e: [72, 104], w: [68, 132]}, R: {e: [128, 104], w: [132, 132]}},
+    chair: [44, 178], chairFace: 1,
+  }),
+  look: pose({
+    head: {tilt: -4, turn: .5},
+    face: {eyes: 'open', brows: 'low', mouth: 'flat', look: [1.2, -.4]},
+    torso: {ws: 19, side3: 3},
+    arms: {
+      R: {s: [117, 75], e: [134, 56], w: [117, 37], hand: 'flat', abs: 188, flip: false},
+      L: {s: [83, 76], e: [80, 106], w: [92, 126], hand: 'fist'},
+    },
+    windowP: true,
+  }),
+  /* app states */
+  fresh: sit({face: {eyes: 'open', brows: 'up', mouth: 'smile'}, head: {tilt: -2}}),
+  lean: sit({head: {x: 106, y: 90, tilt: 6}, torso: {S: [99, 116]}, face: {eyes: 'lid', brows: 'one', mouth: 'smirk'},
+    arms: {L: {s: [100, 124], e: [109, 151]}, R: {s: [96, 124], e: [104, 153]}}}),
+  slump: sit({
+    head: {x: 116, y: 108, tilt: 14, turn: .5},
+    torso: {S: [104, 130], H: [96, 172], ws: 14, bulgeL: 7},
+    face: {eyes: 'tired', brows: 'low', mouth: 'flat'},
+    arms: {L: {s: [106, 138], e: [114, 156], w: [138, 142]}, R: {s: [102, 138], e: [108, 158], w: [134, 140]}},
+    legs: {L: {h: [98, 174], k: [138, 176], a: [146, 220]}, R: {h: [94, 176], k: [134, 180], a: [140, 221]}},
+  }),
+  due: sit({
+    head: {x: 96, y: 84, tilt: -6, turn: -.15},
+    torso: {S: [92, 112], side3: 0, ws: 16},
+    face: {eyes: 'open', brows: 'one', mouth: 'flat'},
+    arms: {L: {s: [98, 120], e: [118, 104], w: [114, 76], hand: 'point', rot: 0, flip: true}},
+    armFront: ['L'], marks: [['clock', 160, 72]],
+  }),
+  late: sit({
+    head: {x: 100, y: 86, tilt: 0, turn: .1},
+    torso: {S: [94, 112], ws: 16},
+    face: {eyes: 'wide', brows: 'worried', mouth: 'tight', mess: true},
+    arms: {
+      L: {s: [104, 119], e: [126, 104], w: [117, 74], hand: 'grip', flip: true, rot: 10},
+      R: {s: [86, 119], e: [70, 102], w: [82, 76], hand: 'grip', rot: -10},
+    },
+    armBack: [], armFront: ['R', 'L'],
+    marks: [['sweat', 126, 66, 1.1, 20], ['sweat', 74, 64, .9, -20], ['bang', 150, 70]],
+  }),
+  held: sit({
+    face: {eyes: 'shut', brows: 'flat', mouth: 'calm'}, accAdd: ['headphones'],
+    arms: {L: {e: [110, 150], w: [118, 128], hand: 'grip', flip: true, rot: 0, hold: 'mug', mugAt: [2, -6]}},
+    marks: [['zz', 124, 56]], deskMug: false,
+  }),
+  brk: pose({
+    head: {y: 42, tilt: -4},
+    face: {eyes: 'happy', brows: 'up', mouth: 'grin'},
+    arms: {
+      L: {s: [82, 74], e: [64, 50], w: [56, 22], hand: 'palm', rot: 0, flip: false},
+      R: {s: [118, 74], e: [136, 50], w: [144, 22], hand: 'palm', rot: 0, flip: true},
+    },
+    legs: {L: {k: [88, 176], a: [84, 219]}, R: {k: [112, 176], a: [116, 219]}},
+    marks: [['sparkle', 34, 34, 1, '#fff4cf'], ['sparkle', 168, 40, .8, '#7ef0c4'], ['sparkle', 160, 14, .6, '#fff4cf']],
+  }),
+};
+POSES.blink = deepMerge(clone(POSES.neutral), {face: {eyes: 'shut'}});
+POSES.reachHalf = pose({head: {y: 41}, face: {eyes: 'open', brows: 'flat', mouth: 'flat'},
+  arms: {L: {e: [66, 66], w: [74, 38], hand: 'open', rot: 0}, R: {e: [134, 66], w: [126, 38], hand: 'open', flip: true}}});
+POSES.neckC = pose({head: {tilt: 0}, face: {eyes: 'shut', brows: 'flat', mouth: 'calm'}});
+POSES.neckR = deepMerge(clone(POSES.neckL), {});
+
+/* ---------- render ---------- */
+function render(name, O, opts = {}) {
+  const p = typeof name === 'string' ? POSES[name] : name;
+  const F = p.face || {};
+  const acc = O.acc.concat(p.accAdd || []);
+  const Ox = Object.assign({}, O, {acc});
+  const L = p.legs;
+  const hm = lerp(L.L.h, L.R.h, .5);
+  const hu = norm(sub(L.R.h, L.L.h));
+  const H = {waist0: add(L.L.h, mul(hu, -2)), waist1: add(L.R.h, mul(hu, 2)), mid: hm, mid2: add(hm, [0, 5])};
+  // waist sits a little up the torso
+  const td = norm(sub(p.torso.H, p.torso.S));
+  H.waist0 = sub(H.waist0, mul(td, 7)); H.waist1 = sub(H.waist1, mul(td, 7)); H.mid2 = add(hm, mul(td, 4));
+  let s = '';
+  // ground shadow
+  s += `<ellipse cx="${p.chair ? 104 : 100}" cy="228" rx="${p.chair ? 62 : 38}" ry="4.2" fill="#000" opacity=".22"/>`;
+  if (p.windowP) s += windowProp();
+  if (p.chair && !p.desk) s += chair(p.chair[0], p.chair[1], p.chairFace || 1);
+  else if (p.chair) s += chair(p.chair[0], p.chair[1], 1);
+  const back = p.armBack || [];
+  const front = p.armFront || ['L', 'R'].filter(k => !back.includes(k));
+  for (const k of back) s += arm(p.arms[k], Ox);
+  s += legs(L, Ox, H, p.legOrder || ['L', 'R']);
+  s += collar(p.torso, Ox, true);
+  s += torso(p.torso, Ox);
+  // neck
+  const hd = p.head;
+  const rad = (hd.tilt || 0) * Math.PI / 180;
+  const chin = [hd.x - Math.sin(rad) * 12, hd.y + Math.cos(rad) * 12];
+  const base = add(p.torso.S, mul(td, 3));
+  s += `<g data-layer="skin">${limb([{d: `M${P(base)} L${P(chin)}`, w: 9.6}], O.skin.base)}${line(`M${P(lerp(base, chin, .62))} L${P(lerp(base, chin, .85))}`, O.skin.shade, 8)}</g>`;
+  s += collar(p.torso, Ox, false);
+  s += headSVG(hd, F, Ox);
+  if (p.desk) s += desk(p.deskMug !== false);
+  // arms that pass behind the head still show their hands in front of the hair
+  if (p.handsOver) for (const k of back) { const A = p.arms[k]; s += `<g data-layer="skin">${hand(A.w, A.abs ?? (ang(A.e, A.w) + (A.rot || 0)), A.hand, O.skin, A.flip)}</g>`; }
+  // front arms; clasp hands for the overhead reach
+  for (const k of front) {
+    const A = p.arms[k];
+    s += arm(A, Ox);
+  }
+  if (p.arms.L.hand === 'clasp') {
+    const c = lerp(p.arms.L.w, p.arms.R.w, .5);
+    s += `<g data-layer="skin" transform="translate(${P(add(c, [0, -4]))})">` +
+      shape('M-11 4 C-12 -3 -7 -7.6 0 -7.6 C7 -7.6 12 -3 11 4 C8 6.4 -8 6.4 -11 4 Z', O.skin.base) +
+      line('M-4.6 -6.6 L-3.6 -1 M0 -7.4 L0 -1.4 M4.6 -6.6 L3.6 -1 M-8 1.6 Q0 4 8 1.6', O.skin.shade, 1) + `</g>`;
+  }
+  for (const m of (p.marks || [])) s += MARKS[m[0]](...m.slice(1));
+  if (opts.side === 'R') s = `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
+  const vb = opts.viewBox || '0 0 200 240';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="200" height="240">${s}</svg>`;
+}
+
+/* ---------- the mini: a bust in 0 0 48 48, its own drawing ---------- */
+const MINI = {
+  upright: {head: {x: 24, y: 21, tilt: 0}, face: {eyes: 'open', brows: 'flat', mouth: 'smile'}},
+  slump: {head: {x: 25, y: 24, tilt: 14}, face: {eyes: 'lid', brows: 'low', mouth: 'flat'}, drop: 3},
+  due: {head: {x: 24, y: 21, tilt: -6}, face: {eyes: 'wide', brows: 'up', mouth: 'o'}},
+  late: {head: {x: 24, y: 21, tilt: 0}, face: {eyes: 'wide', brows: 'worried', mouth: 'wobbly', mess: true}, sweat: true},
+  held: {head: {x: 24, y: 21, tilt: 4}, face: {eyes: 'shut', brows: 'flat', mouth: 'calm', blush: false}, acc: ['headphones']},
+  brk: {head: {x: 24, y: 21, tilt: 0}, face: {eyes: 'happy', brows: 'up', mouth: 'grin'}},
+};
+function miniParts(st, O, ink, ow, rim, tiny) {
+  const m = Object.assign({}, MINI[st]);
+  const dy = m.drop || 0;
+  const top = O.top.colour;
+  const sc = tiny ? .82 : .74;
+  if (tiny) { O = Object.assign({}, O, {hair: Object.assign({}, O.hair, {curl: false})}); m.head = Object.assign({}, m.head, {y: m.head.y + 1}); }
+  let s = '';
+  // the bust: shoulders in the top colour
+  const bust = `M3 49 C3 ${38 + dy} 10 ${33 + dy} 24 ${33 + dy} C38 ${33 + dy} 45 ${38 + dy} 45 49 Z`;
+  s += `<path d="${bust}" fill="${rim ? ink : top}" stroke="${ink}" stroke-width="${ow * 2}" stroke-linejoin="round"/>`;
+  if (!rim && !tiny) {
+    if (O.top.style === 'hoodie') s += `<path d="M15 ${35 + dy} Q24 ${41 + dy} 33 ${35 + dy}" fill="none" stroke="${ink}" stroke-width="1.6"/>`;
+    if (O.top.style === 'shirt') s += `<path d="M18 ${34 + dy} L24 ${40 + dy} L30 ${34 + dy}" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    if (O.top.style === 'cardigan') s += `<path d="M19 ${34 + dy} L20 49 L28 49 L29 ${34 + dy} Z" fill="${O.top.under}" stroke="${ink}" stroke-width="1.4"/>`;
+  }
+  if (rim) {
+    s += `<g transform="translate(${m.head.x} ${m.head.y + dy * .3}) rotate(${m.head.tilt}) scale(${sc})">`;
+    s += `<g>${hairBack(O.hair, {ink, ow: ow / sc})}</g>`;
+    s += `<path d="${FACE}" fill="${ink}" stroke="${ink}" stroke-width="${ow * 2 / sc}"/>`;
+    s += `<g>${hairFront(O.hair, {ink, ow: ow / sc, mini: true}, m.face.mess)}</g>`;
+    if ((m.acc || []).includes('headphones')) s += headphones({ink, ow: ow / sc});
+    s += `</g>`;
+    return `<g fill="${ink}" stroke="${ink}">${s}</g>`;
+  }
+  s += headSVG({x: m.head.x, y: m.head.y + dy * .3, tilt: m.head.tilt, turn: 0}, m.face, O, {ink, ow: ow / sc, scale: sc, mini: true, tiny, acc: m.acc || []});
+  if (m.sweat && !tiny) s += sweat(39, 9, .9, 20);
+  return s;
+}
+function renderMini(st, O, opts = {}) {
+  // cream sticker rim first (every shape stroked thick in cream), then the bust itself.
+  // tiny: the 16 px cut, bigger head, heavier features, no curl or sweat.
+  const t = !!opts.tiny;
+  const rim = miniParts(st, O, '#fff2e0', t ? 3 : 2.4, true, t);
+  const body = miniParts(st, O, INK, t ? 1.7 : 1.3, false, t);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">${rim}${body}</svg>`;
+}
+
+/* ============================================================
+   The sheet
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const D = OUTFITS.noodle;
+$('hero').innerHTML = render('neutral', D).replace('<svg ', '<svg class="breathe" ');
+
+function cell(svg, title, cap, paper, tag) {
+  return `<div class="pose"><div class="${paper ? 'paper' : 'stage'}">${tag ? `<div class="side-tag">${tag}</div>` : ''}${svg}</div><div class="cap">${title}<span>${cap}</span></div></div>`;
+}
+$('stretches').innerHTML = [
+  `<div class="pose pair"><div class="two"><div class="stage"><div class="side-tag">SIDE L</div>${render('neckL', D)}</div><div class="stage"><div class="side-tag">SIDE R · render(…, {side:'R'})</div>${render('neckL', D, {side: 'R'})}</div></div><div class="cap">Neck tilt, left then right<span>Ear to shoulder. The hand only rests there. Twenty seconds a side.</span></div></div>`,
+  cell(render('shoulder', D), 'Shoulder, across the chest', 'Arm across, pull at the elbow. Not the wrist. The elbow.', false, 'SIDE L'),
+  cell(render('wrist', D), 'Wrist', 'Palm out, fingers back. You type with these.', true, 'SIDE L'),
+  cell(render('reach', D), 'Reach up', 'Pretend the ceiling owes you money.'),
+  cell(render('sitReady', D), 'Stand up · 1', 'Feet flat. Hands on knees. On three.'),
+  cell(render('standUp', D), 'Stand up · 2', 'All the way up. The chair will cope.'),
+  cell(render('look', D), 'Look away', 'Something six metres off. Birds count double.'),
+].join('');
+
+$('states').innerHTML = [
+  cell(render('fresh', D), 'Fresh · upright', 'Spine like a breadstick. Enjoy it.'),
+  cell(render('lean', D), 'Lean · mid cycle', "We're fine. I'm fine. Are you fine?"),
+  cell(render('slump', D), 'Slump · late in the cycle', "This is the shape of someone who said 'one more commit'."),
+  cell(render('due', D), 'Due', 'Time. Up. Both of us.', true),
+  cell(render('late', D), 'Late · replaces the knot', "I'm sweating. You should be too."),
+  cell(render('held', D), 'Held', 'Headphones on. The break goes on your tab.'),
+  cell(render('brk', D), 'On a break', 'This is the good part.'),
+  cell(render('blink', D), 'Neutral · blink frame', 'Same joints, eyes shut, swapped in for 130 ms.'),
+].join('');
+
+const OF = [OUTFITS.noodle, OUTFITS.monday, OUTFITS.cardigan];
+$('outfits1').innerHTML = OF.map((o, i) => `<div><div class="${i === 1 ? 'paper' : 'stage'}">${render('neutral', o)}</div><div class="cap">${o.name}<span>${o.note}</span></div></div>`).join('');
+$('outfits2').innerHTML = OF.map(o => `<div><div class="stage">${render('reach', o)}</div><div class="cap">${o.name} · reach up<span>Same joint list as the stretch above; sleeves and hems follow.</span></div></div>`).join('');
+
+// wardrobe strip: skin ramp, hair styles, tops, bottoms (all from render)
+const headVB = '70 8 60 62';
+const hairs = [['crop', HAIR.brown, true, 1], ['curly', HAIR.black, false, 4], ['tied', HAIR.auburn, false, 0], ['bun', HAIR.blonde, false, 2], ['crop', HAIR.grey, false, 3], ['curly', HAIR.plum, false, 1]];
+const neutralFace = pose({face: {eyes: 'open', brows: 'flat', mouth: 'smile'}});
+$('wardrobe').innerHTML =
+  `<div class="ward"><h3>Skin, 5 tones</h3><div class="row">${SKIN.map(k => `<div class="chip" style="background:${k.base}"><i style="background:${k.shade}"></i></div>`).join('')}</div><div class="lbl">${SKIN.map(k => k.name).join(' · ')}. Each has a shade for neck, nose, ears and palm lines.</div></div>` +
+  `<div class="ward"><h3>Hair, 4 styles x 6 colours</h3><div class="row">${hairs.map(([st, c, curl, sk]) => render(neutralFace, Object.assign({}, D, {skin: SKIN[sk], hair: {style: st, colour: c, curl}}), {viewBox: '72 2 56 60'})).join('')}</div><div class="lbl">Crop (with the noodle curl), curly, tied back, bun.</div></div>` +
+  `<div class="ward"><h3>Tops</h3><div class="row tall">${[{style: 'hoodie', colour: CLOTH.pasta}, {style: 'shirt', colour: CLOTH.sky}, {style: 'cardigan', colour: CLOTH.sage, under: CLOTH.cream}, {style: 'tee', colour: CLOTH.tomato}].map(t => render(neutralFace, Object.assign({}, D, {top: t}), {viewBox: '56 50 88 96'})).join('')}</div><div class="lbl">Hoodie, button shirt, tee + cardigan, tee.</div></div>` +
+  `<div class="ward"><h3>Bottoms</h3><div class="row tall">${[{style: 'chinos', colour: CLOTH.chino}, {style: 'jeans', colour: CLOTH.denim}, {style: 'skirt', colour: CLOTH.brick}, {style: 'shorts', colour: CLOTH.stone}].map(b => render(neutralFace, Object.assign({}, D, {bottom: b}), {viewBox: '66 118 68 112'})).join('')}</div><div class="lbl">Chinos, jeans, skirt, shorts.</div></div>`;
+
+// tray
+const pills = [['upright', '19m', 'ind'], ['slump', '3m', 'ind'], ['due', 'now', 'ind due'], ['late', '+4m', 'ind late'], ['held', 'held', 'ind held'], ['brk', '4:30', 'ind brk']];
+const bar = (tiny) => pills.map(([st, txt, cls]) => `<div class="${cls}">${renderMini(st, D, {tiny})}${txt}</div>`).join('');
+$('bar24').innerHTML = bar(); $('bar16').innerHTML = bar(true); $('bar26').innerHTML = bar();
+$('wintray').innerHTML = OF.map(o => renderMini('upright', o, {tiny: true})).join('') + renderMini('late', D, {tiny: true}) + renderMini('held', D, {tiny: true}) + '<span>16 px, static</span>';
+$('zoom').innerHTML = pills.map(([st, txt]) => `<figure>${renderMini(st, D)}${st}</figure>`).join('') +
+  OF.slice(1).map(o => `<figure>${renderMini('upright', o)}${o.name.split(' ')[0].toLowerCase()}</figure>`).join('') +
+  ['upright', 'due', 'late', 'held'].map(st => `<figure>${renderMini(st, D, {tiny: true})}16 px cut · ${st}</figure>`).join('');
+
+// motion: neck roll as 4 file swaps, reach as 3
+$('motion').innerHTML =
+  `<div><div class="stage loop f4">${render('neckL', D)}${render('neckC', D)}${render('neckL', D, {side: 'R'})}${render('neckC', D)}</div><div class="pose"><div class="cap">Neck, side to side<span>Four files: L, centre, R, centre. 800 ms each.</span></div></div></div>` +
+  `<div><div class="stage loop f3">${render('neutral', D)}${render('reachHalf', D)}${render('reach', D)}</div><div class="pose"><div class="cap">Reach up<span>Three files: rest, halfway, overhead.</span></div></div></div>` +
+  `<div><div class="paper loop f3">${render('sitReady', D)}${render('standUp', D)}${render('standUp', D)}</div><div class="pose"><div class="cap">Stand up<span>Two files, the standing one held twice as long.</span></div></div></div>`;
+</script>
+</body>
+</html>

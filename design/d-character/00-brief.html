@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1600x3150">
+<meta name="viewport" content="width=1600">
+<title>Character brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cols.two { grid-template-columns: 1fr 1fr; }
+.note p + p { margin-top: 8px; }
+.note p { color: var(--c-ink); }
+.note .m { color: var(--c-muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-weight: 600; }
+th { text-align: left; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); padding: 8px 10px; border-bottom: 1px solid var(--c-line); }
+td { padding: 8px 10px; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+td:first-child { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12.5px; white-space: nowrap; color: var(--c-accent); }
+.layers { display: flex; flex-direction: column; gap: 6px; }
+.layers div { display: flex; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: var(--c-sunken); font-size: 13.5px; font-weight: 600; }
+.layers b { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12.5px; min-width: 120px; color: var(--c-accent); }
+.flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; font-weight: 700; }
+.flow span { padding: 10px 14px; border-radius: 12px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); }
+.flow i { font-style: normal; color: var(--c-muted); }
+.dirs .note h3 { display: flex; gap: 8px; align-items: baseline; }
+.dirs .note h3 small { font-family: ui-monospace, monospace; font-size: 12px; color: var(--c-muted); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<header class="sheet-head">
+  <div>
+    <div class="kicker">Character round · brief</div>
+    <h1>Noodle grows arms</h1>
+    <p>This round is about the character only. The app asks people to roll their neck, stretch their wrists, stand up and look away, and the old Noodle can't show any of that because he has no arms. The owner asked for a person with arms and clothes the user can choose. This page sets out what every variant shares. The four sheets next to it are four different answers.</p>
+  </div>
+  <div class="bet"><b>The position</b>Keep Noodle (the name, the voice, the long, bendy body) and give him a body that can demonstrate a stretch. He doesn't need to be a realistic human. He needs limbs you would copy, and a rig that dresses him from data so clothes cost nothing per pose.</div>
+</header>
+
+<section>
+  <h2>Pressure-testing "a person with arms"</h2>
+  <div class="sub">The direction is right about the problem and open on the answer.</div>
+  <div class="cols">
+    <div class="note"><h3>What it gets right</h3><p>A stretch is easier to copy than to read about. "Pull your fingers back" means nothing until you see one hand pulling the other. Arms, hands and a neck are what's missing. Today Noodle can only stand tall or slump.</p></div>
+    <div class="note"><h3>Where a literal human costs us</h3><p>Half of copy.js is pasta jokes: the croissant, "I had no vertebrae to begin with", melting into a puddle. A realistic human also has to cover skin, hair and body types well enough that nobody feels left out, and at 26 px in the top bar a whole human turns to mush.</p></div>
+    <div class="note"><h3>What I'd bet on</h3><p>Something between the two. The limbs and hands work like a person's, so every stretch reads, and the proportions and voice stay Noodle's: long, bendy, a bit dramatic. Variant A is the clearest case of this. B, C and D test the alternatives, so the pick is made by looking, not by arguing.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Who the character is</h2>
+  <div class="cols">
+    <div class="note"><h3>Keep</h3><ul><li>The name Noodle.</li><li>The voice from copy.js: needy and dramatic early on, deadpan from the pressure level up.</li><li>The face vocabulary: eyes open, wide, droopy, happy, shut, worried; mouths big, o, flat, wobbly.</li><li>The warm palette: pasta yellow, mint for breaks, tomato for late, the plum stage.</li><li>"He copies your spine": his posture mirrors how long you have sat.</li></ul></div>
+    <div class="note"><h3>Drop or rewrite</h3><ul><li>"I do not have legs" (pressure line 3). He has legs now, which is its own joke.</li><li>The knot pose. A tied-up body with arms reads as hurt, not dramatic. "Late" becomes frazzled: hands in the hair, sweat.</li><li>The puddle, unless the body stays pasta (A keeps it).</li><li>One drawing per pose. Poses become data.</li></ul></div>
+    <div class="note"><h3>Personality</h3><p>A coworker who notices how you're sitting and won't let it go. Fond of you, a bit theatrical, and he does every stretch with you, so he never just points at you. When it's late his whole body shows it.</p><p class="m">The skin question is the owner's call: pasta flavours (A), human tones (B, C), or no skin at all (D).</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>The rig: poses times outfits stays a sum, not a product</h2>
+  <div class="sub">A pose is a list of joints. An outfit is a list of choices. One function turns the pair into an SVG.</div>
+  <div class="cols two">
+    <div class="note">
+      <h3>Data</h3>
+      <table>
+        <tr><th>Thing</th><th>What it holds</th></tr>
+        <tr><td>pose</td><td>head (x, y, tilt), neck, chest, pelvis, shoulders, elbows, hands + hand shape (open, fist, palm-out, grip, point), hips, knees, feet; expression (eyes, mouth, brows); props (chair, glass, motion marks); which arm is in front</td></tr>
+        <tr><td>outfit</td><td>skin, hair {style, colour}, top {style, colour}, bottom {style, colour}, shoes, accessory</td></tr>
+        <tr><td>render()</td><td>render(pose, outfit, {eyes: 'shut'}) returns a static SVG string with the colours baked in</td></tr>
+        <tr><td>mini</td><td>its own simplified rig in a 48 × 48 box: big head, thick strokes, the top colour. Same outfit data.</td></tr>
+      </table>
+    </div>
+    <div class="note">
+      <h3>Draw order and layers</h3>
+      <div class="layers">
+        <div><b>back arm</b>skin, then the sleeve in the top colour along the same path</div>
+        <div><b>back leg</b>skin, trousers along the leg path, shoe</div>
+        <div><b>torso</b>skin, then the top's body shape</div>
+        <div><b>front leg</b>as the back leg</div>
+        <div><b>head</b>hair-back, skin, face, hair-front, headwear. Drawn once per style in head space and moved by the head's transform</div>
+        <div><b>front arm</b>skin, sleeve, hand</div>
+        <div><b>props</b>chair, glass, motion marks</div>
+      </div>
+    </div>
+  </div>
+  <div class="note wide" style="margin-top:14px">
+    <h3>Why clothes cost nothing per pose</h3>
+    <p>A sleeve is the arm's own path drawn again in the top colour up to a length (short, long, rolled). Trousers are the leg path, and a top is the torso shape. Only head pieces (hair, hats, glasses, headphones, hood) are drawn by hand, once per style, because the head moves as one rigid piece. Adding a pose means writing one joint list, and it shows up in every outfit. Adding a top style means writing one function, and it shows up in every pose. With 20 poses and 30 outfit pieces that comes to 50 things to make, where one drawing per combination would be 600.</p>
+  </div>
+</section>
+
+<section>
+  <h2>How it ships on both platforms</h2>
+  <div class="flow">
+    <span>core/rig.js<br><i>pose data + render()</i></span><i>→</i>
+    <span>tools/make_assets<br><i>default outfit, prebuilt into core/assets (fallback, tests, docs)</i></span><i>→</i>
+    <span>on outfit change<br><i>the platform renders every pose once</i></span><i>→</i>
+    <span>GNOME: writes ~/.cache/noodle/&lt;outfit-hash&gt;/*.svg<br><i>St background-image, as today</i></span>
+    <span>Tauri: data: URLs or inline SVG<br><i>&lt;img src&gt;, as today</i></span>
+  </div>
+  <div class="cols" style="margin-top:14px">
+    <div class="note"><h3>GNOME Shell constraints</h3><p>St draws the file through librsvg with no CSS variables and no script, so colours are baked in when the file is written. The core is plain JS and already runs in gjs, so render() works there unchanged. It renders about 40 files on an outfit change, which takes milliseconds, then reads them from the cache.</p></div>
+    <div class="note"><h3>Tauri</h3><p>The same render() output, either as data: URLs in the existing &lt;img&gt; or inlined later. Inlining would let the webview tween joints, but it doesn't need to: if Windows also uses file swaps, both apps look the same.</p></div>
+    <div class="note"><h3>Size</h3><p>The full rig draws from the takeover (46% of screen height) down to the 104 px card. Below about 40 px the mini rig takes over: the GNOME top bar icon at 16–24 px and the static 16 px Windows tray icon. Arms and clothes won't read at that size, so the mini is a head or bust carrying a face and at most one colour. Each variant shows its mini on a black bar.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Pose list</h2>
+  <div class="cols">
+    <div class="note"><h3>App states (look.js)</h3><table>
+      <tr><td>upright</td><td>fresh, early in the cycle</td></tr>
+      <tr><td>lean</td><td>mid cycle</td></tr>
+      <tr><td>slump</td><td>late cycle, heads-up</td></tr>
+      <tr><td>due</td><td>replaces question: alarmed, pointing up</td></tr>
+      <tr><td>late</td><td>replaces knot: frazzled, sweating</td></tr>
+      <tr><td>held</td><td>headphones, a finger to the lips</td></tr>
+      <tr><td>brk</td><td>on a break, happy</td></tr>
+      <tr><td>away / proud</td><td>welcome back, done</td></tr>
+      <tr><td>off</td><td>paused, lying down</td></tr>
+      <tr><td>peek / drape</td><td>hanging from the bar, lying over a card</td></tr>
+    </table></div>
+    <div class="note"><h3>Stretch demonstrations</h3><table>
+      <tr><td>stand</td><td>seated → standing (2 frames)</td></tr>
+      <tr><td>reach</td><td>both arms overhead</td></tr>
+      <tr><td>side</td><td>lean left, lean right</td></tr>
+      <tr><td>neck</td><td>tilt left / down / right (roll loop)</td></tr>
+      <tr><td>shoulder</td><td>roll (3 frames), arm across the chest</td></tr>
+      <tr><td>wrist</td><td>arm out, palm out, fingers pulled back</td></tr>
+      <tr><td>look away</td><td>hand shading the eyes, looking far off</td></tr>
+      <tr><td>walk</td><td>stride, 2 frames</td></tr>
+      <tr><td>water</td><td>drinking a glass</td></tr>
+    </table></div>
+    <div class="note"><h3>Sides, sequences, blink</h3><p>Stretches play as timed routine steps: <span class="mono">{pose, side, sec, cue}</span>. Every one-sided stretch (neck, shoulder, wrist, side bend) is authored once for the left and mirrored to get the right. The mirror flips x and swaps which arm is in front, while the face and props stay readable. So a routine is a list such as wrist L 15 s, wrist R 15 s, neck L 10 s.</p><p>Every pose with open eyes gets a -blink twin from the same rig with eyes: 'shut'.</p><p class="m">That makes about 22 full poses, their mirrors, 20 blink twins and 8 minis, all generated.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Customisation and motion</h2>
+  <div class="cols">
+    <div class="note"><h3>At launch</h3><ul><li>Skin (or flavour): 5</li><li>Hair or headwear: 4</li><li>Top: 3 styles × 6 colours</li><li>Bottom: 2 styles × 4 colours</li><li>One accessory slot: glasses, headphones, scarf</li></ul><p class="m">Set from the prefs window with a live preview from the same render().</p></div>
+    <div class="note"><h3>Later</h3><ul><li>Seasonal items and unlocks from the streak (a 7-day streak earns a scarf). This ties customisation to the habit.</li><li>Props that match a stretch, like a water glass with a colour.</li><li>A theme pack that recolours the stage to match.</li><li>Sharing your Noodle as an image.</li></ul></div>
+    <div class="note"><h3>What moves</h3><ul><li>Both: blink (file swap), breathe (actor scale, already there), wobble when late (actor rotation).</li><li>Stretch loops are 2–4 pose frames swapped at 2–3 fps, like a flipbook, which GNOME can do with what it has today.</li><li>Tauri can use the same frames. Tweening joints is optional and stays out of scope until both apps can match it.</li></ul></div>
+  </div>
+</section>
+
+<section class="dirs">
+  <h2>The four directions</h2>
+  <div class="sub">Each one gets the same pose list, canvas, rig and page layout. Only the style is free.</div>
+  <div class="cols" style="grid-template-columns:repeat(4,1fr)">
+    <div class="note"><h3>A · Noodle, now with arms <small>01-hose</small></h3><p>Rubber hose. The pasta tube body stays, and he gains bendy arms, gloves and short legs. Skin becomes a pasta flavour.</p><p class="m">Bet: continuity of brand and voice.</p></div>
+    <div class="note"><h3>B · A desk mate <small>02-person</small></h3><p>A literal human in flat editorial style, with real skin tones, hair and clothes.</p><p class="m">Bet: the most accurate demonstrations, and an avatar that looks like you.</p></div>
+    <div class="note"><h3>C · Pocket Noodle <small>03-bean</small></h3><p>Chibi sticker, 2 heads tall, with a big expressive face and a noodle curl on top.</p><p class="m">Bet: the tray icon, and charm.</p></div>
+    <div class="note"><h3>D · One line <small>04-line</small></h3><p>A gangly monoline figure with clothes as offset colour shapes, drawn like an instruction diagram.</p><p class="m">Bet: clarity, and a symbolic tray icon that fits GNOME.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>The lead's pick: A, with two parts borrowed</h2>
+  <div class="cols">
+    <div class="note"><h3>Why A</h3><p>It's the only direction that keeps everything the app already has: the name, the face, the palette, and nearly every line in copy.js. It also gains the arms the stretches need. The tube limbs make each stretch read at any size. Pasta flavours as skin sidestep the hardest question in B and C, and the wardrobe stays a joke you play with, not an avatar form.</p></div>
+    <div class="note"><h3>Borrow from C and D</h3><p>From C: the tray. A head plus one collar colour, with a dedicated expression for each state and the curl as a mood tell, is the strongest small form of the four. From D: compute elbows and knees with two-bone IK and a bend side, so a pose can't fold backwards, and mirror the joints, not the picture.</p></div>
+    <div class="note"><h3>Runner-up and risk</h3><p>B demonstrates stretches most literally and is the safer pick if the app is meant to grow up. It costs the noodle jokes and looks the most generic. In A, the wrist stretch is the busiest pose, and the five flavours need checking in librsvg before anything ships.</p></div>
+  </div>
+</section>
+
+</body>
+</html>

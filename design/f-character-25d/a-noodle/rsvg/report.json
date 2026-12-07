@@ -1,0 +1,180 @@
+{
+ "librsvg": "2.61.3",
+ "files": {
+  "held-desk.svg": {
+   "ms": 80.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "late-desk.svg": {
+   "ms": 38.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "look-knit.svg": {
+   "ms": 38.6,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neck-knit.svg": {
+   "ms": 38.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-blink-desk.svg": {
+   "ms": 29.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-desk.svg": {
+   "ms": 31.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-dungas.svg": {
+   "ms": 30.6,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-hoodie.svg": {
+   "ms": 33.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-knit.svg": {
+   "ms": 37.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-plain.svg": {
+   "ms": 27.6,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-rain.svg": {
+   "ms": 29.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "reach-rain.svg": {
+   "ms": 29.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "seated-desk.svg": {
+   "ms": 36.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "shoulder-R-hoodie.svg": {
+   "ms": 39.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "shoulder-hoodie.svg": {
+   "ms": 40.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "side-dungas.svg": {
+   "ms": 34.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "slump-desk.svg": {
+   "ms": 35.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "tray-brk.svg": {
+   "ms": 5.0,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-due.svg": {
+   "ms": 7.4,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-fresh.svg": {
+   "ms": 4.8,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-held.svg": {
+   "ms": 5.7,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-late.svg": {
+   "ms": 4.9,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-slump.svg": {
+   "ms": 5.5,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "wrist-R-desk.svg": {
+   "ms": 38.9,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "wrist-desk.svg": {
+   "ms": 38.4,
+   "px": [
+    396,
+    520
+   ]
+  }
+ }
+}

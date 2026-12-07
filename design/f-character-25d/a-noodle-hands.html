@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1600x14600">
+<meta name="viewport" content="width=1600">
+<title>Noodle: hands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<style>
+/* Character tokens, as in a-noodle.html and a-noodle-poses.html. Character colours are not tokens: the rig bakes them into the SVG. */
+:root {
+  --c-pasta: #ffc95c; --c-pasta-deep: #ef9a3c; --c-outline: #4a1a14; --c-mint: #7ef0c4; --c-tomato: #ff6f61; --c-plum: #c792ea;
+  --c-stage: #2e1829; --c-stage-ink: #fff2e0; --c-stage-muted: #d4b3bf; --c-topbar: #0d090c; --c-paper: #fbf7ef;
+}
+:root[data-theme="dark"] { --c-paper: #262522; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { margin: 0; background: var(--c-canvas); color: var(--c-ink); font-family: "Nunito", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { width: 1600px; padding: 48px 56px 64px; }
+.kicker { font-family: "Fredoka", sans-serif; font-weight: 500; font-size: 12.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--c-muted); }
+.mono, code { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: .92em; }
+.sheet-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 28px; }
+.sheet-head h1 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 44px; line-height: 1; letter-spacing: -.6px; margin-top: 8px; }
+.sheet-head p { max-width: 720px; font-size: 16px; line-height: 1.5; color: var(--c-muted); font-weight: 600; margin-top: 10px; }
+.bet { max-width: 540px; padding: 16px 20px; border-radius: var(--radius-card, 14px); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); font-size: 14.5px; line-height: 1.5; font-weight: 600; }
+.bet b { display: block; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-accent); margin-bottom: 4px; }
+section { margin-top: 48px; }
+section > h2 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; margin-bottom: 4px; }
+section > .sub { font-size: 14px; color: var(--c-muted); font-weight: 600; margin-bottom: 14px; max-width: 1100px; line-height: 1.45; }
+h3.group { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 16px; margin: 22px 0 10px; }
+.stage { background: radial-gradient(700px 420px at 80% 10%, rgba(255,150,90,.16), transparent 60%), linear-gradient(160deg, #3a1a30, #261322 60%, #1d0f1a); color: var(--c-stage-ink); border-radius: 22px; position: relative; overflow: hidden; }
+.paper { background: var(--c-paper); border-radius: 22px; box-shadow: inset 0 0 0 1px var(--c-line); position: relative; overflow: hidden; }
+.note { background: var(--c-surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--c-line); padding: 16px 18px; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--c-ink); }
+.note h3 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.note ul { padding-left: 18px; color: var(--c-muted); }
+.note li + li { margin-top: 3px; }
+.note p { color: var(--c-muted); }
+.note p + p { margin-top: 8px; }
+.tag { position: absolute; top: 10px; left: 12px; font-family: "Fredoka", sans-serif; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-stage-muted); z-index: 1; }
+.paper .tag { color: var(--c-muted); }
+.cap { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+.cap span { display: block; font-weight: 600; color: var(--c-muted); font-size: 12.5px; line-height: 1.4; }
+.cap.c { text-align: center; }
+.fig { display: flex; align-items: flex-end; justify-content: center; }
+.fig svg { display: block; width: auto; max-width: 100%; }
+.err { align-self: center; margin: auto; padding: 10px 14px; border-radius: 10px; background: rgba(255,111,97,.16); color: var(--c-tomato); font: 600 12px/1.4 ui-monospace, "JetBrains Mono", monospace; max-width: 90%; }
+
+/* large figures: 420 px */
+.big { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+.big .wide { grid-column: 1 / -1; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.quad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.big .stage, .big .paper, .states .stage { height: 440px; padding-bottom: 8px; }
+.big svg, .states svg { height: 420px; }
+.states { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; }
+
+/* silhouettes */
+.sil { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+.sil .paper { height: 214px; padding-bottom: 6px; }
+.sil svg { height: 200px; }
+.sil .cap { font-size: 12px; text-align: center; margin-top: 5px; }
+
+/* before / after */
+.ba { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; }
+.ba .stage { height: 270px; padding-bottom: 6px; }
+.ba svg { height: 256px; }
+
+/* grips */
+.grips { display: grid; grid-template-columns: 96px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.grips .rowlbl, .ol .rowlbl { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); display: flex; align-items: center; }
+.grips .stage { height: 360px; }
+.grips .stage svg { width: 100%; height: 100%; max-width: none; display: block; }
+.grips .cap { margin-top: 0; font-size: 12.5px; }
+.grips .tag, .ba .tag { background: rgba(13,9,12,.62); padding: 3px 7px; border-radius: 6px; top: 8px; left: 8px; }
+
+/* outfits across poses */
+.ol { display: grid; grid-template-columns: 120px repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ol .head { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 14px; text-align: center; padding-bottom: 2px; }
+.ol .stage { height: 214px; padding-bottom: 6px; }
+.ol svg { height: 200px; }
+
+/* motion */
+.motion { display: grid; grid-template-columns: 420px 1fr; gap: 14px; }
+.loop { height: 460px; position: relative; }
+.loop svg { position: absolute; left: 50%; bottom: 10px; height: 420px; width: auto; transform: translateX(-50%); opacity: 0; animation: fr 3s infinite step-end; }
+@keyframes fr { 0% { opacity: 1; } 20% { opacity: 0; } 100% { opacity: 0; } }
+.frames { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.frames .stage { height: 300px; padding-bottom: 8px; }
+.frames svg { height: 284px; }
+.frames .cap { font-size: 12.5px; margin-top: 6px; }
+
+/* librsvg */
+.rsvg { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.rsvg .stage { height: 220px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.rsvg img { height: 206px; width: auto; max-width: 100%; display: block; }
+.rsvg .cap { font-size: 11.5px; margin-top: 5px; word-break: break-all; }
+.tables { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px; align-items: start; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-weight: 600; }
+th { text-align: left; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); padding: 5px 6px; border-bottom: 1px solid var(--c-line); }
+td { padding: 4px 6px; border-bottom: 1px solid var(--c-line); color: var(--c-muted); }
+td:first-child { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; color: var(--c-ink); }
+td.bad { color: var(--c-tomato); }
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.summary .note b { display: block; font-family: "Fredoka", sans-serif; font-size: 26px; font-weight: 600; color: var(--c-ink); }
+
+/* what changed */
+.changed { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.pnotes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pnote { padding: 12px 14px; }
+.pnote h3 { font-size: 14px; margin-bottom: 4px; }
+.pnote p.placeholder { font-style: italic; opacity: .75; }
+
+/* hand library */
+.lib { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 14px; }
+.lib .stage { height: 230px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+.lib .stage svg { width: 100%; height: 230px; display: block; }
+.lib .stage .v { position: absolute; bottom: 6px; font-family: "Fredoka", sans-serif; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-stage-muted); }
+.lib .stage .v.b { left: 12px; } .lib .stage .v.p { right: 12px; }
+.lib .cap { font-size: 13px; margin-top: 6px; }
+.row6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.row8 { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.row6 .stage, .row8 .stage { height: 190px; }
+.row6 .stage svg, .row8 .stage svg { width: 100%; height: 100%; display: block; }
+.row6 .cap, .row8 .cap { font-size: 12.5px; }
+.build { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.build .stage { height: 250px; } .build .stage svg { width: 100%; height: 100%; display: block; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; margin-top: 14px; }
+.close { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 12px; }
+.close .stage { height: 330px; } .close .stage svg { width: 100%; height: 100%; display: block; }
+.strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 12px; }
+.strip .pair { gap: 4px; } .strip .stage { height: 146px; } .strip .stage svg { width: 100%; height: 100%; display: block; }
+.strip .cap { font-size: 12px; text-align: center; margin-top: 5px; }
+.strip .tag, .close .tag, .small .tag { background: rgba(13,9,12,.62); padding: 2px 6px; border-radius: 6px; top: 6px; left: 6px; font-size: 9.5px; }
+.extras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; }
+.extras .stage { height: 440px; padding-bottom: 8px; } .extras svg { height: 420px; }
+.small { display: grid; grid-template-columns: 110px repeat(8, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+.small .stage { height: 132px; display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding-bottom: 8px; }
+.small .stage svg, .small .stage img { display: block; width: auto; flex: none; max-width: none; }
+.small .rowlbl { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); display: flex; align-items: center; }
+.verdict { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; }
+</style>
+</head>
+<body data-errors="0">
+
+<header class="sheet-head">
+  <div>
+    <div class="kicker">Character round 2 · A · 2.5D · hands</div>
+    <h1>Noodle: hands</h1>
+    <p>The same Noodle as <a href="a-noodle-poses.html">a-noodle-poses</a>, with new gloves. A hand is now a small rig of its own: a palm, three fingers that bend at three joints, and a thumb on its own base, posed by numbers and turned to face any way. The body, face, outfits and shading are as they were. Every pose wears the new hands, and the ones that are told through the hands are staged again.</p>
+  </div>
+  <div class="bet"><b>The bar</b>You can tell the palm from the back of a hand at a glance. A hand that holds something goes round it. Each shape is a drawing you would keep by itself. It all still comes out as static SVG that librsvg draws, in every outfit and mirrored.</div>
+</header>
+
+<section>
+  <h2>Hand library</h2>
+  <div class="sub">Every shape in the vocabulary, drawn by the rig from its numbers, back of the hand on the left of each tile and palm on the right. Names are what a pose writes in <code>hand:</code>. The back has three darts up to the knuckles; the palm has its two creases, the thumb's mound and the fold under each finger. Fingers that curl go behind the back view and come in front of the palm view.</div>
+  <div class="lib" id="lib"></div>
+  <h3 class="group">Turned and foreshortened</h3>
+  <div class="sub">One shape, the same numbers, seen from other sides: <code>turn</code> rolls the hand about its fingers (90 is edge-on), <code>pitch</code> tips the fingers towards us or away. Nearer joints are drawn a little fatter.</div>
+  <div class="row8" id="views"></div>
+</section>
+
+<section>
+  <h2>How a hand is built</h2>
+  <div class="sub">A hand is a skeleton in three dimensions that is drawn flat. Curl, spread and the thumb's swing move the joints; the view turns them; then each run of bones becomes one soft capsule and the palm is the outline round a handful of spheres.</div>
+  <div class="build" id="build"></div>
+  <h3 class="group">One finger, curling</h3>
+  <div class="row6" id="curl"></div>
+  <div class="two">
+    <div class="note">
+      <h3>Three fingers and a thumb</h3>
+      <p>The count is the old cartoon one, chosen on purpose. At the size Noodle is drawn, a hand is about 30 units of a 250 unit figure. Four fingers at that size are 5 units wide each and close up into stripes; the earlier rig showed this in its four-finger hook. Three fingers can be 7 units wide, each with its own lit side and shade, with dark gaps between them that survive at 96 px. The earlier rig also mixed three-finger and four-finger hands from pose to pose; now every hand has the same count.</p>
+    </div>
+    <div class="note">
+      <h3>Why a rig and not a set of drawings</h3>
+      <p>A drawn library would need each shape twice (palm and back), again edge-on, again for each grip. As a rig, a shape is one line of numbers and the views come free, so a pose can ask for a shape nobody drew: a cupped hand seen from the back on a head, a fist turned 30 degrees. The price is that a rig draws what the numbers say, and some combinations are plain. The weak ones are listed at the bottom of this sheet.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Hands that touch something</h2>
+  <div class="sub">Two hands together, and a hand on the body, cropped close. A gripping hand is drawn in two layers: the back of the hand and the first joints lie in front of what it holds, the fingertips and thumb go behind it, and the hand's shadow falls on the held thing only.</div>
+  <div class="close" id="close"></div>
+</section>
+
+<section>
+  <h2>Stretches</h2>
+  <div class="sub">Authored once on the left and mirrored with <code>side:'R'</code>; the light stays top left. Figures are 420 px tall.</div>
+  <div class="big" id="stretches"></div>
+</section>
+
+<section>
+  <h2>App states</h2>
+  <div class="sub">The moods the top bar and the cards switch between, in the desk default.</div>
+  <div class="states" id="states"></div>
+  <h3 class="group">New acting the hands allow</h3>
+  <div class="sub">Four extra poses in <code>poses/extras.js</code>, not part of the earlier set: the watch tap could stand in for "due".</div>
+  <div class="extras" id="extras"></div>
+</section>
+
+<section>
+  <h2>Before and after</h2>
+  <div class="sub">The same hand in the same pose and outfit: left, as <a href="a-noodle-poses.html">a-noodle-poses</a> draws it (its own rig, read only, run by <code>a-noodle-hands/build.js</code>); right, now. Built <span id="baDate">?</span>.</div>
+  <div class="strip" id="strip"></div>
+  <h3 class="group">Whole figures</h3>
+  <div class="ba" id="ba"></div>
+</section>
+
+<section>
+  <h2>Outfits</h2>
+  <div class="sub">Sleeves, ribbed cuffs and the raincoat's wide sleeve all end where the glove's rolled cuff begins. Five outfits across the poses that lean on the hands.</div>
+  <div class="ol" id="outfitGrid"></div>
+  <h3 class="group">Where sleeve meets glove</h3>
+  <div class="row6" id="cuffs"></div>
+</section>
+
+<section>
+  <h2>Small sizes</h2>
+  <div class="sub">Each tile shows the figure at 96 px and at 48 px. Top two rows: the browser drawing the SVG. Bottom two: librsvg PNGs from <code>rsvg/</code>. "Full" is the normal drawing. "Small" is <code>lod:'small'</code>: hands 16% larger, no darts or creases, two tones instead of three.</div>
+  <div class="small" id="small"></div>
+</section>
+
+<section>
+  <h2>Through librsvg</h2>
+  <div class="sub">PNGs that librsvg drew from <code>a-noodle-hands/svg/</code>, loaded the way St loads them (GdkPixbuf at a size). Figures at 520 px, tray icons at 48, library hands at 240. Run <code>node build.js</code> and then <code>python3 rsvg_check.py</code>.</div>
+  <div class="summary" id="rsvgSummary"></div>
+  <div class="rsvg" id="rsvg"></div>
+  <h3 class="group">What the hands cost</h3>
+  <div class="tables" id="cost" style="grid-template-columns: 1fr 1fr"></div>
+  <h3 class="group">Every file</h3>
+  <div class="tables" id="sizes"></div>
+</section>
+
+<section>
+  <h2>What works and what doesn't yet</h2>
+  <div class="verdict">
+    <div class="note"><h3>Strong</h3><ul>
+      <li>Open, jazz and wave from the palm: fat fingers with gaps between them, a thumb that grows from its own mound.</li>
+      <li>The fist from the palm side, and point and shush built on it: knuckles over tucked fingertips with the thumb across.</li>
+      <li>Anything edge-on: relax, hook, limp and the visor show the curl in profile.</li>
+      <li>The pointing finger on the watch, and the fists on the hips.</li>
+    </ul></div>
+    <div class="note"><h3>Works, with caveats</h3><ul>
+      <li>Wrist stretch: the straight arm, the bent-back palm and the hand holding its fingers now read. The pulling hand still covers most of the fingers it holds; only their tips show above it.</li>
+      <li>Shoulder grip: the hand sits over the arm with its knuckles on the far edge, a shadow under it and squeeze marks either side. You infer the fingers going round; you don't see them.</li>
+      <li>Neck: the hand cups the side of the head, but the forearm that brings it there is hidden behind the hat.</li>
+    </ul></div>
+    <div class="note"><h3>Weak</h3><ul>
+      <li>The back of a fist is a mitt with three bumps and no thumb.</li>
+      <li>Half-curled fingers seen from the palm (relax, cup) shorten into stubs; the drawing is correct and not pretty.</li>
+      <li>Pinch only reads edge-on. From the palm the ring closes into a lump.</li>
+      <li>The shading on white is quiet. Fingers have a lit side and a shade side but cast no shadow on each other, only on the palm.</li>
+      <li>At 48 px a hand is six pixels: you get its silhouette and nothing else.</li>
+    </ul></div>
+  </div>
+</section>
+
+<script>
+const V = Date.now();
+const D = 'a-noodle-hands/';
+const SRC = ['hands.js', 'rig.js', 'poses/states.js', 'poses/stretch.js', 'poses/grips.js', 'poses/extras.js', 'before-data.js'].map(s => D + s);
+let ERRORS = 0;
+const bump = () => { ERRORS++; document.body.dataset.errors = ERRORS; };
+window.addEventListener('error', bump);
+(async () => {
+  for (const s of SRC) await new Promise(res => { const e = document.createElement('script'); e.src = s + '?v=' + V; e.onload = res; e.onerror = () => { bump(); res(); }; document.head.appendChild(e); });
+  try { await main(); } catch (e) { bump(); console.error(e); }
+  document.body.dataset.done = '1';
+})();
+
+async function main() {
+const R = window.NoodleRig, H = window.NoodleHands, BEFORE = window.NOODLE_BEFORE || {poses: {}, hands: []};
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+const errTile = (what, e) => { bump(); console.error(what, e); return `<div class="err">${esc(what)}: ${esc(e.message || e)}</div>`; };
+function fig(pose, outfit, opts = {}) { try { return R.render(pose, outfit, opts); } catch (e) { return errTile(`${pose} ${opts.side || 'L'} ${outfit}`, e); } }
+function hand(h, opts = {}) { try { return R.renderHand(h, opts); } catch (e) { return errTile('hand ' + JSON.stringify(h), e); } }
+const stage = (inner, tag, cls = 'stage') => `<div class="${cls} fig">${tag ? `<div class="tag">${tag}</div>` : ''}${inner}</div>`;
+const plain = (inner, tag) => `<div class="stage">${tag ? `<div class="tag">${tag}</div>` : ''}${inner}</div>`;
+const OUTFIT = k => (R.OUTFITS[k] && R.OUTFITS[k].name) || k;
+
+// ---------------------------------------------------------------- the library
+const USE = {
+  relax: 'Hanging at the side, doing nothing.', open: 'Fingers apart. Arms out, reaching over.', jazz: 'Splayed as far as they go: the cheer and the reach.',
+  flat: 'Fingers together. Pushing the floor away.', stop: 'Palm out, fingers together.', wave: 'Palm out, fingers fanned, the little one soft.',
+  fist: 'On the hips.', point: 'One finger up, or laid on a watch.', thumbsUp: 'Fist with the thumb out.', two: 'Two up, one held down by the thumb.',
+  pinch: 'Thumb and finger in a ring, the others fanned.', hook: 'First joints straight, the rest hooked.', grip: 'Wrapped round a limb.',
+  cup: 'A shallow bowl. Laid on the head.', claw: 'Fingers apart and bent: clutching the head.', limp: 'Hanging from the wrist, fingers trailing.',
+  tap: 'Index bent down to tap; drawn turned.', shush: 'Index up at the lips; drawn turned.', rest: 'Laid on a thigh or a knee.',
+  visor: 'Edge of the hand at the brow; drawn turned.', pull: 'Laid across the other hand\'s fingers.', stretch: 'Bent back at the wrist, fingers arched: the hand being stretched.',
+};
+const LVB = '-23 -37 46 54';
+document.getElementById('lib').innerHTML = Object.keys(H.SHAPES).map((n, i) => `<div><div class="stage">${hand({hand: n, view: 'back', turn: 0}, {idp: `lb${i}_`, vb: LVB})}${hand({hand: n, view: 'palm', turn: 0}, {idp: `lp${i}_`, vb: LVB})}<span class="v b">back</span><span class="v p">palm</span></div><div class="cap"><code>${n}</code> <span>${USE[n] || ''}</span></div></div>`).join('');
+
+const VIEWS = [[{hand: 'open'}, 'back'], [{hand: 'open', turn: 40}, 'turn 40'], [{hand: 'open', turn: 78}, 'turn 78: edge-on'], [{hand: 'open', view: 'palm', turn: -40}, 'palm, turn -40'],
+  [{hand: 'open', view: 'palm', pitch: 50}, 'palm, pitch 50: fingers at us'], [{hand: 'point', pitch: 62}, 'point, pitch 62: at you'], [{hand: 'open', pitch: -45}, 'back, pitch -45: away'], [{hand: 'relax', turn: -70}, 'relax, turn -70']];
+document.getElementById('views').innerHTML = VIEWS.map(([h, t], i) => `<div>${plain(hand(h, {idp: `vw${i}_`}))}<div class="cap"><span>${t}</span></div></div>`).join('');
+
+// ---------------------------------------------------------------- construction
+const BH = {hand: 'relax', view: 'palm', turn: 0}, bvb = '-27 -37 54 62';
+const STEPS = [
+  ['bones', '1 · Skeleton', 'Joints in 3D. Each finger has three bones and takes a curl per joint and a spread. The thumb swings out, comes across the palm and curls. The green circles are the palm\'s spheres: wrist corners, heel, knuckles, thumb base.'],
+  ['flat', '2 · Forms', 'Each run of bones becomes one capsule with round ends, a little fatter where it is nearer. Where a finger folds back over itself it splits in two. The palm is the outline round its spheres.'],
+  ['plain', '3 · Light', 'Every form gets a lit side and a core shade, slid across its own axis so a finger is lit along its length. Forms nearer than the palm drop a shadow on it.'],
+  [undefined, '4 · Glove', 'The rolled cuff, the palm\'s creases and the thumb\'s pad, a crease on the outside of each bend. Outer line heavy, inner lines thin.'],
+];
+document.getElementById('build').innerHTML = STEPS.map(([m, t, d], i) => `<div>${plain(hand(BH, {mode: m, vb: bvb, idp: `bd${i}_`}))}<div class="cap">${t} <span>${d}</span></div></div>`).join('') +
+  `<div>${plain(hand({hand: 'relax', view: 'back', turn: 0}, {vb: bvb, idp: 'bd9_'}))}<div class="cap">5 · The other side <span>The same joints seen from the back: the fingers curl away, the thumb sits behind the palm, and the darts replace the creases.</span></div></div>`;
+const curlOf = k => ({hand: {shape: 'flat', c: [[k * .7, k, k * .6], [k * .7, k, k * .6], [k * .7, k, k * .6]], t: {out: 30, opp: 20 + k * .5, c: [k * .3, k * .4]}}, turn: -72});
+document.getElementById('curl').innerHTML = [0, 22, 45, 68, 90, 108].map((k, i) => `<div>${plain(hand(curlOf(k), {idp: `cu${i}_`}))}<div class="cap"><span>middle joint ${k}°</span></div></div>`).join('');
+
+// ---------------------------------------------------------------- close-ups
+const box = (cx, cy, s) => `${cx - s / 2} ${cy - s / 2} ${s} ${s}`;
+const CLOSE = [
+  ['wrist', 'desk', box(152, 74, 84), 'Wrist stretch', 'The far arm straight out, its hand bent back with the palm away. The near hand lies across its fingers: knuckles in front, fingertips round the palm side, thumb round the back.'],
+  ['shoulder', 'hoodie', box(74, 96, 76), 'Shoulder stretch', 'The hand comes up from below and hooks over the upper arm. Its fingers end on the far edge and go behind; the sleeve shows two squeeze marks either side.'],
+  ['watch', 'desk', box(92, 96, 84), 'Tapping a watch', 'The fingertip is solved onto the watch face: the pose names the other arm and the rig places the wrist.'],
+  ['neck', 'knit', box(86, 46, 84), 'Hand on the head', 'A cupped hand over the high side of the head, in front of it, while its arm passes behind.'],
+  ['look', 'plain', box(112, 40, 76), 'Visor', 'The hand edge-on at the brow, back up, little finger towards us.'],
+  ['late', 'desk', box(100, 52, 92), 'Panic', 'Two claws on the top of the head, fingers apart.'],
+  ['held', 'desk', box(106, 62, 76), 'Shush', 'A fist turned side-on, the index up the lips.'],
+  ['fresh', 'desk', box(103, 140, 100), 'Fists on hips', 'The fists sit in front of the hips, their arms behind the body.'],
+];
+document.getElementById('close').innerHTML = CLOSE.map(([p, o, vb, t, d]) => `<div>${plain(fig(p, o, {viewBox: vb, noGround: true}), OUTFIT(o))}<div class="cap">${t} <span>${d}</span></div></div>`).join('');
+
+// ---------------------------------------------------------------- poses
+const CAP = {
+  neck: ['Neck tilt', 'Ear to shoulder, a cupped hand over the high side of the head, the other pushing the floor away with a flat hand.'],
+  neckDown: ['Chin down', 'Hands hanging, seen from the thumb side.'],
+  shoulder: ['Shoulder, arm across', 'Straight arm across the chest, flat hand; the other hand hooked over the upper arm.'],
+  wrist: ['Wrist', 'Arm straight out, palm away, fingers bent back; the other hand holds the fingers and pulls.'],
+  reach: ['Reach up', 'Palms forward, fingers spread as wide as they go.'],
+  reachMid: ['Reach, halfway', 'Arms out, open palms forward, thumbs up.'],
+  side: ['Side bend', 'An open palm leading the reach; the other fist on the hip.'],
+  look: ['Look away', 'The visor hand, edge-on.'],
+  standing: ['Stand up, step two', 'One loose hand, one soft fist, swinging.'],
+  seated: ['Stand up, step one', 'Hands resting on the thigh and the knee.'],
+  neutral: ['Neutral', 'Relaxed hands, thumb side to us.'],
+  fresh: ['Fresh', 'Fists on the hips, in front of them now.'],
+  slump: ['Slump', 'Limp hands hanging from the wrists.'],
+  due: ['Due', 'One finger up, the fist seen from the palm; the other fist on the hip.'],
+  late: ['Late', 'Claws on the head.'],
+  held: ['Held', 'The shush finger.'],
+  brk: ['On break', 'Jazz hands, palms out, thumbs in.'],
+  watch: ['Watch tap', 'A finger on the watch. Time. Up. Both of us.'],
+  thumbs: ['Thumbs up', 'For a finished break.'],
+  wave: ['Wave', 'Palm out, fingers fanned.'],
+  pinch: ['Pinch', 'The ring, edge-on. Just a little stretch.'],
+};
+const capHtml = (k, extra = '') => `<div class="cap">${CAP[k] ? CAP[k][0] : k}${extra} <span>${CAP[k] ? CAP[k][1] : ''}</span></div>`;
+const SHEET = {neck: 'knit', neckDown: 'hoodie', shoulder: 'hoodie', wrist: 'desk', reach: 'dungas', reachMid: 'dungas', side: 'rain', look: 'plain', standing: 'desk', seated: 'desk',
+  neutral: 'desk', fresh: 'desk', slump: 'desk', due: 'desk', late: 'desk', held: 'desk', brk: 'desk'};
+const STRETCH = ['wrist', 'shoulder', 'neck', 'reach', 'side', 'look'];
+const STATES = ['neutral', 'fresh', 'slump', 'due', 'late', 'held', 'brk'];
+const ALL = ['neck', 'neckDown', 'shoulder', 'wrist', 'reach', 'reachMid', 'side', 'look', 'seated', 'standing', ...STATES];
+let h = STRETCH.map(p => `<div><div class="pair">${stage(fig(p, SHEET[p]), 'left')}${stage(fig(p, SHEET[p], {side: 'R'}), 'right')}</div>${capHtml(p, `, ${OUTFIT(SHEET[p])}`)}</div>`).join('');
+h += `<div class="wide"><div class="quad">${stage(fig('seated', 'desk'), 'seated')}${stage(fig('standing', 'desk'), 'standing')}${stage(fig('neckDown', 'hoodie'), 'chin down')}${stage(fig('reachMid', 'dungas'), 'reach, halfway')}</div>` +
+  `<div class="cap">The quieter four <span>Seated: hands resting on the thigh and knee. Standing: one loose hand, one soft fist. Chin down: hands hanging. Reach, halfway: open palms.</span></div></div>`;
+document.getElementById('stretches').innerHTML = h;
+document.getElementById('states').innerHTML = STATES.map(p => `<div>${stage(fig(p, 'desk'))}${capHtml(p)}</div>`).join('') + `<div>${stage(fig('brk', 'rain', {side: 'R'}))}${capHtml('brk', ', mirrored, Puddle weather')}</div>`;
+document.getElementById('extras').innerHTML = ['watch', 'thumbs', 'wave', 'pinch'].map(p => `<div>${stage(fig(p, 'desk'))}${capHtml(p)}</div>`).join('');
+
+// ---------------------------------------------------------------- before / after
+document.getElementById('baDate').textContent = BEFORE.generated ? new Date(BEFORE.generated).toLocaleString() : 'never (run node build.js)';
+document.getElementById('strip').innerHTML = BEFORE.hands.map(c => `<div><div class="pair">${plain(c.before, 'before')}${plain(fig(c.pose, c.outfit, {viewBox: c.viewBox, noGround: true}), 'after')}</div><div class="cap">${c.label}</div></div>`).join('');
+document.getElementById('ba').innerHTML = ['wrist', 'shoulder', 'neck', 'brk', 'due', 'held', 'late', 'fresh'].map(p => {
+  const b = BEFORE.poses[p];
+  return `<div><div class="pair">${stage(b ? b.svg : '<div class="err">no before render; run node build.js</div>', 'before')}${stage(fig(p, b ? b.outfit : SHEET[p]), 'after')}</div><div class="cap c">${CAP[p][0]} · ${OUTFIT(b ? b.outfit : SHEET[p])}</div></div>`;
+}).join('');
+
+// ---------------------------------------------------------------- outfits
+const OL = ['desk', 'hoodie', 'knit', 'rain', 'dungas'], OL_POSES = ['wrist', 'shoulder', 'neck', 'held', 'slump', 'watch'];
+document.getElementById('outfitGrid').innerHTML = '<div></div>' + OL.map(o => `<div class="head">${OUTFIT(o)}</div>`).join('') +
+  OL_POSES.map(p => `<div class="rowlbl">${CAP[p][0]}</div>` + OL.map(o => stage(fig(p, o))).join('')).join('');
+const CUFFS = [['neutral', 'hoodie', box(130, 140, 56), 'Hoodie: ribbed cuff'], ['slump', 'knit', box(116, 164, 56), 'Knit: striped sleeve'], ['fresh', 'rain', box(72, 142, 60), 'Raincoat: wide sleeve'],
+  ['wrist', 'knit', box(146, 78, 76), 'Knit, two hands'], ['shoulder', 'rain', box(74, 96, 76), 'Raincoat, grip'], ['brk', 'hoodie', box(160, 22, 60), 'Hoodie, arm up']];
+document.getElementById('cuffs').innerHTML = CUFFS.map(([p, o, vb, t]) => `<div>${plain(fig(p, o, {viewBox: vb, noGround: true}))}<div class="cap"><span>${t}</span></div></div>`).join('');
+
+// ---------------------------------------------------------------- small sizes
+const SM = ['brk', 'wrist', 'due', 'held', 'late', 'neutral', 'shoulder', 'reach'];
+const sized = (svg, px) => svg.replace('<svg ', `<svg height="${px}" `);
+let sm = '';
+for (const [lod, lbl] of [['full', 'SVG · full'], ['small', 'SVG · small']])
+  sm += `<div class="rowlbl">${lbl}</div>` + SM.map(p => { const s = fig(p, 'desk', lod === 'small' ? {lod} : {}); return `<div class="stage">${sized(s, 96)}${sized(fig(p, 'desk', lod === 'small' ? {lod} : {}), 48)}</div>`; }).join('');
+for (const [lod, lbl] of [['full', 'librsvg · full'], ['small', 'librsvg · small']])
+  sm += `<div class="rowlbl">${lbl}</div>` + SM.map(p => `<div class="stage"><img src="${D}rsvg/sm-${p}-${lod}@96.png?v=${V}" height="96" alt="${p} at 96 px"><img src="${D}rsvg/sm-${p}-${lod}@48.png?v=${V}" height="48" alt="${p} at 48 px"></div>`).join('');
+document.getElementById('small').innerHTML = sm;
+
+// ---------------------------------------------------------------- librsvg report, cost and sizes
+try {
+  const [sz, rep, cost] = await Promise.all(['svg/sizes.json', 'rsvg/report.json', 'svg/cost.json'].map(u => fetch(D + u + '?v=' + V).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })));
+  const names = Object.keys(sz).sort();
+  const errs = names.filter(n => !rep.files[n] || rep.files[n].error);
+  const isFig = n => !/^(tray|hand|sm)-/.test(n);
+  const figs = names.filter(isFig).map(n => rep.files[n] && rep.files[n].ms).filter(Boolean);
+  const rng = (a, d = 0) => a.length ? `${Math.min(...a).toFixed(d)} to ${Math.max(...a).toFixed(d)}` : '?';
+  const cs = Object.values(cost), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const withOld = cs.filter(c => c.old);
+  document.getElementById('rsvgSummary').innerHTML =
+    `<div class="note"><b>${names.length - errs.length} / ${names.length}</b>files drawn by librsvg ${esc(rep.librsvg)}, ${errs.length ? `<span style="color:var(--c-tomato)">${errs.length} failed: ${esc(errs.join(', '))}</span>` : 'no load errors'}</div>` +
+    `<div class="note"><b>${rng(names.filter(isFig).map(n => sz[n] / 1024))} KB</b>per figure file; ${rng(figs)} ms each at 520 px</div>` +
+    `<div class="note"><b>${rng(cs.map(c => c.hands / 1024), 1)} KB</b>of each figure is its two hands (mean ${(mean(cs.map(c => c.hands)) / 1024).toFixed(1)}); a library hand alone is ${rng(names.filter(n => n.startsWith('hand-')).map(n => sz[n] / 1024), 1)} KB with its stub of arm</div>` +
+    `<div class="note"><b>${(mean(withOld.map(c => c.total - c.old)) / 1024).toFixed(1)} KB more</b>per figure than a-noodle-poses on average (${(mean(withOld.map(c => (c.total - c.old) / c.old)) * 100).toFixed(0)}%). No script, filter, CSS, animation, blend mode or external reference in any file.</div>`;
+  const pick = ['wrist-L-desk', 'shoulder-L-hoodie', 'watch-L-desk', 'brk-L-desk', 'late-L-desk', 'held-L-knit', 'neck-L-knit', 'wrist-R-knit'];
+  document.getElementById('rsvg').innerHTML = pick.map(n => `<div>${stage(`<img src="${D}rsvg/${n}.png?v=${V}" alt="${n} through librsvg">`)}<div class="cap">${n}.png</div></div>`).join('');
+  const crow = Object.entries(cost).map(([p, c]) => `<tr><td>${p}</td><td>${c.outfit}</td><td>${(c.total / 1024).toFixed(1)}</td><td>${(c.hands / 1024).toFixed(1)}</td><td>${c.small ? (c.small / 1024).toFixed(1) : ''}</td><td>${c.old ? (c.old / 1024).toFixed(1) : 'new pose'}</td></tr>`);
+  const chead = '<tr><th>pose</th><th>outfit</th><th>KB</th><th>hands KB</th><th>small KB</th><th>before KB</th></tr>', half = Math.ceil(crow.length / 2);
+  document.getElementById('cost').innerHTML = [0, 1].map(k => `<div class="note"><table>${chead}${crow.slice(k * half, (k + 1) * half).join('')}</table></div>`).join('');
+  const rows = names.map(n => { const r = rep.files[n] || {error: 'not rendered'}; return `<tr><td>${n.replace(/\.svg$/, '')}</td><td>${(sz[n] / 1024).toFixed(1)}</td>${r.error ? `<td class="bad" colspan="2">${esc(r.error)}</td>` : `<td>${r.ms}</td><td>${r.px ? r.px.join('×') : ''}</td>`}</tr>`; });
+  const per = Math.ceil(rows.length / 4), head = '<tr><th>file</th><th>KB</th><th>ms</th><th>px</th></tr>';
+  document.getElementById('sizes').innerHTML = [0, 1, 2, 3].map(k => `<div class="note"><table>${head}${rows.slice(k * per, (k + 1) * per).join('')}</table></div>`).join('');
+} catch (e) { document.getElementById('rsvgSummary').innerHTML = errTile('librsvg report', e); }
+}
+</script>
+</body>
+</html>

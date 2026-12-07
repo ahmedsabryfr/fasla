@@ -1,0 +1,71 @@
+{
+ "stops": [
+  0.5834596157073975,
+  0.6582525372505188,
+  0.8531310558319092
+ ],
+ "flav": {
+  "egg": [
+   "#ef9a3c",
+   "#ffc95c",
+   "#fff4cf"
+  ],
+  "spinach": [
+   "#5fa646",
+   "#9fd872",
+   "#eafadb"
+  ],
+  "ink": [
+   "#514a5a",
+   "#77707f",
+   "#b9b2c2"
+  ],
+  "tomato": [
+   "#e05a44",
+   "#ff8d6e",
+   "#ffdccf"
+  ],
+  "wheat": [
+   "#b47d4b",
+   "#ddab74",
+   "#f7e3c6"
+  ]
+ },
+ "outfits": {
+  "desk": {
+   "skin": "egg",
+   "top": "#7ef0c4",
+   "bottom": "#4d6ea8",
+   "shoes": "#ff6f61",
+   "hat": null
+  },
+  "hoodie": {
+   "skin": "spinach",
+   "top": "#c792ea",
+   "bottom": "#4a3a52",
+   "shoes": "#fff2e0",
+   "hat": "#ff6f61"
+  },
+  "knit": {
+   "skin": "ink",
+   "top": "#fff2e0",
+   "bottom": "#9a6440",
+   "shoes": "#ffc95c",
+   "hat": null
+  },
+  "tomato": {
+   "skin": "tomato",
+   "top": "#fff2e0",
+   "bottom": "#3d6b8f",
+   "shoes": "#7ef0c4",
+   "hat": null
+  },
+  "wheat": {
+   "skin": "wheat",
+   "top": "#7ef0c4",
+   "bottom": "#4a3a52",
+   "shoes": "#ff6f61",
+   "hat": "#3d6b8f"
+  }
+ }
+}

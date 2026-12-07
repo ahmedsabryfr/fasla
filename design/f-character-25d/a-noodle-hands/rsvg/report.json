@@ -1,0 +1,1097 @@
+{
+ "librsvg": "2.61.3",
+ "files": {
+  "brk-L-desk.svg": {
+   "ms": 88.4,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "brk-L-rain.svg": {
+   "ms": 45.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "brk-R-desk.svg": {
+   "ms": 40.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "brk-R-rain.svg": {
+   "ms": 44.9,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "due-L-desk.svg": {
+   "ms": 41.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "due-L-dungas.svg": {
+   "ms": 40.9,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "due-R-desk.svg": {
+   "ms": 40.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "due-R-dungas.svg": {
+   "ms": 41.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "fresh-L-desk.svg": {
+   "ms": 41.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "fresh-L-rain.svg": {
+   "ms": 45.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "fresh-R-desk.svg": {
+   "ms": 39.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "fresh-R-rain.svg": {
+   "ms": 45.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "hand-claw-back.svg": {
+   "ms": 10.0,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-claw-palm.svg": {
+   "ms": 10.4,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-cup-back.svg": {
+   "ms": 8.3,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-cup-palm.svg": {
+   "ms": 9.1,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-fist-back.svg": {
+   "ms": 9.5,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-fist-palm.svg": {
+   "ms": 9.7,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-flat-back.svg": {
+   "ms": 9.2,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-flat-palm.svg": {
+   "ms": 9.5,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-grip-back.svg": {
+   "ms": 9.2,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-grip-palm.svg": {
+   "ms": 10.0,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-hook-back.svg": {
+   "ms": 9.3,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-hook-palm.svg": {
+   "ms": 11.1,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-jazz-back.svg": {
+   "ms": 9.8,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-jazz-palm.svg": {
+   "ms": 9.3,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-limp-back.svg": {
+   "ms": 8.8,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-limp-palm.svg": {
+   "ms": 9.3,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-open-back.svg": {
+   "ms": 9.4,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-open-palm.svg": {
+   "ms": 9.1,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-pinch-back.svg": {
+   "ms": 9.3,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-pinch-palm.svg": {
+   "ms": 10.1,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-point-back.svg": {
+   "ms": 10.1,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-point-palm.svg": {
+   "ms": 9.2,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-pull-back.svg": {
+   "ms": 8.8,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-pull-palm.svg": {
+   "ms": 8.4,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-relax-back.svg": {
+   "ms": 9.0,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-relax-palm.svg": {
+   "ms": 11.6,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-rest-back.svg": {
+   "ms": 9.9,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-rest-palm.svg": {
+   "ms": 9.8,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-shush-back.svg": {
+   "ms": 9.0,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-shush-palm.svg": {
+   "ms": 8.6,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-stop-back.svg": {
+   "ms": 9.4,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-stop-palm.svg": {
+   "ms": 9.6,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-stretch-back.svg": {
+   "ms": 9.1,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-stretch-palm.svg": {
+   "ms": 9.5,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-tap-back.svg": {
+   "ms": 8.7,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-tap-palm.svg": {
+   "ms": 9.8,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-thumbsUp-back.svg": {
+   "ms": 8.6,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-thumbsUp-palm.svg": {
+   "ms": 8.5,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-two-back.svg": {
+   "ms": 11.7,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-two-palm.svg": {
+   "ms": 9.3,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-visor-back.svg": {
+   "ms": 11.9,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-visor-palm.svg": {
+   "ms": 12.5,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-wave-back.svg": {
+   "ms": 9.1,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "hand-wave-palm.svg": {
+   "ms": 9.3,
+   "px": [
+    240,
+    240
+   ]
+  },
+  "held-L-desk.svg": {
+   "ms": 37.4,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "held-L-knit.svg": {
+   "ms": 50.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "held-R-desk.svg": {
+   "ms": 38.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "held-R-knit.svg": {
+   "ms": 49.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "late-L-desk.svg": {
+   "ms": 36.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "late-L-hoodie.svg": {
+   "ms": 40.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "late-R-desk.svg": {
+   "ms": 37.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "late-R-hoodie.svg": {
+   "ms": 38.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "look-L-desk.svg": {
+   "ms": 36.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "look-L-plain.svg": {
+   "ms": 35.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "look-R-desk.svg": {
+   "ms": 36.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "look-R-plain.svg": {
+   "ms": 32.6,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "loop-1-reachMid-hoodie.svg": {
+   "ms": 48.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "loop-2-reach-hoodie.svg": {
+   "ms": 45.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "loop-3-side-L-hoodie.svg": {
+   "ms": 54.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "loop-4-reach-hoodie.svg": {
+   "ms": 45.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "loop-5-side-R-hoodie.svg": {
+   "ms": 51.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neck-L-desk.svg": {
+   "ms": 37.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neck-L-knit.svg": {
+   "ms": 56.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neck-R-desk.svg": {
+   "ms": 37.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neck-R-knit.svg": {
+   "ms": 54.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neckDown-L-desk.svg": {
+   "ms": 35.9,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neckDown-L-hoodie.svg": {
+   "ms": 47.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neckDown-R-desk.svg": {
+   "ms": 35.4,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neckDown-R-hoodie.svg": {
+   "ms": 43.4,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-L-desk.svg": {
+   "ms": 38.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-L-hoodie.svg": {
+   "ms": 45.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-R-desk.svg": {
+   "ms": 37.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-R-hoodie.svg": {
+   "ms": 47.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "neutral-blink-L-desk.svg": {
+   "ms": 37.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "pinch-L-desk.svg": {
+   "ms": 38.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "pinch-L-dungas.svg": {
+   "ms": 39.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "pinch-R-desk.svg": {
+   "ms": 41.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "pinch-R-dungas.svg": {
+   "ms": 41.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "reach-L-desk.svg": {
+   "ms": 36.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "reach-L-dungas.svg": {
+   "ms": 37.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "reach-R-desk.svg": {
+   "ms": 36.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "reach-R-dungas.svg": {
+   "ms": 37.9,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "reachMid-L-desk.svg": {
+   "ms": 37.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "reachMid-L-dungas.svg": {
+   "ms": 39.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "reachMid-R-desk.svg": {
+   "ms": 37.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "reachMid-R-dungas.svg": {
+   "ms": 38.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "seated-L-desk.svg": {
+   "ms": 41.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "seated-L-hoodie.svg": {
+   "ms": 41.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "seated-R-desk.svg": {
+   "ms": 42.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "seated-R-hoodie.svg": {
+   "ms": 42.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "shoulder-L-desk.svg": {
+   "ms": 39.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "shoulder-L-hoodie.svg": {
+   "ms": 41.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "shoulder-R-desk.svg": {
+   "ms": 38.9,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "shoulder-R-hoodie.svg": {
+   "ms": 45.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "side-L-desk.svg": {
+   "ms": 39.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "side-L-rain.svg": {
+   "ms": 45.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "side-R-desk.svg": {
+   "ms": 39.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "side-R-rain.svg": {
+   "ms": 45.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "slump-L-desk.svg": {
+   "ms": 35.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "slump-L-knit.svg": {
+   "ms": 45.9,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "slump-R-desk.svg": {
+   "ms": 35.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "slump-R-knit.svg": {
+   "ms": 46.4,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "sm-brk-full.svg": {
+   "ms": 14.5,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-brk-small.svg": {
+   "ms": 14.1,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-due-full.svg": {
+   "ms": 14.0,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-due-small.svg": {
+   "ms": 15.2,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-held-full.svg": {
+   "ms": 13.6,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-held-small.svg": {
+   "ms": 13.2,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-late-full.svg": {
+   "ms": 12.3,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-late-small.svg": {
+   "ms": 11.6,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-neutral-full.svg": {
+   "ms": 13.9,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-neutral-small.svg": {
+   "ms": 13.4,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-reach-full.svg": {
+   "ms": 13.0,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-reach-small.svg": {
+   "ms": 12.8,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-shoulder-full.svg": {
+   "ms": 13.4,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-shoulder-small.svg": {
+   "ms": 14.3,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-wrist-full.svg": {
+   "ms": 16.4,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "sm-wrist-small.svg": {
+   "ms": 12.5,
+   "px": [
+    36,
+    48
+   ]
+  },
+  "standing-L-desk.svg": {
+   "ms": 40.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "standing-L-dungas.svg": {
+   "ms": 41.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "standing-R-desk.svg": {
+   "ms": 40.6,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "standing-R-dungas.svg": {
+   "ms": 43.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "thumbs-L-desk.svg": {
+   "ms": 41.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "thumbs-L-hoodie.svg": {
+   "ms": 51.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "thumbs-R-desk.svg": {
+   "ms": 39.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "thumbs-R-hoodie.svg": {
+   "ms": 48.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "tray-brk.svg": {
+   "ms": 5.6,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-due.svg": {
+   "ms": 5.2,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-fresh.svg": {
+   "ms": 5.0,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-held.svg": {
+   "ms": 5.2,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-late.svg": {
+   "ms": 4.8,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "tray-slump.svg": {
+   "ms": 5.1,
+   "px": [
+    48,
+    48
+   ]
+  },
+  "watch-L-desk.svg": {
+   "ms": 36.5,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "watch-L-knit.svg": {
+   "ms": 42.7,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "watch-R-desk.svg": {
+   "ms": 36.3,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "watch-R-knit.svg": {
+   "ms": 42.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "wave-L-desk.svg": {
+   "ms": 38.1,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "wave-L-rain.svg": {
+   "ms": 44.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "wave-R-desk.svg": {
+   "ms": 37.6,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "wave-R-rain.svg": {
+   "ms": 43.2,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "wrist-L-desk.svg": {
+   "ms": 44.0,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "wrist-L-knit.svg": {
+   "ms": 48.8,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "wrist-R-desk.svg": {
+   "ms": 41.6,
+   "px": [
+    396,
+    520
+   ]
+  },
+  "wrist-R-knit.svg": {
+   "ms": 48.5,
+   "px": [
+    396,
+    520
+   ]
+  }
+ }
+}
