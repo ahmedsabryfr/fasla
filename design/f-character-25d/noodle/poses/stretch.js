@@ -4,10 +4,10 @@
 import {arm, leg} from '../pose.js';
 
 export default {
-  neck: {spine: [[91, 77], [99, 96], [102, 124], [104, 160]], head: [79, 58], tilt: -33, turn: .06,
-    pelvis: {tilt: -7, w: 9}, shoulders: {tilt: 3, t: .25},
-    arms: [arm('L', [86, 90], [46, 50], [104, 27], {hand: 'cup', view: 'back', rot: 86, flip: 1, z: 13, handZ: 45, drop: -2}),
-           arm('R', null, [128, 126], [136, 158], {hand: 'flat', rot: 10, flip: -1, turn: 40, drop: 3})],
+  neck: {spine: [[99, 77], [102, 96], [104, 124], [104, 160]], head: [89, 58], tilt: -33, turn: .06,
+    pelvis: {tilt: -3, w: 9}, shoulders: {tilt: 3, t: .25},
+    arms: [arm('L', [93, 90], [57, 50], [117, 27], {hand: 'cup', view: 'back', rot: 86, flip: 1, z: 13, handZ: 45, drop: -2}),
+           arm('R', null, [131, 126], [136, 158], {hand: 'flat', rot: 10, flip: -1, turn: 40, drop: 3})],
     legs: [leg('L', [90, 201], [78, 229], {ang: 16, snap: true}), leg('R', [118, 199], [117, 233])],
     face: 'relief', cast: true},
   neckDown: {spine: [[104, 80], [95, 116], [100, 164]], head: [110, 70], tilt: 6, turn: .25, pitch: .5,
@@ -36,10 +36,10 @@ export default {
            arm('L', null, [56, 128], [93, 150], {hand: 'fist', rot: 10, flip: 1, z: 11, handZ: 31})],
     legs: [leg('L', [92, 199], [82, 233]), leg('R', [121, 198], [118, 233])],
     face: 'relief'},
-  look: {spine: [[116, 70], [110, 112], [107, 160]], head: [122, 48], tilt: 8, turn: .5, pitch: -.12,
+  look: {spine: [[110, 70], [107, 112], [107, 160]], head: [115, 48], tilt: 8, turn: .5, pitch: -.12,
     pelvis: {tilt: -4, w: 9}, shoulders: {w: 12},
-    arms: [arm('L', null, [70, 58], [102, 32], {hand: 'visor', view: 'back', turn: 58, rot: -6, flip: 1, z: 46, size: 1.04}),
-           arm('R', null, [130, 120], [128, 150], {hand: 'relax', rot: 96, flip: -1, turn: -50, z: 10})],
+    arms: [arm('L', null, [63, 58], [94, 32], {hand: 'visor', view: 'back', turn: 58, rot: -6, flip: 1, z: 46, size: 1.04}),
+           arm('R', null, [127, 120], [127, 150], {hand: 'relax', rot: 96, flip: -1, turn: -50, z: 10})],
     legs: [leg('L', [90, 200], [70, 224], {ang: 34, snap: true}), leg('R', [118, 199], [121, 233])],
     face: 'lookfar', faceBy: {dots: {expr: 'lookfar', gaze: [0, 0], look: [28, -9]}, eyes: {expr: 'lookfar', look: [24, -6]}}, window: [146, 8], cast: true},
   standing: {spine: [[140, 68], [134, 110], [132, 161]], head: [145, 46], tilt: 6, turn: .45,

@@ -13,10 +13,10 @@ export default {
     face: 'nudge', faceBy: {dots: {expr: 'nudge', gaze: [0, 0], look: [-13, 30]}, eyes: {expr: 'nudge', look: [-6, 13]}},  // eyes on the watch
     props: [{t: 'lines', pts: [[62, 82], [56, 78]], c: '#ffc95c'}, {t: 'lines', pts: [[60, 92], [53, 92]], c: '#ffc95c'}]},
   // a thumbs up at shoulder height, the other fist on the hip
-  thumbs: {spine: [[102, 66], [104, 98], [100, 130], [97, 160]], head: [100, 43], tilt: 6, turn: -.15,
-    pelvis: {tilt: -6}, shoulders: {tilt: 4},
-    arms: [arm('L', null, [52, 110], [56, 78], {hand: 'thumbsUp', rot: 0, flip: 1, z: 12}),
-           arm('R', null, [150, 114], [134, 146], {hand: 'fist', rot: 168, flip: -1, z: 13, handZ: 31})],
+  thumbs: {spine: [[98, 66], [101, 98], [99, 130], [97, 160]], head: [95, 43], tilt: 6, turn: -.15,
+    pelvis: {tilt: -3}, shoulders: {tilt: 2},
+    arms: [arm('L', null, [50, 110], [53, 78], {hand: 'thumbsUp', rot: 0, flip: 1, z: 12}),
+           arm('R', null, [148, 114], [133, 146], {hand: 'fist', rot: 168, flip: -1, z: 13, handZ: 31})],
     legs: [leg('L', [88, 200], [84, 233]), leg('R', [112, 200], [116, 233])],
     face: 'smug', props: [{t: 'spark', p: [34, 50], s: .8}]},
   // a wave: forearm up, palm out, fingers fanned

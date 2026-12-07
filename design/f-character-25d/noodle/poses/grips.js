@@ -6,7 +6,7 @@ import {arm, leg} from '../pose.js';
 export default {
   // near profile, facing right. The far arm goes straight forward at shoulder height, the hand bent back (fingers up,
   // palm away); the near hand hooks over its fingertips from the palm side and pulls back. Leaning back, eyes squeezed.
-  wrist: {spine: [[78, 68], [78, 107], [86, 160]], head: [72, 45], tilt: -8, turn: .7, pitch: .02, bodyW: .96,
+  wrist: {spine: [[83, 68], [81, 107], [86, 160]], head: [78, 45], tilt: -8, turn: .7, pitch: .02, bodyW: .96,
   shoulders: {tilt: 3}, pelvis: {tilt: -4},
   arms: [
     arm('R', [84, 82], [120, 84], [154, 84], {hand: 'stretch', view: 'palm', turn: 40, rot: -86, flip: -1, cuff: 1, z: 8, size: 1.14, cap: false}),

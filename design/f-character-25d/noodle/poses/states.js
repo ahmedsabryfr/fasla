@@ -28,13 +28,13 @@ export default {
     legs: [leg('L', [106, 201], [94, 233]), leg('R', [119, 202], [114, 233], {dir: 1})],
     face: 'slump', props: [{t: 'lines', pts: [[160, 46], [166, 42], [172, 46]]}, {t: 'lines', pts: [[164, 56], [170, 52], [176, 56]]}]},
   // "psst": leaning back, a finger up beside the face, the other fist on the hip, free heel up
-  due: {spine: [[92, 66], [96, 98], [101, 130], [104, 160]], head: [87, 44], tilt: -12, turn: .25, pitch: -.1,
-    pelvis: {tilt: 7}, shoulders: {tilt: -5},
-    arms: [arm('L', null, [60, 120], [76, 147], {hand: 'fist', rot: 16, flip: 1, z: 12, handZ: 31}),
-           arm('R', null, [136, 106], [138, 72], {hand: 'point', view: 'palm', rot: -92, flip: 1, z: 13})],
+  due: {spine: [[101, 66], [102, 98], [104, 130], [104, 160]], head: [98, 44], tilt: -12, turn: .25, pitch: -.1,
+    pelvis: {tilt: 3}, shoulders: {tilt: -2},
+    arms: [arm('L', null, [64, 120], [77, 147], {hand: 'fist', rot: 16, flip: 1, z: 12, handZ: 31}),
+           arm('R', null, [141, 106], [146, 72], {hand: 'point', view: 'palm', rot: -92, flip: 1, z: 13})],
     legs: [leg('L', [100, 200], [101, 233]), leg('R', [122, 198], [128, 226], {ang: 34, snap: true})],
     face: 'nudge', faceBy: {dots: {expr: 'nudge', gaze: [0, 0], look: [27, 8]}},  // eyes on the raised finger
-    props: [{t: 'q', p: [166, 26]}, {t: 'lines', pts: [[156, 58], [164, 54]], c: '#ffc95c'}, {t: 'lines', pts: [[158, 70], [166, 70]], c: '#ffc95c'}]},
+    props: [{t: 'q', p: [179, 26]}, {t: 'lines', pts: [[166, 58], [174, 54]], c: '#ffc95c'}, {t: 'lines', pts: [[167, 70], [175, 70]], c: '#ffc95c'}]},
   // panic: squashed low and wide, knees knocked together, both hands clutching the sides of the head, elbows out
   late: {spine: [[100, 95], [96, 131], [101, 172]], head: [100, 71], tilt: 0, turn: 0, bodyW: 1.18,
     pelvis: {tilt: 0, drop: 5},
@@ -45,13 +45,13 @@ export default {
     props: [{t: 'sweat', p: [50, 34], s: 1.4, r: -20}, {t: 'sweat', p: [152, 26], s: 1.2, r: 25}, {t: 'sweat', p: [160, 96], s: .9, r: 30},
             {t: 'lines', pts: [[82, 20], [78, 12]], c: '#ff6f61'}, {t: 'lines', pts: [[100, 17], [100, 9]], c: '#ff6f61'}, {t: 'lines', pts: [[118, 20], [122, 12]], c: '#ff6f61'}]},
   // do not disturb: hip slung out to screen left, shoulders leaning back the other way, a shush finger up the lips
-  held: {spine: [[106, 66], [107, 98], [99, 130], [91, 160]], head: [106, 43], tilt: 6, turn: .2, acc: 'headphones',
-    pelvis: {tilt: 11}, shoulders: {tilt: -7},
-    arms: [arm('L', null, [66, 128], [84, 156], {hand: 'relax', rot: 60, flip: 1, turn: -40, z: 12}),
-           arm('R', null, [146, 116], [103, 77], {hand: 'shush', rot: -92, flip: -1, z: 52, size: .9})],
+  held: {spine: [[95, 66], [96, 98], [94, 130], [91, 160]], head: [92, 43], tilt: 6, turn: .2, acc: 'headphones',
+    pelvis: {tilt: 4}, shoulders: {tilt: -3},
+    arms: [arm('L', null, [62, 128], [84, 156], {hand: 'relax', rot: 60, flip: 1, turn: -40, z: 12}),
+           arm('R', null, [141, 116], [93, 77], {hand: 'shush', rot: -92, flip: -1, z: 52, size: .9})],
     legs: [leg('L', [88, 200], [92, 233]), leg('R', [116, 202], [126, 226], {ang: 26, snap: true})],
     face: 'shush', faceBy: {dots: {expr: 'shush', look: [-4, 2]}},  // the wink and a sideways glance
-    props: [{t: 'lines', pts: [[150, 34], [155, 38], [150, 42]], c: '#7ef0c4'}, {t: 'lines', pts: [[157, 29], [165, 38], [157, 47]], c: '#7ef0c4'}]},
+    props: [{t: 'lines', pts: [[135, 34], [141, 38], [136, 42]], c: '#7ef0c4'}, {t: 'lines', pts: [[142, 29], [151, 38], [144, 47]], c: '#7ef0c4'}]},
   // on break: a stretched cheer, spine arched up, open palms high, one straight support leg, the other kicked back
   brk: {spine: [[103, 62], [95, 94], [97, 128], [102, 162]], head: [107, 38], tilt: 10, turn: -.2, pitch: -.2, bodyW: .93,
     pelvis: {tilt: -6}, shoulders: {tilt: 4},
