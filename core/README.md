@@ -12,9 +12,13 @@ The core is plain JavaScript modules with no dependencies and no imports from an
 | `engine.js` | The break rhythm as a state machine: work, heads-up, nudge, nag, pressure, takeover, break. |
 | `store.js` | The log of each day and the saved timer state. |
 | `stats.js` | Turns a day's log into numbers: breaks taken, longest sit, streak. |
-| `copy.js` | Every line Noodle says, including the small print on the cards (`cards`), the one-liners after an action (`said`) and the first hello (`intro`). |
-| `look.js` | What the bar shows for a view: pose, mood, minutes left, and the popover's headline. The Windows app and the GNOME indicator both use it. |
-| `assets/` | Noodle's poses as SVG. `tools/make_assets.py` writes them. |
+| `copy.js` | Every line Noodle says, including the small print on the cards (`cards`), the one-liners after an action (`said`) and the first hello (`intro`), the bar and popover words (`bar`, `pop`), the takeover and the stats page. |
+| `look.js` | What the bar shows for a view: pose, mood, minutes left, and the popover's headline. `surfaces.js` builds on it. |
+| `settings.js` | Every setting once: key, type, default, range, which engine setting it feeds, which platforms have it, its row and its words. The GNOME gschema is generated from it (`gjs -m tools/make_gschema.js`); both settings UIs draw `rowsFor(platform)`; `engineConfig()` turns stored values into the engine's config. |
+| `surfaces.js` | The presentation model. `new Surfaces(caps)` takes what a platform can do (`home`: where Noodle lives, `bar`, `pill` or `menubar`; `grey`: `always`, `setting` or `never`) and `picture(app)` returns everything on screen: bar, popover rows, card (nudge or toast), alert, glow, grey, takeover, and the sounds to play. Toasts, the nudge's 20 s, the eye countdown and the wiggle run on the App's clock. |
+| `motion.js` | Durations, easings, entrance offsets and the wiggle's steps. Easings are Clutter mode names; `CSS_EASE` maps them for the web. |
+| `palette.js` | The named colours the three stylesheets share. `tests/palette.test.js` checks they agree. |
+| `assets/` | Noodle's poses as SVG, and `manifest.json` (each pose's width / height, which poses blink). `tools/make_assets.py` writes both. |
 | `fonts/` | Fredoka and Nunito, both under the OFL. |
 
 ## What a platform has to supply
@@ -51,7 +55,7 @@ setInterval(() => app.tick(), 1000);
 app.stop();
 ```
 
-`config` takes the names in `DEFAULTS` at the top of `engine.js`. Call `app.setConfig(config)` when the user changes a setting. How settings are stored and edited is the platform's job.
+`config` takes the names in `DEFAULTS` at the top of `engine.js`; `engineConfig(get)` in `settings.js` builds it from stored settings. Call `app.setConfig(config)` when the user changes a setting. Where settings are stored is the platform's job; which ones exist, their defaults and their words are `settings.js`.
 
 ## Events
 
@@ -83,12 +87,22 @@ app.stop();
 
 `app.status()` is both as one plain object, for a command line or an IPC call.
 
+## The platform contract
+
+A platform draws; the core decides. In practice:
+
+- **Settings**: store the keys `settingsFor(platform)` lists, draw `rowsFor(platform)`, pass `engineConfig(...)` to the App and the values to `surfaces.settings`.
+- **What is on screen**: forward every App event except `update` to `surfaces.event(name, data, app)`. On `update`, call `surfaces.picture(app, {screens})` and draw it. Buttons call `surfaces.act(app, name, arg)`; key presses on the takeover call `surfaces.key(app)`. Draw ids: a new `card.id`, `alert.id` or `takeover.id` means a new one, so animate it in.
+- **Words** come only from the picture or from `copy.js`. A platform string that differs by OS is a capability in `caps`, not an OS check.
+- **Motion** comes from `motion.js`, colours from `palette.js`, pose sizes and blinks from `assets/manifest.json`.
+
 ## Adding a platform
 
 1. Make a folder next to `extension/` and get `core/` into it. The GNOME extension uses a symlink, `extension/core`, and `install.sh` copies the real folder.
 2. Write the storage and the sense function. `extension/lib/storage.js` and `extension/lib/sensors.js` are the GNOME versions, about 140 lines together.
-3. Build the UI: a tray or menu bar icon, the small cards, the full-screen break. `design/` has the screens and `extension/lib/` has a working version of each to read.
-4. Do not change how the timer behaves from inside a platform. If Noodle should act differently, change the core and its tests so every platform gets it.
+3. Add the platform's name to `PLATFORMS` in `settings.js`, mark the keys it has (`on`) and any words of its own (`sub`).
+4. Pick its `caps` for `Surfaces` and draw the picture: an icon in a bar or tray, the cards, the full-screen break. `extension/lib/` and `desktop/ui/js/` are two working versions to read.
+5. Do not change how the timer behaves from inside a platform. If Noodle should act differently, change the core and its tests so every platform gets it.
 
 A platform written in a language that cannot run JavaScript would have to port the engine. The tests in `tests/engine.test.js` describe the behaviour a port has to match.
 
@@ -101,4 +115,9 @@ gjs -m tests/engine.test.js
 gjs -m tests/stats.test.js
 gjs -m tests/app.test.js
 gjs -m tests/look.test.js
+gjs -m tests/settings.test.js    # also: the gschema is not stale
+gjs -m tests/surfaces.test.js    # what every surface shows, scenario by scenario
+gjs -m tests/palette.test.js     # the three stylesheets agree
+gjs -m tests/poses.test.js       # assets/manifest.json matches the SVGs
+gjs -m tests/placement.test.js   # where the desktop app's windows go
 ```

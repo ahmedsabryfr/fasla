@@ -3,19 +3,23 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-// width / height of each asset's viewBox
-const RATIO = {
-    upright: 128 / 156, lean: 128 / 156, slump: 128 / 156, question: 128 / 156, knot: 128 / 156, stretch: 128 / 156, held: 128 / 156,
-    puddle: 172 / 76, peek: 100 / 130, drape: 420 / 130, tall: 244 / 610,
-    'mini-upright': 36 / 56, 'mini-lean': 36 / 56, 'mini-slump': 36 / 56, 'mini-question': 36 / 56, 'mini-knot': 44 / 56,
-    'mini-stretch': 36 / 56, 'mini-held': 36 / 56,
-};
-const BLINKS = ['upright', 'lean', 'slump', 'question', 'knot', 'held', 'peek'];
+import {MOTION} from '../core/motion.js';
+
+// Each pose's width / height and which poses blink, written by tools/make_assets.py next to the SVGs.
+const manifests = new Map();
+function manifest(dir) {
+    if (!manifests.has(dir)) {
+        const [, bytes] = GLib.file_get_contents(`${dir}/manifest.json`);
+        manifests.set(dir, JSON.parse(new TextDecoder().decode(bytes)));
+    }
+    return manifests.get(dir);
+}
 
 export class Noodle {
     constructor(assetsDir, pose, height, {blink = true, breathe = true} = {}) {
         this._dir = assetsDir;
         this._height = height;
+        this._poses = manifest(assetsDir);
         this._blink = blink;
         this._breathe = breathe;
         this.actor = new St.Widget({style_class: 'noodle-art', y_align: Clutter.ActorAlign.END});
@@ -32,11 +36,13 @@ export class Noodle {
 
     // Width in pixels for the current pose, known without asking the theme (which needs a stage).
     get width() {
-        return Math.round(this._height * (RATIO[this.pose] ?? 1));
+        return Math.round(this._height * (this._poses.ratio[this.pose] ?? 1));
     }
 
     _style(name) {
-        const w = Math.round(this._height * (RATIO[name] ?? 1));
+        // A blink frame has its pose's shape. Falling back to square made him 20% wider for every
+        // blink, and the card around him jumped sideways with it.
+        const w = Math.round(this._height * (this._poses.ratio[name.replace(/-blink$/, '')] ?? 1));
         return `background-image: url("${this._dir}/${name}.svg"); background-size: contain; width: ${w}px; height: ${this._height}px;`;
     }
 
@@ -56,22 +62,23 @@ export class Noodle {
         this.actor.rotation_angle_z = 0;
         if (!this._breathe || !this._animate)
             return;
-        const fast = this.pose === 'knot';
+        const b = this.pose === 'knot' ? MOTION.breatheFast : MOTION.breathe;
         this.actor.ease({
-            scale_x: fast ? 1.04 : 1.02,
-            scale_y: fast ? 0.95 : 0.975,
-            duration: fast ? 420 : 1600,
-            mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
+            scale_x: b.scaleX,
+            scale_y: b.scaleY,
+            duration: b.ms,
+            mode: Clutter.AnimationMode[b.ease],
             autoReverse: true,
             repeatCount: -1,
         });
     }
 
     _scheduleBlink() {
-        this._blinkId = GLib.timeout_add(GLib.PRIORITY_LOW, 3200 + Math.random() * 2600, () => {
-            if (BLINKS.includes(this.pose) && this.actor.mapped) {
+        const {everyMs, jitterMs, shutMs} = MOTION.blink;
+        this._blinkId = GLib.timeout_add(GLib.PRIORITY_LOW, everyMs + Math.random() * jitterMs, () => {
+            if (this._poses.blinks.includes(this.pose) && this.actor.mapped) {
                 this.actor.style = this._style(`${this.pose}-blink`);
-                this._openId = GLib.timeout_add(GLib.PRIORITY_LOW, 130, () => {
+                this._openId = GLib.timeout_add(GLib.PRIORITY_LOW, shutMs, () => {
                     this.actor.style = this._style(this.pose);
                     this._openId = 0;
                     return GLib.SOURCE_REMOVE;
@@ -82,18 +89,26 @@ export class Noodle {
         });
     }
 
-    // The posture reminder: a quick shimmy, standing a little taller in the middle of it.
+    // The posture reminder: one sway each way, standing a little taller, then still. About half a second.
     wiggle() {
         if (!this._animate)
             return;
         const a = this.actor;
         a.remove_all_transitions();
         a.set_scale(1, 1);
-        const step = (angle, sy, next) => a.ease({
-            rotation_angle_z: angle, scale_y: sy, duration: 140,
-            mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD, onComplete: next,
-        });
-        step(-14, 1.08, () => step(12, 1.12, () => step(-9, 1.12, () => step(7, 1.06, () => step(0, 1, () => this._startBreathing())))));
+        const {stepMs, ease, steps} = MOTION.wiggle;
+        const step = i => {
+            if (i === steps.length) {
+                this._startBreathing();
+                return;
+            }
+            const [angle, sy] = steps[i];
+            a.ease({
+                rotation_angle_z: angle, scale_y: sy, duration: stepMs,
+                mode: Clutter.AnimationMode[ease], onComplete: () => step(i + 1),
+            });
+        };
+        step(0);
     }
 
     _stop() {

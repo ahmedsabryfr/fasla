@@ -1,19 +1,22 @@
 // Noodle in the top bar, and the popover that hangs from him.
-// What he shows for a given moment comes from core/look.js, so every desktop draws the same Noodle.
+// What he shows comes from the picture core/surfaces.js makes, so every desktop draws the same Noodle.
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {MOTION} from '../core/motion.js';
 import {Noodle} from './noodle.js';
-import {quipFor} from '../core/copy.js';
-import {barState, headline} from '../core/look.js';
-import {button, ceilMin, hbox, label, spacer, text, vbox} from './ui.js';
+import {button, hbox, label, spacer, text, vbox} from './ui.js';
 
 const STATES = ['fresh', 'warn', 'due', 'late', 'held', 'brk', 'eye'];
+// the popover's rows, by the id core/surfaces.js gives them
+const ICONS = {
+    snooze: 'alarm-symbolic', skip: 'media-skip-forward-symbolic', hold: 'audio-headphones-symbolic',
+    pause: 'weather-clear-night-symbolic', stats: 'utilities-system-monitor-symbolic', settings: 'emblem-system-symbolic',
+};
 
 export const Indicator = GObject.registerClass(
 class NoodleIndicator extends PanelMenu.Button {
@@ -22,7 +25,7 @@ class NoodleIndicator extends PanelMenu.Button {
         this._assets = assetsDir;
         this._actions = actions;
         this._cls = null;
-        this._eyeUntil = 0;
+        this._wiggled = 0;
 
         this._box = hbox('noodle-ind');
         this._mini = new Noodle(assetsDir, 'mini-upright', 26, {blink: false, breathe: false});
@@ -35,45 +38,28 @@ class NoodleIndicator extends PanelMenu.Button {
         this._buildPopover();
         this.menu.connect('open-state-changed', (_m, open) => {
             if (open && this._last)
-                this._fillPopover(this._last.v, this._last.day);
+                this._fillPopover(this._last.popover);
         });
     }
 
-    // The eye break counts down in the bar too, so the toast can be left alone.
-    eye(seconds, now) {
-        this._eyeUntil = now + seconds * 1000;
-    }
-
-    wiggle() {
-        this._mini.setPose('mini-upright');
-        this._mini.wiggle();
-        this._wiggling = true;
-        if (this._wiggleId)
-            GLib.source_remove(this._wiggleId);
-        this._wiggleId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1400, () => {
-            this._wiggling = false;
-            this._wiggleId = 0;
-            return GLib.SOURCE_REMOVE;
-        });
-    }
-
-    // v: engine view plus `now`. day: {taken, total, water, waterGoal, streak}
-    update(v, day) {
-        this._last = {v, day};
-        const s = barState(v);
-        const eyeLeft = v.mode === 'work' && !v.paused && s.cls === 'fresh' && this._eyeUntil > v.now
-            ? Math.ceil((this._eyeUntil - v.now) / 1000) : 0;
-        if (!this._wiggling)
-            this._mini.setPose(`mini-${s.pose}`);
-        this._text.text = eyeLeft ? `eyes ${eyeLeft}` : s.text;
+    // p: the picture from core/surfaces.js. Draws p.bar, and p.popover while it is open.
+    update(p) {
+        this._last = p;
+        const b = p.bar;
+        // the posture reminder: a new id starts the wiggle, and he stands up straight for it
+        if (b.wiggle && b.wiggle !== this._wiggled) {
+            this._wiggled = b.wiggle;
+            this._mini.setPose('mini-upright');
+            this._mini.wiggle();
+        }
+        this._mini.setPose(`mini-${b.pose}`);
+        this._text.text = b.text;
 
         // What a screen reader says for the button: the popover headline, in words.
-        const h = headline(v);
-        const spoken = `Noodle. ${h.title.replace('\n', ' ')}. ${h.kicker.toLowerCase()}`;
-        if (spoken !== this.accessible_name)
-            this.accessible_name = spoken;
+        if (b.spoken !== this.accessible_name)
+            this.accessible_name = b.spoken;
 
-        const cls = eyeLeft ? 'eye' : v.ceiling ? 'warn' : s.cls;
+        const cls = b.cls;
         if (cls !== this._cls) {
             for (const c of STATES)
                 this._box.remove_style_class_name(`noodle-ind-${c}`);
@@ -82,14 +68,24 @@ class NoodleIndicator extends PanelMenu.Button {
             this._box.remove_all_transitions();
             this._box.opacity = 255;
             if ((cls === 'warn' || cls === 'late') && St.Settings.get().enable_animations) {
+                const p = MOTION.pulse;
                 this._box.ease({
-                    opacity: 150, duration: cls === 'late' ? 450 : 1200,
-                    mode: Clutter.AnimationMode.EASE_IN_OUT_SINE, autoReverse: true, repeatCount: -1,
+                    opacity: Math.round(p.opacity * 255), duration: p[cls],
+                    mode: Clutter.AnimationMode[p.ease], autoReverse: true, repeatCount: -1,
                 });
             }
+            this._text.min_width_set = this._text.natural_width_set = false;
+        }
+        // A countdown that changes every second keeps its widest width, so the bar item (and an
+        // open popover hanging from it) does not shift a pixel or two as the digits change.
+        // Measured on the text itself, since the label's own size is what gets pinned here.
+        if (cls === 'eye' || cls === 'brk') {
+            const [, w] = this._text.clutter_text.get_preferred_width(-1);
+            if (!this._text.min_width_set || w > this._text.min_width)
+                this._text.min_width = this._text.natural_width = w;
         }
         if (this.menu.isOpen)
-            this._fillPopover(v, day);
+            this._fillPopover(p.popover);
     }
 
     _buildPopover() {
@@ -128,73 +124,16 @@ class NoodleIndicator extends PanelMenu.Button {
         root.add_child(this._cycle);
 
         // today. Every tile has the same two rows, so the captions line up.
-        const tiles = hbox('noodle-tiles');
-        const tile = (caption, extra = null) => {
-            const t = vbox('noodle-tile', {x_expand: true});
-            const top = hbox('noodle-tile-top');
-            const big = label('', 'noodle-tile-big');
-            top.add_child(big);
-            if (extra) {
-                top.add_child(spacer());
-                top.add_child(extra);
-            }
-            t.add_child(top);
-            t.add_child(label(caption, 'noodle-tile-cap'));
-            tiles.add_child(t);
-            return big;
-        };
-        this._tMoves = tile('move breaks');
-        const plus = button('+1', 'noodle-chip-btn noodle-chip-small', () => this._actions.water(), {y_align: Clutter.ActorAlign.CENTER});
-        plus.accessible_name = 'I drank a glass of water';
-        this._tWater = tile('glasses', plus);
-        this._tStreak = tile('streak');
-        root.add_child(tiles);
+        this._tiles = hbox('noodle-tiles');
+        root.add_child(this._tiles);
 
         // the main action
-        this._go = button("Break now, I'm standing", 'noodle-go', () => this._act('startBreak'), {x_expand: true});
+        this._go = button('', 'noodle-go', () => this._act('startBreak'), {x_expand: true});
         root.add_child(this._go);
 
-        // rows
-        const rows = vbox('noodle-rows');
-        const row = (icon, title, cb) => {
-            const box = hbox('noodle-row-box', {x_expand: true, x_align: Clutter.ActorAlign.FILL});
-            box.add_child(new St.Icon({icon_name: icon, style_class: 'noodle-row-icon'}));
-            const t = label(title, 'noodle-row-title');
-            box.add_child(t);
-            box.add_child(spacer());
-            const hint = label('', 'noodle-dim');
-            box.add_child(hint);
-            const b = button(box, 'noodle-row', cb, {x_expand: true});
-            b.accessible_name = title;
-            rows.add_child(b);
-            return {b, t, hint, box};
-        };
-        this._rSnooze = row('alarm-symbolic', 'Snooze', () => this._act('snooze'));
-        this._rSkip = row('media-skip-forward-symbolic', 'Skip this one', () => this._act('skip'));
-
-        this._rHold = hbox('noodle-row noodle-row-box noodle-row-static');
-        this._rHold.add_child(new St.Icon({icon_name: 'audio-headphones-symbolic', style_class: 'noodle-row-icon'}));
-        this._holdTitle = label("Hold, I'm in a meeting", 'noodle-row-title');
-        this._rHold.add_child(this._holdTitle);
-        this._rHold.add_child(spacer());
-        this._holdHint = label('', 'noodle-dim');
-        this._rHold.add_child(this._holdHint);
-        this._hold30 = button('30 min', 'noodle-chip-btn', () => this._act('hold', 30));
-        this._hold60 = button('60 min', 'noodle-chip-btn', () => this._act('hold', 60));
-        this._holdOff = button('Release', 'noodle-chip-btn', () => this._act('releaseHold'));
-        this._hold30.accessible_name = 'Hold the break for 30 minutes';
-        this._hold60.accessible_name = 'Hold the break for 60 minutes';
-        this._holdOff.accessible_name = 'Release the hold';
-        this._rHold.add_child(this._hold30);
-        this._rHold.add_child(this._hold60);
-        this._rHold.add_child(this._holdOff);
-        rows.add_child(this._rHold);
-
-        this._rPause = row('weather-clear-night-symbolic', 'Done for today', () => this._act(this._paused ? 'resume' : 'pause'));
-
-        row('utilities-system-monitor-symbolic', "Today's stats", () => this._act('openStats'));
-        row('emblem-system-symbolic', 'Settings', () => this._act('openSettings'));
-        root.add_child(rows);
+        // the rows, made on the first fill: which and in what order is the picture's call
+        this._rows = vbox('noodle-rows');
+        root.add_child(this._rows);
     }
 
     _act(name, arg) {
@@ -202,62 +141,111 @@ class NoodleIndicator extends PanelMenu.Button {
         this._actions[name](arg);
     }
 
-    _fillPopover(v, day) {
-        const s = barState(v);
-        const h = headline(v);
-        const seed = Math.floor(v.now / 600000);
-        this._big.setPose(s.pose);
-        this._quip.text = quipFor(s.quip, seed);
-        this._kicker.text = h.kicker;
-        this._title.text = h.title;
+    _buildTiles(tiles) {
+        this._tile = {};
+        for (const t of tiles) {
+            const box = vbox('noodle-tile', {x_expand: true});
+            const top = hbox('noodle-tile-top');
+            const big = label('', 'noodle-tile-big');
+            top.add_child(big);
+            if (t.button) {
+                const plus = button(t.button.label, 'noodle-chip-btn noodle-chip-small', () => this._actions[t.button.action](),
+                    {y_align: Clutter.ActorAlign.CENTER});
+                plus.accessible_name = t.button.name;
+                top.add_child(spacer());
+                top.add_child(plus);
+            }
+            box.add_child(top);
+            const cap = label('', 'noodle-tile-cap');
+            box.add_child(cap);
+            this._tiles.add_child(box);
+            this._tile[t.id] = {big, cap};
+        }
+    }
 
-        this._progress = v.progress;
-        this._cfgView = v.cfg;
-        this._cycle.visible = !v.paused;
+    _buildRows(rows) {
+        this._row = {};
+        for (const r of rows) {
+            const box = hbox('noodle-row-box', {x_expand: true, x_align: Clutter.ActorAlign.FILL});
+            box.add_child(new St.Icon({icon_name: ICONS[r.id], style_class: 'noodle-row-icon'}));
+            const t = label('', 'noodle-row-title');
+            box.add_child(t);
+            box.add_child(spacer());
+            const hint = label('', 'noodle-dim');
+            box.add_child(hint);
+            const made = {t, hint, data: r};
+            if (r.chips) {
+                // a row of its own buttons, not one big one
+                box.style_class = 'noodle-row noodle-row-box noodle-row-static';
+                made.chips = r.chips.map((c, i) => {
+                    const b = button(c.label, 'noodle-chip-btn', () => {
+                        const now = made.data.chips[i];
+                        this._act(now.action, now.arg);
+                    });
+                    box.add_child(b);
+                    return b;
+                });
+                made.b = box;
+            } else {
+                made.b = button(box, 'noodle-row', () => this._act(made.data.action, made.data.arg), {x_expand: true});
+            }
+            this._rows.add_child(made.b);
+            this._row[r.id] = made;
+        }
+    }
+
+    _fillPopover(pop) {
+        this._big.setPose(pop.pose);
+        this._quip.text = pop.quip;
+        this._kicker.text = pop.kicker;
+        this._title.text = pop.title;
+
+        this._progress = pop.cycle.progress;
+        this._cycleView = pop.cycle;
+        this._cycle.visible = pop.cycle.visible;
         this._bar.queue_repaint();
-        this._barLeft.text = v.cfg.eyeEnabled ? `eyes every ${v.cfg.eyeEveryMin} min` : 'eye breaks off';
-        this._barRight.text = `move, ${v.cfg.moveMin} min`;
+        this._barLeft.text = pop.cycle.left;
+        this._barRight.text = pop.cycle.right;
 
-        this._tMoves.text = day.total > 0 ? `${day.taken} of ${day.total}` : 'none yet';
-        this._tWater.text = `${day.water} of ${day.waterGoal}`;
-        this._tStreak.text = day.streak === 1 ? '1 day' : `${day.streak} days`;
+        if (!this._tile)
+            this._buildTiles(pop.tiles);
+        for (const t of pop.tiles) {
+            this._tile[t.id].big.text = t.big;
+            this._tile[t.id].cap.text = t.cap;
+        }
 
-        const working = v.mode === 'work' && !v.paused;
-        const due = working && v.leftMs <= 0 && !v.heldDue;
-        this._go.visible = working;
-        this._go.label = due ? "Start the break, I'm standing" : "Break now, I'm standing";
-        this._rSnooze.b.visible = v.canSnooze;
-        this._rSnooze.t.text = `Snooze ${v.cfg.snoozeMin} min`;
-        this._rSnooze.hint.text = v.snoozesLeft === 1 ? 'last one this break' : `${v.snoozesLeft} left this break`;
-        this._rSkip.b.visible = due && !v.snoozedUntil;
-        this._rSkip.hint.text = 'goes on your record';
+        this._go.visible = pop.go.visible;
+        this._go.label = pop.go.label;
 
-        // The hold is once per cycle. Say so instead of making the row vanish.
-        const holding = v.holdLeftMs > 0;
-        this._rHold.visible = working;
-        this._holdTitle.text = holding ? `Holding, ${ceilMin(v.holdLeftMs)} min left`
-            : v.canHold ? "Hold, I'm in a meeting" : 'Hold used this cycle';
-        this._hold30.visible = this._hold60.visible = !holding && v.canHold;
-        this._holdOff.visible = holding;
-        this._holdHint.text = !holding && !v.canHold ? 'back after the break' : '';
-        this._rHold.opacity = holding || v.canHold ? 255 : 150;
-
-        this._paused = v.paused;
-        this._rPause.b.visible = v.paused || v.canPause;
-        this._rPause.t.text = v.paused ? 'Back on duty' : 'Done for today';
-        this._rPause.hint.text = v.paused ? 'start a fresh cycle' : 'pause till tomorrow';
-        this._rPause.b.accessible_name = this._rPause.t.text;
+        if (!this._row)
+            this._buildRows(pop.rows);
+        for (const r of pop.rows) {
+            const made = this._row[r.id];
+            made.data = r;
+            made.b.visible = r.visible;
+            made.t.text = r.title;
+            made.hint.text = r.hint;
+            if (made.chips) {
+                r.chips.forEach((c, i) => {
+                    made.chips[i].label = c.label;
+                    made.chips[i].accessible_name = c.name;
+                    made.chips[i].visible = c.visible;
+                });
+                made.b.opacity = r.dim ? 150 : 255;
+            } else {
+                made.b.accessible_name = r.title;
+            }
+        }
     }
 
     _paintCycle(area) {
         const cr = area.get_context();
         const [w, h] = area.get_surface_size();
-        const c = this._cfgView;
+        const c = this._cycleView;
         if (!c) {
             cr.$dispose();
             return;
         }
-        const total = c.moveEveryMin + c.moveMin;
         const r = 7, y = h / 2 - r, bw = w;
         const pill = (x0, x1, yy, rr) => {
             cr.newSubPath();
@@ -270,7 +258,7 @@ class NoodleIndicator extends PanelMenu.Button {
         cr.setSourceRGBA(0.1, 0.03, 0.08, 0.75);
         cr.fill();
         // the move break at the end, mint
-        const mx = bw * c.moveEveryMin / total;
+        const mx = bw * c.move;
         cr.save();
         pill(0, bw, y, r);
         cr.clip();
@@ -284,25 +272,20 @@ class NoodleIndicator extends PanelMenu.Button {
         cr.setSourceRGB(1, 0.788, 0.361);
         cr.fill();
         // eye breaks
-        if (c.eyeEnabled) {
-            for (let m = c.eyeEveryMin; m <= c.moveEveryMin - 1; m += c.eyeEveryMin) {
-                const ex = bw * m / total;
-                const done = ex <= px;
-                cr.arc(ex, h / 2, 5.5, 0, Math.PI * 2);
-                cr.setSourceRGB(...(done ? [0.29, 0.1, 0.08] : [0.56, 0.84, 1]));
-                cr.fill();
-                cr.arc(ex, h / 2, 2.6, 0, Math.PI * 2);
-                cr.setSourceRGB(...(done ? [1, 0.788, 0.361] : [0.14, 0.07, 0.12]));
-                cr.fill();
-            }
+        for (const at of c.eyes) {
+            const ex = bw * at;
+            const done = ex <= px;
+            cr.arc(ex, h / 2, 5.5, 0, Math.PI * 2);
+            cr.setSourceRGB(...(done ? [0.29, 0.1, 0.08] : [0.56, 0.84, 1]));
+            cr.fill();
+            cr.arc(ex, h / 2, 2.6, 0, Math.PI * 2);
+            cr.setSourceRGB(...(done ? [1, 0.788, 0.361] : [0.14, 0.07, 0.12]));
+            cr.fill();
         }
         cr.$dispose();
     }
 
     destroy() {
-        if (this._wiggleId)
-            GLib.source_remove(this._wiggleId);
-        this._wiggleId = 0;
         this._mini.destroy();
         this._big.destroy();
         super.destroy();

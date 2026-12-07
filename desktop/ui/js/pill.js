@@ -1,9 +1,11 @@
 // The floating pill above the taskbar: Noodle and the minutes left. Windows has no top bar text,
-// so this is where Noodle lives. Click opens the popover, drag moves him.
+// so this is where Noodle lives. Click opens the popover, drag moves him. Windows only: on macOS
+// the menu bar item takes his place (menubar-item.js).
 import {emit, invoke, listen} from './bridge.js';
 import {autoFit, h, noodle} from './dom.js';
+import {wiggle} from './motion.js';
 
-const CLASSES = ['fresh', 'warn', 'due', 'late', 'held', 'brk'];
+const CLASSES = ['fresh', 'warn', 'due', 'late', 'held', 'brk', 'eye'];
 const DRAG_PX = 4;
 
 const mini = noodle('mini-upright', 30, {blink: false, breathe: false});
@@ -40,26 +42,22 @@ pill.addEventListener('keydown', e => {
 
 let wiggled = 0;
 listen('state', s => {
-    if (!s.pill) {
+    if (!s.bar) {
         text.textContent = 'locked';
         return;
     }
-    const p = s.pill;
+    const p = s.bar;
     if (p.wiggle && p.wiggle !== wiggled) {
         // the posture reminder: stand up straight for a moment, then shimmy
         wiggled = p.wiggle;
         pill.dataset.wiggles = Number(pill.dataset.wiggles ?? 0) + 1;
         mini.setPose('mini-upright');
-        pill.classList.remove('wiggle');
-        void pill.offsetWidth;
-        pill.classList.add('wiggle');
+        wiggle(mini.el);
     }
-    if (!p.wiggle) {
-        pill.classList.remove('wiggle');
-        mini.setPose(`mini-${p.pose}`);
-    }
+    mini.setPose(`mini-${p.pose}`);
     text.textContent = p.text;
     pill.title = `${p.kicker}\n${p.title.replace('\n', ' ')}`;
+    pill.setAttribute('aria-label', p.spoken);
     for (const c of CLASSES)
         pill.classList.toggle(c, c === p.cls);
 });

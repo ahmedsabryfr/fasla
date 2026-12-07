@@ -39,7 +39,11 @@ export const nag = [
 ];
 
 export const pressure = [
-    {title: 'FINAL NOTICE.', body: 'The colour is leaving your screen. It will come back when you do. There is no snooze button left, only the floor.'},
+    // body by what the screen does at this level: grey (the colour drains) or glow (only the red edge)
+    {title: 'FINAL NOTICE.', body: {
+        grey: 'The colour is leaving your screen. It will come back when you do. There is no snooze button left, only the floor.',
+        glow: 'Your screen has gone red at the edges. It calms down when you do. There is no snooze button left, only the floor.',
+    }},
     {title: 'THE CHAIR HAS FILED A COMPLAINT.', body: 'Offence: sitting, with intent to continue. Stand up or skip. Skipping goes on your record.'},
     {title: 'THIS IS GETTING AWKWARD.', body: 'One of us has to stand up, and I do not have legs.'},
 ];
@@ -54,6 +58,63 @@ export const cards = {
     nagKicker: min => min === 1 ? 'IGNORED FOR 1 MINUTE' : `IGNORED FOR ${min} MINUTES`,
     otherScreen: "I'm on your other screen too. Looking away won't help.",
     eyeHint: "Keep typing if you like. I'll leave on my own.",
+    start: min => `Start break, ${min} min`,
+    lastSnooze: min => `Last ${min} min`,
+    skip: 'Skip',
+    skipCost: streak => streak > 1 ? `Skip, costs your ${streak} day streak` : 'Skip, goes on your record',
+    pressureKicker: min => `LEVEL 4 OF 5 · ${min} MIN OVERDUE`,
+    takeoverIn: left => `Takeover in ${left}`,
+    noTakeover: 'No takeover set. Just this, forever.',
+    count: sec => `${sec} s`,
+    countDone: 'Done. Back to it.',
+};
+
+// Noodle's home (the top bar item, the pill, the menu bar item) and the popover that hangs from it.
+export const bar = {
+    eyes: sec => `eyes ${sec}`,
+    spoken: (title, kicker) => `Noodle. ${title}. ${kicker.toLowerCase()}`,
+    tooltip: title => `Noodle · ${title}`,
+};
+
+export const pop = {
+    go: "Break now, I'm standing",
+    goDue: "Start the break, I'm standing",
+    eyesEvery: min => `eyes every ${min} min`,
+    eyesOff: 'eye breaks off',
+    move: min => `move, ${min} min`,
+    moves: 'move breaks',
+    glasses: 'glasses',
+    streak: 'streak',
+    noneYet: 'none yet',
+    of: (n, total) => `${n} of ${total}`,
+    days: n => n === 1 ? '1 day' : `${n} days`,
+    plusOne: '+1',
+    plusOneName: 'I drank a glass of water',
+    snooze: min => `Snooze ${min} min`,
+    snoozesLeft: n => n === 1 ? 'last one this break' : `${n} left this break`,
+    skip: 'Skip this one',
+    skipHint: 'goes on your record',
+    hold: "Hold, I'm in a meeting",
+    holding: min => `Holding, ${min} min left`,
+    holdUsed: 'Hold used this cycle',
+    holdUsedHint: 'back after the break',
+    holdFor: min => `${min} min`,
+    holdForName: min => `Hold the break for ${min} minutes`,
+    release: 'Release',
+    releaseName: 'Release the hold',
+    pause: 'Done for today',
+    pauseHint: 'pause till tomorrow',
+    resume: 'Back on duty',
+    resumeHint: 'start a fresh cycle',
+    stats: "Today's stats",
+    settings: 'Settings',
+};
+
+// Where Noodle lives, for the lines that point at him.
+export const home = {
+    bar: 'up here',
+    pill: 'down here',
+    menubar: 'up here in the menu bar',
 };
 
 // One-liners after something the user did, so a click never goes unanswered.
@@ -70,7 +131,7 @@ export const said = {
 // The first thing he says, once, right after install.
 export const intro = {
     title: "Hi. I'm Noodle.",
-    body: 'I live up here and copy your spine. Every {w} minutes we stand up together. Click me for the details.',
+    body: 'I live {here} and copy your spine. Every {w} minutes we stand up together. Click me for the details.',
 };
 
 export const takeover = {
@@ -87,6 +148,12 @@ export const takeover = {
     escChosen: 'Hold Esc for 3 seconds to come back early. Past the halfway mark it still counts.',
     escHalf: 'Hold Esc for 3 seconds to come back. You did more than half, so this one counts.',
     escMouse: 'No keyboard? Press and hold the key.',
+    escKey: 'Esc',
+    escName: 'Press and hold to leave the break',
+    clockCap: min => `of your ${min} minutes`,
+    stepTime: sec => sec ? `0:${String(sec).padStart(2, '0')}` : 'rest',
+    longest: "longest sit today. Don't beat it.",
+    streak: n => n > 0 ? 'streak. Stay up and it grows.' : 'streak. Today can start one.',
     done: ['Back already? You look taller.', 'Break done. Sit like you mean it.'],
 };
 
@@ -129,6 +196,37 @@ export const ended = {
     cancelled: ['Changed your mind? Fine. The clock carries on.'],
 };
 
+// The stats page.
+export const stats = {
+    kicker: 'LONGEST SITTING STRETCH TODAY',
+    firstDay: "Day one. I'm counting from now, so sit like you mean it.",
+    quietToday: 'Nothing on the clock yet today. Fresh noodle.',
+    emptyWeek: "No week to show yet. Take a few breaks and I'll draw you a chart.",
+    stillGoing: from => `${from} to now, still going`,
+    fromTo: (from, to) => `${from} to ${to}`,
+    // what Noodle thinks of the longest sit, by minutes
+    verdict: [
+        [1, 'Nothing on record yet. A clean sheet.'],
+        [55, 'Under an hour. Your spine sends its regards.'],
+        [90, 'A bit long. I leaned the whole time.'],
+        [120, "That one hurt. Don't beat it."],
+        [Infinity, 'I was a puddle by the end of that. Please.'],
+    ],
+    moves: 'move breaks',
+    movesPct: pct => `breaks · ${pct}%`,
+    streak: 'streak, 80%+',
+    skipped: 'skipped',
+    water: 'water glasses',
+    today: 'Today',
+    week: 'This week',
+    weekNote: 'Bars show the share of move breaks you took. The line is the 80% a day needs to keep the streak.',
+    legend: [['sit', 'sitting'], ['taken', 'taken'], ['snoozed', 'after a snooze'], ['skipped', 'skipped'], ['eye', 'eye break']],
+    dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    todayName: 'Today',
+    notYet: 'not yet',
+    noData: 'no data',
+};
+
 // What to call each reason a break is held. The keys are the names a platform reports.
 export const REASON_LABEL = {
     mic: 'mic is live',
@@ -144,4 +242,10 @@ export {pick};
 
 export function fill(text, cfg) {
     return text.replace('{w}', cfg.moveEveryMin).replace('{b}', cfg.moveMin);
+}
+
+// What Noodle thinks of a sitting stretch this long.
+export function verdict(ms) {
+    const m = ms / 60000;
+    return stats.verdict.find(([upTo], i) => i === 0 ? m < upTo : m <= upTo)[1];
 }

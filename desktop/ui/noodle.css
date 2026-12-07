@@ -38,15 +38,13 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* ---------- Noodle ---------- */
 .noodle { display: block; flex: none; transform-origin: 50% 100%; }
-.noodle.breathe { animation: breathe 3.2s ease-in-out infinite; }
-.noodle.breathe.fast { animation-duration: .84s; }
-@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .975); } }
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0) scaleY(1); } 18% { transform: rotate(-14deg) scaleY(1.08); }
-  38% { transform: rotate(12deg) scaleY(1.12); } 58% { transform: rotate(-9deg) scaleY(1.12); } 78% { transform: rotate(7deg) scaleY(1.06); }
-}
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .58; } }
-@keyframes drop { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* timings and sizes of the motion come from core/motion.js, set on :root by js/motion.js;
+   a card arriving and the posture wiggle are Web Animations there too */
+.noodle.breathe { --bx: var(--breathe-x); --by: var(--breathe-y); animation: breathe var(--breathe-ms) var(--breathe-ease) infinite; }
+.noodle.breathe.fast { --bx: var(--breathe-fast-x); --by: var(--breathe-fast-y); animation-duration: var(--breathe-fast-ms); }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(var(--bx), var(--by)); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: var(--pulse-opacity); } }
+@keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: var(--glow-opacity); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------- shared pieces ---------- */
@@ -89,10 +87,9 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   font-family: var(--display); font-weight: 600; font-size: 16px; color: #f2ecee;
 }
 .pill .noodle { pointer-events: none; }
-.pill.wiggle .noodle { animation: wiggle 1.4s ease-in-out; }
-.pill.warn { background: #3b2410; color: #ffd88f; animation: pulse 2.4s ease-in-out infinite; }
+.pill.warn { background: #3b2410; color: #ffd88f; animation: pulse var(--pulse-warn-ms) var(--pulse-ease) infinite; }
 .pill.due { background: #3a1a0c; color: var(--pasta); box-shadow: inset 0 0 0 2px var(--pasta), 0 3px 8px rgba(10, 2, 8, .5); }
-.pill.late { background: var(--tomato); color: #2e0703; animation: pulse .9s ease-in-out infinite; }
+.pill.late { background: var(--tomato); color: #2e0703; animation: pulse var(--pulse-late-ms) var(--pulse-ease) infinite; }
 .pill.held { background: #1f3a30; color: #c9f8e6; }
 .pill.brk { background: var(--mint); color: #08321f; }
 
@@ -119,39 +116,46 @@ button.row:hover { background: rgba(255, 242, 224, .08); }
 .chips { display: flex; gap: 6px; }
 
 /* ---------- small cards ---------- */
-.nudge { display: flex; align-items: flex-start; padding: 8px 22px 30px 20px; animation: drop .38s cubic-bezier(.3, 1.4, .5, 1); }
-.nudge .card { width: 330px; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.nudge { display: flex; align-items: flex-start; padding: 8px 22px 30px 20px; }
+.nudge .card { width: 380px; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .fuse { height: 4px; border-radius: 4px; background: rgba(255, 201, 92, .55); margin-top: 6px; transform-origin: 0 50%; animation: fuse linear forwards; }
 @keyframes fuse { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-.toast { padding: 20px 22px 30px 22px; animation: drop .38s cubic-bezier(.3, 1.4, .5, 1); }
+.toast { padding: 20px 22px 30px 22px; }
 .toast .card { display: flex; align-items: center; gap: 10px; padding: 14px 22px 14px 12px; }
 .toast-col { width: 300px; display: flex; flex-direction: column; gap: 3px; }
 .toast-count { font-family: var(--display); font-weight: 600; font-size: 19px; color: var(--sky); }
 
-.nag { padding: 22px 22px 30px; animation: drop .38s cubic-bezier(.3, 1.4, .5, 1); }
+.nag { padding: 22px 22px 30px; }
 .nag .card { display: flex; align-items: center; gap: 10px; padding: 22px 26px 22px 14px; }
 .nag-col { width: 400px; display: flex; flex-direction: column; gap: 7px; }
 
-.press { position: relative; padding: 62px 40px 50px; width: 600px; animation: drop .5s ease-out; }
+.press { position: relative; padding: 62px 40px 50px; width: 600px; }
 .press .noodle { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
 .press .card { padding: 50px 30px 26px; display: flex; flex-direction: column; gap: 10px; background: #2a1524; border: 2px solid var(--tomato); }
 .loud { font-family: var(--display); font-weight: 700; font-size: 40px; letter-spacing: -.5px; line-height: 1.05; }
 .counter { font-family: var(--display); font-weight: 600; font-size: 30px; color: var(--tomato); margin-top: 4px; }
 
 /* ---------- pressure glow: four strips, nothing in the middle ---------- */
-.glow { position: fixed; inset: 0; pointer-events: none; animation: pulse 1.8s ease-in-out infinite; }
+.glow { position: fixed; inset: 0; pointer-events: none; animation: glow var(--glow-ms) var(--glow-ease) infinite; }
 .glow i { position: absolute; display: block; }
 .glow .t { left: 0; right: 0; top: 0; height: 110px; background: linear-gradient(rgba(255, 111, 97, .8), rgba(255, 111, 97, 0)); }
 .glow .b { left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(rgba(255, 111, 97, 0), rgba(255, 111, 97, .8)); }
 .glow .l { top: 0; bottom: 0; left: 0; width: 110px; background: linear-gradient(90deg, rgba(255, 111, 97, .8), rgba(255, 111, 97, 0)); }
 .glow .r { top: 0; bottom: 0; right: 0; width: 110px; background: linear-gradient(90deg, rgba(255, 111, 97, 0), rgba(255, 111, 97, .8)); }
 
+/* ---------- macOS: cards hang under the menu bar (js/motion.js drops them down); a wash instead of grey ---------- */
+[data-os="mac"] .pop { padding-top: 6px; }
+[data-os="mac"] .toast { padding-top: 8px; }
+[data-os="mac"] .nudge { padding-top: 0; }
+[data-os="mac"] .nag { padding-top: 10px; }
+.wash { position: fixed; inset: 0; background: rgba(14, 4, 11, .55); pointer-events: none; animation: fade .6s ease-out; }
+
 /* ---------- takeover ---------- */
 [data-role="take"] body { background: linear-gradient(180deg, #3a1a30, #1d0f1a); height: 100vh; }
-.take { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4vw; padding: 4vh 4vw; animation: fade .45s ease-out; }
+.take { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4vw; padding: 4vh 4vw; animation: fade var(--take-in-ms) var(--take-in-ease); }
 @keyframes fade { from { opacity: 0; } }
 .take-main { display: flex; flex-direction: column; gap: 14px; width: min(900px, 74vw); }
-.take.both .take-main { width: min(760px, 50vw); }
+.take.kind-both .take-main { width: min(760px, 50vw); }
 .shout { font-family: var(--display); font-weight: 700; font-size: clamp(80px, 10vw, 150px); letter-spacing: -4px; color: var(--pasta); line-height: 1; }
 .take-title { font-family: var(--display); font-weight: 600; font-size: clamp(48px, 5vw, 72px); letter-spacing: -1px; color: var(--pasta); line-height: 1.05; }
 .take-sub { font-weight: 600; font-size: 20px; color: var(--muted); line-height: 1.35; }
@@ -172,14 +176,14 @@ button.row:hover { background: rgba(255, 242, 224, .08); }
 .keycap b { font-family: var(--display); font-weight: 600; font-size: 16px; color: #2b1010; }
 .esc-track { width: 100%; height: 5px; border-radius: 5px; background: rgba(43, 16, 16, .2); overflow: hidden; }
 .esc-fill { height: 100%; background: var(--tomato); transform-origin: 0 50%; transform: scaleX(0); }
-.esc.holding .esc-fill { transform: scaleX(1); transition: transform 3s linear; }
+.esc.holding .esc-fill { transform: scaleX(1); transition: transform var(--esc-ms) linear; }
 .esc-text { font-weight: 600; font-size: 14.5px; color: var(--muted); width: 330px; line-height: 1.35; }
-.tease { display: flex; gap: 12px; align-items: center; margin-top: 16px; padding: 10px 20px 10px 10px; border-radius: 22px; background: var(--card-2); opacity: 0; transition: opacity .2s; }
+.tease { display: flex; gap: 12px; align-items: center; margin-top: 16px; padding: 10px 20px 10px 10px; border-radius: 22px; background: var(--card-2); opacity: 0; transition: opacity var(--tease-ms); }
 .tease.on { opacity: 1; }
 .tease-text { font-family: var(--display); font-weight: 500; font-size: 18px; }
 
 .stretch { display: flex; flex-direction: column; gap: 22px; width: min(640px, 80vw); }
-.take.both .stretch { width: min(560px, 38vw); }
+.take.kind-both .stretch { width: min(560px, 38vw); }
 .stretch-top { display: flex; gap: 10px; }
 .stretch-words { flex: 1; margin-top: 30px; }
 .stretch-line { font-family: var(--display); font-weight: 600; font-size: 58px; letter-spacing: -1px; line-height: 1.12; }
@@ -236,3 +240,18 @@ button.row:hover { background: rgba(255, 242, 224, .08); }
 .week-name.today { color: var(--ink); }
 .week-sub { font-weight: 600; font-size: 11px; color: var(--dim); }
 .week-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(255, 242, 224, .5); pointer-events: none; }
+
+/* ---------- from the shared picture: the eye countdown on the pill, a used hold ---------- */
+.pill.eye { background: #16303f; color: #bfe6ff; }
+.row.dim-row { opacity: .6; }
+.row .dim + .chips { margin-left: 0; }
+.card-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 2px; }
+.card-foot.line { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
+.when { font-weight: 700; font-size: 14px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 99px; }
+.dot.sit { width: 18px; height: 8px; background: rgba(255, 201, 92, .55); }
+.dot.taken { background: var(--mint); }
+.dot.snoozed { background: #f09a3d; }
+.dot.skipped { background: var(--tomato); }
+.dot.eye { width: 7px; height: 7px; background: var(--sky); }

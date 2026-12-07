@@ -23,6 +23,8 @@ fn main() {
             files::save_settings,
             shell::surfaces,
             shell::fit,
+            shell::put,
+            shell::place_all,
             shell::toggle_popover,
             shell::hide_popover,
             shell::open_window,

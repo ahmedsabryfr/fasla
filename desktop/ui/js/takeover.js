@@ -1,25 +1,22 @@
 // The break itself, one window per monitor. ?kind=main gets the message, the countdown, water and
 // the way out; kind=stretch gets Noodle at full length and something to do; kind=both is a single screen.
 // Esc held for 3 seconds leaves. Other keys are not blocked, only teased.
+// Every word and number comes from the takeover in the core/surfaces.js picture.
 import {act, emit, listen, param} from './bridge.js';
 import {button, fill, h, noodle} from './dom.js';
-import * as Copy from '../core/copy.js';
-import {fmtDuration} from '../core/stats.js';
-import {mmss} from '../core/look.js';
 
-const ESC_HOLD_MS = 3000;
+let escHoldMs = 3000; // the picture says
 const RING_R = 113;
 const RING_LEN = 2 * Math.PI * RING_R;
 const kind = param('kind') ?? 'both';
 
-const root = h('div', {class: `take ${kind}`});
+const root = h('div', {class: `take kind-${kind}`}); // not `stretch`: that is the column's own class
 document.body.append(root);
 
 let built = false;
 const el = {};
 
-function buildMain(ctx) {
-    const T = Copy.takeover;
+function buildMain(t) {
     const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     ring.setAttribute('viewBox', '0 0 250 250');
     ring.innerHTML = `<circle cx="125" cy="125" r="${RING_R}" fill="none" stroke="rgba(26,8,20,.8)" stroke-width="14"/>
@@ -32,35 +29,32 @@ function buildMain(ctx) {
     el.escText = h('div', {class: 'esc-text'});
     el.tease = h('div', {class: 'tease'});
     el.teaseText = h('div', {class: 'tease-text'});
-    el.esc.append(h('div', {class: 'keycap'}, h('b', {text: 'Esc'}), h('div', {class: 'esc-track'}, h('div', {class: 'esc-fill'}))), el.escText);
+    el.esc.append(h('div', {class: 'keycap', title: t.esc.name}, h('b', {text: t.esc.key}), h('div', {class: 'esc-track'}, h('div', {class: 'esc-fill'}))), el.escText);
     el.tease.append(noodle('knot', 62).el, el.teaseText);
 
     return h('div', {class: 'take-main'},
-        h('div', {class: `kicker ${ctx.forced ? 'hot' : 'mint'}`, text: ctx.forced ? T.forcedKicker(ctx.lateMin) : T.chosenKicker}),
-        h('div', {class: ctx.forced ? 'shout' : 'take-title', text: ctx.forced ? T.forcedTitle : T.chosenTitle}),
-        h('div', {class: 'take-sub', text: ctx.owed ? T.owedSub : ctx.forced ? T.forcedSub : T.chosenSub}),
+        h('div', {class: `kicker ${t.hot ? 'hot' : 'mint'}`, text: t.kicker}),
+        h('div', {class: t.shout ? 'shout' : 'take-title', text: t.title}),
+        h('div', {class: 'take-sub', text: t.sub}),
         h('div', {class: 'clockrow'},
             h('div', {class: 'ring'}, ring,
-                h('div', {class: 'ring-text'}, el.clock, h('div', {class: 'clockcap', text: `of your ${ctx.cfg.moveMin} minutes`}))),
+                h('div', {class: 'ring-text'}, el.clock, h('div', {class: 'clockcap', text: t.clockCap}))),
             h('div', {class: 'side'},
-                h('div', {class: 'water'}, button(Copy.water[0], 'go', () => act('water')), el.glasses, el.waterText),
-                h('div', {class: 'dim', text: Copy.water[1]}),
+                h('div', {class: 'water'}, button(t.water.button.label, 'go', () => act(t.water.button.action)), el.glasses, el.waterText),
+                h('div', {class: 'dim', text: t.water.line}),
                 el.esc)),
         el.tease);
 }
 
-function buildStretch(ctx, day) {
-    const lines = Copy.pick(Copy.stretchHeadline, ctx.round);
+function buildStretch(t) {
+    const lines = t.stretch.lines;
     const portrait = innerHeight > innerWidth;
     const tall = noodle('tall', Math.round(innerHeight * (portrait ? 0.36 : 0.46)), {blink: false});
-    el.steps = Copy.stretches.map((s, i) => {
-        const row = h('div', {class: 'step'},
-            h('span', {class: 'step-n', text: String(i + 1)}),
-            h('span', {class: 'step-text', text: s.text}),
-            h('span', {class: 'dim', text: s.sec ? `0:${String(s.sec).padStart(2, '0')}` : 'rest'}));
-        return {row, sec: s.sec};
-    });
-    const tile = (big, cap) => h('div', {class: 'tile'}, h('div', {class: 'tile-big', text: big}), h('div', {class: 'tile-cap', text: cap}));
+    el.steps = t.stretch.steps.map(st => h('div', {class: 'step'},
+        h('span', {class: 'step-n', text: st.n}),
+        h('span', {class: 'step-text', text: st.text}),
+        h('span', {class: 'dim', text: st.time})));
+    const tile = ({big, cap}) => h('div', {class: 'tile'}, h('div', {class: 'tile-big', text: big}), h('div', {class: 'tile-cap', text: cap}));
     return h('div', {class: 'stretch'},
         h('div', {class: 'stretch-top'},
             h('div', {class: 'stretch-words'},
@@ -69,60 +63,47 @@ function buildStretch(ctx, day) {
                 h('div', {class: 'stretch-line mint', text: lines[2]}),
                 h('div', {class: 'take-sub', text: lines[3]})),
             tall.el),
-        h('div', {class: 'steps'}, el.steps.map(s => s.row)),
-        h('div', {class: 'tiles'},
-            tile(fmtDuration(day.longestSitMs), "longest sit today. Don't beat it."),
-            tile(day.streak === 1 ? '1 day' : `${day.streak} days`, day.streak > 0 ? 'streak. Stay up and it grows.' : 'streak. Today can start one.')));
+        h('div', {class: 'steps'}, el.steps),
+        h('div', {class: 'tiles'}, t.stretch.tiles.map(tile)));
 }
 
-function update(s) {
-    const {v, day, takeover: ctx} = s;
+function update(t) {
     if (el.clock) {
-        el.clock.textContent = mmss(v.breakLeftMs);
-        el.arc.setAttribute('stroke-dashoffset', String(RING_LEN * (1 - v.breakLeftMs / v.breakTotalMs)));
-        const done = 1 - v.breakLeftMs / v.breakTotalMs;
-        const T = Copy.takeover;
-        el.escText.textContent = done >= 0.5 ? T.escHalf : ctx.early ? T.escChosen : T.escForced(day.streak);
-        el.esc.classList.toggle('holding', !!ctx.esc);
-        if (el.water !== day.water) {
-            el.water = day.water;
-            fill(el.glasses, Array.from({length: day.waterGoal}, (_, i) => h('i', {class: i < day.water ? 'glass full' : 'glass'})));
-            el.waterText.textContent = `${day.water} of ${day.waterGoal}`;
+        el.clock.textContent = t.clock;
+        el.arc.setAttribute('stroke-dashoffset', String(RING_LEN * (1 - t.left)));
+        el.escText.textContent = t.esc.text;
+        el.esc.classList.toggle('holding', !!t.holding);
+        const water = t.water.glasses.join();
+        if (el.water !== water) {
+            el.water = water;
+            fill(el.glasses, t.water.glasses.map(full => h('i', {class: full ? 'glass full' : 'glass'})));
+            el.waterText.textContent = t.water.text;
         }
-        if (ctx.tease) {
-            el.teaseText.textContent = ctx.tease.text;
+        if (t.tease) {
+            el.teaseText.textContent = t.tease;
             el.tease.classList.add('on');
         }
     }
-    if (el.steps) {
-        // walk down the stretch list as the break goes on
-        const elapsed = (v.breakTotalMs - v.breakLeftMs) / 1000;
-        let acc = 0, current = el.steps.length - 1;
-        for (let i = 0; i < el.steps.length; i++) {
-            acc += el.steps[i].sec;
-            if (el.steps[i].sec && elapsed < acc) {
-                current = i;
-                break;
-            }
-        }
-        el.steps.forEach((st, i) => {
-            st.row.classList.toggle('done', i < current);
-            st.row.classList.toggle('on', i === current);
-        });
-    }
+    // walk down the stretch list as the break goes on
+    t.stretch.steps.forEach((st, i) => {
+        el.steps?.[i]?.classList.toggle('done', st.state === 'done');
+        el.steps?.[i]?.classList.toggle('on', st.state === 'on');
+    });
 }
 
 listen('state', s => {
-    if (!s.takeover || s.v?.mode !== 'break')
+    const t = s.takeover;
+    if (!t)
         return;
     if (!built) {
         built = true;
+        escHoldMs = t.esc.holdMs;
         if (kind !== 'stretch')
-            root.append(buildMain(s.takeover));
+            root.append(buildMain(t));
         if (kind !== 'main')
-            root.append(buildStretch(s.takeover, s.day));
+            root.append(buildStretch(t));
     }
-    update(s);
+    update(t);
 });
 
 // ---- keyboard
@@ -146,7 +127,7 @@ addEventListener('keydown', e => {
                 escTimer = 0;
                 act('escUp');
                 act('leaveBreak');
-            }, ESC_HOLD_MS);
+            }, escHoldMs);
         }
         return;
     }

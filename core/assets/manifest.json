@@ -1,0 +1,31 @@
+{
+ "ratio": {
+  "drape": 3.230769,
+  "held": 0.820513,
+  "knot": 0.820513,
+  "lean": 0.820513,
+  "mini-held": 0.642857,
+  "mini-knot": 0.785714,
+  "mini-lean": 0.642857,
+  "mini-question": 0.642857,
+  "mini-slump": 0.642857,
+  "mini-stretch": 0.642857,
+  "mini-upright": 0.642857,
+  "peek": 0.769231,
+  "puddle": 2.263158,
+  "question": 0.820513,
+  "slump": 0.820513,
+  "stretch": 0.820513,
+  "tall": 0.4,
+  "upright": 0.820513
+ },
+ "blinks": [
+  "held",
+  "knot",
+  "lean",
+  "peek",
+  "question",
+  "slump",
+  "upright"
+ ]
+}

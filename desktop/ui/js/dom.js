@@ -1,5 +1,6 @@
 // Small helpers so the window code reads as layout.
 import {invoke} from './bridge.js';
+import {MOTION} from '../core/motion.js';
 
 // h('div', {class: 'x', text: 'hi', onclick: fn}, child, child...)
 export function h(tag, props = {}, ...kids) {
@@ -36,7 +37,8 @@ export function fill(el, ...kids) {
 
 export const asset = name => `core/assets/${name}.svg`;
 
-const BLINKS = ['upright', 'lean', 'slump', 'question', 'knot', 'held', 'peek'];
+// Each pose's width / height and which poses blink, written by tools/make_assets.py.
+export const POSES = await fetch('core/assets/manifest.json').then(r => r.json());
 
 // Noodle as an <img>. Blinks every few seconds, breathes through CSS.
 export function noodle(pose, height, {blink = true, breathe = true, cls = ''} = {}) {
@@ -57,17 +59,17 @@ export function noodle(pose, height, {blink = true, breathe = true, cls = ''} = 
         const tick = () => {
             if (!img.isConnected)
                 return;
-            if (BLINKS.includes(n.pose)) {
+            if (POSES.blinks.includes(n.pose)) {
                 const open = n.pose;
                 img.src = asset(`${open}-blink`);
                 setTimeout(() => {
                     if (n.pose === open)
                         img.src = asset(open);
-                }, 130);
+                }, MOTION.blink.shutMs);
             }
-            setTimeout(tick, 3200 + Math.random() * 2600);
+            setTimeout(tick, MOTION.blink.everyMs + Math.random() * MOTION.blink.jitterMs);
         };
-        setTimeout(tick, 3200 + Math.random() * 2600);
+        setTimeout(tick, MOTION.blink.everyMs + Math.random() * MOTION.blink.jitterMs);
     }
     return n;
 }

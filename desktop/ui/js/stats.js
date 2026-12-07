@@ -2,7 +2,9 @@
 // today's timeline and the week. Reads the saved log; the running stretch comes from the brain.
 import {invoke, listen, now as clock} from './bridge.js';
 import {asset, fill, h} from './dom.js';
-import {dayKey, fmtDuration, lastDays, streak, summarize} from '../core/stats.js';
+import {stats as S} from '../core/copy.js';
+import {dayKey, lastDays, streak, summarize} from '../core/stats.js';
+import {statsHead} from '../core/surfaces.js';
 
 document.title = "Noodle · today's stats";
 const REDRAW_MS = 5000;
@@ -10,23 +12,20 @@ const C = {pasta: '#ffc95c', mint: '#7ef0c4', tomato: '#ff6f61', amber: '#f09a3d
 const page = h('div', {class: 'page'});
 document.body.append(page);
 
-function verdict(ms) {
-    const m = ms / 60000;
-    if (m < 1)
-        return 'Nothing on record yet. A clean sheet.';
-    if (m <= 55)
-        return 'Under an hour. Your spine sends its regards.';
-    if (m <= 90)
-        return 'A bit long. I leaned the whole time.';
-    if (m <= 120)
-        return "That one hurt. Don't beat it.";
-    return 'I was a puddle by the end of that. Please.';
-}
+const clockOf = ts => {
+    const d = new Date(ts);
+    return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
 
-function timeline(day, open, now) {
+const sitsOf = (day, open) => {
     const sits = day.events.filter(e => e.type === 'sit');
     if (open)
-        sits.push({type: 'sit', start: open.start, end: open.now});
+        sits.push({type: 'sit', start: open.start, end: open.now, open: true});
+    return sits;
+};
+
+function timeline(day, open, now) {
+    const sits = sitsOf(day, open);
     const times = [...sits.map(s => s.start), ...day.events.map(e => e.t).filter(Boolean)];
     const startDay = new Date(now);
     startDay.setHours(0, 0, 0, 0);
@@ -55,7 +54,6 @@ function timeline(day, open, now) {
 }
 
 function week(days) {
-    const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const box = h('div', {class: 'week'});
     days.forEach((d, i) => {
         const today = i === days.length - 1;
@@ -63,8 +61,8 @@ function week(days) {
         if (d.pct !== null)
             bar.append(h('div', {class: 'week-fill', style: `height:max(10px, ${100 * d.pct}%);background:${d.pct >= 0.8 ? C.mint : C.tomato}`}));
         box.append(h('div', {class: 'week-day'}, bar,
-            h('span', {class: `week-name ${today ? 'today' : ''}`, text: today ? 'Today' : names[d.date.getDay()]}),
-            h('span', {class: 'week-sub', text: d.total ? `${d.taken} of ${d.total}` : 'no data'})));
+            h('span', {class: `week-name ${today ? 'today' : ''}`, text: today ? S.todayName : S.dayNames[d.date.getDay()]}),
+            h('span', {class: 'week-sub', text: d.total ? `${d.taken} of ${d.total}` : today ? S.notYet : S.noData})));
     });
     // the 80% line, measured over the bar area (the labels take about 40px)
     box.append(h('div', {class: 'week-line', style: 'top:calc((100% - 40px) * .2)'}));
@@ -74,35 +72,32 @@ function week(days) {
 function draw(log, live) {
     const now = live?.now ?? clock();
     const days = log?.days ?? {};
-    const open = live?.v?.mode === 'work' ? {start: now - live.v.sitMs, now} : null;
+    const open = live?.v?.mode === 'work' && !live.v.paused ? {start: now - live.v.sitMs, now} : null;
     const today = days[dayKey(now)] ?? {events: [], water: 0};
     const sum = summarize(today, open);
     if (live?.day)
         sum.water = live.day.water;
     const run = streak(days, dayKey(now));
     const goal = live?.settings?.['water-goal'] ?? 8;
-    const ms = sum.longestSitMs;
-    const pose = ms > 120 * 60000 ? 'puddle' : ms > 90 * 60000 ? 'knot' : ms > 55 * 60000 ? 'slump' : 'upright';
-    const tile = (big, cap) => h('div', {class: 'tile'}, h('div', {class: 'tile-big', text: big}), h('div', {class: 'tile-cap', text: cap}));
+    const top = statsHead({sum, sits: sitsOf(today, open), firstDay: Object.keys(days).length === 0, streak: run, waterGoal: goal, clock: clockOf});
+    const tile = ({big, cap}) => h('div', {class: 'tile'}, h('div', {class: 'tile-big', text: big}), h('div', {class: 'tile-cap', text: cap}));
+    const week7 = lastDays(days, now, 7);
 
     fill(page, h('div', {class: 'stats'},
         h('div', {class: 'stats-head'},
-            h('img', {class: 'noodle', src: asset(pose), alt: '', style: `height:130px;${pose === 'puddle' ? 'width:190px' : ''}`}),
+            h('img', {class: 'noodle', src: asset(top.pose), alt: '', style: `height:130px;${top.pose === 'puddle' ? 'width:190px' : ''}`}),
             h('div', {},
-                h('div', {class: 'kicker', text: 'LONGEST SITTING STRETCH TODAY'}),
-                h('div', {class: 'huge', text: fmtDuration(ms)}),
-                h('div', {class: 'pop-quip', text: verdict(ms)}))),
-        h('div', {class: 'tiles'},
-            tile(sum.total ? `${sum.taken} of ${sum.total}` : 'none yet', sum.pct === null ? 'move breaks today' : `move breaks, ${Math.round(sum.pct * 100)}%`),
-            tile(run === 1 ? '1 day' : `${run} days`, 'streak, 80% or better'),
-            tile(`${sum.skipped}`, sum.skipped === 1 ? 'skipped. I melted.' : 'skipped'),
-            tile(`${sum.water} of ${goal}`, 'glasses of water')),
-        h('div', {class: 'section', text: 'Today'}),
+                h('div', {class: 'kicker', text: top.kicker}),
+                h('div', {class: 'huge', text: top.big}),
+                top.when && h('div', {class: 'when', text: top.when}),
+                h('div', {class: 'pop-quip', text: top.quip}))),
+        h('div', {class: 'tiles'}, top.tiles.map(tile)),
+        h('div', {class: 'section', text: S.today}),
         timeline(today, open, now),
-        h('div', {class: 'legend', text: 'yellow: sitting  ·  mint: break taken  ·  orange: taken after a snooze  ·  red: skipped  ·  blue: eye break'}),
-        h('div', {class: 'section', text: 'This week'}),
-        week(lastDays(days, now, 7)),
-        h('div', {class: 'legend', text: 'Bars show the share of move breaks you took. The line is the 80% a day needs to keep the streak.'})));
+        h('div', {class: 'legend'}, S.legend.map(([cls, word]) => h('span', {class: 'legend-item'}, h('i', {class: `dot ${cls}`}), word))),
+        h('div', {class: 'section', text: S.week}),
+        week7.every(d => d.total === 0) ? h('div', {class: 'pop-quip', text: S.emptyWeek}) : [week(week7),
+            h('div', {class: 'legend', text: S.weekNote})]));
 }
 
 let live = null;

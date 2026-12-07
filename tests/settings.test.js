@@ -1,0 +1,95 @@
+// The one settings definition: the gschema is generated from it, the engine defaults come from it,
+// and each platform gets the rows and words it should.
+import GLib from 'gi://GLib';
+import {DEFAULTS} from '../core/engine.js';
+import {BY_KEY, SETTINGS, defaults, engineConfig, normalize, rowsFor, settingsFor} from '../core/settings.js';
+import {SCHEMA_FILE, gschemaXml} from '../tools/gschema.js';
+import {done, eq, ok, test} from './harness.js';
+
+const root = GLib.path_get_dirname(GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]));
+const read = path => new TextDecoder().decode(GLib.file_get_contents(GLib.build_filenamev([root, path]))[1]);
+
+print('settings');
+
+test('the committed gschema is what tools/make_gschema.js writes (run it after editing core/settings.js)', () => {
+    ok(read(SCHEMA_FILE) === gschemaXml(), 'the gschema is stale');
+});
+
+// What the GNOME schema held before the definition existed. Users have saved values against these.
+const SHIPPED = {
+    'move-every-min': ['i', 50, 5, 180], 'move-min': ['i', 5, 1, 30], 'eye-enabled': ['b', true], 'eye-every-min': ['i', 20, 5, 90],
+    'eye-sec': ['i', 20, 5, 120], 'posture-enabled': ['b', true], 'heads-up-min': ['i', 2, 0, 15], 'nag-after-min': ['i', 3, 1, 60],
+    'pressure-after-min': ['i', 8, 2, 90], 'takeover-enabled': ['b', true], 'takeover-after-min': ['i', 15, 3, 120],
+    'snooze-min': ['i', 5, 1, 30], 'max-snoozes': ['i', 2, 0, 5], 'pause-on-mic': ['b', true], 'pause-on-camera': ['b', true],
+    'pause-on-share': ['b', true], 'pause-on-video': ['b', true], 'pause-on-dnd': ['b', true], 'water-goal': ['i', 8, 1, 20],
+    'sounds': ['b', true], 'feedback-toasts': ['b', true], 'intro-shown': ['b', false], 'prefs-page': ['s', 'settings'], 'debug': ['b', false],
+};
+
+test('every GNOME key keeps its name, type, default and range', () => {
+    const gnome = settingsFor('gnome').map(s => s.key).sort();
+    eq(gnome, Object.keys(SHIPPED).sort(), 'GNOME keys');
+    for (const [key, [type, def, min, max]] of Object.entries(SHIPPED)) {
+        const s = BY_KEY[key];
+        eq([s.type, s.def, s.min, s.max], [type, def, min, max], key);
+    }
+});
+
+test('the engine defaults are the ones it always had', () => {
+    const sorted = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1));
+    eq(sorted(DEFAULTS), sorted({
+        eyeEnabled: true, eyeEveryMin: 20, eyeSec: 20, postureEnabled: true, moveEveryMin: 50, moveMin: 5, headsUpMin: 2,
+        nagAfterMin: 3, pressureAfterMin: 8, takeoverEnabled: true, takeoverAfterMin: 15, maxSnoozes: 2, snoozeMin: 5,
+        typingGapSec: 3, typingWaitSec: 30, awayBreakMin: 5, graceSec: 60, holdCeilingMin: 90,
+    }));
+});
+
+test('the settings-to-engine map covers the 13 engine settings', () => {
+    const c = engineConfig(key => BY_KEY[key].def);
+    eq(Object.keys(c).length, 13);
+    eq(c.moveEveryMin, 50);
+    eq(engineConfig(key => key === 'snooze-min' ? 7 : BY_KEY[key].def).snoozeMin, 7);
+});
+
+test('each platform has its own keys', () => {
+    const keys = p => settingsFor(p).map(s => s.key);
+    ok(keys('windows').includes('feedback-toasts') && keys('mac').includes('feedback-toasts'), 'desktop lacks feedback-toasts');
+    ok(keys('windows').includes('grayscale') && !keys('mac').includes('grayscale') && !keys('gnome').includes('grayscale'), 'grayscale');
+    ok(!keys('windows').includes('debug') && !keys('mac').includes('prefs-page'), 'GNOME-only keys on the desktop');
+    eq(defaults('mac')['feedback-toasts'], true);
+});
+
+test('normalize clamps, fills in and drops', () => {
+    const s = normalize({'move-every-min': 999, 'eye-enabled': 'yes', 'nope': 1, 'grayscale': true}, 'mac');
+    eq([s['move-every-min'], s['eye-enabled'], 'nope' in s, 'grayscale' in s], [180, true, false, false]);
+    eq(normalize(null, 'windows').grayscale, false);
+});
+
+test('rows follow the platform and its words', () => {
+    const row = (p, key) => rowsFor(p).flatMap(g => g.rows).find(r => r.key === key);
+    eq(row('gnome', 'heads-up-min').title, 'Warning in the bar');
+    eq(row('windows', 'heads-up-min').title, 'Warning in the pill');
+    eq(row('mac', 'heads-up-min').title, 'Warning in the menu bar');
+    eq(row('mac', 'nag-after-min').title, 'Bigger card on every display');
+    eq(row('gnome', 'pause-on-share').sub, null);
+    eq(row('gnome', 'intro-shown').kind, 'intro');
+    ok(!row('gnome', 'debug') && !row('mac', 'grayscale'), 'hidden rows drawn');
+    eq(row('gnome', 'eye-sec').dependsOn, 'eye-enabled');
+    // the GNOME rows, in the order prefs.js always had them
+    eq(rowsFor('gnome').flatMap(g => g.rows).map(r => r.key), [
+        'move-every-min', 'move-min', 'eye-enabled', 'eye-every-min', 'eye-sec', 'posture-enabled',
+        'heads-up-min', 'nag-after-min', 'pressure-after-min', 'takeover-enabled', 'takeover-after-min', 'max-snoozes', 'snooze-min',
+        'pause-on-mic', 'pause-on-camera', 'pause-on-share', 'pause-on-video', 'pause-on-dnd',
+        'water-goal', 'sounds', 'feedback-toasts', 'intro-shown',
+    ]);
+});
+
+test('every setting has words where it is drawn', () => {
+    for (const p of ['gnome', 'windows', 'mac']) {
+        for (const r of rowsFor(p).flatMap(g => g.rows))
+            ok(typeof r.title === 'string' && r.title.length > 0, `${p} ${r.key} title`);
+    }
+    for (const s of SETTINGS.filter(x => !x.on || x.on.includes('gnome')))
+        ok(s.summary, `${s.key} summary`);
+});
+
+done();

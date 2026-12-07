@@ -8,15 +8,13 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {App} from './core/app.js';
-import * as Copy from './core/copy.js';
+import {engineConfig, settingsFor} from './core/settings.js';
+import {Surfaces, TIMES} from './core/surfaces.js';
 import {Cards} from './lib/cards.js';
 import {Indicator} from './lib/indicator.js';
 import {Sensors} from './lib/sensors.js';
 import {FileStorage} from './lib/storage.js';
 import {Takeover} from './lib/takeover.js';
-
-const INTRO_DELAY_SEC = 3;  // let the bar settle before he says hello
-const INTRO_SEC = 14;
 
 const DBUS_PATH = '/org/gnome/Shell/Extensions/Noodle';
 const DBUS_XML = `<node>
@@ -30,14 +28,6 @@ const DBUS_XML = `<node>
     <method name="Debug"><arg type="s" direction="in" name="command"/><arg type="s" direction="out"/></method>
   </interface>
 </node>`;
-
-// settings key -> engine config name
-const KEYS = {
-    'move-every-min': 'moveEveryMin', 'move-min': 'moveMin', 'eye-enabled': 'eyeEnabled', 'eye-every-min': 'eyeEveryMin',
-    'eye-sec': 'eyeSec', 'posture-enabled': 'postureEnabled', 'heads-up-min': 'headsUpMin', 'nag-after-min': 'nagAfterMin',
-    'pressure-after-min': 'pressureAfterMin', 'takeover-enabled': 'takeoverEnabled', 'takeover-after-min': 'takeoverAfterMin',
-    'snooze-min': 'snoozeMin', 'max-snoozes': 'maxSnoozes',
-};
 
 export default class NoodleExtension extends Extension {
     enable() {
@@ -54,47 +44,34 @@ export default class NoodleExtension extends Extension {
             config: this._cfg(),
             waterGoal: this._settings.get_int('water-goal'),
         });
+        // What every surface shows is decided in core/surfaces.js. GNOME greys the windows itself.
+        this._model = new Surfaces({home: 'bar', grey: 'always'});
+        this._model.settings = this._values();
         this._settingsId = this._settings.connect('changed', () => {
             this._app.setConfig(this._cfg());
             this._app.waterGoal = this._settings.get_int('water-goal');
+            this._model.settings = this._values();
         });
 
         const app = this._app;
-        // Each action that changes the plan gets a one-liner back, so a click never goes unanswered.
+        // The buttons on every surface. The model runs the action and answers it with a one-liner.
+        const act = name => arg => {
+            this._model.act(app, name, arg);
+            this._render();
+        };
         const actions = {
-            startBreak: () => app.startBreak(),
-            snooze: () => {
-                const before = app.view().snoozesLeft;
-                app.snooze();
-                if (app.view().snoozesLeft < before)
-                    this._said('slump', Copy.said.snoozed(app.engine.cfg.snoozeMin));
-            },
-            skip: () => app.skip(),
-            hold: minutes => {
-                app.hold(minutes);
-                if (app.view().holdLeftMs > 0)
-                    this._said('held', Copy.said.held(minutes));
-            },
-            releaseHold: () => {
-                app.releaseHold();
-                this._said('upright', Copy.said.released);
-            },
-            pause: () => {
-                app.pause();
-                if (app.view().paused)
-                    this._said('puddle', Copy.said.paused, Copy.said.pausedBody);
-            },
-            resume: () => {
-                app.resume();
-                this._said('upright', Copy.said.resumed);
-            },
-            leaveBreak: () => app.leaveBreak(),
-            water: () => {
-                const before = app.day().water;
-                app.water();
-                const day = app.day();
-                if (before < day.waterGoal && day.water >= day.waterGoal && app.view().mode === 'work')
-                    this._cards?.toast('stretch', Copy.said.waterGoal(day.water), null, 5, this._indicator);
+            startBreak: act('startBreak'),
+            snooze: act('snooze'),
+            skip: act('skip'),
+            hold: act('hold'),
+            releaseHold: act('releaseHold'),
+            pause: act('pause'),
+            resume: act('resume'),
+            leaveBreak: act('leaveBreak'),
+            water: act('water'),
+            key: () => {
+                this._model.key(app);
+                this._render();
             },
             sound: name => this._sound(name),
             openStats: () => this._openPrefs('stats'),
@@ -125,7 +102,7 @@ export default class NoodleExtension extends Extension {
         // First run: he says hello once, pointing at himself.
         this._introId = 0;
         if (!this._settings.get_boolean('intro-shown')) {
-            this._introId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTRO_DELAY_SEC, () => {
+            this._introId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, TIMES.introDelaySec, () => {
                 this._introId = 0;
                 this._intro();
                 return GLib.SOURCE_REMOVE;
@@ -134,16 +111,10 @@ export default class NoodleExtension extends Extension {
     }
 
     _intro() {
-        if (this._app.view().mode !== 'work')
+        if (!this._model.intro(this._app))
             return;
         this._settings.set_boolean('intro-shown', true);
-        this._cards.toast('upright', Copy.intro.title, Copy.fill(Copy.intro.body, this._app.engine.cfg), INTRO_SEC, this._indicator);
-    }
-
-    // A short line after an action. Off with the feedback-toasts setting.
-    _said(pose, title, body = null) {
-        if (this._settings.get_boolean('feedback-toasts'))
-            this._cards?.toast(pose, title, body, 4, this._indicator);
+        this._render();
     }
 
     disable() {
@@ -169,74 +140,51 @@ export default class NoodleExtension extends Extension {
         this._sensors.destroy();
         this._sensors = null;
         this._app = null;
+        this._model = null;
         this._settings = null;
     }
 
     // ---- plumbing
 
+    // The engine's config, through the settings-to-engine map in core/settings.js.
     _cfg() {
-        const c = {};
-        for (const [key, name] of Object.entries(KEYS)) {
+        return engineConfig(key => {
             const v = this._settings.get_value(key);
-            c[name] = v.get_type_string() === 'b' ? v.get_boolean() : v.get_int32();
-        }
-        return c;
+            return v.get_type_string() === 'b' ? v.get_boolean() : v.get_int32();
+        });
     }
 
+    // Every setting as a plain object, for the model.
+    _values() {
+        const out = {};
+        for (const {key} of settingsFor('gnome'))
+            out[key] = this._settings.get_value(key).recursiveUnpack();
+        return out;
+    }
+
+    // Draws the picture core/surfaces.js makes for now, on every surface.
     _render() {
         if (!this._indicator)
             return;
-        const v = this._app.view();
-        const day = this._app.day();
-        this._indicator.update(v, day);
-        this._cards.sync(v, day, this._indicator);
-        this._takeover?.update(v, day);
+        const p = this._model.picture(this._app, {screens: Main.layoutManager.monitors.length});
+        for (const name of p.sounds)
+            this._sound(name);
+        this._indicator.update(p);
+        this._cards.draw(p, this._indicator);
+        if (p.takeover && this._takeover?.id !== p.takeover.id) {
+            this._takeover?.destroy();
+            this._takeover = new Takeover(this._assets, this._actions, p.takeover);
+        } else if (!p.takeover) {
+            this._closeTakeover();
+        }
+        this._takeover?.update(p.takeover);
     }
 
     _onApp(name, data) {
-        switch (name) {
-        case 'update':
+        if (name === 'update')
             this._render();
-            break;
-        case 'eye':
-            this._cards?.eye(data.seconds, this._indicator);
-            this._indicator?.eye(data.seconds, this._app.view().now);
-            break;
-        case 'posture':
-            this._indicator?.wiggle();
-            break;
-        case 'break-start': {
-            this._cards.hide();
-            this._cards.clearToast(); // an eye break toast has no business on top of the break
-            const ctx = {...data, cfg: this._app.engine.cfg};
-            this._takeover?.destroy();
-            this._takeover = new Takeover(this._assets, this._actions, ctx, this._app.view(), this._app.day());
-            if (data.forced)
-                this._sound('dialog-warning'); // 'complete' is saved for the end of the break
-            break;
-        }
-        case 'fold':
-            this._closeTakeover();
-            break;
-        case 'break-end': {
-            const seed = this._app.view().now / 1000;
-            this._closeTakeover();
-            this._cards.hide();
-            this._cards.nextRound();
-            if (data.result === 'taken') {
-                this._cards.toast('stretch', Copy.pick(Copy.ended.taken, seed), null, 5, this._indicator);
-                this._sound('complete'); // you are standing somewhere else: tell your ears it is over
-            } else if (data.result === 'skipped') {
-                this._cards.toast('puddle', Copy.pick(Copy.ended.skipped, seed), null, 5, this._indicator);
-            } else if (data.result === 'cancelled') {
-                this._cards.toast('upright', Copy.pick(Copy.ended.cancelled, seed), null, 4, this._indicator);
-            }
-            break;
-        }
-        case 'welcome-back':
-            this._cards?.toast('stretch', Copy.ended.away[0], null, 5, this._indicator);
-            break;
-        }
+        else
+            this._model.event(name, data, this._app);
     }
 
     // Fades the break screen out. Kept until it is gone so disable() can still destroy it.
@@ -321,7 +269,7 @@ export default class NoodleExtension extends Extension {
         case 'reset': {
             this._takeover?.destroy();
             this._takeover = null;
-            this._cards.hide();
+            this._model.reset();
             this._app.reset();
             break;
         }
@@ -332,10 +280,20 @@ export default class NoodleExtension extends Extension {
             this._indicator.menu[args[0] === 'close' ? 'close' : 'open']();
             break;
         case 'eye':
-            this._cards.eye(this._app.engine.cfg.eyeSec, this._indicator);
+            this._model.event('eye', {seconds: this._app.engine.cfg.eyeSec}, this._app);
+            this._render();
             break;
+        case 'drawn': {
+            // what the model says and what the cards show, as JSON in a file, for tests/acceptance.sh
+            const p = this._model.picture(this._app, {screens: Main.layoutManager.monitors.length});
+            this._render();
+            const json = JSON.stringify({card: p.card, alert: p.alert, bar: p.bar, texts: this._cards.texts(), bartext: this._indicator._text.text});
+            GLib.file_set_contents(args.join(' '), json);
+            break;
+        }
         case 'untoast':
-            this._cards.clearToast();
+            this._model.clearToast();
+            this._render();
             break;
         case 'intro':
             this._intro();
@@ -353,7 +311,8 @@ export default class NoodleExtension extends Extension {
             this._openPrefs(args[0] ?? 'settings');
             break;
         case 'posture':
-            this._indicator.wiggle();
+            this._model.event('posture', {}, this._app);
+            this._render();
             break;
         case 'leave':
             this._actions.leaveBreak();

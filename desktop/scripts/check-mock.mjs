@@ -1,90 +1,41 @@
-// Walks every surface of the app in mock mode and fails on any console error.
+// Walks every surface of the Windows app in mock mode and fails on any console error.
 //   cd desktop && npm install && node scripts/check-mock.mjs [--shots <dir>] [--headed]
 // Needs Playwright's Chromium (npx playwright install chromium, or the one in ~/.cache/ms-playwright).
-import {readFile, mkdir} from 'node:fs/promises';
+// The macOS flow is checked by check-mock-mac.mjs; both use check-kit.mjs.
+import {readFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {chromium} from 'playwright';
-import {serve} from './serve.mjs';
-import {SCHEMA} from '../ui/js/settings-schema.js';
+import {BY_KEY, settingsFor} from '../../core/settings.js';
+import {agrees, finish, frame, gone, launch, mock, ok, openDesk, see, sel, setSetting, settle, shot, step, visible, warp} from './check-kit.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const shots = argv.includes('--shots') ? argv[argv.indexOf('--shots') + 1] : join(here, '..', '.check-out');
-await mkdir(shots, {recursive: true});
-
-let passed = 0, failed = 0;
-const errors = [];
-
-async function step(name, fn) {
-    try {
-        await fn();
-        passed++;
-        console.log(`  ok   ${name}`);
-    } catch (e) {
-        failed++;
-        console.log(`  FAIL ${name}\n       ${e.message.split('\n')[0]}`);
-    }
-}
-
-function ok(cond, what) {
-    if (!cond)
-        throw new Error(what);
-}
 
 // ---- the settings match the GNOME schema
 
 console.log('settings schema');
-await step('shared keys have the GNOME names, defaults and ranges', async () => {
+await step('desktop keys have the GNOME names, defaults and ranges; only GNOME-only keys are missing', async () => {
     const xml = await readFile(join(here, '..', '..', 'extension', 'schemas', 'org.gnome.shell.extensions.noodle-break.gschema.xml'), 'utf8');
     const keys = [...xml.matchAll(/<key name="([^"]+)" type="(\w)"><default>([^<]+)<\/default>(?:<range min="(-?\d+)" max="(-?\d+)"\/>)?/g)];
-    const skip = ['prefs-page', 'debug'];
+    const desk = Object.fromEntries(settingsFor('windows').map(s => [s.key, s]));
     let n = 0;
     for (const [, name, type, def, min, max] of keys) {
-        if (skip.includes(name))
-            continue;
-        const s = SCHEMA[name];
-        ok(s, `${name} is missing`);
-        const want = type === 'b' ? def === 'true' : Number(def);
-        ok(s.def === want, `${name} default ${s.def}, GNOME has ${want}`);
-        if (min !== undefined)
-            ok(s.min === Number(min) && s.max === Number(max), `${name} range ${s.min}..${s.max}, GNOME has ${min}..${max}`);
-        n++;
+        if (!BY_KEY[name].on?.length || BY_KEY[name].on.includes('windows')) {
+            const s = desk[name];
+            ok(s, `${name} is missing`);
+            const want = type === 'b' ? def === 'true' : type === 's' ? def.replace(/'/g, '') : Number(def);
+            ok(s.def === want, `${name} default ${s.def}, GNOME has ${want}`);
+            if (min !== undefined)
+                ok(s.min === Number(min) && s.max === Number(max), `${name} range ${s.min}..${s.max}, GNOME has ${min}..${max}`);
+            n++;
+        }
     }
-    ok(n >= 20, `only ${n} keys compared`);
+    ok(n >= 21, `only ${n} keys compared`);
+    ok(desk['feedback-toasts'], 'feedback-toasts is missing');
 });
 
 // ---- the mock desktop
 
-const server = await serve(0);
-const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({headless: !argv.includes('--headed')});
-
-async function openDesk(query = '') {
-    const page = await browser.newPage({viewport: {width: 2720, height: 1000}});
-    page.on('console', m => {
-        if (m.type() === 'error' || m.type() === 'warning')
-            errors.push(`${m.type()}: ${m.text()} (${m.location().url})`);
-    });
-    page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
-    await page.goto(`${base}/mock/${query}`);
-    return page;
-}
-
-const sel = label => `iframe[data-label="${label}"]`;
-const frame = (page, label) => page.frameLocator(sel(label));
-const visible = (page, label, timeout = 4000) => page.locator(sel(label)).waitFor({state: 'visible', timeout});
-const gone = (page, label, timeout = 4000) => page.locator(sel(label)).waitFor({state: 'hidden', timeout});
-const see = (page, label, text, timeout = 4000) => frame(page, label).getByText(text).first().waitFor({state: 'visible', timeout});
-const mock = (page, fn, arg) => page.evaluate(([f, a]) => new Function('m', 'a', `return (${f})(m, a)`)(window.__noodleMock, a), [fn.toString(), arg]);
-const warp = (page, seconds) => mock(page, (m, s) => m.warp(s), seconds);
-const shot = (page, name) => page.screenshot({path: join(shots, `${name}.png`)});
-const settle = page => page.waitForTimeout(400);
-
-async function setSetting(page, key, value) {
-    await mock(page, (m, [k, v]) => m.port('test', window).invoke('save_settings', {settings: {...m.docs.settings ?? {}, ...m.lastState.settings, [k]: v}}), [key, value]);
-    await settle(page);
-}
+await launch();
 
 console.log('mock desktop, two monitors');
 const page = await openDesk();
@@ -93,6 +44,12 @@ await step('the pill shows Noodle and the minutes left', async () => {
     await visible(page, 'pill');
     await see(page, 'pill', /^50m$/);
     await shot(page, '01-pill');
+});
+
+await step('first run: he says hello from the pill, once', async () => {
+    await see(page, 'card', "Hi. I'm Noodle.", 6000);
+    await see(page, 'card', /I live down here/);
+    ok(await mock(page, m => m.docs.settings?.['intro-shown']) === true, 'intro-shown not saved');
 });
 
 await step('the tray has an icon and a tooltip', async () => {
@@ -107,6 +64,9 @@ await step('clicking the pill opens the popover', async () => {
     await visible(page, 'popover');
     await see(page, 'popover', 'MINUTE 0 OF 55');
     await see(page, 'popover', "Break now, I'm standing");
+    // placement.js, asked through the brain: above the pill, right edges lined up, 4 px apart
+    const [pill, pop] = [await page.locator(sel('pill')).boundingBox(), await page.locator(sel('popover')).boundingBox()];
+    ok(Math.abs(pop.x + pop.width - pill.x - pill.width) < 1 && Math.abs(pop.y + pop.height + 4 - pill.y) < 1, 'popover above the pill');
     await shot(page, '02-popover');
 });
 
@@ -152,6 +112,8 @@ await step('due: the nudge, with snooze', async () => {
     await settle(page);
     await see(page, 'card', 'Start break');
     await see(page, 'card', /more min/);
+    await see(page, 'card', /BREAK IS DUE/);
+    await agrees(page, 'card', 'card');
     ok(!(await page.locator(sel('card')).evaluate(e => e.classList.contains('through'))), 'nudge is click-through');
     await see(page, 'pill', /^now$/);
     await shot(page, '06-nudge');
@@ -167,7 +129,8 @@ await step('3 minutes ignored: the nag on every monitor', async () => {
     await settle(page);
     for (const l of ['alert-0', 'alert-1']) {
         await visible(page, l);
-        await see(page, l, /SECOND NOTICE/);
+        await see(page, l, /IGNORED FOR 3 MINUTES/);
+        await agrees(page, l, 'alert');
     }
     await see(page, 'pill', /^\+\dm$/);
     ok((await mock(page, m => m.log)).some(t => t.includes('dialog-warning')), 'no warning sound');
@@ -180,7 +143,9 @@ await step('8 minutes ignored: pressure glow on every monitor, no grey by defaul
     for (const i of [0, 1]) {
         await visible(page, `glow-${i}`);
         await see(page, `alert-${i}`, /Takeover in \d+:\d\d/);
+        await agrees(page, `alert-${i}`, 'alert');
     }
+    ok(!/colour/.test(await frame(page, 'alert-0').locator('body').innerText()), 'the colour line without grey');
     ok(await page.locator(sel('glow-0')).evaluate(e => e.classList.contains('through')), 'glow is not click-through');
     ok(!(await mock(page, m => m.gray)), 'grey without the setting');
     await shot(page, '08-pressure');
@@ -275,6 +240,36 @@ await step('a lock of 6 minutes counts as a break', async () => {
     ok(after === before + 1, `away entries ${before - 1} -> ${after - 1}`);
 });
 
+await step('done for today from the popover: a feedback toast, the pill says off, and back on duty', async () => {
+    await frame(page, 'pill').locator('.pill').click();
+    await frame(page, 'popover').getByText('Done for today').click();
+    await see(page, 'card', "Done for today. I'm lying down too.");
+    await see(page, 'pill', /^off$/);
+    await warp(page, 60 * 60);
+    ok(await page.locator(sel('card')).count() === 0 && await page.locator(sel('alert-0')).count() === 0, 'a card while paused');
+    await settle(page); // a click within 250 ms of the popover closing does not reopen it
+    await frame(page, 'pill').locator('.pill').click();
+    await see(page, 'popover', 'PAUSED');
+    await frame(page, 'popover').getByText('Back on duty').click();
+    await see(page, 'card', 'Back on duty. Sit up straight, we start fresh.');
+    await see(page, 'pill', /^50m$/);
+});
+
+await step('the feedback-toasts setting turns the confirmations off', async () => {
+    await setSetting(page, 'feedback-toasts', false);
+    await warp(page, 10);
+    await frame(page, 'pill').locator('.pill').click();
+    await frame(page, 'popover').getByText('30 min').click();
+    await settle(page);
+    ok(!(await see(page, 'card', /Holding the break/, 800).then(() => true, () => false)), 'a toast with the setting off');
+    await setSetting(page, 'feedback-toasts', true);
+    // let go of the hold again, or the posture wiggle stays quiet
+    await frame(page, 'pill').locator('.pill').click();
+    await see(page, 'popover', /Holding, \d+ min left/);
+    await frame(page, 'popover').getByText('Release').click();
+    await see(page, 'card', 'Hold released. Back to normal volume.');
+});
+
 await step('the pill can be dragged', async () => {
     const box = await page.locator(sel('pill')).boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -308,15 +303,4 @@ await step('a single monitor gets the break and the stretches on one screen', as
 });
 await one.close();
 
-await browser.close();
-server.close();
-
-console.log('console');
-await step('no errors or warnings in any window', async () => {
-    ok(errors.length === 0, `${errors.length}:\n${errors.join('\n')}`);
-});
-if (errors.length)
-    console.log(errors.map(e => `       ${e}`).join('\n'));
-
-console.log(`\n${passed} passed, ${failed} failed. Screenshots in ${shots}`);
-process.exit(failed ? 1 : 0);
+await finish();

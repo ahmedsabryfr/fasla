@@ -3,40 +3,31 @@
 // works out which surfaces should be up, broadcasts one `state` to every window, and asks the
 // native side to open or close windows. The other windows only draw `state` and send `action`s.
 import {App} from '../core/app.js';
-import {Level} from '../core/engine.js';
-import * as Copy from '../core/copy.js';
-import {barState, headline, mmss} from '../core/look.js';
+import {Surfaces, TIMES} from '../core/surfaces.js';
 import * as bridge from './bridge.js';
 import {engineConfig, normalize} from './settings-schema.js';
 import {trayIcon} from './tray-icon.js';
+import {menubarItem} from './menubar-item.js';
+import {wiggleAngle, wiggleMs} from '../core/motion.js';
+import {place} from './placement.js';
 
-const NUDGE_MS = 20000;
-const WIGGLE_MS = 1400;
+const WIGGLE_FRAMES = 14; // the menu bar item draws the posture wiggle as this many pictures
+const mac = bridge.os === 'mac';
+// What this desktop can do, for core/surfaces.js: where Noodle lives, and whether the screen greys.
+const CAPS = mac ? {home: 'menubar', grey: 'never'} : {home: 'pill', grey: 'setting'};
 
 let docs = {};
 let settings = normalize({});
 let app = null;
-let sensed = {reasons: [], idleMs: 0};
-let ui = freshUi();
+let model = null;
+let sensed = {reasons: [], idleMs: 0, screens: 1};
+let picture = null;
+let esc = false;
 let lastWant = '';
 let lastTray = '';
-
-function freshUi() {
-    return {
-        shown: 0,          // ladder level on screen
-        dismissed: 0,      // ladder level the user let time out
-        round: 0,          // which line of copy, moves on with every break
-        nudge: null,
-        alert: null,
-        toast: null,
-        takeover: null,
-        wiggleAt: 0,
-        keys: 0,
-        teaseIdx: 0,
-        tease: null,
-        esc: false,
-    };
-}
+let wiggled = 0;
+let drawing = Promise.resolve();
+let introTimer = 0;
 
 // ---- the platform contract for core/app.js
 
@@ -57,14 +48,30 @@ const sense = () => ({
 // ---- life cycle
 
 function boot() {
-    ui = {...freshUi(), round: ui.round};
     app = new App({
         storage, sense, clock: bridge.now,
         config: engineConfig(settings), waterGoal: settings['water-goal'],
     });
+    // The model keeps its line of copy across a lock, like the GNOME extension keeps its cards.
+    const round = model?._round ?? 0;
+    model = new Surfaces(CAPS);
+    model._round = round;
+    model.settings = settings;
     app.connect(onApp);
     // Back within minutes of a lock in the middle of a break: start() reopens it.
     app.start();
+    // First run: he says hello once, pointing at himself.
+    clearTimeout(introTimer);
+    if (!settings['intro-shown'])
+        introTimer = setTimeout(intro, TIMES.introDelaySec * 1000);
+}
+
+function intro() {
+    if (!app || !model.intro(app))
+        return;
+    settings = {...settings, 'intro-shown': true};
+    bridge.invoke('save_settings', {settings});
+    render();
 }
 
 // The screen locked. Same as the GNOME extension being disabled: save and step aside.
@@ -72,17 +79,23 @@ function boot() {
 function shutdown() {
     app?.stop();
     app = null;
-    ui = {...freshUi(), round: ui.round};
+    picture = null;
+    clearTimeout(introTimer);
     publish();
 }
 
 async function main() {
+    // The native side measures, this decides where each window goes, the native side moves it.
+    // Requests sent before this listened are asked for again with place_all.
+    await bridge.listen('place', ({label, size, g}) => bridge.invoke('put', {label, rect: place(label, size, g)}));
+    bridge.invoke('place_all');
+
     const loaded = await bridge.invoke('load') ?? {};
     docs = {log: loaded.log ?? null, state: loaded.state ?? null};
     settings = normalize(loaded.settings);
 
     bridge.listen('tick', s => {
-        sensed = {reasons: s.reasons ?? [], idleMs: s.idleMs ?? 0};
+        sensed = {reasons: s.reasons ?? [], idleMs: s.idleMs ?? 0, screens: s.screens ?? 1};
         app?.tick();
     });
     bridge.listen('lock', () => shutdown());
@@ -93,6 +106,7 @@ async function main() {
     bridge.listen('settings', s => {
         settings = normalize(s);
         if (app) {
+            model.settings = settings;
             app.setConfig(engineConfig(settings));
             app.waterGoal = settings['water-goal'];
             app.refresh();
@@ -108,47 +122,10 @@ async function main() {
 // ---- what the core says
 
 function onApp(name, data) {
-    switch (name) {
-    case 'update':
+    if (name === 'update')
         render();
-        break;
-    case 'eye':
-        if (ui.shown < Level.NAG) {
-            const c = Copy.pick(Copy.eye, Math.floor(bridge.now() / 60000));
-            toast('question', c.title, c.body, data.seconds, true);
-        }
-        break;
-    case 'posture':
-        ui.wiggleAt = bridge.now();
-        break;
-    case 'break-start':
-        hideLadder();
-        ui.toast = null;
-        ui.keys = 0;
-        ui.tease = null;
-        ui.esc = false;
-        ui.takeover = {...data, cfg: app.engine.cfg, round: Math.floor(bridge.now() / 60000)};
-        if (data.forced)
-            sound('complete');
-        break;
-    case 'fold':
-        ui.takeover = null;
-        break;
-    case 'break-end': {
-        const seed = bridge.now() / 1000;
-        ui.takeover = null;
-        hideLadder();
-        ui.round++;
-        if (data.result === 'taken')
-            toast('stretch', Copy.pick(Copy.ended.taken, seed), null, 5);
-        else if (data.result === 'skipped')
-            toast('puddle', Copy.pick(Copy.ended.skipped, seed), null, 5);
-        break;
-    }
-    case 'welcome-back':
-        toast('stretch', Copy.ended.away[0], null, 5);
-        break;
-    }
+    else
+        model.event(name, data, app);
 }
 
 // ---- what the windows ask for
@@ -156,166 +133,106 @@ function onApp(name, data) {
 function onAction(name, arg) {
     if (!app)
         return;
-    switch (name) {
-    case 'startBreak': case 'snooze': case 'skip': case 'releaseHold': case 'leaveBreak':
-        app[name]();
-        break;
-    case 'hold':
-        app.hold(Number(arg) || 30);
-        break;
-    case 'water':
-        app.water();
-        break;
-    case 'key':
-        // typing during a break gets a comment now and then
-        ui.keys++;
-        if (ui.keys === 3 || (ui.keys > 3 && ui.keys % 12 === 0)) {
-            const line = Copy.tease[ui.teaseIdx++ % Copy.tease.length](ui.keys);
-            ui.tease = {text: Copy.fill(line, app.engine.cfg), at: bridge.now()};
-        }
-        publish();
-        break;
-    case 'escDown':
-    case 'escUp':
-        ui.esc = name === 'escDown';
-        publish();
-        break;
+    if (name === 'key') {
+        model.key(app); // typing during a break gets a comment now and then
+    } else if (name === 'escDown' || name === 'escUp') {
+        esc = name === 'escDown';
+    } else {
+        model.act(app, name, arg);
     }
-}
-
-// ---- the ladder, as extension/lib/cards.js does it
-
-function hideLadder() {
-    ui.shown = 0;
-    ui.nudge = null;
-    ui.alert = null;
-}
-
-function toast(pose, title, body, seconds, countdown = false) {
-    const now = bridge.now();
-    ui.toast = {kind: 'toast', id: now, pose, title, body, countdown, seconds, until: now + (seconds + 1) * 1000};
-}
-
-function syncLadder(v, day) {
-    let want = 0;
-    if (v.mode === 'work' && !v.heldDue && !v.away && v.level >= Level.NUDGE)
-        want = v.level;
-    if (want === 0)
-        ui.dismissed = 0;
-    if (want === ui.dismissed)
-        want = 0;
-
-    if (want !== ui.shown) {
-        hideLadder();
-        if (want)
-            ui.toast = null;
-        ui.shown = want;
-        if (want === Level.NUDGE)
-            ui.nudge = nudgeCard(v);
-        else if (want === Level.NAG)
-            ui.alert = nagCard(v);
-        else if (want === Level.PRESSURE)
-            ui.alert = pressureCard(v, day);
-        if (want >= Level.NAG)
-            sound('dialog-warning');
-    }
-    // Left alone for 20 seconds, the nudge goes away and counts as ignored.
-    if (ui.shown === Level.NUDGE && v.now >= ui.nudge.until) {
-        ui.dismissed = Level.NUDGE;
-        hideLadder();
-    }
-    if (ui.shown === Level.PRESSURE)
-        ui.alert.counter = v.takeoverInMs === undefined ? 'No takeover set. Just this, forever.' : `Takeover in ${mmss(v.takeoverInMs)}`;
-}
-
-function nudgeCard(v) {
-    const c = Copy.pick(v.debt ? Copy.owe : Copy.nudge, ui.round);
-    const used = v.cfg.maxSnoozes - v.snoozesLeft + 1;
-    return {
-        kind: 'nudge', id: v.now, until: v.now + NUDGE_MS, seconds: NUDGE_MS / 1000,
-        title: c.title, body: Copy.fill(c.body, v.cfg),
-        snooze: v.canSnooze ? `${v.cfg.snoozeMin} more min  ·  ${used} of ${v.cfg.maxSnoozes}` : null,
-    };
-}
-
-function nagCard(v) {
-    const c = Copy.pick(Copy.nag, ui.round);
-    return {
-        kind: 'nag', id: v.now,
-        kicker: `SECOND NOTICE · ${Math.max(1, Math.floor(v.overdueMs / 60000))} MIN OVERDUE`,
-        title: c.title, body: c.body,
-        snooze: v.canSnooze ? `Last ${v.cfg.snoozeMin} min` : null,
-    };
-}
-
-function pressureCard(v, day) {
-    const c = Copy.pick(Copy.pressure, ui.round);
-    return {
-        kind: 'pressure', id: v.now,
-        kicker: `LEVEL 4 OF 5 · ${Math.floor(v.overdueMs / 60000)} MIN OVERDUE`,
-        title: c.title, body: c.body, counter: '',
-        skip: day.streak > 1 ? `Skip, costs your ${day.streak} day streak` : 'Skip, goes on your record',
-    };
+    render();
 }
 
 function sound(name) {
-    if (settings.sounds)
-        bridge.invoke('sound', {name});
+    bridge.invoke('sound', {name});
 }
 
 // ---- out to the windows
 
+// What every surface shows comes from core/surfaces.js; this only hands it round.
 function render() {
-    const v = app.view();
-    syncLadder(v, app.day());
-    if (ui.toast && v.now >= ui.toast.until)
-        ui.toast = null;
+    picture = model.picture(app, {screens: sensed.screens});
+    for (const name of picture.sounds)
+        sound(name);
     publish();
 }
 
 function publish(force = false) {
+    const p = app ? picture : null;
     const v = app?.view() ?? null;
-    const day = app?.day() ?? null;
-    const now = bridge.now();
-    let pill = null;
-    if (v) {
-        const b = barState(v);
-        pill = {...b, cls: v.ceiling ? 'warn' : b.cls, wiggle: now - ui.wiggleAt < WIGGLE_MS ? ui.wiggleAt : 0, ...headline(v)};
-    }
-    const card = ui.nudge ?? ui.toast;
     const state = {
-        now, v, day, settings, pill, card,
-        alert: ui.alert,
-        takeover: ui.takeover && {...ui.takeover, tease: ui.tease, esc: ui.esc},
+        now: bridge.now(), v, day: app?.day() ?? null, settings,
+        bar: p?.bar ?? null, popover: p?.popover ?? null, card: p?.card ?? null, alert: p?.alert ?? null,
+        takeover: p?.takeover ? {...p.takeover, holding: esc} : null,
         locked: !app,
     };
     bridge.emit('state', state);
 
     const want = {
-        card: card?.kind ?? null,
-        alert: ui.alert?.kind ?? null,
-        glow: ui.alert?.kind === 'pressure',
-        gray: ui.alert?.kind === 'pressure' && settings.grayscale,
-        takeover: !!ui.takeover,
+        card: p?.card?.kind ?? null,
+        alert: p?.alert?.kind ?? null,
+        glow: !!p?.glow,
+        // macOS cannot grey other apps: there the glow window brings its own dark wash instead
+        gray: !!p?.grey,
+        takeover: !!p?.takeover,
     };
     const wantKey = JSON.stringify(want);
     if (force || wantKey !== lastWant) {
         lastWant = wantKey;
         bridge.invoke('surfaces', {want});
     }
-    if (pill)
-        updateTray(pill);
+    if (p && mac)
+        updateItem(p.bar);
+    else if (p)
+        updateTray(p.bar);
 }
 
-async function updateTray(pill) {
-    const tooltip = `Noodle · ${pill.title.replace('\n', ' ')}`;
-    const key = `${pill.pose}|${tooltip}`;
+async function updateTray(bar) {
+    const tooltip = bar.tooltip;
+    const key = `${bar.pose}|${tooltip}`;
     if (key === lastTray)
         return;
-    const poseChanged = lastTray.split('|')[0] !== pill.pose;
+    const poseChanged = lastTray.split('|')[0] !== bar.pose;
     lastTray = key;
-    const icon = poseChanged ? await trayIcon(`mini-${pill.pose}`) : null;
+    const icon = poseChanged ? await trayIcon(`mini-${bar.pose}`) : null;
     bridge.invoke('set_tray', {tooltip, icon});
+}
+
+
+// macOS: no pill, the menu bar item is Noodle's home. It is the tray icon with a wider picture:
+// the pose and the text drawn as one chip (menubar-item.js). Like the GNOME bar, it counts down
+// the eye break, and the posture wiggle is a few quick frames.
+function updateItem(bar) {
+    const tooltip = bar.tooltip;
+    if (bar.wiggle && bar.wiggle !== wiggled) {
+        wiggled = bar.wiggle;
+        draw(WIGGLE_FRAMES, i => ({pose: 'upright', text: bar.text, cls: bar.cls, angle: wiggleAngle(i / (WIGGLE_FRAMES - 1))}), tooltip);
+        return;
+    }
+    if (bar.wiggling)
+        return;
+    const look = {pose: bar.pose, text: bar.text, cls: bar.cls};
+    const key = JSON.stringify([look, tooltip]);
+    if (key === lastTray)
+        return;
+    lastTray = key;
+    draw(1, () => look, tooltip);
+}
+
+// Draw in order, so a slow picture never lands after a newer one.
+function draw(frames, lookAt, tooltip) {
+    drawing = drawing.then(async () => {
+        for (let i = 0; i < frames; i++) {
+            const look = lookAt(i);
+            const icon = await menubarItem(look);
+            // title: the words in the picture, for VoiceOver (and for the checks)
+            await bridge.invoke('set_tray', {tooltip, icon, title: look.text, ...frames > 1 ? {frame: 'wiggle'} : {}});
+            if (frames > 1)
+                await new Promise(r => setTimeout(r, wiggleMs() / frames));
+        }
+        if (frames > 1)
+            lastTray = '';
+    }).catch(e => console.error('Noodle: menu bar item', e));
 }
 
 main().catch(e => console.error('Noodle brain failed to start', e));

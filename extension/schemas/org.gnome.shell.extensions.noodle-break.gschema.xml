@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from core/settings.js by tools/make_gschema.js. Edit that, then run: gjs -m tools/make_gschema.js -->
 <schemalist>
   <schema id="org.gnome.shell.extensions.noodle-break" path="/org/gnome/shell/extensions/noodle-break/">
     <key name="move-every-min" type="i"><default>50</default><range min="5" max="180"/><summary>Minutes of work before a move break</summary></key>
@@ -13,8 +14,8 @@
     <key name="pressure-after-min" type="i"><default>8</default><range min="2" max="90"/><summary>Minutes ignored before the desktop loses colour</summary></key>
     <key name="takeover-enabled" type="b"><default>true</default><summary>Take over the screens when ignored for too long</summary></key>
     <key name="takeover-after-min" type="i"><default>15</default><range min="3" max="120"/><summary>Minutes ignored before the takeover</summary></key>
-    <key name="snooze-min" type="i"><default>5</default><range min="1" max="30"/><summary>Length of a snooze in minutes</summary></key>
     <key name="max-snoozes" type="i"><default>2</default><range min="0" max="5"/><summary>Snoozes allowed per break</summary></key>
+    <key name="snooze-min" type="i"><default>5</default><range min="1" max="30"/><summary>Length of a snooze in minutes</summary></key>
 
     <key name="pause-on-mic" type="b"><default>true</default><summary>Hold breaks while the microphone is live</summary></key>
     <key name="pause-on-camera" type="b"><default>true</default><summary>Hold breaks while the camera is on</summary></key>

@@ -1,20 +1,23 @@
 // The mock desktop plays the native side (src-tauri/) for the web side, in an ordinary browser.
 // Monitors are divs, windows are iframes, the sensors and the clock are the controls at the top.
 // It answers the same commands and sends the same events as the Rust code, see desktop/README.md.
-// Window placement follows src-tauri/src/shell.rs.
+//
+// This file is the part both systems share. The desktop itself, and where each window goes, is in
+// win.js (follows src-tauri/src/shell.rs) or mac.js (the rules the macOS side is to follow).
+// ?os=mac picks the Mac.
 
 const params = new URLSearchParams(location.search);
-const TOP = 100; // height of the control strip
-const MONITORS = [
-    {name: 'Primary 1440x900', x: 0, y: 0, w: 1440, h: 900, work: {x: 0, y: 0, w: 1440, h: 852}},
-    {name: 'Second 1280x800', x: 1440, y: 0, w: 1280, h: 800, work: {x: 1440, y: 0, w: 1280, h: 800}},
-].slice(0, Number(params.get('monitors') ?? 2));
+const OS = params.get('os') === 'mac' ? 'mac' : 'windows';
+const plat = await import(OS === 'mac' ? './mac.js' : './win.js');
+const placement = await import('/js/placement.js');
+const MONITORS = plat.monitors(params);
 const Z = {glow: 10, alert: 20, card: 30, pill: 40, popover: 50, take: 60};
 
 const desk = document.getElementById('desk');
 const $ = id => document.getElementById(id);
 
 const native = {
+    os: OS,
     offset: 0,
     locked: false,
     docs: {log: null, state: null, settings: null},
@@ -24,8 +27,10 @@ const native = {
     gray: false,
     pillPos: null,
     popoverHiddenAt: 0,
+    after: new Map(),        // label -> 'show' or 'focus', done once the brain has placed it
     lastState: null,
     log: [],
+    monitors: MONITORS,
 };
 window.__noodleMock = native;
 
@@ -69,29 +74,7 @@ function deliver(name, json, onlyLabel = null) {
 const emitTo = (label, name, data) => deliver(name, JSON.stringify(data ?? {}), label);
 const emitAll = (name, data) => deliver(name, JSON.stringify(data ?? {}));
 
-// ---- monitors, taskbar, tray
-
-function buildDesk() {
-    const width = Math.max(...MONITORS.map(m => m.x + m.w));
-    const height = Math.max(...MONITORS.map(m => m.y + m.h));
-    desk.style.width = `${width}px`;
-    desk.style.height = `${height}px`;
-    MONITORS.forEach((m, i) => {
-        const el = document.createElement('div');
-        el.className = 'monitor';
-        el.dataset.monitor = i;
-        el.style.cssText = `left:${m.x}px;top:${m.y}px;width:${m.w}px;height:${m.h}px`;
-        el.innerHTML = `<div class="name">${m.name}</div><div class="fake-app">typing...</div>`;
-        if (i === 0)
-            el.insertAdjacentHTML('beforeend', '<div class="taskbar"><span id="tray-tip"></span><canvas id="tray" width="32" height="32" title="Noodle"></canvas><span>12:00</span></div>');
-        desk.append(el);
-    });
-    $('tray').addEventListener('click', () => commands.toggle_popover('tray'));
-    $('tray').addEventListener('contextmenu', e => {
-        e.preventDefault();
-        trayMenu();
-    });
-}
+// ---- the tray menu (Windows: right click on the tray icon; macOS: right click on the menu bar item)
 
 // the same items as src-tauri/src/tray.rs
 const TRAY_ITEMS = [
@@ -99,12 +82,12 @@ const TRAY_ITEMS = [
     ['settings', 'Settings'], ['stats', "Today's stats"], ['quit', 'Quit Noodle'],
 ];
 
-function trayMenu() {
+// css places the menu, in page coordinates
+function trayMenu(css) {
     $('tray-menu')?.remove();
     const menu = document.createElement('div');
     menu.id = 'tray-menu';
-    const r = $('tray').getBoundingClientRect();
-    menu.style.cssText = `right:${innerWidth - r.right}px;bottom:${innerHeight - r.top + 4}px;position:fixed`;
+    menu.style.cssText = `${css};position:fixed`;
     for (const [id, text] of TRAY_ITEMS) {
         const b = document.createElement('button');
         b.textContent = text;
@@ -139,7 +122,7 @@ function create(label, role, {m = 0, extra = '', full = false, through = false} 
     const el = document.createElement('iframe');
     el.className = `win ${through ? 'through' : ''}`;
     el.dataset.label = label;
-    el.src = `/index.html?w=${role}&label=${label}${extra}`;
+    el.src = `/index.html?w=${role}&label=${label}${extra}${plat.QUERY}`;
     el.style.zIndex = Z[role] ?? 1;
     el.setAttribute('allowtransparency', 'true');
     const w = {el, role, m, w: 10, h: 10, visible: false, full};
@@ -182,43 +165,27 @@ function hide(w) {
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 
-function pillRect() {
-    const p = native.wins.get('pill');
-    return {x: p.x, y: p.y, w: p.w, h: p.h};
-}
-
 function monitorAt(x, y) {
     return MONITORS.findIndex(m => x >= m.x && x < m.x + m.w && y >= m.y && y < m.y + m.h);
 }
 
-// above the pill, right edges lined up, kept inside the pill's monitor
-function abovePill(w, gap) {
-    const p = pillRect();
-    const mon = MONITORS[Math.max(0, monitorAt(p.x, p.y))].work;
-    let y = p.y - w.h - gap;
-    if (y < mon.y)
-        y = p.y + p.h + gap;
-    return [clamp(p.x + p.w - w.w, mon.x, mon.x + mon.w - w.w), clamp(y, mon.y, mon.y + mon.h - w.h)];
+// What the native side measures, for ui/js/placement.js: the screens, and where the pill is.
+function geometry() {
+    return {os: OS, alert: native.want.alert ?? null, ...plat.geometry()};
 }
 
+// Ask the brain where the window goes, as shell.rs does; it answers with put.
 function place(label, w) {
-    if (label === 'pill') {
-        const wa = MONITORS[0].work;
-        const [x, y] = native.pillPos ?? [wa.x + wa.w - w.w - 12, wa.y + wa.h - w.h - 12];
-        return setRect(w, x, y);
-    }
-    if (label === 'popover')
-        return setRect(w, ...abovePill(w, 4));
-    if (label === 'card')
-        return setRect(w, ...abovePill(w, 0));
-    if (w.role === 'alert') {
-        const mon = MONITORS[w.m];
-        if (native.want.alert === 'pressure')
-            return setRect(w, mon.x + Math.round((mon.w - w.w) / 2), mon.y + Math.round((mon.h - w.h) / 2) - 40);
-        const p = pillRect();
-        const bottom = monitorAt(p.x, p.y) === w.m ? p.y : mon.work.y + mon.work.h;
-        return setRect(w, mon.work.x + mon.work.w - w.w - 8, bottom - w.h - 8);
-    }
+    if (!w.full && !w.frame && w.sized)
+        emitTo('brain', 'place', {label, size: [w.w, w.h], g: geometry()});
+}
+
+function after(label, w) {
+    const then = native.after.get(label);
+    native.after.delete(label);
+    show(w);
+    if (then === 'focus')
+        w.el.focus();
 }
 
 // ---- commands, as in src-tauri/src/main.rs
@@ -238,7 +205,7 @@ const commands = {
     surfaces: (_l, {want}) => {
         const was = native.want;
         native.want = want;
-        // the small card above the pill; a toast lets clicks through
+        // the small card; a toast lets clicks through
         if (want.card) {
             const w = create('card', 'card');
             w.el.classList.toggle('through', want.card === 'toast');
@@ -257,15 +224,13 @@ const commands = {
                 create(`glow-${i}`, 'glow', {m: i, full: true, through: true});
             else
                 destroy(`glow-${i}`);
-            if (want.takeover) {
-                const kind = MONITORS.length === 1 ? 'both' : i === 0 ? 'main' : 'stretch';
-                create(`take-${i}`, 'take', {m: i, full: true, extra: `&kind=${kind}`});
-            } else {
+            if (want.takeover)
+                create(`take-${i}`, 'take', {m: i, full: true, extra: `&kind=${placement.takeKind(i, geometry())}`});
+            else
                 destroy(`take-${i}`);
-            }
         });
         if (want.takeover)
-            native.wins.get('take-0').el.focus();
+            native.wins.get(`take-${OS === 'mac' ? native.active : 0}`).el.focus();
         native.gray = !!want.gray;
         desk.classList.toggle('gray', native.gray);
         status();
@@ -275,10 +240,34 @@ const commands = {
         const w = native.wins.get(label);
         if (!w || w.full || w.frame)
             return;
-        Object.assign(w, {w: width, h: height});
-        place(label, w);
+        Object.assign(w, {w: width, h: height, sized: true});
         if (label !== 'popover')
-            show(w);
+            native.after.set(label, 'show');
+        place(label, w);
+    },
+
+    // the brain's answer to place: a rectangle, or null for "leave it where it is"
+    put: (_l, {label, rect}) => {
+        const w = native.wins.get(label);
+        if (!w)
+            return;
+        if (rect) {
+            Object.assign(w, {w: rect.w, h: rect.h});
+            setRect(w, rect.x, rect.y);
+        }
+        if (native.after.has(label))
+            after(label, w);
+        if (label === 'pill') {
+            // whatever hangs off the pill moves with it
+            for (const l of ['card', 'popover'])
+                native.wins.has(l) && place(l, native.wins.get(l));
+        }
+    },
+
+    // the brain has just started listening: ask again for everything
+    place_all: () => {
+        for (const [label, w] of native.wins)
+            place(label, w);
     },
 
     toggle_popover: () => {
@@ -290,9 +279,8 @@ const commands = {
         // the click that took focus away from the popover should not reopen it
         if (Date.now() - native.popoverHiddenAt < 250)
             return;
+        native.after.set('popover', 'focus');
         place('popover', w);
-        show(w);
-        w.el.focus();
     },
 
     hide_popover: () => {
@@ -311,44 +299,22 @@ const commands = {
         const frame = document.createElement('div');
         frame.className = 'frame';
         frame.dataset.window = name;
-        frame.style.cssText = `left:${name === 'stats' ? 300 : 240}px;top:40px;width:760px;height:780px`;
-        frame.innerHTML = `<div class="bar"><span>${name === 'stats' ? "Noodle · today's stats" : 'Noodle settings'}</span><button title="Close">×</button></div>`;
+        const r = placement.place(name, [760, 780], geometry());
+        const [x, y] = r ? [r.x, r.y] : plat.windowAt(name);
+        frame.style.cssText = `left:${x}px;top:${y}px;width:760px;height:780px`;
+        frame.innerHTML = plat.windowBar(name === 'stats' ? "Noodle · today's stats" : 'Noodle settings');
         const el = document.createElement('iframe');
         el.dataset.label = name;
-        el.src = `/index.html?w=${name}&label=${name}`;
+        el.src = `/index.html?w=${name}&label=${name}${plat.QUERY}`;
         frame.append(el);
-        frame.querySelector('button').onclick = () => destroy(name);
+        frame.querySelector('.bar button').onclick = () => destroy(name);
         desk.append(frame);
         native.wins.set(name, {el, frame, role: name, visible: true});
     },
 
-    drag_pill: () => {
-        // The OS moves the window in the real app. Here the pill's own frame keeps the mouse
-        // until the button comes up, so follow it there.
-        const w = native.wins.get('pill');
-        const inner = w.el.contentWindow;
-        let grab = null; // where in the pill the mouse holds it
-        const move = e => {
-            grab ??= [e.clientX, e.clientY];
-            native.pillPos = [Math.round(w.x + e.clientX - grab[0]), Math.round(w.y + e.clientY - grab[1])];
-            place('pill', w);
-        };
-        const up = () => {
-            inner.removeEventListener('pointermove', move);
-            inner.removeEventListener('pointerup', up);
-        };
-        inner.addEventListener('pointermove', move);
-        inner.addEventListener('pointerup', up);
-    },
+    drag_pill: () => plat.dragPill(),
 
-    set_tray: (_l, {tooltip, icon}) => {
-        $('tray').title = tooltip;
-        $('tray-tip').textContent = tooltip;
-        if (icon) {
-            const ctx = $('tray').getContext('2d');
-            ctx.putImageData(new ImageData(new Uint8ClampedArray(icon.rgba), icon.w, icon.h), 0, 0);
-        }
-    },
+    set_tray: (_l, args) => plat.setTray(args),
 
     sound: (_l, {name}) => note(`sound ${name}`),
 };
@@ -359,6 +325,7 @@ function sense() {
     return {
         reasons: [...document.querySelectorAll('[data-reason]:checked')].map(c => c.dataset.reason),
         idleMs: Number($('idle').value) * 1000,
+        screens: MONITORS.length,
     };
 }
 
@@ -396,6 +363,7 @@ native.unlock = () => {
 function clock() {
     const t = new Date(Date.now() + native.offset);
     $('clock').textContent = `${t.toLocaleTimeString()} (+${Math.round(native.offset / 60000)} min)`;
+    plat.clock?.(t);
 }
 
 function note(text) {
@@ -435,14 +403,31 @@ native.seed = () => {
     note('seeded a week');
 };
 
+// ---- the switch between the two simulations, keeping the other options
+
+function osSwitch() {
+    for (const a of document.querySelectorAll('#os a')) {
+        const q = new URLSearchParams(location.search);
+        if (a.dataset.os === 'mac')
+            q.set('os', 'mac');
+        else
+            q.delete('os');
+        a.href = `?${q}`;
+        a.classList.toggle('on', a.dataset.os === OS);
+    }
+}
+
 // ---- start
 
 function start() {
-    buildDesk();
+    document.body.dataset.os = OS;
+    document.title = `Noodle · mock ${OS === 'mac' ? 'macOS' : 'Windows'} desktop`;
+    osSwitch();
+    plat.setup({native, desk, commands, create, place, setRect, show, hide, clamp, monitorAt, trayMenu, emitTo, note, params, $});
+    plat.buildDesk();
     create('brain', 'brain');
     native.wins.get('brain').el.style.display = 'none';
-    create('pill', 'pill');
-    create('popover', 'popover');
+    plat.startWindows();
 
     for (const b of document.querySelectorAll('[data-warp]'))
         b.onclick = () => native.warp(Number(b.dataset.warp));
@@ -453,9 +438,9 @@ function start() {
     $('seed').onclick = native.seed;
     $('reset').onclick = () => location.reload();
 
-    // a click anywhere on the desktop takes focus away from the popover, as on Windows
+    // a click anywhere on the desktop takes focus away from the popover
     desk.addEventListener('pointerdown', e => {
-        if (!e.target.closest('iframe') && e.target.id !== 'tray')
+        if (!e.target.closest('iframe') && !plat.opensPopover(e.target))
             commands.hide_popover();
     });
     setInterval(() => {

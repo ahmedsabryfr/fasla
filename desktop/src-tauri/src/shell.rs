@@ -3,6 +3,9 @@
 //
 // Windows, by label:
 //   brain       hidden, runs core/
+// Where each one goes is ui/js/placement.js, which the brain runs: place() sends it what it needs
+// and the brain answers with put. desktop/mock/ plays this side and asks the same way.
+//
 //   pill        always on top, above the taskbar corner (or where it was dragged)
 //   popover     opens above the pill, hides when it loses focus
 //   card        the eye toast (clicks go through) or the nudge, above the pill
@@ -22,7 +25,7 @@ use std::{
     time::{Duration, Instant},
 };
 use tauri::{
-    AppHandle, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
+    AppHandle, Emitter, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder, Window, WindowEvent,
 };
 
@@ -52,6 +55,12 @@ struct Inner {
     pill_at: Option<(i32, i32)>,        // where the user dragged the pill to, if anywhere
     pill_placed: Option<(i32, i32)>,    // where we last put it ourselves
     popover_hidden: Option<Instant>,
+    after: HashMap<String, After>,      // what to do once the brain has placed a window
+}
+
+enum After {
+    Reveal,
+    Focus,
 }
 
 #[derive(Default)]
@@ -110,30 +119,10 @@ pub fn start(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-// ---- where things go, in physical pixels
+// ---- where things go: ui/js/placement.js decides, in the brain. Here we measure and move.
 
-#[derive(Clone, Copy)]
-struct Rect {
-    x: i32,
-    y: i32,
-    w: i32,
-    h: i32,
-}
-
-impl Rect {
-    fn has(&self, x: i32, y: i32) -> bool {
-        x >= self.x && x < self.x + self.w && y >= self.y && y < self.y + self.h
-    }
-}
-
-fn work(m: &Monitor) -> Rect {
-    let a = m.work_area();
-    Rect { x: a.position.x, y: a.position.y, w: a.size.width as i32, h: a.size.height as i32 }
-}
-
-fn whole(m: &Monitor) -> Rect {
-    let (p, s) = (m.position(), m.size());
-    Rect { x: p.x, y: p.y, w: s.width as i32, h: s.height as i32 }
+fn rect_json(x: i32, y: i32, w: u32, h: u32) -> serde_json::Value {
+    json!({"x": x, "y": y, "w": w, "h": h})
 }
 
 fn monitors(app: &AppHandle) -> Vec<Monitor> {
@@ -145,98 +134,88 @@ fn primary(app: &AppHandle, mons: &[Monitor]) -> usize {
     p.and_then(|p| mons.iter().position(|m| m.position() == p.position())).unwrap_or(0)
 }
 
-fn monitor_at(mons: &[Monitor], x: i32, y: i32) -> Option<usize> {
-    mons.iter().position(|m| whole(m).has(x, y))
+// What placement.js needs, in physical pixels: the monitors, where the pill is, what the alert shows.
+fn geometry(app: &AppHandle, mons: &[Monitor]) -> serde_json::Value {
+    let (want, pill_at) = {
+        let s = inner(app);
+        (s.want.clone(), s.pill_at)
+    };
+    let pill = app.get_webview_window("pill").and_then(|w| {
+        let (p, s) = (w.outer_position().ok()?, w.outer_size().ok()?);
+        Some(rect_json(p.x, p.y, s.width, s.height))
+    });
+    let main = primary(app, mons);
+    let mons: Vec<_> = mons
+        .iter()
+        .map(|m| {
+            let (p, s, a) = (m.position(), m.size(), m.work_area());
+            let mut r = rect_json(p.x, p.y, s.width, s.height);
+            r["work"] = rect_json(a.position.x, a.position.y, a.size.width, a.size.height);
+            r["scale"] = json!(m.scale_factor());
+            r
+        })
+        .collect();
+    json!({"os": "windows", "monitors": mons, "primary": main, "pill": pill, "pillAt": pill_at, "alert": want.alert})
 }
 
-fn clamp(v: i32, lo: i32, hi: i32) -> i32 {
-    v.min(hi).max(lo)
-}
-
-fn rect_of(app: &AppHandle, label: &str) -> Option<Rect> {
-    let w = app.get_webview_window(label)?;
-    let (p, s) = (w.outer_position().ok()?, w.outer_size().ok()?);
-    Some(Rect { x: p.x, y: p.y, w: s.width as i32, h: s.height as i32 })
-}
-
-// Work out a window's rectangle from the size its page asked for, then move it there.
+// Ask the brain where a window goes, from the size its page asked for. It answers with put.
 fn place(app: &AppHandle, label: &str) {
-    let Some(win) = app.get_webview_window(label) else { return };
+    if app.get_webview_window(label).is_none() {
+        return;
+    }
     let mons = monitors(app);
     if mons.is_empty() {
         return;
     }
-    let (role, idx) = role_of(label);
-    let (size, want, pill_at) = {
-        let s = inner(app);
-        (s.sizes.get(label).copied(), s.want.clone(), s.pill_at)
-    };
-    let px = |m: &Monitor, (w, h): (f64, f64)| {
-        let k = m.scale_factor();
-        ((w * k).round() as i32, (h * k).round() as i32)
-    };
-    let gap = |m: &Monitor, v: f64| (v * m.scale_factor()).round() as i32;
+    let size = inner(app).sizes.get(label).copied();
+    let (role, _) = role_of(label);
+    if size.is_none() && !matches!(role, "glow" | "take") {
+        return;
+    }
+    let _ = app.emit("place", json!({"label": label, "size": size, "g": geometry(app, &mons)}));
+}
 
-    let r = match role {
-        "glow" | "take" => match mons.get(idx.unwrap_or(0)) {
-            Some(m) => whole(m),
-            None => return,
-        },
-        _ => {
-            let Some(size) = size else { return };
-            match role {
-                "pill" => {
-                    let mi = pill_at
-                        .and_then(|(x, y)| mons.iter().position(|m| work(m).has(x, y)))
-                        .unwrap_or_else(|| primary(app, &mons));
-                    let (m, wa) = (&mons[mi], work(&mons[mi]));
-                    let (w, h) = px(m, size);
-                    let (x, y) = match pill_at {
-                        Some((x, y)) if mons.iter().any(|m| work(m).has(x, y)) => (x, y),
-                        _ => (wa.x + wa.w - w - gap(m, 12.0), wa.y + wa.h - h - gap(m, 12.0)),
-                    };
-                    let (x, y) = (clamp(x, wa.x, wa.x + wa.w - w), clamp(y, wa.y, wa.y + wa.h - h));
-                    inner(app).pill_placed = Some((x, y));
-                    Rect { x, y, w, h }
-                }
-                // above the pill, right edges lined up, kept inside the pill's monitor
-                "popover" | "card" => {
-                    let Some(p) = rect_of(app, "pill") else { return };
-                    let m = &mons[monitor_at(&mons, p.x, p.y).unwrap_or_else(|| primary(app, &mons))];
-                    let (wa, (w, h)) = (work(m), px(m, size));
-                    let g = gap(m, if role == "popover" { 4.0 } else { 0.0 });
-                    let mut y = p.y - h - g;
-                    if y < wa.y {
-                        y = p.y + p.h + g;
-                    }
-                    Rect {
-                        x: clamp(p.x + p.w - w, wa.x, wa.x + wa.w - w),
-                        y: clamp(y, wa.y, wa.y + wa.h - h),
-                        w,
-                        h,
-                    }
-                }
-                "alert" => {
-                    let mi = idx.unwrap_or(0);
-                    let Some(m) = mons.get(mi) else { return };
-                    let (full, wa, (w, h)) = (whole(m), work(m), px(m, size));
-                    if want.alert.as_deref() == Some("pressure") {
-                        Rect { x: full.x + (full.w - w) / 2, y: full.y + (full.h - h) / 2 - gap(m, 40.0), w, h }
-                    } else {
-                        // bottom right, above the pill when the pill is on this monitor
-                        let bottom = match rect_of(app, "pill") {
-                            Some(p) if monitor_at(&mons, p.x, p.y) == Some(mi) => p.y,
-                            _ => wa.y + wa.h,
-                        };
-                        Rect { x: wa.x + wa.w - w - gap(m, 8.0), y: bottom - h - gap(m, 8.0), w, h }
-                    }
-                }
-                _ => return,
-            }
+#[derive(Deserialize)]
+pub struct Rect {
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+}
+
+// The brain's answer: move the window there (or leave it, for null), then show it if it was waiting.
+#[tauri::command]
+pub async fn put(app: AppHandle, label: String, rect: Option<Rect>) {
+    let Some(win) = app.get_webview_window(&label) else { return };
+    if let Some(r) = rect {
+        if label == "pill" {
+            inner(&app).pill_placed = Some((r.x, r.y));
         }
-    };
-    let _ = win.set_size(PhysicalSize::new(r.w.max(1) as u32, r.h.max(1) as u32));
-    let _ = win.set_position(PhysicalPosition::new(r.x, r.y));
+        let _ = win.set_size(PhysicalSize::new(r.w.max(1) as u32, r.h.max(1) as u32));
+        let _ = win.set_position(PhysicalPosition::new(r.x, r.y));
+    }
+    let then = inner(&app).after.remove(&label);
+    match then {
+        Some(After::Reveal) => reveal(&win),
+        Some(After::Focus) => {
+            let _ = win.show();
+            let _ = win.set_focus();
+        }
+        None => {}
+    }
+    if label == "pill" {
+        // whatever hangs off the pill moves with it
+        place(&app, "card");
+        place(&app, "popover");
+    }
+}
+
+// The brain has just started listening: ask again for every window that may have been missed.
+#[tauri::command]
+pub async fn place_all(app: AppHandle) {
+    for (label, _) in app.webview_windows() {
+        place(&app, &label);
+    }
 }
 
 // Show without taking focus from what the user is doing, and come to the top of the topmost band.
@@ -256,16 +235,14 @@ pub async fn fit(app: AppHandle, window: WebviewWindow, w: f64, h: f64) {
     if !matches!(role, "pill" | "popover" | "card" | "alert") {
         return;
     }
-    inner(&app).sizes.insert(label.clone(), (w.ceil(), h.ceil()));
+    {
+        let mut s = inner(&app);
+        s.sizes.insert(label.clone(), (w.ceil(), h.ceil()));
+        if role != "popover" {
+            s.after.insert(label.clone(), After::Reveal);
+        }
+    }
     place(&app, &label);
-    if role == "pill" {
-        // the pill changed width: whatever hangs off it moves too
-        place(&app, "card");
-        place(&app, "popover");
-    }
-    if role != "popover" {
-        reveal(&window);
-    }
 }
 
 // What the brain wants on screen. Same rules as commands.surfaces in mock.js.
@@ -282,8 +259,8 @@ pub async fn surfaces(app: AppHandle, want: Want) {
         if want.glow && app.get_webview_window(&label).is_none() {
             if let Ok(w) = build(&app, &label, "glow", None) {
                 let _ = w.set_ignore_cursor_events(true);
+                inner(&app).after.insert(label.clone(), After::Reveal);
                 place(&app, &label);
-                reveal(&w);
             }
         }
     }
@@ -314,14 +291,9 @@ pub async fn surfaces(app: AppHandle, want: Want) {
         let label = format!("take-{i}");
         if want.takeover && app.get_webview_window(&label).is_none() {
             let kind = if n == 1 { "both" } else if i == main { "main" } else { "stretch" };
-            if let Ok(w) = build(&app, &label, "take", Some(kind)) {
+            if build(&app, &label, "take", Some(kind)).is_ok() {
+                inner(&app).after.insert(label.clone(), if i == main { After::Focus } else { After::Reveal });
                 place(&app, &label);
-                if i == main {
-                    let _ = w.show();
-                    let _ = w.set_focus();
-                } else {
-                    reveal(&w);
-                }
             }
         }
     }
@@ -358,7 +330,9 @@ fn close(app: &AppHandle, label: &str) {
     if let Some(w) = app.get_webview_window(label) {
         let _ = w.destroy();
     }
-    inner(app).sizes.remove(label);
+    let mut s = inner(app);
+    s.sizes.remove(label);
+    s.after.remove(label);
 }
 
 #[tauri::command]
@@ -378,9 +352,8 @@ pub fn toggle(app: &AppHandle) {
     if recent {
         return;
     }
+    inner(app).after.insert("popover".into(), After::Focus);
     place(app, "popover");
-    let _ = w.show();
-    let _ = w.set_focus();
 }
 
 fn hide(app: &AppHandle) {
