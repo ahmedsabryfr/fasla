@@ -59,6 +59,19 @@
     document.body.appendChild(overlay);
   }
 
+  // the nearest painted background behind a figure (a colour or a gradient), or null for the default white
+  function backgroundFor(el) {
+    for (var n = el; n && n !== document.documentElement; n = n.parentElement) {
+      var cs = getComputedStyle(n);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none' && !/url\(/.test(cs.backgroundImage)) return cs.backgroundImage + ', ' + cs.backgroundColor;
+      if (cs.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)) {
+        if (n === document.body) return null;
+        return cs.backgroundColor;
+      }
+    }
+    return null;
+  }
+
   function show(i) {
     if (!items.length) return;
     index = (i + items.length) % items.length;
@@ -68,6 +81,11 @@
     copy.removeAttribute('width');
     copy.removeAttribute('height');
     copy.removeAttribute('class');
+    // keep what the page relied on: pixel art stays pixelated, and a figure drawn for a dark stage keeps that stage
+    var cs = getComputedStyle(el);
+    if (cs.imageRendering && cs.imageRendering !== 'auto') copy.style.imageRendering = cs.imageRendering;
+    var bg = backgroundFor(el);
+    if (bg) copy.style.background = bg;
     if (copy.tagName.toLowerCase() === 'svg' && !copy.getAttribute('viewBox')) {
       var r = el.getBoundingClientRect();
       copy.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
@@ -100,7 +118,10 @@
   document.addEventListener('keydown', function (e) {
     if (!overlay || !overlay.classList.contains('open')) return;
     if (e.key === 'Escape') close();
-    else if (e.key === 'ArrowRight') show(index + 1);
-    else if (e.key === 'ArrowLeft') show(index - 1);
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') show(index + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') show(index - 1);
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
   });
 })();

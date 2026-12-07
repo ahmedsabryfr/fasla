@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noodle: what differs between the shoulder options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<style>
+/* Option colours. Strong, far apart, and the same everywhere on the page. */
+:root {
+  --o-old: #8a8580; --o-tube: #1f6fe5; --o-soft: #f08a00; --o-free: #d61f8c;
+  --c-stage: #2e1829; --c-paper: #fbf7ef;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--c-canvas); color: var(--c-ink); font-family: "Nunito", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { max-width: 1320px; margin: 0 auto; padding: 44px 40px 80px; }
+.kicker { font-family: "Fredoka", sans-serif; font-weight: 500; font-size: 12.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--c-muted); }
+h1 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 42px; line-height: 1.05; letter-spacing: -.5px; margin: 8px 0 10px; }
+.lede { max-width: 820px; font-size: 17px; line-height: 1.55; font-weight: 600; color: var(--c-muted); }
+section { margin-top: 56px; }
+section > h2 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 26px; margin-bottom: 6px; }
+section > .sub { font-size: 15px; color: var(--c-muted); font-weight: 600; margin-bottom: 18px; max-width: 900px; line-height: 1.5; }
+h3 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 18px; }
+code, .mono { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: .9em; }
+.card { background: var(--c-surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--c-line); padding: 18px 20px; }
+.card p, .card li { font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--c-muted); }
+.card p + p { margin-top: 8px; }
+.card b, .card strong { color: var(--c-ink); }
+.card ul { padding-left: 18px; } .card li + li { margin-top: 4px; }
+
+/* legend chips */
+.k { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; white-space: nowrap; }
+.k::before { content: ""; width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+.k.old { --c: var(--o-old); } .k.tube { --c: var(--o-tube); } .k.soft { --c: var(--o-soft); } .k.free { --c: var(--o-free); }
+.k.shared { --c: #d8d4cc; } .k.agree { --c: #4b4743; }
+.k.stripe::before { background: repeating-linear-gradient(135deg, var(--c1) 0 4px, var(--c2) 4px 8px); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; margin: 4px 0 14px; color: var(--c-ink); }
+
+/* the answer */
+.answer { margin-top: 26px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+.answer .big { border-left: 6px solid var(--c-accent); }
+.answer .big h2 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; margin-bottom: 8px; color: var(--c-ink); }
+.pairs { display: grid; gap: 10px; }
+.pair { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; }
+.pair .who { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px; display: flex; flex-direction: column; gap: 3px; }
+.pair .verdict { font-size: 14px; line-height: 1.45; font-weight: 600; color: var(--c-muted); }
+.pair .verdict b { display: block; color: var(--c-ink); font-size: 15px; }
+.meter { height: 8px; border-radius: 4px; background: var(--c-sunken); margin: 6px 0 2px; position: relative; overflow: hidden; }
+.meter i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--c-ink); }
+
+/* flicker */
+.flick { display: grid; grid-template-columns: minmax(0, 760px) 330px; gap: 24px; align-items: start; }
+.flick-stage { position: relative; background: var(--c-paper); border-radius: 22px; box-shadow: inset 0 0 0 1px var(--c-line); overflow: hidden; aspect-ratio: 1.1 / 1; }
+.flick-stage .frame { position: absolute; inset: 0; display: none; }
+.flick-stage .frame.on { display: block; }
+.flick-stage .frame svg { width: 100%; height: 100%; display: block; }
+.flick-stage .guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+.flick-stage.guided .guide { display: block; }
+.flick-badge { position: absolute; top: 14px; left: 14px; z-index: 2; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; padding: 6px 14px; border-radius: 12px; color: #fff; background: var(--bc, #333); pointer-events: none; }
+.ctl { display: grid; gap: 14px; }
+.seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.seg button { font: 700 15px "Nunito", sans-serif; padding: 11px 8px; border-radius: 10px; border: 2px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); cursor: pointer; display: flex; align-items: center; gap: 8px; justify-content: center; }
+.seg button::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.seg button.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--c-surface)); }
+.seg button[data-k="old"] { --c: var(--o-old); } .seg button[data-k="tube"] { --c: var(--o-tube); } .seg button[data-k="soft"] { --c: var(--o-soft); } .seg button[data-k="free"] { --c: var(--o-free); }
+.ctl label.row { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.ctl select { width: 100%; font: 700 14.5px "Nunito", sans-serif; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); }
+.ctl .lbl { font-size: 12.5px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--c-muted); margin-bottom: 5px; }
+.play { font: 800 16px "Nunito", sans-serif; padding: 12px; border-radius: 12px; border: 0; background: var(--c-ink); color: var(--c-canvas); cursor: pointer; }
+.readout { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--c-muted); }
+.readout b { color: var(--c-ink); }
+.hint { font-size: 13px; color: var(--c-muted); font-weight: 600; line-height: 1.45; }
+
+/* overlays */
+.ovl { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; margin-bottom: 26px; }
+.ovl figure, .crops figure, .sharedgrid figure { margin: 0; }
+.ovl img, .sharedgrid img { width: 100%; display: block; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--c-line); background: #fff; }
+figcaption { font-size: 13.5px; font-weight: 700; margin-top: 7px; line-height: 1.4; }
+figcaption span { display: block; font-weight: 600; color: var(--c-muted); font-size: 13px; }
+figcaption span.k { display: inline-flex; color: var(--c-ink); font-weight: 800; font-size: 13.5px; }
+.rowtitle { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; }
+.rowtitle .n { font-size: 13.5px; color: var(--c-muted); font-weight: 700; }
+
+/* crops */
+.region { margin-bottom: 34px; }
+.region .what { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 12px; }
+.crops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.crops .tile { background: var(--c-paper); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--c-line); overflow: hidden; border-top: 6px solid var(--c); }
+.crops .tile svg { width: 100%; height: auto; display: block; aspect-ratio: 1 / 1; }
+.crops figure.old { --c: var(--o-old); } .crops figure.tube { --c: var(--o-tube); } .crops figure.soft { --c: var(--o-soft); } .crops figure.free { --c: var(--o-free); }
+.crops figcaption b { color: var(--c); }
+.result { margin-top: 10px; font-size: 15px; font-weight: 700; line-height: 1.5; padding: 10px 14px; border-radius: 12px; background: var(--c-accent-soft); }
+
+/* construction */
+.build { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.build .tile { background: #fff; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--c-line); border-top: 6px solid var(--c); }
+.build svg { width: 100%; height: auto; display: block; }
+.build .tube { --c: var(--o-tube); } .build .soft { --c: var(--o-soft); } .build .free { --c: var(--o-free); }
+table.nums { width: 100%; border-collapse: collapse; font-size: 14px; font-weight: 600; margin-top: 14px; }
+.nums th, .nums td { padding: 7px 10px; border-bottom: 1px solid var(--c-line); text-align: left; }
+.nums th { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); }
+.nums td.n { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 13px; }
+
+/* differences, in words */
+.diffs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.diffs .card h3 { margin-bottom: 4px; }
+.diffs .size { display: inline-block; font-size: 13px; font-weight: 800; padding: 2px 9px; border-radius: 99px; margin-bottom: 8px; background: var(--c-sunken); color: var(--c-ink); }
+.diffs dl { display: grid; grid-template-columns: 112px 1fr; gap: 5px 12px; font-size: 14.5px; line-height: 1.45; font-weight: 600; }
+.diffs dt { color: var(--c-ink); font-weight: 800; }
+.diffs dd { color: var(--c-muted); }
+
+/* table of poses */
+table.poses { width: 100%; border-collapse: collapse; font-size: 14px; font-weight: 600; background: var(--c-surface); border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--c-line); }
+.poses th, .poses td { padding: 7px 10px; border-bottom: 1px solid var(--c-line); text-align: left; vertical-align: middle; }
+.poses th { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: var(--c-muted); background: var(--c-sunken); }
+.poses td small { display: block; font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; color: var(--c-muted); }
+.cell { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 8px; min-width: 170px; }
+.cell .v { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12.5px; color: var(--c-ink); }
+.cell .v em { font-style: normal; color: var(--c-muted); display: block; font-size: 11.5px; }
+.bar { height: 10px; border-radius: 5px; background: var(--c-sunken); position: relative; overflow: hidden; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--bc); border-radius: 5px; }
+.same { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: #fde7c7; color: #8a4b00; margin-left: 6px; }
+.poses tr.flag td { background: #fff8ec; }
+
+/* shared change */
+.sharedgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.wait { color: var(--c-muted); font-weight: 700; font-size: 14px; padding: 20px; }
+.err { padding: 10px 14px; border-radius: 10px; background: #fde2de; color: var(--c-bad); font: 600 12.5px/1.4 ui-monospace, monospace; }
+
+@media (max-width: 900px) {
+  body { padding: 28px 16px 60px; }
+  .answer, .flick, .ovl, .region .what, .diffs, .sharedgrid, .build { grid-template-columns: 1fr; }
+  .crops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poses { display: block; overflow-x: auto; }
+}
+</style>
+</head>
+<body data-errors="0">
+
+<div class="kicker">Round two · 2.5D · Noodle · shoulders, compared</div>
+<h1>What actually differs between the three shoulder options</h1>
+<p class="lede">If the three options on the shoulders sheet look the same to you, your eye is right: they nearly are. This page shows where the few pixels of difference are, how big they are, and in which poses they vanish. Click any picture to see it full screen; in full screen the arrow keys step to the next picture, so stepping through a row of crops flips between the options in place.</p>
+
+<div class="answer">
+  <div class="card big">
+    <h2>The short answer</h2>
+    <p><b>Most of what you noticed is shared by all three.</b> Compared with the previous version, every option has the arm growing out of the body with no dark line between them, tapering to the wrist and shaded as one piece with the torso. The three options only differ from each other in a band about 25 px tall around the shoulders.</p>
+    <p><b>Pure tube and Soft shoulders are close to the same picture.</b> Soft's shoulders, and the whole arm with them, sit about 4 px further out on each side, on a figure about 250 px tall; its upper arm is under half a pixel thicker. The shapes are the same, only slid outward, and a slide that small is invisible in separate pictures. Flip them in place (section 1) and you will see it. In the slumped and seated poses they differ on about 1% of the figure or less, a sliver beside the neck, because those poses place the shoulders themselves and the option has nothing to move.</p>
+    <p><b>Free adds 2 to 2.5 px more shoulder per side</b>, an upper arm about 1 px thicker, and a chest up to 3 px wider per side that only shows when the arms are lifted. Tube against Free is the only pair you can tell apart at a glance.</p>
+    <p><b>Does the choice matter?</b> Not much at the sizes the app mostly uses. On the 104 px menu figure, Soft's extra shoulder is under 2 screen pixels. It is easier to see on the full-screen break, where Noodle is several hundred pixels tall. Pick by feel: none of the three makes him a different character.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">How far apart each pair is</h3>
+    <div class="pairs" id="pairs"><div class="wait">Measuring…</div></div>
+    <p class="hint" style="margin-top:12px">"Outline moves up to" is the furthest the edge of the figure shifts between the two options. "Looks different" is the share of the figure whose brightness clearly changes (by more than about 15%), which also counts lines and shading inside the outline. Measured on this page from the rig, standing with arms down, no clothes, in figure pixels (the figure is about 250 px tall; the dark line around him is 2.7 px thick).</p>
+  </div>
+</div>
+
+<section id="s-flip">
+  <h2>1. Flip between them in place</h2>
+  <p class="sub">Small differences are easiest to see as movement. Press Play, or tap the options, and watch the shoulders, not the face. Everything that stays still is shared. Switch on the blue guide to keep Pure tube's outline on screen while you flip.</p>
+  <div class="flick">
+    <div>
+      <div class="flick-stage" id="flStage"><div class="flick-badge" id="flBadge"></div></div>
+      <p class="hint" style="margin-top:8px">Click the picture to open the option you are looking at full screen. Keys 1 to 4 pick an option, space plays and pauses.</p>
+    </div>
+    <div class="ctl">
+      <div><div class="lbl">Option</div><div class="seg" id="flSeg">
+        <button data-k="old">Previous</button><button data-k="tube">Pure tube</button><button data-k="soft">Soft shoulders</button><button data-k="free">Free</button>
+      </div></div>
+      <button class="play" id="flPlay">Play: flip Tube, Soft, Free</button>
+      <label class="row"><input type="checkbox" id="flOld"> Include the previous version in Play</label>
+      <label class="row"><input type="checkbox" id="flGuide" checked> Show Pure tube's outline as a blue guide</label>
+      <div><div class="lbl">Pose</div><select id="flPose"></select></div>
+      <div><div class="lbl">Clothes</div><select id="flOutfit"></select></div>
+      <div><div class="lbl">View</div><select id="flView"><option value="close">Shoulders, close up</option><option value="whole">Whole figure</option></select></div>
+      <div class="card readout" id="flRead">Measuring…</div>
+    </div>
+  </div>
+</section>
+
+<section id="s-overlay">
+  <h2>2. The three outlines on top of each other</h2>
+  <p class="sub">Each option's outline drawn in its own colour over the others, large. Where all three agree the line is dark grey, so the coloured parts are the only places they differ. Next to each overlay, two difference maps: grey is the body both options share, colour is the part only one of them has.</p>
+  <div class="legend">
+    <span class="k tube">Pure tube</span><span class="k soft">Soft shoulders</span><span class="k free">Free</span>
+    <span class="k agree">All three agree</span>
+    <span class="k stripe" style="--c1:var(--o-tube);--c2:var(--o-soft)">Striped: two agree</span>
+    <span class="k shared">Shared body (difference maps)</span>
+  </div>
+  <div id="ovl"><div class="wait">Drawing overlays…</div></div>
+</section>
+
+<section id="s-crops">
+  <h2>3. Where to look, close up</h2>
+  <p class="sub">The same small region from each option, side by side and big, with the previous version on the left for reference. The dashed blue line is Pure tube's edge in every tile, so you can see how far each option moves past it. The numbers are measured from the drawings, in the figure's own pixels (the figure is about 250 px tall).</p>
+  <div id="crops"><div class="wait">Drawing crops…</div></div>
+</section>
+
+<section id="s-build">
+  <h2>4. How each option is built, exaggerated</h2>
+  <p class="sub">The real differences are a few pixels, so these diagrams make every difference from Pure tube three times bigger than it is. They show the idea, not the size. The table under them has the real numbers from the rig.</p>
+  <div class="build" id="build"></div>
+  <div class="card" style="margin-top:14px">
+    <table class="nums" id="numsTable"></table>
+  </div>
+</section>
+
+<section id="s-words">
+  <h2>5. Each difference, in plain words</h2>
+  <p class="sub">Ranked from the one you are most likely to notice to the ones you will not.</p>
+  <div class="diffs">
+    <div class="card"><h3>Shoulders past the edge of the head</h3><span class="size">Soft about +4 px a side, Free about +6 px a side, against Pure tube</span>
+      <dl><dt>What changes</dt><dd>In Pure tube the arm leaves from the top corner of the body, tucked under the head; the shoulder is never wider than the head. Soft gives the body a rounded bump at each shoulder that pokes out past the head. Free's bump is bigger again.</dd>
+      <dt>Where to look</dt><dd>The point just below the head, left and right, where the outline turns down into the arm.</dd>
+      <dt>Shows most</dt><dd>Arms hanging or out to the side, front-on: standing, fresh, break due, both arms out, wave, hand on hip. Same size in a tee or a knit.</dd>
+      <dt>Hides it</dt><dd>Slumped and seated (the pose places the shoulder itself, so Tube and Soft come out nearly the same), arm across the chest, and the hoodie, whose loose cloth softens every option alike.</dd></dl></div>
+    <div class="card"><h3>A body that widens under a raised arm</h3><span class="size">Soft +3.5 px, Free +6 px a side, just under the armpit</span>
+      <dl><dt>What changes</dt><dd>When an arm goes up, Soft and Free let the shoulder bump run further down the side of the body, so the flank under the armpit bulges out. Pure tube keeps its straight sides.</dd>
+      <dt>Where to look</dt><dd>The side of the body just below a raised arm.</dd>
+      <dt>Shows most</dt><dd>Reach up, side bend, wave (on the waving side).</dd>
+      <dt>Hides it</dt><dd>Any pose with the arms down: the arm covers the flank.</dd></dl></div>
+    <div class="card"><h3>A wider chest (Free only)</h3><span class="size">Free up to +3 px a side; Tube and Soft identical here</span>
+      <dl><dt>What changes</dt><dd>Free's body is 13% wider at the top than at the waist, so he gets a slight V shape. Tube and Soft keep the same width all the way down.</dd>
+      <dt>Where to look</dt><dd>The sides of the upper body, between armpit and waist.</dd>
+      <dt>Shows most</dt><dd>Arms up or out (reach up, both arms out), and the striped knit, where the stripes get longer.</dd>
+      <dt>Hides it</dt><dd>Arms down: the arms sit right on top of the flanks.</dd></dl></div>
+    <div class="card"><h3>Upper arm thickness</h3><span class="size">Soft +0.5 px, Free +1.2 px, measured on the visible upper arm</span>
+      <dl><dt>What changes</dt><dd>The arm is a tapered hose in all three. Free's is slightly fatter near the shoulder. The rig's numbers say 14, 15 and 16.5 px at the root, but the root is buried inside the shoulder, so the part you can see differs by about a pixel.</dd>
+      <dt>Where to look</dt><dd>The arm just outside the body, when it is held out level.</dd>
+      <dt>Shows most</dt><dd>Both arms out.</dd>
+      <dt>Hides it</dt><dd>Everything else. The forearm and wrist are the same in all three.</dd></dl></div>
+    <div class="card"><h3>A narrower neck under the head</h3><span class="size">About 1 px, hidden by the head</span>
+      <dl><dt>What changes</dt><dd>Soft and Free narrow the top of the body to make room for the shoulder slope. The head sits over almost all of it.</dd>
+      <dt>Where to look</dt><dd>The sliver between the chin and the shoulders.</dd>
+      <dt>Shows most</dt><dd>Nowhere visibly. In "both arms out" Soft is 1 px narrower there than Tube.</dd>
+      <dt>Hides it</dt><dd>Every pose. This is described as a feature of Soft but you will not see it.</dd></dl></div>
+    <div class="card"><h3>How far a raised arm lifts the shoulder</h3><span class="size">1.5 to 2.5 px more than Tube</span>
+      <dl><dt>What changes</dt><dd>When an arm goes up, the rig lifts the shoulder joint up and in a little. Soft lifts it 6.5 px, Free 7.5 px, Tube 5 px.</dd>
+      <dt>Where to look</dt><dd>The top of a raised shoulder, next to the head.</dd>
+      <dt>Shows most</dt><dd>Reach up and wave, flipped in section 1.</dd>
+      <dt>Hides it</dt><dd>Arms down. Even when raised, it reads as part of the shoulder bump above.</dd></dl></div>
+  </div>
+</section>
+
+<section id="s-poses">
+  <h2>6. Pose by pose: where the option barely does anything</h2>
+  <p class="sub">Every pose in the rig, measured on this page. Highlighted rows are where two options are nearly the same picture. The last column is the change from the previous version that all three share, for scale: in most poses it touches 1.3 to 2.5 times as many pixels as the difference between Tube and Soft. Not in every pose: in "standing, turned" and "arm across the chest" the options differ from each other about as much as from the previous version.</p>
+  <div id="poses"><div class="wait">Measuring every pose…</div></div>
+</section>
+
+<section id="s-shared">
+  <h2>7. The change they share, next to the choice</h2>
+  <p class="sub">Left: every pixel that looks different between the previous version and Pure tube. Right: every pixel that looks different between Pure tube and Soft shoulders. Same pose, same crop. The left change is what you noticed on the sheet, and all three options have it. In most poses it touches more pixels (the captions give the numbers, section 6 has every pose), but the bigger point is its kind: it changes shapes (the dark line where the arm met the body is gone, the arm tapers), and the eye catches a changed shape even in separate pictures. The change on the right is mostly the same shapes slid 3 to 4 px outward, shoulder and whole arm together. Side by side the eye does not register a slide that small; flipped in place (section 1) it does.</p>
+  <div class="legend"><span class="k tube">Changed from the previous version to Pure tube</span><span class="k soft">Changed from Pure tube to Soft shoulders</span></div>
+  <div class="sharedgrid" id="shared"><div class="wait">Drawing…</div></div>
+</section>
+
+<script>
+const V = Date.now();
+const D = 'a-noodle-shoulders/', DO = 'a-noodle-hands/';
+let ERRORS = 0;
+const bump = () => { ERRORS++; document.body.dataset.errors = ERRORS; };
+window.addEventListener('error', bump);
+const load = s => new Promise(res => { const e = document.createElement('script'); e.src = s + '?v=' + V; e.onload = res; e.onerror = () => { bump(); res(); }; document.head.appendChild(e); });
+(async () => {
+  // the previous rig first, kept aside as OldRig; then this round's rig takes window.NoodleRig (as a-noodle-shoulders.html does)
+  for (const s of ['hands.js', 'rig.js', 'poses/states.js', 'poses/stretch.js', 'poses/grips.js', 'poses/extras.js']) await load(DO + s);
+  window.OldRig = window.NoodleRig; window.NoodleRig = undefined;
+  for (const s of ['hands.js', 'rig.js', 'poses/states.js', 'poses/stretch.js', 'poses/grips.js', 'poses/extras.js', 'poses/shoulders.js', 'silhouette.js']) await load(D + s);
+  try { await main(); } catch (e) { bump(); console.error(e); }
+  document.body.dataset.done = '1';
+})();
+
+async function main() {
+const R = window.NoodleRig, OLD = window.OldRig, SIL = window.noodleSilhouette;
+const MODES = ['tube', 'soft', 'free'];
+const NAME = {old: 'Previous version', tube: 'Pure tube', soft: 'Soft shoulders', free: 'Free'};
+const COL = {old: '#8a8580', tube: '#1f6fe5', soft: '#f08a00', free: '#d61f8c'};
+const SHARED = [216, 212, 204], AGREE = [75, 71, 67];
+const ONAME = {plain: 'No clothes', desk: 'Tee', hoodie: 'Hoodie', knit: 'Striped knit', rain: 'Raincoat', dungas: 'Dungarees'};
+const PNAME = {neutral: 'Standing, arms down', fresh: 'Fresh', slump: 'Slumped', due: 'Break due', late: 'Late', held: 'Held back', brk: 'On a break', neck: 'Neck tilt', neckDown: 'Chin down', reachMid: 'Both arms out', reach: 'Reach up', side: 'Side bend', look: 'Looking away', standing: 'Standing, turned', seated: 'Seated', wrist: 'Wrist stretch', shoulder: 'Arm across the chest', watch: 'Checks the time', thumbs: 'Thumbs up', wave: 'Wave', pinch: 'Pinch', hip: 'Hand on hip', behind: 'Hands behind the back'};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const errBox = (what, e) => { bump(); console.error(what, e); return `<div class="err">${esc(what)}: ${esc(e && e.message || e)}</div>`; };
+const tick = () => new Promise(r => setTimeout(r, 0));
+let N = 0;
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const sgn = v => (v >= 0 ? '+' : '−') + f1(Math.abs(v));
+const pct = v => (v * 100).toFixed(1) + '%';
+
+// ---------------------------------------------------------------- drawing and measuring
+// one figure as an SVG string. k: 'old' | 'tube' | 'soft' | 'free'
+function svgOf(k, pose, outfit, vb, extra = {}) {
+  const rig = k === 'old' ? OLD : R;
+  const o = {idp: `c${N++}_`, noGround: true, ...extra};
+  if (vb) o.viewBox = vb.join(' ');
+  if (k !== 'old') o.body = k;
+  return rig.render(pose, outfit, o);
+}
+const labelled = (svg, label) => svg.replace('<svg ', `<svg data-zoom-label="${esc(label)}" role="img" aria-label="${esc(label)}" `);
+// draw an SVG string into a canvas at S px per figure px
+function raster(svg, vb, S) {
+  const w = Math.round(vb[2] * S), h = Math.round(vb[3] * S);
+  const src = svg.replace('<svg ', `<svg width="${w}" height="${h}" `);
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h);
+      res({w, h, S, vb, data: g.getImageData(0, 0, w, h), canvas: c});
+    };
+    img.onerror = () => rej(new Error('could not draw the figure into a canvas'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+  });
+}
+// a solid silhouette mask (1 inside the figure) of one option
+async function maskOf(k, pose, outfit, vb, S) {
+  const r = await raster(SIL(svgOf(k, pose, outfit, vb)), vb, S);
+  const m = new Uint8Array(r.w * r.h), d = r.data.data;
+  for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+  return {...r, m};
+}
+// how far apart two masks are: area in figure px, share of the figure, and the furthest the outline moves
+// (the thickest part of the region where they disagree: at each pixel the shorter of its horizontal and vertical run)
+function compare(A, B) {
+  const {w, h, S} = A, x = new Uint8Array(w * h);
+  let n = 0, area = 0;
+  for (let i = 0; i < x.length; i++) { if (A.m[i] !== B.m[i]) { x[i] = 1; n++; } if (A.m[i] || B.m[i]) area++; }
+  const hr = new Uint16Array(w * h), vr = new Uint16Array(w * h);
+  for (let y = 0; y < h; y++) { let s = -1; for (let i = 0; i <= w; i++) { const on = i < w && x[y * w + i]; if (on && s < 0) s = i; if (!on && s >= 0) { for (let j = s; j < i; j++) hr[y * w + j] = i - s; s = -1; } } }
+  for (let c = 0; c < w; c++) { let s = -1; for (let y = 0; y <= h; y++) { const on = y < h && x[y * w + c]; if (on && s < 0) s = y; if (!on && s >= 0) { for (let j = s; j < y; j++) vr[j * w + c] = y - s; s = -1; } } }
+  // ignore single stray pixels at the antialiased edge: a shift has to be at least 2 px of raster wide to count
+  let best = 0;
+  for (let i = 0; i < x.length; i++) if (x[i]) { const t = Math.min(hr[i], vr[i]); if (t > best && t >= 2) best = t; }
+  return {px: n / (S * S), share: n / Math.max(area, 1), shift: best / S};
+}
+// the run of the mask on figure row y (figure units) that contains figure x xc: [left, right] in figure units
+function runAtRow(M, y, xc) {
+  const row = Math.round((y - M.vb[1]) * M.S), c = Math.round((xc - M.vb[0]) * M.S);
+  if (row < 0 || row >= M.h || !M.m[row * M.w + c]) return null;
+  let a = c, b = c; while (a > 0 && M.m[row * M.w + a - 1]) a--; while (b < M.w - 1 && M.m[row * M.w + b + 1]) b++;
+  return [M.vb[0] + a / M.S, M.vb[0] + (b + 1) / M.S];
+}
+function runAtCol(M, x, yc) {
+  const col = Math.round((x - M.vb[0]) * M.S), r = Math.round((yc - M.vb[1]) * M.S);
+  if (r < 0 || r >= M.h || !M.m[r * M.w + col]) return null;
+  let a = r, b = r; while (a > 0 && M.m[(a - 1) * M.w + col]) a--; while (b < M.h - 1 && M.m[(b + 1) * M.w + col]) b++;
+  return [M.vb[1] + a / M.S, M.vb[1] + (b + 1) / M.S];
+}
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+// an edge ring of a mask, r raster px thick
+function edgeOf(M, r) {
+  const {w, h, m} = M, e = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (m[i] && ((x > 0 && !m[i - 1]) || (x < w - 1 && !m[i + 1]) || (y > 0 && !m[i - w]) || (y < h - 1 && !m[i + w]))) e[i] = 1; }
+  const t = new Uint8Array(w * h), o = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let k = -r; k <= r && !v; k++) { const q = x + k; if (q >= 0 && q < w && e[y * w + q]) v = 1; } t[y * w + x] = v; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let k = -r; k <= r && !v; k++) { const q = y + k; if (q >= 0 && q < h && t[q * w + x]) v = 1; } o[y * w + x] = v; }
+  return o;
+}
+// a faint colour drawing under an overlay, for orientation
+async function faint(k, pose, outfit, vb, S, alpha) {
+  const r = await raster(svgOf(k, pose, outfit, vb), vb, S);
+  return {canvas: r.canvas, alpha};
+}
+function toImg(w, h, paint, under, label) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  if (under) { g.globalAlpha = under.alpha; g.drawImage(under.canvas, 0, 0); g.globalAlpha = 1; }
+  const id = g.getImageData(0, 0, w, h), d = id.data;
+  paint(d);
+  g.putImageData(id, 0, 0);
+  return `<img src="${c.toDataURL('image/png')}" width="${w}" height="${h}" alt="${esc(label)}" data-zoom-label="${esc(label)}">`;
+}
+// outlines of several options in their colours; grey where all agree, striped where two agree
+function outlineImg(masks, keys, under, label) {
+  const {w, h} = masks[0], r = Math.max(1, Math.round(masks[0].S * .3));
+  const E = masks.map(M => edgeOf(M, r)), C = keys.map(k => rgb(COL[k]));
+  return toImg(w, h, d => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, on = []; for (let k = 0; k < E.length; k++) if (E[k][i]) on.push(k);
+      if (!on.length) continue;
+      let c;
+      if (on.length === E.length) c = AGREE;
+      else if (on.length === 1) c = C[on[0]];
+      else c = C[on[((x + y) >> 3) % on.length]];
+      d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
+    }
+  }, under, label);
+}
+// difference map of A and B: shared grey, only-A in A's colour, only-B in B's colour
+function diffImg(A, B, ka, kb, label) {
+  const {w, h} = A, ca = rgb(COL[ka]), cb = rgb(COL[kb]);
+  return toImg(w, h, d => {
+    for (let i = 0; i < w * h; i++) {
+      const a = A.m[i], b = B.m[i]; if (!a && !b) continue;
+      const c = a && b ? SHARED : a ? ca : cb;
+      d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
+    }
+  }, null, label);
+}
+
+// a pixel looks different when its brightness-weighted colour change is over 40 of 255 (about 15%), or it is figure in
+// one and background in the other. Slight hue shifts in the shading bands do not count.
+const changed = (a, b, j) => Math.abs(a[j + 3] - b[j + 3]) > 127 ||
+  .299 * Math.abs(a[j] - b[j]) + .587 * Math.abs(a[j + 1] - b[j + 1]) + .114 * Math.abs(a[j + 2] - b[j + 2]) > 40;
+// every pixel whose colour clearly changes from option a to b, painted in b's colour over a faint b
+async function changeImg(a, b, p, o, vb, S, label) {
+  const A = await raster(svgOf(a, p, o, vb), vb, S), B = await raster(svgOf(b, p, o, vb), vb, S);
+  const da = A.data.data, db = B.data.data, c = rgb(COL[b]);
+  return toImg(A.w, A.h, d => {
+    for (let i = 0; i < A.w * A.h; i++) {
+      const j = i * 4;
+      if (da[j + 3] < 128 && db[j + 3] < 128) continue;
+      if (changed(da, db, j)) { d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = 255; }
+    }
+  }, {canvas: B.canvas, alpha: .3}, label);
+}
+const FULL = [0, -12, 200, 262];
+const statCache = {};
+async function stats(pose, outfit, a, b, S = 3) {
+  const key = [pose, outfit, a, b, S].join('|');
+  if (statCache[key]) return statCache[key];
+  const A = await maskOf(a, pose, outfit, FULL, S), B = await maskOf(b, pose, outfit, FULL, S);
+  const out = compare(A, B);
+  // "looks different": pixels inside either figure whose brightness changes clearly (see changed()).
+  // This catches what happens inside the outline too: lines that appear or vanish, shading that moves.
+  const CA = (await raster(svgOf(a, pose, outfit, FULL), FULL, S)).data.data, CB = (await raster(svgOf(b, pose, outfit, FULL), FULL, S)).data.data;
+  let n = 0, area = 0;
+  for (let i = 0; i < A.m.length; i++) {
+    if (!A.m[i] && !B.m[i]) continue; area++;
+    const j = i * 4;
+    if (changed(CA, CB, j)) n++;
+  }
+  out.look = n / Math.max(area, 1);
+  return (statCache[key] = out);
+}
+
+// ---------------------------------------------------------------- the answer: three pairs
+try {
+  const P = [['tube', 'soft', 'Nearly the same picture.'], ['soft', 'free', 'Close; Free is a little broader.'], ['tube', 'free', 'The only pair you can tell apart at a glance.']];
+  let html = '';
+  const ref = await stats('neutral', 'plain', 'old', 'tube');
+  for (const [a, b, note] of P) {
+    const s = await stats('neutral', 'plain', a, b);
+    html += `<div class="pair"><div class="who"><span class="k ${a}">${NAME[a]}</span><span class="k ${b}">${NAME[b]}</span></div>
+      <div class="verdict"><b>${note}</b>Outline moves up to ${f1(s.shift)} px. ${pct(s.look)} of the figure looks different.
+      <div class="meter"><i style="width:${Math.min(100, s.look / ref.look * 100).toFixed(1)}%"></i></div></div></div>`;
+  }
+  html += `<div class="pair"><div class="who"><span class="k old">Previous</span><span class="k tube">Pure tube</span></div>
+    <div class="verdict"><b>For scale: the change all three share.</b>${pct(ref.look)} of the figure looks different, much of it inside the outline where the arm meets the body.
+    <div class="meter"><i style="width:100%"></i></div></div></div>`;
+  document.getElementById('pairs').innerHTML = html;
+} catch (e) { document.getElementById('pairs').innerHTML = errBox('pairs', e); }
+
+// ---------------------------------------------------------------- 1. flip in place
+{
+  const stageEl = document.getElementById('flStage'), badge = document.getElementById('flBadge');
+  const selP = document.getElementById('flPose'), selO = document.getElementById('flOutfit'), selV = document.getElementById('flView');
+  selP.innerHTML = Object.keys(R.POSES).map(p => `<option value="${p}">${esc(PNAME[p] || p)}</option>`).join('');
+  selO.innerHTML = Object.keys(R.OUTFITS).map(o => `<option value="${o}">${esc(ONAME[o] || o)}</option>`).join('');
+  const VIEW = {close: [35, 26, 130, 112], whole: FULL};
+  let cur = 'soft', timer = null, buildId = 0;
+  function show(k) {
+    if (!stageEl.querySelector(`.frame[data-k="${k}"]`)) k = 'tube';
+    cur = k;
+    stageEl.querySelectorAll('.frame').forEach(f => f.classList.toggle('on', f.dataset.k === k));
+    document.querySelectorAll('#flSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    badge.textContent = NAME[k]; badge.style.setProperty('--bc', COL[k]);
+  }
+  async function build() {
+    const id = ++buildId, p = selP.value, o = selO.value, vb = VIEW[selV.value];
+    const hasOld = !!OLD.POSES[p];
+    stageEl.style.aspectRatio = `${vb[2]} / ${vb[3]}`;
+    let html = '';
+    for (const k of ['old', ...MODES]) {
+      if (k === 'old' && !hasOld) continue;
+      try { html += `<div class="frame" data-k="${k}">${labelled(svgOf(k, p, o, vb), `${NAME[k]}, ${PNAME[p] || p}, ${ONAME[o]}`)}</div>`; }
+      catch (e) { html += `<div class="frame" data-k="${k}">${errBox(k, e)}</div>`; }
+    }
+    stageEl.querySelectorAll('.frame, .guide').forEach(n => n.remove());
+    stageEl.insertAdjacentHTML('beforeend', html);
+    document.querySelector('#flSeg button[data-k="old"]').disabled = !hasOld;
+    show(cur);
+    // the guide: Pure tube's outline as a thin blue line, drawn over whichever option is showing
+    try {
+      const S = Math.max(2, Math.round(1100 / vb[2]));
+      const M = await maskOf('tube', p, o, vb, S);
+      if (id !== buildId) return;
+      const e = edgeOf(M, 1), c = document.createElement('canvas'); c.width = M.w; c.height = M.h;
+      const g = c.getContext('2d'), im = g.createImageData(M.w, M.h);
+      for (let i = 0; i < e.length; i++) if (e[i]) { im.data[i * 4] = 31; im.data[i * 4 + 1] = 111; im.data[i * 4 + 2] = 229; im.data[i * 4 + 3] = 235; }
+      g.putImageData(im, 0, 0);
+      stageEl.insertAdjacentHTML('beforeend', `<img class="guide" data-nozoom alt="" src="${c.toDataURL()}">`);
+    } catch (e) { console.error(e); }
+    // the readout
+    const read = document.getElementById('flRead');
+    read.innerHTML = 'Measuring…';
+    try {
+      const ts = await stats(p, o, 'tube', 'soft'), sf = await stats(p, o, 'soft', 'free'), tf = await stats(p, o, 'tube', 'free');
+      if (id !== buildId) return;
+      const line = (a, b, s) => `<div><b>${NAME[a]} → ${NAME[b]}</b>: outline moves up to ${f1(s.shift)} px, ${pct(s.look)} of the figure looks different${s.look < .012 ? ' <span class="same">nearly the same</span>' : ''}</div>`;
+      read.innerHTML = `<div class="lbl">This pose, these clothes</div>${line('tube', 'soft', ts)}${line('soft', 'free', sf)}${line('tube', 'free', tf)}`;
+    } catch (e) { read.innerHTML = errBox('measure', e); }
+  }
+  function stop() { clearInterval(timer); timer = null; document.getElementById('flPlay').textContent = 'Play: flip ' + (document.getElementById('flOld').checked ? 'Previous, ' : '') + 'Tube, Soft, Free'; }
+  function play() {
+    if (timer) return stop();
+    const seq = () => [...(document.getElementById('flOld').checked && stageEl.querySelector('.frame[data-k="old"]') ? ['old'] : []), ...MODES];
+    timer = setInterval(() => { const s = seq(); show(s[(s.indexOf(cur) + 1) % s.length]); }, 750);
+    document.getElementById('flPlay').textContent = 'Pause';
+  }
+  document.getElementById('flSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; stop(); show(b.dataset.k); });
+  document.getElementById('flPlay').addEventListener('click', play);
+  document.getElementById('flOld').addEventListener('change', () => { if (!timer) stop(); });
+  document.getElementById('flGuide').addEventListener('change', e => stageEl.classList.toggle('guided', e.target.checked));
+  stageEl.classList.add('guided');
+  [selP, selO, selV].forEach(s => s.addEventListener('change', build));
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input, select, textarea')) return;
+    if (document.querySelector('.nz-overlay.open')) return;
+    const r = stageEl.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const k = {1: 'old', 2: 'tube', 3: 'soft', 4: 'free'}[e.key];
+    if (k) { stop(); show(k); }
+    else if (e.key === ' ') { e.preventDefault(); play(); }
+  });
+  selP.value = 'neutral'; selO.value = 'plain';
+  await build();
+}
+await tick();
+
+// ---------------------------------------------------------------- 2. overlays
+try {
+  const OV = [
+    ['neutral', 'plain', [52, 40, 96, 80], 'standing, arms down, no clothes'],
+    ['reachMid', 'plain', [30, 44, 140, 72], 'both arms out, no clothes'],
+    ['reach', 'plain', [52, 30, 96, 96], 'reach up, no clothes'],
+    ['neutral', 'desk', [52, 40, 96, 80], 'standing, arms down, tee'],
+    ['neutral', 'knit', [52, 40, 96, 80], 'standing, arms down, striped knit'],
+  ];
+  const host = document.getElementById('ovl'); host.innerHTML = '';
+  for (const [p, o, vb, what] of OV) {
+    const S = Math.round(640 / vb[2]);
+    const M = {}; for (const k of MODES) M[k] = await maskOf(k, p, o, vb, S);
+    const under = await faint('soft', p, o, vb, S, .16);
+    const s1 = await stats(p, o, 'tube', 'soft'), s2 = await stats(p, o, 'soft', 'free');
+    host.insertAdjacentHTML('beforeend', `<div class="rowtitle"><h3>${esc(what[0].toUpperCase() + what.slice(1))}</h3></div><div class="ovl">
+      <figure>${outlineImg(MODES.map(k => M[k]), MODES, under, `All three outlines: ${what}`)}<figcaption>All three outlines<span>Grey: they agree. Colour: only that option's edge is there.</span></figcaption></figure>
+      <figure>${diffImg(M.tube, M.soft, 'tube', 'soft', `Pure tube against Soft shoulders: ${what}`)}<figcaption><span class="k tube">Pure tube</span> against <span class="k soft">Soft</span><span>Outline moves up to ${f1(s1.shift)} px; ${pct(s1.look)} of the whole figure looks different.</span></figcaption></figure>
+      <figure>${diffImg(M.soft, M.free, 'soft', 'free', `Soft shoulders against Free: ${what}`)}<figcaption><span class="k soft">Soft</span> against <span class="k free">Free</span><span>Outline moves up to ${f1(s2.shift)} px; ${pct(s2.look)} of the whole figure looks different.</span></figcaption></figure>
+    </div>`);
+    await tick();
+  }
+} catch (e) { document.getElementById('ovl').innerHTML = errBox('overlays', e); }
+
+// ---------------------------------------------------------------- 3. close-up crops with measurements
+// kind 'row': the edge of the body on figure row y (side +1 right, -1 left), measured from the run that contains xc
+// kind 'col': the thickness of the arm on figure column x, from the run that contains yc
+// kind 'width': the full width of the run on row y that contains xc
+try {
+  const REG = [
+    {t: 'Shoulder line, no clothes', pose: 'neutral', outfit: 'plain', vb: [96, 48, 54, 54], kind: 'row', y: 76, xc: 100, side: 1,
+      what: 'Look at the outline just below the head, where it turns down into the arm. In Pure tube it starts under the head. In Soft and Free it bulges out past it.',
+      shows: 'Shows in every front-on pose with the arms down or out. The same on the other shoulder.'},
+    {t: 'Shoulder line in a tee', pose: 'neutral', outfit: 'desk', vb: [96, 48, 54, 54], kind: 'row', y: 76, xc: 100, side: 1,
+      what: 'The tee follows the body, so the shoulder moves out by the same amount. In Pure tube the tee\'s shoulder is where the previous version had it.',
+      shows: 'The knit and dungarees behave like the tee. The hoodie and raincoat add loose cloth that hides about half of it.'},
+    {t: 'Under a raised arm', pose: 'reach', outfit: 'plain', vb: [58, 66, 50, 50], kind: 'row', y: 88, xc: 100, side: -1,
+      what: 'With the arms up, Soft and Free let the shoulder bump run down the side of the body. Pure tube keeps a straight side.',
+      shows: 'Reach up, side bend and wave. Hidden whenever the arm is down, because the arm covers the flank.'},
+    {t: 'Chest width, arms up', pose: 'reach', outfit: 'plain', vb: [66, 82, 68, 40], kind: 'width', y: 104, xc: 100,
+      what: 'Lower down the body, Soft is back to the plain tube. Only Free stays wider: its chest is shaped like a soft V.',
+      shows: 'Only Free has this. It shows with the arms up or out; with the arms down they cover it.'},
+    {t: 'Upper arm thickness, arms out', pose: 'reachMid', outfit: 'plain', vb: [36, 66, 50, 50], kind: 'col', x: 56, yc: 92,
+      what: 'The arm just outside the body, measured top to bottom including the dark line. The rig gives Free a fatter root, but most of the root is inside the shoulder; what is left is about a pixel.',
+      shows: 'Only visible with the arms held out. The forearm and wrist are the same in all three.'},
+    {t: 'Under the head', pose: 'reachMid', outfit: 'plain', vb: [70, 46, 60, 34], kind: 'width', y: 68, xc: 100,
+      what: 'Soft and Free narrow the body here to start the shoulder slope. The head covers it: the visible change is about 1 px.',
+      shows: 'Effectively nowhere. Listed because the sheet describes it as part of Soft.'},
+  ];
+  const host = document.getElementById('crops'); host.innerHTML = '';
+  for (const r of REG) {
+    const S = 8, keys = OLD.POSES[r.pose] ? ['old', ...MODES] : MODES;
+    const M = {}; for (const k of keys) M[k] = await maskOf(k, r.pose, r.outfit, r.vb, S);
+    // the measured value for each option
+    const val = {};
+    for (const k of keys) {
+      if (r.kind === 'row') { const q = runAtRow(M[k], r.y, r.xc); val[k] = q ? (r.side > 0 ? q[1] : q[0]) : null; }
+      else if (r.kind === 'col') { const q = runAtCol(M[k], r.x, r.yc); val[k] = q; }
+      else { const q = runAtRow(M[k], r.y, r.xc); val[k] = q; }
+    }
+    const [vx, vy, vw, vh] = r.vb, u = vw / 50;   // u: one "unit" of annotation size, so text reads the same in every crop
+    // a label on a white pill, so it reads over the figure
+    const pill = (x, y, text, c, anchor) => {
+      const fs = 4.2 * u, w = text.length * fs * .56 + fs * 1.1, h = fs * 1.45;
+      const x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      return `<rect x="${f1(x0)}" y="${f1(y - h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h / 2)}" fill="#fff" stroke="${c}" stroke-width="${f1(.35 * u)}"/>` +
+        `<text x="${f1(x0 + w / 2)}" y="${f1(y + fs * .36)}" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="${f1(fs)}" fill="${c}">${esc(text)}</text>`;
+    };
+    const arrowHead = (id, c) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${c}"/></marker>`;
+    const tiles = keys.map(k => {
+      const mk = `mk${N++}`, c = COL[k];
+      let ov = `<defs>${arrowHead(mk, c)}</defs>`, note = '';
+      if (r.kind === 'row') {
+        const ref = val.tube, x = val[k];
+        ov += `<line x1="${ref}" y1="${vy}" x2="${ref}" y2="${vy + vh}" stroke="${COL.tube}" stroke-width="${f1(.35 * u)}" stroke-dasharray="${f1(1.4 * u)} ${f1(1 * u)}"/>`;
+        ov += `<line x1="${vx}" y1="${r.y}" x2="${vx + vw}" y2="${r.y}" stroke="${c}" stroke-width="${f1(.18 * u)}" opacity=".55"/>`;
+        if (x != null && Math.abs(x - ref) >= .25) {
+          ov += `<line x1="${ref}" y1="${r.y}" x2="${x}" y2="${r.y}" stroke="${c}" stroke-width="${f1(.75 * u)}" marker-end="url(#${mk})"/>`;
+          note = `${sgn((x - ref) * r.side)} px`;
+        } else note = k === 'tube' ? 'reference' : 'same';
+        ov += `<circle cx="${x}" cy="${r.y}" r="${f1(.7 * u)}" fill="${c}" stroke="#fff" stroke-width="${f1(.25 * u)}"/>`;
+        const tx = r.side > 0 ? vx + vw * .96 : vx + vw * .04, anchor = r.side > 0 ? 'end' : 'start';
+        ov += pill(tx, vy + vh * .1, note, c, anchor);
+      } else if (r.kind === 'width') {
+        const q = val[k];
+        if (q) {
+          ov += `<line x1="${q[0]}" y1="${r.y}" x2="${q[1]}" y2="${r.y}" stroke="${c}" stroke-width="${f1(.5 * u)}" marker-start="url(#${mk})" marker-end="url(#${mk})"/>`;
+          const d = q[1] - q[0], dr = val.tube ? d - (val.tube[1] - val.tube[0]) : 0;
+          note = `${f1(d)} px${k === 'tube' ? '' : ` (${Math.abs(dr) < .25 ? 'same' : sgn(dr)})`}`;
+          ov += `<line x1="${val.tube[0]}" y1="${vy}" x2="${val.tube[0]}" y2="${vy + vh}" stroke="${COL.tube}" stroke-width="${f1(.35 * u)}" stroke-dasharray="${f1(1.4 * u)} ${f1(1 * u)}"/><line x1="${val.tube[1]}" y1="${vy}" x2="${val.tube[1]}" y2="${vy + vh}" stroke="${COL.tube}" stroke-width="${f1(.35 * u)}" stroke-dasharray="${f1(1.4 * u)} ${f1(1 * u)}"/>`;
+          ov += pill(vx + vw / 2, vy + vh * .88, note, c, 'middle');
+        }
+      } else {
+        const q = val[k];
+        if (q) {
+          const d = q[1] - q[0], dr = val.tube ? d - (val.tube[1] - val.tube[0]) : 0;
+          ov += `<line x1="${r.x}" y1="${q[0]}" x2="${r.x}" y2="${q[1]}" stroke="${c}" stroke-width="${f1(.5 * u)}" marker-start="url(#${mk})" marker-end="url(#${mk})"/>`;
+          ov += `<line x1="${r.x - 6 * u}" y1="${val.tube[0]}" x2="${r.x + 6 * u}" y2="${val.tube[0]}" stroke="${COL.tube}" stroke-width="${f1(.3 * u)}" stroke-dasharray="${f1(1 * u)} ${f1(.7 * u)}"/><line x1="${r.x - 6 * u}" y1="${val.tube[1]}" x2="${r.x + 6 * u}" y2="${val.tube[1]}" stroke="${COL.tube}" stroke-width="${f1(.3 * u)}" stroke-dasharray="${f1(1 * u)} ${f1(.7 * u)}"/>`;
+          note = `${f1(d)} px${k === 'tube' ? '' : ` (${Math.abs(dr) < .25 ? 'same' : sgn(dr)})`}`;
+          ov += pill(vx + vw / 2, vy + vh * .9, note, c, 'middle');
+        }
+      }
+      let svg;
+      try { svg = labelled(svgOf(k, r.pose, r.outfit, r.vb), `${r.t}: ${NAME[k]} (${note})`).replace(/<\/svg>$/, ov + '</svg>'); }
+      catch (e) { svg = errBox(k, e); }
+      return {k, note, html: `<figure class="${k}"><div class="tile">${svg}</div><figcaption><b>${NAME[k]}</b><span>${esc(note)}</span></figcaption></figure>`};
+    });
+    // one sentence with the result
+    const nk = Object.fromEntries(tiles.map(t => [t.k, t.note]));
+    const sizeAt = (px, H) => (px * H / 250).toFixed(1);
+    let result;
+    if (r.kind === 'row') {
+      const ds = (val.soft - val.tube) * r.side, df = (val.free - val.tube) * r.side;
+      result = `Against Pure tube: Soft ${sgn(ds)} px, Free ${sgn(df)} px on this side. On the 104 px menu figure that is about ${sizeAt(Math.abs(ds), 104)} and ${sizeAt(Math.abs(df), 104)} screen pixels; on a 500 px full-screen figure about ${sizeAt(Math.abs(ds), 500)} and ${sizeAt(Math.abs(df), 500)}.`;
+      if (val.old != null) result += ` The previous version: ${sgn((val.old - val.tube) * r.side)} px.`;
+    } else result = `${NAME.tube}: ${nk.tube}. ${NAME.soft}: ${nk.soft}. ${NAME.free}: ${nk.free}.` + (nk.old ? ` Previous version: ${nk.old}.` : '');
+    host.insertAdjacentHTML('beforeend', `<div class="region"><h3>${esc(r.t)}</h3>
+      <div class="what"><p class="hint" style="font-size:14.5px">${esc(r.what)}</p><p class="hint" style="font-size:14.5px">${esc(r.shows)}</p></div>
+      <div class="crops" style="grid-template-columns:repeat(${keys.length}, minmax(0, 1fr))">${tiles.map(t => t.html).join('')}</div>
+      <div class="result">${esc(result)}</div></div>`);
+    await tick();
+  }
+} catch (e) { document.getElementById('crops').innerHTML = errBox('crops', e); }
+
+// ---------------------------------------------------------------- 4. construction, exaggerated three times
+{
+  const X = 3, B = R.BODY, T = B.tube;
+  // Everything is drawn in figure px times Z, centred on cx. Differences from Pure tube are multiplied by X.
+  const Z = 1.6, cx = 200, top = 86, jy = 112, headY = 52, headR = 25 * Z, VH = 250, VW = 400;
+  const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const draw = k => {
+    const m = B[k], c = COL[k], hw = 18;
+    const tubeTip = T.sW + T.arm[0][1] / 2, tip = tubeTip + ((m.ball ? m.sW + m.ball : tubeTip) - tubeTip) * X;   // the shoulder's outer edge
+    const sW = T.sW + (m.sW - T.sW) * X;                                                                            // the joint
+    const neck = m.neck ? hw - (hw - m.neck) * X : hw;
+    const chest = y => { if (!m.chest) return 1; const t = (y - top) / (Z * 150); const pr = m.chest.map(([u, v]) => [u, 1 + (v - 1) * X]); for (let i = 1; i < pr.length; i++) if (t <= pr[i][0]) { const q = (t - pr[i - 1][0]) / (pr[i][0] - pr[i - 1][0]); return pr[i - 1][1] + (pr[i][1] - pr[i - 1][1]) * Math.max(0, q); } return 1; };
+    // half width of the body at drawing height y, in figure px
+    const half = y => {
+      let h = hw * chest(y);
+      if (m.ball) { const d = (y - jy) / Z; if (d > -m.U && d < m.Dn) h += Math.max(0, tip - h) * (d < 0 ? sm((d + m.U) / m.U) : 1 - sm(d / m.Dn)); }
+      if (m.neck) h = neck + (h - neck) * sm((y - top) / (Z * 16));
+      return h;
+    };
+    const ys = []; for (let y = top; y <= VH + 4; y += 2) ys.push(y);
+    const Lp = ys.map(y => [cx - half(y) * Z, y]), Rp = ys.map(y => [cx + half(y) * Z, y]).reverse();
+    const pts = a => a.map(q => q.map(f1).join(' ')).join(' L');
+    const capY = top - 8;
+    const body = `M${pts(Lp)} L${pts(Rp)} Q${cx + half(top) * Z} ${capY} ${cx} ${capY} Q${cx - half(top) * Z} ${capY} ${f1(Lp[0][0])} ${f1(Lp[0][1])}Z`;
+    // two hanging arms, tapered, behind the body
+    const arm = sx => {
+      const J = [cx + sx * sW * Z, jy], E = [J[0] + sx * 34, J[1] + 140], d = [E[0] - J[0], E[1] - J[1]], L = Math.hypot(...d), n = [-d[1] / L, d[0] / L];
+      const rr = t => { const a = m.arm, ta = T.arm; let v = a[a.length - 1][1], tv = ta[ta.length - 1][1]; for (let i = 1; i < a.length; i++) if (t <= a[i][0]) { const q = (t - a[i - 1][0]) / (a[i][0] - a[i - 1][0]); v = a[i - 1][1] + (a[i][1] - a[i - 1][1]) * q; tv = ta[i - 1][1] + (ta[i][1] - ta[i - 1][1]) * q; break; } return (tv + (v - tv) * X) / 2 * Z; };
+      const T5 = [0, .22, .5, 1], P = (t, sg) => [J[0] + d[0] * t + n[0] * rr(t) * sg, J[1] + d[1] * t + n[1] * rr(t) * sg];
+      return {J, P, rr, d: `M${T5.map(t => P(t, 1).map(f1).join(' ')).join(' L')} L${T5.slice().reverse().map(t => P(t, -1).map(f1).join(' ')).join(' L')}Z`};
+    };
+    const AL = arm(-1), AR = arm(1);
+    const txt = (x, y, t, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Nunito, sans-serif" font-size="11" font-weight="800" fill="#1c1b18">${t}</text>`;
+    // labels sit in the margins, clear of the figure: left ones end at x 96, right ones start at x 304
+    const lab = (px, py, side, ty, t) => { const tx = side < 0 ? 96 : 304; return `<line x1="${f1(px)}" y1="${f1(py)}" x2="${tx + side * -3}" y2="${ty - 4}" stroke="#1c1b18" stroke-width=".9"/><circle cx="${f1(px)}" cy="${f1(py)}" r="2.2" fill="#1c1b18"/>${txt(tx, ty, t, side < 0 ? 'end' : 'start')}`; };
+    let s = `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" data-zoom-label="How ${esc(NAME[k])} is built. Differences from Pure tube drawn three times bigger than they are.">`;
+    s += `<rect width="${VW}" height="${VH}" fill="#fff"/>`;
+    s += [AL, AR].map(A => `<path d="${A.d}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('');
+    s += `<path d="${body}" fill="#fff"/><path d="${body}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    // Pure tube's body, dashed, for reference
+    s += [-1, 1].map(sx => `<line x1="${cx + sx * hw * Z}" y1="${top}" x2="${cx + sx * hw * Z}" y2="${VH}" stroke="${COL.tube}" stroke-width="1.3" stroke-dasharray="4 3"/>`).join('');
+    if (m.ball) s += [AL, AR].map(A => `<circle cx="${f1(A.J[0])}" cy="${A.J[1]}" r="${f1((tip - sW) * Z)}" fill="none" stroke="${c}" stroke-width="1.1" stroke-dasharray="3 2"/>`).join('');
+    s += `<circle cx="${cx}" cy="${headY}" r="${headR}" fill="#f3efe7" stroke="#b9b3a7" stroke-width="2"/>`;
+    s += [AL, AR].map(A => `<circle cx="${f1(A.J[0])}" cy="${A.J[1]}" r="3.2" fill="${c}" stroke="#fff" stroke-width="1.3"/>`).join('');
+    if (k === 'tube') {
+      s += lab(AR.J[0], AR.J[1], 1, 40, 'joint inside body');
+      s += lab(cx - hw * Z, 170, -1, 150, 'straight sides');
+    } else {
+      s += lab(AR.J[0], AR.J[1], 1, 40, `joint ${m.sW - T.sW} px out`);
+      s += lab(cx + tip * Z - 2, jy - 6, 1, 70, k === 'soft' ? 'shoulder bump' : 'bigger bump');
+      s += lab(cx - neck * Z - 1, top + 4, -1, 40, 'neck pinched');
+      if (m.chest) s += lab(cx - half(176) * Z, 176, -1, 156, 'wider chest');
+    }
+    const ap = AR.P(.3, 1);
+    s += lab(ap[0], ap[1], 1, 196, `arm ${m.arm[0][1]} px at top`);
+    s += `<text x="8" y="${VH - 8}" font-family="Nunito, sans-serif" font-size="10.5" font-weight="700" fill="${COL.tube}">dashed: the plain tube body</text>`;
+    s += '</svg>';
+    return s;
+  };
+  const CAP = {
+    tube: 'The body is the plain tube. The arm\'s joint sits inside the body, near its top corner, so the arm comes out from under the head.',
+    soft: 'The joint moves 3 px further out and a round bump (the dashed circle) is added to the outline, with the neck pinched in above it.',
+    free: 'The joint moves 5 px out, the bump is a little bigger, the arm is thicker at the top, and the chest tapers in towards the waist.',
+  };
+  document.getElementById('build').innerHTML = MODES.map(k => `<figure class="${k}" style="margin:0"><div class="tile">${draw(k)}</div><figcaption><span class="k ${k}">${NAME[k]}</span><span>${CAP[k]}</span></figcaption></figure>`).join('');
+  const row = (label, fn, unit = ' px') => `<tr><td>${label}</td>${MODES.map(k => `<td class="n">${fn(B[k])}${unit}</td>`).join('')}</tr>`;
+  document.getElementById('numsTable').innerHTML = `<tr><th>In the rig (figure px)</th>${MODES.map(k => `<th><span class="k ${k}">${NAME[k]}</span></th>`).join('')}</tr>` +
+    row('Shoulder joint, out from the middle of the body', m => m.sW) +
+    row('Shoulder bump radius (0: no bump, the plain tube)', m => m.ball) +
+    row('Body half width just under the head (plain tube is 18)', m => m.neck || 18) +
+    row('Arm thickness at the shoulder / halfway / wrist', m => `${m.arm[0][1]} / ${m.arm[2][1]} / ${m.arm[m.arm.length - 1][1]}`) +
+    row('Chest at the top, against the waist', m => m.chest ? '+' + Math.round((m.chest[0][1] - 1) * 100) + '%' : 'same', '') +
+    row('How far a raised arm lifts its shoulder', m => m.lift);
+}
+await tick();
+
+// ---------------------------------------------------------------- 6. every pose
+try {
+  const host = document.getElementById('poses');
+  const poses = Object.keys(R.POSES);
+  const cell = (s, col) => `<div class="cell"><div class="v">${f1(s.shift)} px<em>${pct(s.look)}</em></div><div class="bar" style="--bc:${col}"><i style="width:${Math.min(100, s.look / .06 * 100).toFixed(0)}%"></i></div></div>`;
+  let rows = '';
+  host.innerHTML = `<table class="poses"><thead><tr><th>Pose</th><th>Tube → Soft<br>no clothes</th><th>Soft → Free<br>no clothes</th><th>Tube → Soft<br>tee</th><th>Soft → Free<br>tee</th><th>Previous → Tube<br>no clothes</th></tr></thead><tbody id="poseRows"></tbody></table>
+    <p class="hint" style="margin-top:8px">Each cell: how far the outline moves at most, then the share of the figure that looks different. The bars show the second number; a full bar is 6%. A row is highlighted when two options differ on under 1.2% of the figure, with and without the tee. The previous version has no "hand on hip" or "hands behind the back".</p>`;
+  const body = document.getElementById('poseRows');
+  for (const p of poses) {
+    const a = await stats(p, 'plain', 'tube', 'soft'), b = await stats(p, 'plain', 'soft', 'free');
+    const c = await stats(p, 'desk', 'tube', 'soft'), d = await stats(p, 'desk', 'soft', 'free');
+    const o = OLD.POSES[p] ? await stats(p, 'plain', 'old', 'tube') : null;
+    const same = [];
+    if (a.look < .012 && c.look < .012) same.push('Tube ≈ Soft');
+    if (b.look < .012 && d.look < .012) same.push('Soft ≈ Free');
+    body.insertAdjacentHTML('beforeend', `<tr class="${same.length ? 'flag' : ''}"><td>${esc(PNAME[p] || p)}${same.map(s => `<span class="same">${s}</span>`).join('')}<small>${p}</small></td>
+      <td>${cell(a, COL.soft)}</td><td>${cell(b, COL.free)}</td><td>${cell(c, COL.soft)}</td><td>${cell(d, COL.free)}</td><td>${o ? cell(o, COL.old) : '<span class="hint">new pose</span>'}</td></tr>`);
+    await tick();
+  }
+} catch (e) { document.getElementById('poses').innerHTML = errBox('poses', e); }
+
+// ---------------------------------------------------------------- 7. the shared change against the choice
+try {
+  const host = document.getElementById('shared'); host.innerHTML = '';
+  for (const [p, o, vb, what] of [['neutral', 'plain', [40, 30, 120, 110], 'standing, arms down, no clothes'], ['neutral', 'desk', [40, 30, 120, 110], 'standing, arms down, tee'], ['reachMid', 'plain', [10, 34, 180, 90], 'both arms out, no clothes']]) {
+    const S = Math.round(560 / vb[2]);
+    const a = await stats(p, o, 'old', 'tube'), b = await stats(p, o, 'tube', 'soft');
+    host.insertAdjacentHTML('beforeend', `<figure>${await changeImg('old', 'tube', p, o, vb, S, `What changed from the previous version to Pure tube: ${what}`)}<figcaption>Previous → Pure tube, ${what}<span>${pct(a.look)} of the figure looks different. All three options share this.</span></figcaption></figure>
+      <figure>${await changeImg('tube', 'soft', p, o, vb, S, `What changed from Pure tube to Soft shoulders: ${what}`)}<figcaption>Pure tube → Soft shoulders, ${what}<span>${pct(b.look)} of the figure looks different. This is the choice.</span></figcaption></figure>`);
+    await tick();
+  }
+} catch (e) { document.getElementById('shared').innerHTML = errBox('shared', e); }
+}
+</script>
+<script src="zoom.js" defer></script>
+</body>
+</html>

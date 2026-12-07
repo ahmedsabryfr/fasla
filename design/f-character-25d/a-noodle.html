@@ -366,5 +366,6 @@ Promise.all([fetch('a-noodle/svg/sizes.json').then(r => r.json()), fetch('a-nood
     `<tr><td>${k}</td><td>${(sz[k] / 1024).toFixed(1)}</td><td>${rep.files[k] ? rep.files[k].ms : ''}</td></tr>`).join('');
 }).catch(() => {});
 </script>
+<script src="zoom.js" defer></script>
 </body>
 </html>

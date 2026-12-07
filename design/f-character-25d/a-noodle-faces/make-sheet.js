@@ -223,6 +223,7 @@ figcaption { font-family: "Fredoka", sans-serif; font-size: 11px; letter-spacing
   <div class="bet"><b>Recommendation</b>B for the character, because he can look at things, with A's dot drawing for the 24 and 16 px tray icons, where whites turn to mush. Reasons and caveats in section 9.</div>
 </header>
 ${H}
+<script src="zoom.js" defer></script>
 </body>
 </html>
 `;
