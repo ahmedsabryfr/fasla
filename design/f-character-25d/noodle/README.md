@@ -19,6 +19,8 @@ renderTray(state, look, opts) // -> SVG, 24 x 24 tray / top bar icon. Always the
 renderBust(pose, look, opts)  // render() cropped to head and chest
 renderHand(hand, opts)        // one glove on a stub of forearm (hand editor preview)
 lerpPose(a, b, t)             // pose t of the way from a to b (pose objects, not names)
+tween(a, b, t, {at})          // lerpPose made safe for animation (anim.js; see "Animations")
+sampleAnim(anim, ms, poses)   // an animation's pose at a time; animFrames(anim, fps, poses) -> [{pose, ms}]
 mirror(pose)                  // left <-> right; same as opts.side = 'R'
 resolveLook(look)             // the look with defaults applied and garments resolved
 ```
@@ -31,7 +33,8 @@ and 48 px) · `idp` (id prefix; default is a hash of the inputs) · `viewBox` ·
 `noHands` · `noUnion` · `debug` (spine, shoulder line, joints).
 
 `renderHead` opts: `turn` -1..1, `pitch`, `tilt` (deg), `blink`, `look`, `mirror`, `lod`, `acc`, `noFace`, `viewBox`, `idp`.
-`renderTray` opts: `mirror`, `idp`. Tray states: `TRAY_STATES` (fresh lean slump headsUp due late held snoozed brk away paused).
+`renderTray` opts: `mirror`, `idp`. Tray states: `TRAY_STATES` (fresh lean slump headsUp due late held snoozed brk away paused),
+or a TRAY-like entry `{expr: spec, tilt}` to draw any expression at tray size (the studio's check strip does this).
 
 Registries (all plain objects, add an entry to extend): `POSES` (and `POSE_GROUPS`), `FACES` (each with its
 `EXPRESSIONS` and `TRAY`), `HEAD_TOPS`, `HATS`, `SKINS`, `OUTFITS`, `TOPS` (garment tops), `BOTTOMS`, `SHOES`,
@@ -80,6 +83,7 @@ Canvas 200 x 250, y down, ground at y = 240, light from the top left. Fields (* 
 - `acc` 'glasses' | 'headphones' (overrides the outfit). `cast` (all arms cast shadows). `recv` extra shadow
   receivers ('L', 'R', 'legL', 'legR'). `chair` [x, y] seat top. `window` [x, y].
   `props` `[{t: 'spark'|'sweat'|'lines'|'arc'|'q', p, pts, s, r, c, arrow, back}]`.
+- `blink` 0..1: closes the lids (render's `opts.blink` overrides it).
 - `mirrored`: set by `mirror()`; the face is flipped when drawn.
 
 `lerpPose(a, b, t)`: joints and numbers lerp (`rot` the short way round), spines are resampled to the same joint
@@ -87,6 +91,42 @@ count, arms and legs match by side, hands blend joint by joint (as resolved curl
 `{mix: [a, b, t]}` (looks lerp when both have one), and strings, signs (`flip`, `dir`, `thumb`), props, chair,
 window and `mirrored` switch at t = .5. Grips keep working (their wrists are re-solved), but a grip that appears or
 disappears between the two poses switches at .5.
+
+## Animations (`anim.js`)
+
+`{name, loop, keys: [{pose: name | pose object, mirror, hold: ms, move: ms, ease, at}]}`. Each key holds its pose for
+`hold`, then moves to the next key over `move` (the last key moves back to the first when `loop` is on). `ease`:
+`EASINGS` key (smooth linear in out step). `at`: when what cannot slide swaps during the move: 'start', 'middle'
+(default), 'end' or 0..1. `animDuration(anim)`, `sampleAnim(anim, ms, poses)` -> `{pose, key, phase, t}`,
+`animFrames(anim, fps, poses)` -> `[{pose, ms}]` (frames that would draw the same in a row are merged).
+`resolveKeyPose(key, poses)`. `poses` defaults to `POSES`; pass `{...POSES, ...userPoses}` for saved poses.
+
+`tween(a, b, t, {at})` is `lerpPose` without the jumps at t = .5: a field only one pose sets (tilt, a pinned shoulder,
+pelvis or shoulder tilt, a hip, a wrist's rot / flip / cuff) is filled on the other with the value the rig computes
+anyway; strings, signs, props, chair, window, `mirrored`, handZ and face marks swap at `at`; a hand going from back to
+palm rolls to edge-on and swaps there; a grip present on one key only is off during the move, and the gripping wrist
+slides to (from) the solved grip position, so it lands without a jump; the gaze slides on both faces (big eyes replace
+their gaze with the look target, so the other key gets the look target that draws the same gaze). t = 0 and 1 return
+exact copies; `tween(p, p, t)` draws exactly like `p` for every registry pose.
+
+## Studio
+
+`../studio.html` (Noodle Studio) poses and animates Noodle by dragging points on the figure; it imports this rig, so
+what it shows is what ships. Run `node studio/server.js 127.0.0.1 38600` from `f-character-25d/` (host and port are
+arguments; `0.0.0.0` to reach it over Tailscale) and open `http://<host>:38600/studio.html`. The server writes only
+inside `noodle/user/`:
+
+- `user/poses.json`: `{name: pose}`, the poses saved in the studio (same format as `POSES`; built-in names are refused).
+- `user/animations.json`: `{name: animation}` (format above, plus the `look` and `side` it was made with).
+- `user/exports/<animation>/frame-000.svg ...` + `manifest.json` (`{name, fps, loop, total, frames: [{file, ms}],
+  viewBox, look, side}`): static SVG frames to swap on a timer; `user/exports/poses/<name>.svg`: single pictures.
+
+Without the server (plain static hosting) the studio keeps work in the browser and offers download / copy of the JSON.
+
+Using saved poses from code: read `noodle/user/poses.json` (fetch in a page, `Gio.File` / `JSON.parse` in GJS, `fs` in
+Node) and either pass a pose straight to `render(userPoses.wave2, look)`, or merge them into the registry once:
+`Object.assign(POSES, userPoses)` so `render('wave2', look)` works. Animations: `sampleAnim(anim, ms, {...POSES,
+...userPoses})` live, or ship the exported frames and manifest.
 
 ## Expression
 
@@ -128,5 +168,5 @@ One file per option exporting `T => ({key, name, line, draw(ctx, k), hat?, hood?
 `index.js` entry · `kit.js` maths, curves, colour ramps, shading primitives · `skeleton.js` pose solving · `body.js`
 torso, garments, legs, arms, gloves · `hands.js` glove rig · `head.js` head, hats, accessories · `faces/` face kits ·
 `tops/` head tops · `palette.js` skins · `garments.js` wardrobe · `props.js` props and marks · `pose.js` helpers,
-mirror, lerpPose · `poses/` pose data · `build.js` + `rsvg_png.py` the sheet (`node noodle/build.js` from
+mirror, lerpPose · `anim.js` animations and tween · `poses/` pose data · `user/` what the studio saves · `build.js` + `rsvg_png.py` the sheet (`node noodle/build.js` from
 `f-character-25d/` writes `noodle/sheet/` and `../noodle.html`).

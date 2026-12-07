@@ -417,7 +417,7 @@ const TRAY = {
   paused:  {expr: 'sleepy', phones: true, tilt: 10, o: {shut: [1, 1], shutKind: 'calm', marks: ['zzz'], open: 0, mouthW: 1.6, curve: .3, asym: 0, brow: 0}},
 };
 function renderTray(state, fl, SK, opts = {}) {
-  const S = TRAY[state];
+  const S = state && typeof state === 'object' ? state : TRAY[state];   // a state name, or a TRAY-like entry
   if (!S) throw new Error('no tray state ' + state);
   const ctx = Ctx(opts.idp || 't_', 2);
   const E = {...exprOf(S.expr), sx: 1, sy: 1, curlTight: 0, brow: 0, ...S.o}, sq = `matrix(${E.sx} 0 0 ${E.sy} 0 ${f(10 * (1 - E.sy))})`;

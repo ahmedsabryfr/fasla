@@ -17,6 +17,7 @@ import {arm, leg, legs, SPINE0, mirror, lerpPose} from './pose.js';
 
 export {SKINS, TOPS, BOTTOMS, SHOES, OUTFITS, FACES, HEAD_TOPS, HATS, POSES, POSE_GROUPS, DIM, BODY, Hands,
   arm, leg, legs, SPINE0, mirror, lerpPose, skinRamp, ramp, curve, LIGHT, W, H, GROUND};
+export {EASINGS, SWITCH_AT, tween, animDuration, sampleAnim, animFrames, resolveKeyPose} from './anim.js';
 
 // ---------- the look: what the user picked. {skin, face, top, outfit, hat?, acc?}; a string is an outfit name.
 export const DEFAULT_LOOK = {face: 'dots', top: DEFAULT_TOP, outfit: 'desk'};
@@ -61,7 +62,7 @@ export function render(poseIn, lookIn, opts = {}) {
   const L = resolveLook(lookIn), {faceKit: FK, fl, SK, garTop: top, bot} = L;
   const ctx = Ctx(opts.idp || idFor('n', p, lookIn, opts.expr, opts.look, opts.blink, opts.lod), DIM.ow);
   const D = DIM, ow = ctx.ow;
-  const blink = opts.blink === true ? 1 : +opts.blink || 0;
+  const blink = opts.blink === true ? 1 : opts.blink !== undefined ? +opts.blink || 0 : +p.blink || 0;   // opts, else the pose's own
   const acc = p.acc || L.acc;
   const S = solve(p, top, opts.lod);
   const {parts, contacts} = drawBody(ctx, S, {top, bot, shoes: L.shoes, SK}, opts);

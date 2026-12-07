@@ -347,7 +347,7 @@ const TRAY = {
 };
 // topTray(mood, lw) -> {back, front}: the bare head's flat crown highlight (the icon never shows a head top)
 function renderTray(state, fl, SK, o = {}) {
-  const S = TRAY[state];
+  const S = state && typeof state === 'object' ? state : TRAY[state];   // a state name, or a TRAY-like entry
   if (!S) throw new Error('no tray state ' + state);
   const E = exprOf(S.expr), s = 9 / 14, lw = 1.4 / s;
   let h = `<circle r="${f(14 + lw)}" fill="${OUT}"/><circle r="14" fill="${SK.core}"/><circle cx="-1.8" cy="-2.2" r="11.8" fill="${SK.base}"/><ellipse cx="-5.6" cy="-7.8" rx="3.4" ry="2" transform="rotate(-32 -5.6 -7.8)" fill="${SK.spec}"/>`;
