@@ -6,18 +6,18 @@ import {arm, leg} from '../pose.js';
 export default {
   // idle contrapposto: weight on the screen-left leg, that hip pushed out, the free hip dropped and its knee soft;
   // shoulders counter-tilt; an easy S from the planted foot to the head
-  neutral: {spine: [[103, 66], [106, 96], [100, 130], [95, 160]], head: [99, 43], tilt: -5, turn: .22,
-    pelvis: {tilt: 8}, shoulders: {tilt: -5},
-    arms: [arm('L', null, [67, 117], [73, 147], {hand: 'relax', rot: 100, flip: 1, turn: -50}),
-           arm('R', null, [140, 112], [130, 143], {hand: 'relax', rot: 82, flip: -1, turn: -50, drop: 1})],
-    legs: [leg('L', [92, 200], [95, 233]), leg('R', [114, 199], [122, 229], {ang: 14, snap: true})],
+  neutral: {spine: [[101, 66], [102, 96], [101, 130], [100, 160]], head: [100, 43], tilt: -3, turn: .22,
+    pelvis: {tilt: 3}, shoulders: {tilt: -2},
+    arms: [arm('L', null, [66, 116], [71, 147], {hand: 'relax', rot: 100, flip: 1, turn: -50}),
+           arm('R', null, [138, 114], [131, 145], {hand: 'relax', rot: 82, flip: -1, turn: -50, drop: 1})],
+    legs: [leg('L', [93, 200], [92, 233]), leg('R', [113, 200], [117, 232], {ang: 8, snap: true})],
     face: 'neutral'},
   // fists on hips, chest out (spine arched back), chin up, feet planted wide; stretched a touch
-  fresh: {spine: [[97, 58], [107, 92], [105, 128], [99, 160]], head: [93, 35], tilt: -8, turn: .24, pitch: -.18, bodyW: .94,
-    pelvis: {tilt: -2}, shoulders: {tilt: 3},
-    arms: [arm('L', null, [54, 116], [71, 148], {hand: 'fist', rot: 12, flip: 1, z: 12, handZ: 31}),
-           arm('R', null, [150, 112], [135, 146], {hand: 'fist', rot: 168, flip: -1, z: 13, handZ: 31})],
-    legs: [leg('L', [84, 200], [76, 233]), leg('R', [116, 200], [126, 233])],
+  fresh: {spine: [[100, 58], [102, 92], [102, 128], [100, 160]], head: [98, 35], tilt: -5, turn: .24, pitch: -.18, bodyW: .94,
+    pelvis: {tilt: 0}, shoulders: {tilt: 0},
+    arms: [arm('L', null, [53, 115], [70, 148], {hand: 'fist', rot: 12, flip: 1, z: 12, handZ: 31}),
+           arm('R', null, [149, 114], [133, 147], {hand: 'fist', rot: 168, flip: -1, z: 13, handZ: 31})],
+    legs: [leg('L', [85, 200], [77, 233]), leg('R', [116, 200], [125, 233])],
     face: 'fresh', props: [{t: 'spark', p: [156, 30], s: .9}, {t: 'spark', p: [42, 52], s: .6, c: '#7ef0c4'}]},
   // the desk slouch: standing, leaning only ~20 deg, pelvis tucked under, the upper back rounding into a kyphotic C,
   // shoulders rolled forward, the head jutting forward at shoulder height; arms dangle in front of the thighs, knees soft
