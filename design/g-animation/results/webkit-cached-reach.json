@@ -1,0 +1,134 @@
+{
+  "url": "http://100.94.51.7:38575/g-animation/tools/cached-probe.html?anim=reach",
+  "engine": "WebKitGTK 2.52.6",
+  "window": [
+    1280,
+    800
+  ],
+  "samples": [
+    {
+      "t": 1,
+      "demos": null,
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 2,
+      "demos": null,
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 3,
+      "demos": null,
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 4,
+      "demos": null,
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 5,
+      "demos": null,
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 6,
+      "demos": null,
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 7,
+      "demos": [
+        {
+          "name": "reach",
+          "mode": "cached-canvas",
+          "fps": 15,
+          "uniqueDrawings": 259,
+          "prepareMs": 6747,
+          "bitmapMB": 50.9,
+          "msPerFrame": 0.2,
+          "frames": 15
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 8,
+      "demos": [
+        {
+          "name": "reach",
+          "mode": "cached-canvas",
+          "fps": 63,
+          "uniqueDrawings": 259,
+          "prepareMs": 6747,
+          "bitmapMB": 50.9,
+          "msPerFrame": 0.234,
+          "frames": 77
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 9,
+      "demos": [
+        {
+          "name": "reach",
+          "mode": "cached-canvas",
+          "fps": 63,
+          "uniqueDrawings": 259,
+          "prepareMs": 6747,
+          "bitmapMB": 50.9,
+          "msPerFrame": 0.217,
+          "frames": 139
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 10,
+      "demos": [
+        {
+          "name": "reach",
+          "mode": "cached-canvas",
+          "fps": 64,
+          "uniqueDrawings": 259,
+          "prepareMs": 6747,
+          "bitmapMB": 50.9,
+          "msPerFrame": 0.283,
+          "frames": 203
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    }
+  ]
+}

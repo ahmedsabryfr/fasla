@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cached frames probe</title>
+<style>body{margin:0;background:#f6f3f1;font:14px system-ui}canvas{display:block;margin:20px auto}</style>
+</head>
+<body>
+<p id="s" style="text-align:center">Preparing…</p>
+<canvas id="c"></canvas>
+<script type="module">
+// Measures the "cached pictures" way in a webview: each distinct drawing of an animation is turned into a bitmap once
+// (rig -> SVG -> image -> ImageBitmap), then played on a canvas with the whole-body transform applied per frame.
+// ?anim=wave&h=260. Exposes window.__noodleDemos like the live demos, for ../gjs/webkit-fps.js.
+import * as N from '../../f-character-25d/noodle/index.js';
+import {compile, frameAt, durationOf, PIVOT} from '../motion.js';
+import {ANIMS} from '../anims.js';
+const q = new URLSearchParams(location.search);
+const name = q.get('anim') || 'wave', H = +(q.get('h') || 260), dpr = devicePixelRatio || 1;
+const W = Math.round(H * 200 / 262);
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+const C = compile(ANIMS[name], {bodyOnly: true});
+const L = durationOf(C), n = Math.ceil(L * 60 / 1000);
+const t0 = performance.now();
+const bitmaps = new Map(), frameKey = [], bodies = [];
+for (let i = 0; i < n; i++) {
+  const f = frameAt(C, i * 1000 / 60, {bodyOnly: true});
+  const svg = N.render(f.pose, 'desk', {...f.opts, noGround: true, idp: 'p'});
+  bodies.push(f.body);
+  if (!bitmaps.has(svg)) {
+    const img = new Image();
+    img.src = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+    await img.decode();
+    bitmaps.set(svg, await createImageBitmap(img, {resizeWidth: W * dpr, resizeHeight: H * dpr}));
+    URL.revokeObjectURL(img.src);
+  }
+  frameKey.push(bitmaps.get(svg));
+}
+const prepMs = Math.round(performance.now() - t0);
+const rec = {name, mode: 'cached-canvas', fps: 0, uniqueDrawings: bitmaps.size, prepareMs: prepMs,
+  bitmapMB: +(bitmaps.size * W * dpr * H * dpr * 4 / 1048576).toFixed(1), msPerFrame: 0, frames: 0};
+window.__noodleDemos = [rec];
+document.getElementById('s').textContent = `${bitmaps.size} pictures prepared in ${prepMs} ms`;
+const sc = H / 262; // rig units -> px (viewBox 0 -12 200 262)
+let start = null, times = [], work = [];
+function tick(t) {
+  if (start === null) start = t;
+  const i = Math.floor((t - start) * 60 / 1000) % n, b = bodies[i];
+  const w0 = performance.now();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  const px = PIVOT[0] * sc * dpr, py = (PIVOT[1] + 12) * sc * dpr;
+  g.translate(b.tx * sc * dpr + px, b.ty * sc * dpr + py); g.rotate(b.rot * Math.PI / 180); g.scale(b.sx, b.sy); g.translate(-px, -py);
+  g.drawImage(frameKey[i], 0, 0);
+  work.push(performance.now() - w0);
+  times.push(t); while (times.length && t - times[0] > 1000) times.shift();
+  rec.fps = times.length; rec.frames++; if (work.length > 120) work.shift();
+  rec.msPerFrame = +(work.reduce((a, x) => a + x, 0) / work.length).toFixed(3);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
