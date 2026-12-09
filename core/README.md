@@ -13,12 +13,15 @@ The core is plain JavaScript modules with no dependencies and no imports from an
 | `store.js` | The log of each day and the saved timer state. |
 | `stats.js` | Turns a day's log into numbers: breaks taken, longest sit, streak. |
 | `copy.js` | Every line Noodle says, including the small print on the cards (`cards`), the one-liners after an action (`said`) and the first hello (`intro`), the bar and popover words (`bar`, `pop`), the takeover and the stats page. |
-| `look.js` | What the bar shows for a view: pose, mood, minutes left, and the popover's headline. `surfaces.js` builds on it. |
+| `look.js` | What the bar shows for a view: the moment (`cast`), mood, minutes left, and the popover's headline. `surfaces.js` builds on it. (`pose` is the old picture's name, kept until `assets/` goes.) |
+| `cast.js` | Who Noodle plays: one table from each app moment (`bar.cast`, `card.cast`, `alert.cast`, `takeover.cast`, the stats `cast`) to the rig's pose, face, tray icon and framing (whole body from 140 px, head and chest below). `drawFigure()` and `drawTray()` return the SVG; `normalizeLook()` reads the `look` setting. |
+| `cast-boxes.js` | How far each pose reaches, so whole figures are trimmed at the sides. Generated: `gjs -m tools/make_cast_boxes.js`. |
+| `noodle/` | The character rig (a copy of `design/f-character-25d/noodle/`, where it is edited; `tools/sync_rig.sh` copies it over). Plain ES modules, no DOM: both apps import it. |
 | `settings.js` | Every setting once: key, type, default, range, which engine setting it feeds, which platforms have it, its row and its words. The GNOME gschema is generated from it (`gjs -m tools/make_gschema.js`); both settings UIs draw `rowsFor(platform)`; `engineConfig()` turns stored values into the engine's config. |
 | `surfaces.js` | The presentation model. `new Surfaces(caps)` takes what a platform can do (`home`: where Noodle lives, `bar`, `pill` or `menubar`; `grey`: `always`, `setting` or `never`) and `picture(app)` returns everything on screen: bar, popover rows, card (nudge or toast), alert, glow, grey, takeover, and the sounds to play. Toasts, the nudge's 20 s, the eye countdown and the wiggle run on the App's clock. |
 | `motion.js` | Durations, easings, entrance offsets and the wiggle's steps. Easings are Clutter mode names; `CSS_EASE` maps them for the web. |
 | `palette.js` | The named colours the three stylesheets share. `tests/palette.test.js` checks they agree. |
-| `assets/` | Noodle's poses as SVG, and `manifest.json` (each pose's width / height, which poses blink). `tools/make_assets.py` writes both. |
+| `assets/` | The old Noodle's poses as SVG, and `manifest.json`. No app draws them any more; they go with `tools/make_assets.py` in step 6 of the integration plan. |
 | `fonts/` | Fredoka and Nunito, both under the OFL. |
 
 ## What a platform has to supply
@@ -94,7 +97,7 @@ A platform draws; the core decides. In practice:
 - **Settings**: store the keys `settingsFor(platform)` lists, draw `rowsFor(platform)`, pass `engineConfig(...)` to the App and the values to `surfaces.settings`.
 - **What is on screen**: forward every App event except `update` to `surfaces.event(name, data, app)`. On `update`, call `surfaces.picture(app, {screens})` and draw it. Buttons call `surfaces.act(app, name, arg)`; key presses on the takeover call `surfaces.key(app)`. Draw ids: a new `card.id`, `alert.id` or `takeover.id` means a new one, so animate it in.
 - **Words** come only from the picture or from `copy.js`. A platform string that differs by OS is a capability in `caps`, not an OS check.
-- **Motion** comes from `motion.js`, colours from `palette.js`, pose sizes and blinks from `assets/manifest.json`.
+- **Motion** comes from `motion.js`, colours from `palette.js`, Noodle himself from `cast.js` (the moment in the picture, drawn by the rig with the stored `look`).
 
 ## Adding a platform
 
@@ -120,4 +123,5 @@ gjs -m tests/surfaces.test.js    # what every surface shows, scenario by scenari
 gjs -m tests/palette.test.js     # the three stylesheets agree
 gjs -m tests/poses.test.js       # assets/manifest.json matches the SVGs
 gjs -m tests/placement.test.js   # where the desktop app's windows go
+gjs -m tests/cast.test.js        # every moment has a figure; the look; the rig copy matches the design folder
 ```

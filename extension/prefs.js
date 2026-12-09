@@ -7,9 +7,11 @@ import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 import PangoCairo from 'gi://PangoCairo';
+import Rsvg from 'gi://Rsvg?version=2.0';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {drawFigure} from './core/cast.js';
 import {stats as S} from './core/copy.js';
 import {rowsFor} from './core/settings.js';
 import {statsHead} from './core/surfaces.js';
@@ -183,6 +185,7 @@ export default class NoodlePrefs extends ExtensionPreferences {
             return GLib.SOURCE_CONTINUE;
         });
         const goalId = settings.connect('changed::water-goal', soon);
+        const lookId = settings.connect('changed::look', soon);
 
         window.connect('close-request', () => {
             monitor?.cancel();
@@ -191,9 +194,20 @@ export default class NoodlePrefs extends ExtensionPreferences {
                 GLib.source_remove(pending);
             pending = 0;
             settings.disconnect(goalId);
+            settings.disconnect(lookId);
             return false;
         });
         return page;
+    }
+
+    // Noodle for a moment of core/cast.js, drawn by the rig and painted by librsvg at the window's own scale.
+    _figure(key, height, look) {
+        const fig = drawFigure(key, look, height, {frame: 'full'});
+        const handle = Rsvg.Handle.new_from_data(new TextEncoder().encode(fig.svg));
+        const width = Math.round(height * fig.ratio);
+        const area = new Gtk.DrawingArea({content_width: width, content_height: height, valign: Gtk.Align.CENTER});
+        area.set_draw_func((_a, cr, w, h) => handle.render_document(cr, new Rsvg.Rectangle({x: 0, y: 0, width: w, height: h})));
+        return area;
     }
 
     _fillStats(root, store, settings) {
@@ -216,10 +230,7 @@ export default class NoodlePrefs extends ExtensionPreferences {
         const sits = sitsOf(today, open);
         const top = statsHead({sum, sits, firstDay, streak: run, waterGoal: goal, clock});
         const head = new Gtk.Box({spacing: 20});
-        const pic = Gtk.Picture.new_for_filename(`${this.path}/core/assets/${top.pose}.svg`);
-        pic.set_size_request(top.pose === 'puddle' ? 190 : 110, 130);
-        pic.can_shrink = true;
-        head.append(pic);
+        head.append(this._figure(top.cast, 150, settings.get_string('look')));
         const hcol = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 2, valign: Gtk.Align.CENTER, hexpand: true});
         hcol.append(lbl(top.kicker, 'noodle-kicker'));
         hcol.append(lbl(top.big, 'noodle-huge'));

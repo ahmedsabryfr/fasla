@@ -12,6 +12,7 @@ import {engineConfig, settingsFor} from './core/settings.js';
 import {Surfaces, TIMES} from './core/surfaces.js';
 import {Cards} from './lib/cards.js';
 import {Indicator} from './lib/indicator.js';
+import {Pictures} from './lib/pictures.js';
 import {Sensors} from './lib/sensors.js';
 import {FileStorage} from './lib/storage.js';
 import {Takeover} from './lib/takeover.js';
@@ -32,7 +33,8 @@ const DBUS_XML = `<node>
 export default class NoodleExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
-        this._assets = `${this.path}/core/assets`;
+        // Noodle's pictures, drawn by the rig in core/noodle/ for the look the user picked
+        this._pictures = new Pictures(this._settings.get_string('look'));
         this._warp = 0;
         this._idleOverride = null;
 
@@ -51,6 +53,8 @@ export default class NoodleExtension extends Extension {
             this._app.setConfig(this._cfg());
             this._app.waterGoal = this._settings.get_int('water-goal');
             this._model.settings = this._values();
+            // a new look: every Noodle on screen is redrawn by Pictures
+            this._pictures.setLook(this._settings.get_string('look'));
         });
 
         const app = this._app;
@@ -78,8 +82,8 @@ export default class NoodleExtension extends Extension {
             openSettings: () => this._openPrefs('settings'),
         };
         this._actions = actions;
-        this._cards = new Cards(this._assets, actions);
-        this._indicator = new Indicator(this._assets, actions);
+        this._cards = new Cards(this._pictures, actions);
+        this._indicator = new Indicator(this._pictures, actions);
         // The shell can tear the panel down before disable() runs (at shutdown). A tick after
         // that must not touch the dead indicator, so forget it the moment it goes.
         this._indicator.connect('destroy', () => {
@@ -98,6 +102,12 @@ export default class NoodleExtension extends Extension {
             this._app.tick();
             return GLib.SOURCE_CONTINUE;
         });
+
+        // The pictures the menu and the cards are most likely to need, drawn while the shell is idle.
+        this._pictures.warm([
+            ['fresh', 104], ['lean', 104], ['slump', 104], ['headsUp', 104], ['due', 104],
+            ['due', 160], ['late', 150], ['eye', 86], ['done', 86],
+        ]);
 
         // First run: he says hello once, pointing at himself.
         this._introId = 0;
@@ -139,6 +149,8 @@ export default class NoodleExtension extends Extension {
         this._indicator = null;
         this._sensors.destroy();
         this._sensors = null;
+        this._pictures.destroy();
+        this._pictures = null;
         this._app = null;
         this._model = null;
         this._settings = null;
@@ -173,7 +185,7 @@ export default class NoodleExtension extends Extension {
         this._cards.draw(p, this._indicator);
         if (p.takeover && this._takeover?.id !== p.takeover.id) {
             this._takeover?.destroy();
-            this._takeover = new Takeover(this._assets, this._actions, p.takeover);
+            this._takeover = new Takeover(this._pictures, this._actions, p.takeover);
         } else if (!p.takeover) {
             this._closeTakeover();
         }

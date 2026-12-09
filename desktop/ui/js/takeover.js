@@ -3,7 +3,8 @@
 // Esc held for 3 seconds leaves. Other keys are not blocked, only teased.
 // Every word and number comes from the takeover in the core/surfaces.js picture.
 import {act, emit, listen, param} from './bridge.js';
-import {button, fill, h, noodle} from './dom.js';
+import {button, currentLook, fill, h, noodle} from './dom.js';
+import {STEPS, slot} from '../core/cast.js';
 
 let escHoldMs = 3000; // the picture says
 const RING_R = 113;
@@ -30,7 +31,7 @@ function buildMain(t) {
     el.tease = h('div', {class: 'tease'});
     el.teaseText = h('div', {class: 'tease-text'});
     el.esc.append(h('div', {class: 'keycap', title: t.esc.name}, h('b', {text: t.esc.key}), h('div', {class: 'esc-track'}, h('div', {class: 'esc-fill'}))), el.escText);
-    el.tease.append(noodle('knot', 62).el, el.teaseText);
+    el.tease.append(noodle(t.cast?.tease ?? 'tease', 62).el, el.teaseText);
 
     return h('div', {class: 'take-main'},
         h('div', {class: `kicker ${t.hot ? 'hot' : 'mint'}`, text: t.kicker}),
@@ -49,7 +50,11 @@ function buildMain(t) {
 function buildStretch(t) {
     const lines = t.stretch.lines;
     const portrait = innerHeight > innerWidth;
-    const tall = noodle('tall', Math.round(innerHeight * (portrait ? 0.36 : 0.46)), {blink: false});
+    // one slot for every step, at most 45% of the column wide, so the words keep their room as he moves
+    const col = kind === 'both' ? Math.min(560, innerWidth * 0.38) : Math.min(640, innerWidth * 0.8);
+    const s = slot([...STEPS, 'takeover'], currentLook(), Math.round(innerHeight * (portrait ? 0.36 : 0.46)), col * 0.45);
+    const tall = noodle(t.cast?.figure ?? 'takeover', s.height);
+    el.tall = tall;
     el.steps = t.stretch.steps.map(st => h('div', {class: 'step'},
         h('span', {class: 'step-n', text: st.n}),
         h('span', {class: 'step-text', text: st.text}),
@@ -62,7 +67,7 @@ function buildStretch(t) {
                 h('div', {class: 'stretch-line', text: lines[1]}),
                 h('div', {class: 'stretch-line mint', text: lines[2]}),
                 h('div', {class: 'take-sub', text: lines[3]})),
-            tall.el),
+            h('div', {class: 'stretch-stage', style: `width:${s.width}px`}, tall.el)),
         h('div', {class: 'steps'}, el.steps),
         h('div', {class: 'tiles'}, t.stretch.tiles.map(tile)));
 }
@@ -84,7 +89,9 @@ function update(t) {
             el.tease.classList.add('on');
         }
     }
-    // walk down the stretch list as the break goes on
+    // walk down the stretch list as the break goes on, Noodle doing the step
+    if (t.cast)
+        el.tall?.setPose(t.cast.figure);
     t.stretch.steps.forEach((st, i) => {
         el.steps?.[i]?.classList.toggle('done', st.state === 'done');
         el.steps?.[i]?.classList.toggle('on', st.state === 'on');

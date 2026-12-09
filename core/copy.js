@@ -8,8 +8,8 @@ export const quip = {
     lean: ["I'm still mostly upright. Mostly.", 'A slight lean. Nothing to tell your mother about.', "We're fine. I'm fine. Are you fine?"],
     slump: ['I am becoming a croissant.', "This is the shape of someone who said 'one more commit'.", "I can't feel my lower half. Neither can you."],
     headsUp: ['Finish the thought, not the feature.', 'Two minutes. Wrap up the sentence.', 'Start landing the plane.'],
-    due: ["I'm a question mark. You're a question mark. Stand up.", 'Time. Up. Both of us.', 'The chair has had enough of you.'],
-    late: ["I've tied myself in a knot about it.", "I'm sweating. Noodles shouldn't sweat.", 'Every minute you sit, I lose a vertebra. I had none to begin with.'],
+    due: ['One finger up. You know what it means. Stand up.', 'Time. Up. Both of us.', 'The chair has had enough of you.'],
+    late: ["I'm holding my head about it.", "I'm sweating. Noodles shouldn't sweat.", 'Every minute you sit, I lose a vertebra. I had none to begin with.'],
     held: ['Headphones on. The break goes on your tab.', "Whispering. I'll collect later.", 'You talk. I count.'],
     snoozed: ['Fine. A few more minutes. I am timing it.', 'Snoozed. I wrote it down.'],
     brk: ["Don't look at Slack. Look at me.", 'Reaching for the ceiling.', 'This is the good part.'],
@@ -45,7 +45,7 @@ export const pressure = [
         glow: 'Your screen has gone red at the edges. It calms down when you do. There is no snooze button left, only the floor.',
     }},
     {title: 'THE CHAIR HAS FILED A COMPLAINT.', body: 'Offence: sitting, with intent to continue. Stand up or skip. Skipping goes on your record.'},
-    {title: 'THIS IS GETTING AWKWARD.', body: 'One of us has to stand up, and I do not have legs.'},
+    {title: 'THIS IS GETTING AWKWARD.', body: 'One of us has to stand up. I already am.'},
 ];
 
 // The small print on the cards. Kept here so every platform says the same thing.
@@ -122,7 +122,7 @@ export const said = {
     snoozed: min => `Snoozed for ${min} minutes. I wrote it down.`,
     held: min => `Holding the break for ${min} minutes. I'll whisper.`,
     released: 'Hold released. Back to normal volume.',
-    paused: "Done for today. I'm lying down too.",
+    paused: "Done for today. I'm putting my feet up too.",
     pausedBody: 'Nothing counts until tomorrow. Click me if you change your mind.',
     resumed: 'Back on duty. Sit up straight, we start fresh.',
     waterGoal: n => `${n} glasses. I'm mostly water, and now so are you.`,
@@ -143,8 +143,8 @@ export const takeover = {
     chosenSub: 'Both screens are mine for a bit. Walk somewhere with a door.',
     owedSub: 'This is the break you owed from that call. Pay it standing.',
     escForced: streak => streak > 1
-        ? `Hold Esc for 3 seconds to escape. It counts as a skip, ends your ${streak} day streak, and I melt.`
-        : 'Hold Esc for 3 seconds to escape. It counts as a skip, and I melt.',
+        ? `Hold Esc for 3 seconds to escape. It counts as a skip, ends your ${streak} day streak, and I sulk.`
+        : 'Hold Esc for 3 seconds to escape. It counts as a skip, and I sulk.',
     escChosen: 'Hold Esc for 3 seconds to come back early. Past the halfway mark it still counts.',
     escHalf: 'Hold Esc for 3 seconds to come back. You did more than half, so this one counts.',
     escMouse: 'No keyboard? Press and hold the key.',
@@ -165,12 +165,13 @@ export const tease = [
     () => 'Typing during a break. Bold. Wrong, but bold.',
 ];
 
+// cast: who Noodle plays for the step (core/cast.js)
 export const stretches = [
-    {text: 'Stand up. All the way up.', sec: 20},
-    {text: 'Reach for the ceiling, both arms.', sec: 30},
-    {text: 'Lean left, lean right, slowly.', sec: 40},
-    {text: 'Roll your shoulders back, 5 times.', sec: 30},
-    {text: 'Walk somewhere with a door.', sec: 0},
+    {text: 'Stand up. All the way up.', sec: 20, cast: 'step-stand'},
+    {text: 'Reach for the ceiling, both arms.', sec: 30, cast: 'step-reach'},
+    {text: 'Lean left, lean right, slowly.', sec: 40, cast: 'step-lean'},
+    {text: 'Roll your shoulders back, 5 times.', sec: 30, cast: 'step-roll'},
+    {text: 'Walk somewhere with a door.', sec: 0, cast: 'step-walk'},
 ];
 
 export const stretchHeadline = [
@@ -191,7 +192,7 @@ export const water = [
 
 export const ended = {
     taken: ['Break done. You look taller.', 'Welcome back. Sit like you mean it.'],
-    skipped: ['Skipped. It is on your record.', 'Noted. I melted a little.'],
+    skipped: ['Skipped. It is on your record.', 'Noted. I slumped a little.'],
     away: ["You were gone a while. That counts. I'm proud."],
     cancelled: ['Changed your mind? Fine. The clock carries on.'],
 };
@@ -210,7 +211,7 @@ export const stats = {
         [55, 'Under an hour. Your spine sends its regards.'],
         [90, 'A bit long. I leaned the whole time.'],
         [120, "That one hurt. Don't beat it."],
-        [Infinity, 'I was a puddle by the end of that. Please.'],
+        [Infinity, 'I was a croissant by the end of that. Please.'],
     ],
     moves: 'move breaks',
     movesPct: pct => `breaks · ${pct}%`,

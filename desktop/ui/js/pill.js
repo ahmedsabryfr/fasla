@@ -2,13 +2,13 @@
 // so this is where Noodle lives. Click opens the popover, drag moves him. Windows only: on macOS
 // the menu bar item takes his place (menubar-item.js).
 import {emit, invoke, listen} from './bridge.js';
-import {autoFit, h, noodle} from './dom.js';
+import {autoFit, h, head} from './dom.js';
 import {wiggle} from './motion.js';
 
 const CLASSES = ['fresh', 'warn', 'due', 'late', 'held', 'brk', 'eye'];
 const DRAG_PX = 4;
 
-const mini = noodle('mini-upright', 30, {blink: false, breathe: false});
+const mini = head('fresh', 26);
 const text = h('span', {class: 'pill-text', text: '…'});
 const pill = h('div', {class: 'pill fresh', role: 'button', tabindex: '0', title: 'Noodle'}, mini.el, text);
 const root = h('div', {id: 'root', class: 'pill-wrap'}, pill);
@@ -51,10 +51,10 @@ listen('state', s => {
         // the posture reminder: stand up straight for a moment, then shimmy
         wiggled = p.wiggle;
         pill.dataset.wiggles = Number(pill.dataset.wiggles ?? 0) + 1;
-        mini.setPose('mini-upright');
+        mini.setPose('straighten');
         wiggle(mini.el);
     }
-    mini.setPose(`mini-${p.pose}`);
+    mini.setPose(p.cast);
     text.textContent = p.text;
     pill.title = `${p.kicker}\n${p.title.replace('\n', ' ')}`;
     pill.setAttribute('aria-label', p.spoken);

@@ -29,7 +29,7 @@ function run(name, arg) {
         act(name, arg);
 }
 
-const big = noodle('upright', 104);
+const big = noodle('fresh', 104); // head and chest: at 104 px a whole figure's face does not read
 const kicker = h('div', {class: 'kicker'});
 const title = h('div', {class: 'pop-title'});
 const quip = h('div', {class: 'pop-quip'});
@@ -115,7 +115,7 @@ listen('state', s => {
     current = pop;
     if (!tile)
         build(pop);
-    big.setPose(pop.pose);
+    big.setPose(pop.cast);
     quip.textContent = pop.quip;
     kicker.textContent = pop.kicker;
     title.textContent = pop.title;

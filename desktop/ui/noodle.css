@@ -38,6 +38,13 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* ---------- Noodle ---------- */
 .noodle { display: block; flex: none; transform-origin: 50% 100%; }
+.noodle > svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+/* head and chest sit in a rounded tile, so the cut reads as a frame; he breathes inside it */
+.toast .noodle[data-frame="bust"], .pop-head .noodle[data-frame="bust"], .tease .noodle[data-frame="bust"] {
+    background: rgba(18, 6, 14, .42); border-radius: 18px; overflow: hidden; }
+.noodle[data-frame="bust"].breathe { animation: none; }
+.noodle[data-frame="bust"].breathe > svg { transform-origin: 50% 100%; animation: breathe var(--breathe-ms) var(--breathe-ease) infinite; }
+.noodle[data-frame="bust"].breathe.fast > svg { animation-duration: var(--breathe-fast-ms); }
 /* timings and sizes of the motion come from core/motion.js, set on :root by js/motion.js;
    a card arriving and the posture wiggle are Web Animations there too */
 .noodle.breathe { --bx: var(--breathe-x); --by: var(--breathe-y); animation: breathe var(--breathe-ms) var(--breathe-ease) infinite; }
@@ -131,6 +138,8 @@ button.row:hover { background: rgba(255, 242, 224, .08); }
 
 .press { position: relative; padding: 62px 40px 50px; width: 600px; }
 .press .noodle { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
+/* the card covers his cut-off chest: he looks over its top edge */
+.press .card { position: relative; z-index: 1; }
 .press .card { padding: 50px 30px 26px; display: flex; flex-direction: column; gap: 10px; background: #2a1524; border: 2px solid var(--tomato); }
 .loud { font-family: var(--display); font-weight: 700; font-size: 40px; letter-spacing: -.5px; line-height: 1.05; }
 .counter { font-family: var(--display); font-weight: 600; font-size: 30px; color: var(--tomato); margin-top: 4px; }
@@ -186,6 +195,7 @@ button.row:hover { background: rgba(255, 242, 224, .08); }
 .take.kind-both .stretch { width: min(560px, 38vw); }
 .stretch-top { display: flex; gap: 10px; }
 .stretch-words { flex: 1; margin-top: 30px; }
+.stretch-stage { flex: none; display: flex; justify-content: center; align-items: flex-start; }
 .stretch-line { font-family: var(--display); font-weight: 600; font-size: 58px; letter-spacing: -1px; line-height: 1.12; }
 .stretch-line.mint { color: var(--mint); }
 .steps { display: flex; flex-direction: column; gap: 9px; }

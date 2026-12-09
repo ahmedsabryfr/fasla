@@ -1,32 +1,32 @@
-// Noodle as an actor. The poses are SVG files, swapped by changing a background image.
+// Noodle as an actor. The rig draws him (core/cast.js through lib/pictures.js); the picture is a background
+// image, swapped when the moment changes. He breathes by scaling, and blinks by showing the same moment with
+// his eyes shut for a moment.
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
+import {figure} from '../core/cast.js';
 import {MOTION} from '../core/motion.js';
 
-// Each pose's width / height and which poses blink, written by tools/make_assets.py next to the SVGs.
-const manifests = new Map();
-function manifest(dir) {
-    if (!manifests.has(dir)) {
-        const [, bytes] = GLib.file_get_contents(`${dir}/manifest.json`);
-        manifests.set(dir, JSON.parse(new TextDecoder().decode(bytes)));
-    }
-    return manifests.get(dir);
-}
-
 export class Noodle {
-    constructor(assetsDir, pose, height, {blink = true, breathe = true} = {}) {
-        this._dir = assetsDir;
+    // pictures: a Pictures. key: a core/cast.js moment. height in pixels.
+    // opts: blink, breathe, frame ('full' | 'bust', else by height), head (the bare top bar head, square)
+    // tile: false keeps a bust off its rounded tile (when something covers its cut edge)
+    constructor(pictures, key, height, {blink = true, breathe = true, frame, head = false, tile = true} = {}) {
+        this._pics = pictures;
         this._height = height;
-        this._poses = manifest(assetsDir);
-        this._blink = blink;
-        this._breathe = breathe;
+        this._frame = frame;
+        this._head = head;
+        this._tile = tile;
+        this._blink = blink && !head;
+        this._breathe = breathe && !head;
+        this._shut = false;
         this.actor = new St.Widget({style_class: 'noodle-art', y_align: Clutter.ActorAlign.END});
         this.actor.set_pivot_point(0.5, 1);
         this.actor.connect('destroy', () => this._stop());
-        this.setPose(pose);
-        if (blink)
+        pictures.track(this);
+        this.setPose(key);
+        if (this._blink)
             this._scheduleBlink();
     }
 
@@ -34,25 +34,47 @@ export class Noodle {
         return St.Settings.get().enable_animations;
     }
 
-    // Width in pixels for the current pose, known without asking the theme (which needs a stage).
+    // Width in pixels for the current moment, known without asking the theme (which needs a stage).
     get width() {
-        return Math.round(this._height * (this._poses.ratio[this.pose] ?? 1));
+        return Math.round(this._height * (this._ratio ?? 1));
     }
 
-    _style(name) {
-        // A blink frame has its pose's shape. Falling back to square made him 20% wider for every
-        // blink, and the card around him jumped sideways with it.
-        const w = Math.round(this._height * (this._poses.ratio[name.replace(/-blink$/, '')] ?? 1));
-        return `background-image: url("${this._dir}/${name}.svg"); background-size: contain; width: ${w}px; height: ${this._height}px;`;
+    get frame() {
+        return this._fig?.frame;
     }
 
-    setPose(pose, height = null) {
+    _draw() {
+        let path;
+        if (this._head) {
+            path = this._pics.tray(this.pose);
+            this._ratio = 1;
+        } else {
+            const p = this._pics.figure(this.pose, this._height, {frame: this._frame, blink: this._shut ? 1 : 0});
+            path = p.path;
+            this._ratio = p.ratio;
+        }
+        // A bust sits in a rounded tile, so its cut edge reads as a frame.
+        const tile = this._tile && this._fig?.frame === 'bust' ? 'background-color: rgba(18, 6, 14, 0.42); border-radius: 18px;' : '';
+        this.actor.style = `background-image: url("${path}"); background-size: contain; ${tile} width: ${this.width}px; height: ${this._height}px;`;
+    }
+
+    redraw() {
+        this._draw();
+    }
+
+    // key: a core/cast.js moment (an old pose name works too). height: a new height, if it changes.
+    setPose(key, height = null) {
         if (height)
             this._height = height;
-        if (pose === this.pose && !height)
+        if (key === this.pose && !height)
             return;
-        this.pose = pose;
-        this.actor.style = this._style(pose);
+        this.pose = key;
+        this._fig = this._head ? null : figure(key, this._height, {frame: this._frame});
+        this._shut = false;
+        this._draw();
+        // the blink of this moment, drawn while nothing else is going on
+        if (this._blink && this._fig?.blink)
+            this._pics.warm([[key, this._height, {frame: this._frame, blink: 1}]]);
         this._startBreathing();
     }
 
@@ -60,9 +82,10 @@ export class Noodle {
         this.actor.remove_all_transitions();
         this.actor.set_scale(1, 1);
         this.actor.rotation_angle_z = 0;
-        if (!this._breathe || !this._animate)
+        // a bust in its tile stays still: the whole tile would breathe
+        if (!this._breathe || !this._animate || this._fig?.frame === 'bust')
             return;
-        const b = this.pose === 'knot' ? MOTION.breatheFast : MOTION.breathe;
+        const b = this._fig?.key === 'late' ? MOTION.breatheFast : MOTION.breathe;
         this.actor.ease({
             scale_x: b.scaleX,
             scale_y: b.scaleY,
@@ -76,10 +99,14 @@ export class Noodle {
     _scheduleBlink() {
         const {everyMs, jitterMs, shutMs} = MOTION.blink;
         this._blinkId = GLib.timeout_add(GLib.PRIORITY_LOW, everyMs + Math.random() * jitterMs, () => {
-            if (this._poses.blinks.includes(this.pose) && this.actor.mapped) {
-                this.actor.style = this._style(`${this.pose}-blink`);
+            // only a blink already drawn: a blink never costs a drawing on the spot
+            const opts = {frame: this._frame, blink: 1};
+            if (this._fig?.blink && this.actor.mapped && this._pics.has(this.pose, this._height, opts)) {
+                this._shut = true;
+                this._draw();
                 this._openId = GLib.timeout_add(GLib.PRIORITY_LOW, shutMs, () => {
-                    this.actor.style = this._style(this.pose);
+                    this._shut = false;
+                    this._draw();
                     this._openId = 0;
                     return GLib.SOURCE_REMOVE;
                 });
@@ -112,6 +139,7 @@ export class Noodle {
     }
 
     _stop() {
+        this._pics.untrack(this);
         for (const k of ['_blinkId', '_openId']) {
             if (this[k])
                 GLib.source_remove(this[k]);

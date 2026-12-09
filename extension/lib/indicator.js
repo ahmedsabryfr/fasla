@@ -20,15 +20,16 @@ const ICONS = {
 
 export const Indicator = GObject.registerClass(
 class NoodleIndicator extends PanelMenu.Button {
-    _init(assetsDir, actions) {
+    _init(pictures, actions) {
         super._init(1.0, 'Noodle');
-        this._assets = assetsDir;
+        this._pics = pictures;
         this._actions = actions;
         this._cls = null;
         this._wiggled = 0;
 
         this._box = hbox('noodle-ind');
-        this._mini = new Noodle(assetsDir, 'mini-upright', 26, {blink: false, breathe: false});
+        // always the bare head, 20 px in the bar's 24 px slot
+        this._mini = new Noodle(pictures, 'fresh', 20, {head: true});
         this._mini.actor.y_align = Clutter.ActorAlign.CENTER;
         this._text = label('', 'noodle-ind-text');
         this._box.add_child(this._mini.actor);
@@ -49,10 +50,10 @@ class NoodleIndicator extends PanelMenu.Button {
         // the posture reminder: a new id starts the wiggle, and he stands up straight for it
         if (b.wiggle && b.wiggle !== this._wiggled) {
             this._wiggled = b.wiggle;
-            this._mini.setPose('mini-upright');
+            this._mini.setPose('straighten');
             this._mini.wiggle();
         }
-        this._mini.setPose(`mini-${b.pose}`);
+        this._mini.setPose(b.cast);
         this._text.text = b.text;
 
         // What a screen reader says for the button: the popover headline, in words.
@@ -97,7 +98,7 @@ class NoodleIndicator extends PanelMenu.Button {
 
         // Noodle and the headline
         const head = hbox('noodle-pop-head');
-        this._big = new Noodle(this._assets, 'upright', 104);
+        this._big = new Noodle(this._pics, 'fresh', 104); // head and chest: a whole figure's face does not read at 104 px
         head.add_child(this._big.actor);
         const col = vbox('noodle-pop-headcol', {x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         this._kicker = label('', 'noodle-kicker');
@@ -195,7 +196,7 @@ class NoodleIndicator extends PanelMenu.Button {
     }
 
     _fillPopover(pop) {
-        this._big.setPose(pop.pose);
+        this._big.setPose(pop.cast);
         this._quip.text = pop.quip;
         this._kicker.text = pop.kicker;
         this._title.text = pop.title;

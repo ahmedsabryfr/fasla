@@ -14,7 +14,7 @@ let counter = null;
 const buttons = list => h('div', {class: 'btns'}, list.map(b => button(b.label, b.style, () => act(b.action, b.arg))));
 
 function nag(a) {
-    const knot = noodle(a.pose, 150);
+    const knot = noodle(a.cast, 150);
     return h('div', {class: 'nag'},
         h('div', {class: 'card'}, knot.el,
             h('div', {class: 'nag-col'},
@@ -26,9 +26,9 @@ function nag(a) {
 }
 
 function pressure(a) {
-    const drape = noodle(a.pose, 104, {blink: false, breathe: false});
+    const drape = noodle(a.cast, 104, {breathe: false});
     counter = h('div', {class: 'counter', text: a.counter});
-    // Noodle goes after the card so he lies across its top edge
+    // Noodle goes after the card so he stands in front of its top edge (head and chest)
     return h('div', {class: 'press'},
         h('div', {class: 'card'},
             h('div', {class: 'kicker hot', text: a.kicker}),

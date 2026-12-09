@@ -27,6 +27,7 @@
     <key name="sounds" type="b"><default>true</default><summary>Play a sound with the nag, the takeover and the end of a break</summary></key>
     <key name="feedback-toasts" type="b"><default>true</default><summary>Short confirmations after snooze, hold and pause</summary></key>
     <key name="intro-shown" type="b"><default>false</default><summary>Noodle has introduced himself</summary></key>
+    <key name="look" type="s"><default>'{"face":"dots","top":"bare","outfit":"desk"}'</default><summary>Noodle's look as JSON: face, head top, skin, outfit and hat</summary></key>
     <key name="prefs-page" type="s"><default>'settings'</default><summary>Page the preferences window opens on; the window clears it once shown</summary></key>
     <key name="debug" type="b"><default>false</default><summary>Allow the test hooks on D-Bus</summary></key>
   </schema>

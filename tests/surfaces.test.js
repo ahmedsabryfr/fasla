@@ -154,7 +154,7 @@ test('feedback toasts after snooze, hold, release, pause and resume, and none wi
     const r = rig();
     r.run(50 * 60 + 1);
     r.act('snooze');
-    eq([r.p.card.kind, r.p.card.title, r.p.card.pose], ['toast', Copy.said.snoozed(5), 'slump']);
+    eq([r.p.card.kind, r.p.card.title, r.p.card.pose, r.p.card.cast], ['toast', Copy.said.snoozed(5), 'slump', 'snoozed']);
     r.act('hold', 30);
     eq(r.p.card.title, Copy.said.held(30));
     r.act('releaseHold');
@@ -215,7 +215,7 @@ test('the eye break: a toast that counts down, and the bar counts with it', () =
 test('the posture wiggle: a new id, and he stands up straight for a moment', () => {
     const r = rig({config: {eyeEnabled: false}});
     r.run(10 * 60);
-    ok(r.p.bar.wiggle > 0 && r.p.bar.wiggling && r.p.bar.pose === 'upright', 'wiggle');
+    ok(r.p.bar.wiggle > 0 && r.p.bar.wiggling && r.p.bar.pose === 'upright' && r.p.bar.cast === 'straighten', 'wiggle');
     r.run(2);
     eq(r.p.bar.wiggling, false);
 });
@@ -244,7 +244,7 @@ test('the water goal gets a toast', () => {
 test('the stats headline', () => {
     const h = statsHead({sum: {longestSitMs: 100 * MIN, total: 3, taken: 2, pct: 2 / 3, skipped: 1, water: 2},
         sits: [{start: 0, end: 100 * MIN}], firstDay: false, streak: 2, waterGoal: 8, clock: () => '9:00'});
-    eq([h.pose, h.quip, h.when], ['knot', "That one hurt. Don't beat it.", '9:00 to 9:00']);
+    eq([h.pose, h.cast, h.quip, h.when], ['knot', 'sit-late', "That one hurt. Don't beat it.", '9:00 to 9:00']);
     eq(h.tiles.map(t => t.cap), ['breaks · 67%', 'streak, 80%+', 'skipped', 'water glasses']);
     eq(Copy.verdict(30 * 1000), 'Nothing on record yet. A clean sheet.');
     eq(Copy.verdict(55 * MIN), 'Under an hour. Your spine sends its regards.');

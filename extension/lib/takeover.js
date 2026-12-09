@@ -8,18 +8,20 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {STEPS, slot} from '../core/cast.js';
 import {MOTION} from '../core/motion.js';
 import {Noodle} from './noodle.js';
 import {button, hbox, label, text, vbox} from './ui.js';
 
 export class Takeover {
     // t: the takeover from the picture
-    constructor(assetsDir, actions, t) {
-        this._assets = assetsDir;
+    constructor(pictures, actions, t) {
+        this._pics = pictures;
         this._actions = actions;
         this.id = t.id;
         this._escMs = t.esc.holdMs;
         this._noodles = [];
+        this._talls = [];   // Noodle doing the current step, one per stretch column
 
         this.root = new St.Widget({reactive: true, can_focus: true, style_class: 'noodle-take-root'});
         this.root.set_position(0, 0);
@@ -44,7 +46,7 @@ export class Takeover {
     }
 
     _noodle(pose, height, opts) {
-        const n = new Noodle(this._assets, pose, height, opts);
+        const n = new Noodle(this._pics, pose, height, opts);
         this._noodles.push(n);
         return n;
     }
@@ -134,8 +136,8 @@ export class Takeover {
 
         // what you get for typing
         this._tease = hbox('noodle-tease');
-        const knot = this._noodle('knot', 62);
-        this._tease.add_child(knot.actor);
+        const tease = this._noodle(t.cast?.tease ?? 'tease', 62);
+        this._tease.add_child(tease.actor);
         this._teaseText = text('', 'noodle-tease-text', {y_align: Clutter.ActorAlign.CENTER});
         this._tease.add_child(this._teaseText);
         this._tease.opacity = 0;
@@ -149,7 +151,8 @@ export class Takeover {
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER,
             x_expand: true, y_expand: true,
         });
-        col.style = `width: ${Math.round(Math.min(640, m.width * 0.8))}px;`;
+        const colW = Math.round(Math.min(640, m.width * 0.8));
+        col.style = `width: ${colW}px;`;
 
         const lines = t.stretch.lines;
         const top = hbox('noodle-stretch-top');
@@ -159,8 +162,13 @@ export class Takeover {
         words.add_child(label(lines[2], 'noodle-stretch-line noodle-mint'));
         words.add_child(text(lines[3], 'noodle-take-sub'));
         top.add_child(words);
-        const tall = this._noodle('tall', Math.round(m.height * (portrait ? 0.36 : 0.46)), {blink: false});
-        top.add_child(tall.actor);
+        // one slot for every step, at most 45% of the column wide, so the words keep their room as he moves
+        const s = slot([...STEPS, 'takeover'], this._pics.look, Math.round(m.height * (portrait ? 0.36 : 0.46)), colW * 0.45);
+        const tall = this._noodle(t.cast?.figure ?? 'takeover', s.height);
+        this._talls.push(tall);
+        tall.actor.x_align = Clutter.ActorAlign.CENTER;
+        const stage = new St.Bin({child: tall.actor, width: s.width, y_align: Clutter.ActorAlign.START});
+        top.add_child(stage);
         col.add_child(top);
 
         this._steps = [];
@@ -209,7 +217,9 @@ export class Takeover {
             this._tease.ease({opacity: 255, duration: MOTION.tease.ms, mode: Clutter.AnimationMode[MOTION.tease.ease]});
         }
 
-        // walk down the stretch list as the break goes on
+        // walk down the stretch list as the break goes on, Noodle doing the step
+        for (const n of this._talls)
+            n.setPose(t.cast?.figure ?? 'takeover');
         t.stretch.steps.forEach((s, i) => {
             const row = this._steps?.[i];
             if (!row)
@@ -309,6 +319,7 @@ export class Takeover {
         for (const n of this._noodles)
             n.destroy();
         this._noodles = [];
+        this._talls = [];
         this.root.destroy();
     }
 }

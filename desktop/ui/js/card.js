@@ -16,7 +16,8 @@ let live = null; // the parts that change every second: {count} or {letGo}
 const buttons = list => h('div', {class: 'btns'}, list.map(b => button(b.label, b.style, () => act(b.action, b.arg))));
 
 function nudge(c) {
-    const peek = noodle(c.pose, 124, {breathe: false});
+    // the whole figure beside the card: a bust would float with its chest cut off
+    const peek = noodle(c.cast, 160, {breathe: false});
     const letGo = h('span', {class: 'dim', text: c.letGo});
     live = {letGo};
     const fuse = h('div', {class: 'fuse', style: `animation-duration:${c.seconds}s`});
@@ -30,7 +31,7 @@ function nudge(c) {
 }
 
 function toast(c) {
-    const n = noodle(c.pose, 86);
+    const n = noodle(c.cast, 86);
     const count = c.count ? h('div', {class: 'toast-count', text: c.count}) : null;
     live = {count};
     return h('div', {class: 'toast'},

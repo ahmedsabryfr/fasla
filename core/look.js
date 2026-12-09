@@ -13,33 +13,35 @@ export function ceilMin(ms) {
 }
 
 // The small Noodle: pose, short text, and a mood class (fresh, warn, due, late, held, brk).
+// cast is the moment for the new Noodle (core/cast.js: his pose, face and tray icon); pose is the old picture in
+// core/assets/, kept until those go (step 6 of the integration plan).
 // A paused Noodle uses the held look with the text 'off'.
 // quip names a list in copy.js.
 export function barState(v) {
     if (v.paused)
-        return {cls: 'held', pose: 'held', text: 'off', quip: 'paused'};
+        return {cls: 'held', pose: 'held', cast: 'paused', text: 'off', quip: 'paused'};
     if (v.mode === 'break')
-        return {cls: 'brk', pose: 'stretch', text: mmss(v.breakLeftMs), quip: 'brk'};
+        return {cls: 'brk', pose: 'stretch', cast: 'brk', text: mmss(v.breakLeftMs), quip: 'brk'};
     if (v.heldDue)
-        return {cls: 'held', pose: 'held', text: 'held', quip: 'held'};
+        return {cls: 'held', pose: 'held', cast: 'held', text: 'held', quip: 'held'};
     if (v.level >= Level.NAG)
-        return {cls: 'late', pose: 'knot', text: `+${Math.max(1, Math.floor(v.overdueMs / 60000))}m`, quip: 'late'};
+        return {cls: 'late', pose: 'knot', cast: 'late', text: `+${Math.max(1, Math.floor(v.overdueMs / 60000))}m`, quip: 'late'};
     if (v.level === Level.NUDGE)
-        return {cls: 'due', pose: 'question', text: 'now', quip: 'due'};
+        return {cls: 'due', pose: 'question', cast: 'due', text: 'now', quip: 'due'};
     if (v.snoozedUntil)
-        return {cls: 'warn', pose: 'slump', text: `zz ${ceilMin(v.snoozedUntil - v.now)}m`, quip: 'snoozed'};
+        return {cls: 'warn', pose: 'slump', cast: 'snoozed', text: `zz ${ceilMin(v.snoozedUntil - v.now)}m`, quip: 'snoozed'};
     if (v.leftMs <= 0)
-        return {cls: 'due', pose: 'question', text: 'now', quip: 'due'};
+        return {cls: 'due', pose: 'question', cast: 'due', text: 'now', quip: 'due'};
     const mins = `${ceilMin(v.leftMs)}m`;
     if (v.held)
-        return {cls: 'held', pose: 'held', text: mins, quip: 'held'};
+        return {cls: 'held', pose: 'held', cast: 'held', text: mins, quip: 'held'};
     if (v.level === Level.HEADSUP)
-        return {cls: 'warn', pose: 'slump', text: mins, quip: 'headsUp'};
+        return {cls: 'warn', pose: 'slump', cast: 'headsUp', text: mins, quip: 'headsUp'};
     if (v.workFraction < 0.45)
-        return {cls: 'fresh', pose: 'upright', text: mins, quip: 'fresh'};
+        return {cls: 'fresh', pose: 'upright', cast: 'fresh', text: mins, quip: 'fresh'};
     if (v.workFraction < 0.8)
-        return {cls: 'fresh', pose: 'lean', text: mins, quip: 'lean'};
-    return {cls: 'fresh', pose: 'slump', text: mins, quip: 'slump'};
+        return {cls: 'fresh', pose: 'lean', cast: 'lean', text: mins, quip: 'lean'};
+    return {cls: 'fresh', pose: 'slump', cast: 'slump', text: mins, quip: 'slump'};
 }
 
 const reason = v => (REASON_LABEL[v.quietReasons[0]] ?? 'quiet').toUpperCase();

@@ -23,6 +23,8 @@ const SHIPPED = {
     'snooze-min': ['i', 5, 1, 30], 'max-snoozes': ['i', 2, 0, 5], 'pause-on-mic': ['b', true], 'pause-on-camera': ['b', true],
     'pause-on-share': ['b', true], 'pause-on-video': ['b', true], 'pause-on-dnd': ['b', true], 'water-goal': ['i', 8, 1, 20],
     'sounds': ['b', true], 'feedback-toasts': ['b', true], 'intro-shown': ['b', false], 'prefs-page': ['s', 'settings'], 'debug': ['b', false],
+    // added with the new Noodle (step 1 of the integration plan)
+    'look': ['s', '{"face":"dots","top":"bare","outfit":"desk"}'],
 };
 
 test('every GNOME key keeps its name, type, default and range', () => {

@@ -99,6 +99,10 @@ export const SETTINGS = [
         title: 'Meet Noodle again',
         sub: {gnome: 'He introduces himself the next time the extension starts', other: 'He introduces himself the next time Noodle starts'},
         button: 'Ask him', summary: 'Noodle has introduced himself'},
+    // Noodle's look as JSON {face, top, skin, outfit, hat}: one key, so a bigger wardrobe adds no keys.
+    // Read it through core/cast.js normalizeLook(), which drops anything unknown. No row yet ("Make him yours" comes later).
+    {key: 'look', type: 's', def: '{"face":"dots","top":"bare","outfit":"desk"}', group: 'other', row: false,
+        summary: "Noodle's look as JSON: face, head top, skin, outfit and hat"},
     {key: 'prefs-page', type: 's', def: 'settings', group: 'other', on: ['gnome'], row: false,
         summary: 'Page the preferences window opens on; the window clears it once shown'},
     {key: 'debug', type: 'b', def: false, group: 'other', on: ['gnome'], row: false,

@@ -17,8 +17,8 @@ const GLOW = 120; // how far the pressure glow reaches in from each edge, in pix
 const animate = () => St.Settings.get().enable_animations;
 
 export class Cards {
-    constructor(assetsDir, actions) {
-        this._assets = assetsDir;
+    constructor(pictures, actions) {
+        this._pics = pictures;
         this._actions = actions;
         this._actors = [];     // everything owned by the alert on screen (nag or pressure)
         this._alertId = null;
@@ -96,7 +96,7 @@ export class Cards {
 
     _noodle(pose, height, opts) {
         // Noodle stops his own timers when his actor is destroyed, so the cards only track actors.
-        return new Noodle(this._assets, pose, height, opts);
+        return new Noodle(this._pics, pose, height, opts);
     }
 
     _hint(str) {
@@ -193,8 +193,8 @@ export class Cards {
         card.add_child(foot);
         root.add_child(card);
 
-        // He hangs straight down out of the bar, so the card sits beside him, not under him.
-        const peek = this._noodle(c.pose, 124, {breathe: false});
+        // He stands beside the card, whole: a bust would float with its chest cut off.
+        const peek = this._noodle(c.cast, 160, {breathe: false});
         peek.actor.y_align = Clutter.ActorAlign.START;
         root.add_child(peek.actor);
 
@@ -219,7 +219,7 @@ export class Cards {
     _showNag(a) {
         for (const m of Main.layoutManager.monitors) {
             const card = hbox('noodle-card noodle-card-nag');
-            const knot = this._noodle(a.pose, 150);
+            const knot = this._noodle(a.cast, 150);
             card.add_child(knot.actor);
             const col = vbox('noodle-card-col');
             col.add_child(label(a.kicker, 'noodle-kicker noodle-kicker-hot'));
@@ -289,16 +289,9 @@ export class Cards {
             }
 
             const wrap = new St.Widget({style_class: 'noodle-pressure', layout_manager: new Clutter.BinLayout()});
-            // He lies across the top of the card: head in front, tail tucked behind it.
-            // Two copies of him, the front one clipped to his head end.
-            const drape = () => {
-                const d = this._noodle(a.pose, 104, {blink: false, breathe: false});
-                d.actor.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.START, x_expand: true, y_expand: true});
-                return d;
-            };
-            const behind = drape();
-            const front = drape();
-            front.actor.set_clip(0, 0, Math.round(front.width * 0.3), 104);
+            // He looks over the top of the card, head and chest, the card in front of his cut edge.
+            const behind = this._noodle(a.cast, 104, {breathe: false, frame: 'bust', tile: false});
+            behind.actor.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.START, x_expand: true, y_expand: true});
 
             const card = vbox('noodle-card noodle-card-pressure', {y_align: Clutter.ActorAlign.END, x_expand: true, y_expand: true});
             card.add_child(label(a.kicker, 'noodle-kicker noodle-kicker-hot'));
@@ -310,7 +303,6 @@ export class Cards {
             card.add_child(this._buttons(a.buttons));
             wrap.add_child(behind.actor);
             wrap.add_child(card);
-            wrap.add_child(front.actor);
 
             this._add(wrap);
             const [w, h] = this._size(wrap);
@@ -325,7 +317,7 @@ export class Cards {
     // the one-liners after an action, and the hello on first run.
     _showToast(c, anchor) {
         const root = hbox('noodle-card noodle-toast', {reactive: false});
-        const n = this._noodle(c.pose, 86);
+        const n = this._noodle(c.cast, 86);
         root.add_child(n.actor);
         const col = vbox('noodle-card-col', {y_align: Clutter.ActorAlign.CENTER});
         col.add_child(text(c.title, 'noodle-card-title'));

@@ -243,7 +243,7 @@ await step('a lock of 6 minutes counts as a break', async () => {
 await step('done for today from the popover: a feedback toast, the pill says off, and back on duty', async () => {
     await frame(page, 'pill').locator('.pill').click();
     await frame(page, 'popover').getByText('Done for today').click();
-    await see(page, 'card', "Done for today. I'm lying down too.");
+    await see(page, 'card', "Done for today. I'm putting my feet up too.");
     await see(page, 'pill', /^off$/);
     await warp(page, 60 * 60);
     ok(await page.locator(sel('card')).count() === 0 && await page.locator(sel('alert-0')).count() === 0, 'a card while paused');

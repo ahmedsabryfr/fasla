@@ -1,7 +1,7 @@
 // The stats window, as the stats page in extension/prefs.js: today's longest sit, the tiles,
 // today's timeline and the week. Reads the saved log; the running stretch comes from the brain.
 import {invoke, listen, now as clock} from './bridge.js';
-import {asset, fill, h} from './dom.js';
+import {fill, h, noodle} from './dom.js';
 import {stats as S} from '../core/copy.js';
 import {dayKey, lastDays, streak, summarize} from '../core/stats.js';
 import {statsHead} from '../core/surfaces.js';
@@ -85,7 +85,7 @@ function draw(log, live) {
 
     fill(page, h('div', {class: 'stats'},
         h('div', {class: 'stats-head'},
-            h('img', {class: 'noodle', src: asset(top.pose), alt: '', style: `height:130px;${top.pose === 'puddle' ? 'width:190px' : ''}`}),
+            noodle(top.cast, 150, {frame: 'full'}).el,
             h('div', {},
                 h('div', {class: 'kicker', text: top.kicker}),
                 h('div', {class: 'huge', text: top.big}),

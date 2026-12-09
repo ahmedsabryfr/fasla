@@ -7,6 +7,7 @@ import {Surfaces, TIMES} from '../core/surfaces.js';
 import * as bridge from './bridge.js';
 import {engineConfig, normalize} from './settings-schema.js';
 import {trayIcon} from './tray-icon.js';
+import {trayKey} from '../core/cast.js';
 import {menubarItem} from './menubar-item.js';
 import {wiggleAngle, wiggleMs} from '../core/motion.js';
 import {place} from './placement.js';
@@ -189,12 +190,13 @@ function publish(force = false) {
 
 async function updateTray(bar) {
     const tooltip = bar.tooltip;
-    const key = `${bar.pose}|${tooltip}`;
+    const face = trayKey(bar.cast, settings.look);
+    const key = `${face}|${tooltip}`;
     if (key === lastTray)
         return;
-    const poseChanged = lastTray.split('|')[0] !== bar.pose;
+    const poseChanged = lastTray.slice(0, lastTray.lastIndexOf('|')) !== face;
     lastTray = key;
-    const icon = poseChanged ? await trayIcon(`mini-${bar.pose}`) : null;
+    const icon = poseChanged ? await trayIcon(bar.cast, settings.look) : null;
     bridge.invoke('set_tray', {tooltip, icon});
 }
 
@@ -206,12 +208,12 @@ function updateItem(bar) {
     const tooltip = bar.tooltip;
     if (bar.wiggle && bar.wiggle !== wiggled) {
         wiggled = bar.wiggle;
-        draw(WIGGLE_FRAMES, i => ({pose: 'upright', text: bar.text, cls: bar.cls, angle: wiggleAngle(i / (WIGGLE_FRAMES - 1))}), tooltip);
+        draw(WIGGLE_FRAMES, i => ({cast: 'straighten', look: settings.look, text: bar.text, cls: bar.cls, angle: wiggleAngle(i / (WIGGLE_FRAMES - 1))}), tooltip);
         return;
     }
     if (bar.wiggling)
         return;
-    const look = {pose: bar.pose, text: bar.text, cls: bar.cls};
+    const look = {cast: bar.cast, look: settings.look, text: bar.text, cls: bar.cls};
     const key = JSON.stringify([look, tooltip]);
     if (key === lastTray)
         return;

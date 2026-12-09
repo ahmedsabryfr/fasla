@@ -60,7 +60,7 @@ export class Surfaces {
             this._eyeUntil = v.now + data.seconds * 1000;
             if (this._shown < Level.NAG) {
                 const c = Copy.pick(Copy.eye, Math.floor(v.now / 60000));
-                this._setToast(v.now, 'question', c.title, c.body, data.seconds, {countdown: true, hint: Copy.cards.eyeHint});
+                this._setToast(v.now, ['question', 'eye'], c.title, c.body, data.seconds, {countdown: true, hint: Copy.cards.eyeHint});
             }
             break;
         case 'posture':
@@ -82,17 +82,17 @@ export class Surfaces {
             this.hideLadder();
             this._round++;
             if (data.result === 'taken') {
-                this._setToast(v.now, 'stretch', Copy.pick(Copy.ended.taken, seed), null, TIMES.toastSec);
+                this._setToast(v.now, ['stretch', 'done'], Copy.pick(Copy.ended.taken, seed), null, TIMES.toastSec);
                 this._sound('complete'); // you are standing somewhere else: tell your ears it is over
             } else if (data.result === 'skipped') {
-                this._setToast(v.now, 'puddle', Copy.pick(Copy.ended.skipped, seed), null, TIMES.toastSec);
+                this._setToast(v.now, ['puddle', 'skipped'], Copy.pick(Copy.ended.skipped, seed), null, TIMES.toastSec);
             } else if (data.result === 'cancelled') {
-                this._setToast(v.now, 'upright', Copy.pick(Copy.ended.cancelled, seed), null, TIMES.saidSec);
+                this._setToast(v.now, ['upright', 'cancelled'], Copy.pick(Copy.ended.cancelled, seed), null, TIMES.saidSec);
             }
             break;
         }
         case 'welcome-back':
-            this._setToast(v.now, 'stretch', Copy.ended.away[0], null, TIMES.toastSec);
+            this._setToast(v.now, ['stretch', 'away'], Copy.ended.away[0], null, TIMES.toastSec);
             break;
         }
     }
@@ -116,19 +116,19 @@ export class Surfaces {
         const v = app.view();
         const cfg = v.cfg;
         if (name === 'snooze' && v.snoozesLeft < before.snoozesLeft)
-            this._said(v.now, 'slump', Copy.said.snoozed(cfg.snoozeMin));
+            this._said(v.now, ['slump', 'snoozed'], Copy.said.snoozed(cfg.snoozeMin));
         else if (name === 'hold' && v.holdLeftMs > 0)
-            this._said(v.now, 'held', Copy.said.held(Number(arg) || 30));
+            this._said(v.now, ['held', 'held'], Copy.said.held(Number(arg) || 30));
         else if (name === 'releaseHold')
-            this._said(v.now, 'upright', Copy.said.released);
+            this._said(v.now, ['upright', 'released'], Copy.said.released);
         else if (name === 'pause' && v.paused)
-            this._said(v.now, 'puddle', Copy.said.paused, Copy.said.pausedBody);
+            this._said(v.now, ['puddle', 'paused'], Copy.said.paused, Copy.said.pausedBody);
         else if (name === 'resume')
-            this._said(v.now, 'upright', Copy.said.resumed);
+            this._said(v.now, ['upright', 'released'], Copy.said.resumed);
         else if (name === 'water') {
             const day = app.day();
             if (water < day.waterGoal && day.water >= day.waterGoal && v.mode === 'work')
-                this._setToast(v.now, 'stretch', Copy.said.waterGoal(day.water), null, TIMES.toastSec);
+                this._setToast(v.now, ['stretch', 'water'], Copy.said.waterGoal(day.water), null, TIMES.toastSec);
         }
         return true;
     }
@@ -149,7 +149,7 @@ export class Surfaces {
         if (v.mode !== 'work')
             return false;
         const body = Copy.fill(Copy.intro.body, v.cfg).replace('{here}', Copy.home[this.caps.home]);
-        this._setToast(v.now, 'upright', Copy.intro.title, body, TIMES.introSec);
+        this._setToast(v.now, ['upright', 'intro'], Copy.intro.title, body, TIMES.introSec);
         return true;
     }
 
@@ -170,13 +170,14 @@ export class Surfaces {
         this._alert = null;
     }
 
-    _said(now, pose, title, body = null) {
+    _said(now, who, title, body = null) {
         if (this.settings['feedback-toasts'])
-            this._setToast(now, pose, title, body, TIMES.saidSec);
+            this._setToast(now, who, title, body, TIMES.saidSec);
     }
 
-    _setToast(now, pose, title, body, seconds, {countdown = false, hint = null} = {}) {
-        this._toast = {kind: 'toast', id: this._id('toast'), pose, title, body, hint, countdown, seconds,
+    // who: [the old pose, the cast key] (core/cast.js)
+    _setToast(now, [pose, cast], title, body, seconds, {countdown = false, hint = null} = {}) {
+        this._toast = {kind: 'toast', id: this._id('toast'), pose, cast, title, body, hint, countdown, seconds,
             until: now + (seconds + 1) * 1000};
     }
 
@@ -223,7 +224,7 @@ export class Surfaces {
         if (v.canSnooze)
             buttons.push({label: Copy.cards.snoozeBtn(v.cfg.snoozeMin), action: 'snooze', style: 'ghost'});
         return {
-            kind: 'nudge', id: this._id('nudge'), pose: 'peek',
+            kind: 'nudge', id: this._id('nudge'), pose: 'peek', cast: v.debt ? 'owed' : 'due',
             kicker: v.debt ? Copy.cards.oweKicker : Copy.cards.nudgeKicker(v.cfg.moveEveryMin),
             title: c.title, body: Copy.fill(c.body, v.cfg), buttons,
             snoozesLeft: v.cfg.maxSnoozes > 0 ? Copy.cards.snoozesLeft(v.snoozesLeft) : null,
@@ -238,7 +239,7 @@ export class Surfaces {
             buttons.push({label: Copy.cards.lastSnooze(v.cfg.snoozeMin), action: 'snooze', style: 'ghost'});
         buttons.push({label: Copy.cards.skip, action: 'skip', style: 'bad'});
         return {
-            kind: 'nag', id: this._id('nag'), pose: 'knot',
+            kind: 'nag', id: this._id('nag'), pose: 'knot', cast: 'late',
             kicker: Copy.cards.nagKicker(Math.max(1, Math.floor(v.overdueMs / 60000))),
             title: c.title, body: c.body, buttons,
             otherScreen: screens > 1 ? Copy.cards.otherScreen : null,
@@ -252,7 +253,7 @@ export class Surfaces {
     _pressureCard(v, day) {
         const c = Copy.pick(Copy.pressure, this._round);
         return {
-            kind: 'pressure', id: this._id('pressure'), pose: 'drape',
+            kind: 'pressure', id: this._id('pressure'), pose: 'drape', cast: 'pressure',
             kicker: Copy.cards.pressureKicker(Math.floor(v.overdueMs / 60000)),
             title: c.title, body: typeof c.body === 'string' ? c.body : c.body[this._greying() ? 'grey' : 'glow'],
             buttons: [this._go(v), {label: Copy.cards.skipCost(day.streak), action: 'skip', style: 'bad'}],
@@ -315,6 +316,7 @@ export class Surfaces {
         const title = h.title.replace('\n', ' ');
         return {
             pose: wiggling ? 'upright' : s.pose,
+            cast: wiggling ? 'straighten' : s.cast,
             text: eyeLeft ? Copy.bar.eyes(eyeLeft) : s.text,
             cls: eyeLeft ? 'eye' : v.ceiling ? 'warn' : s.cls,
             // a new id starts the posture wiggle
@@ -344,6 +346,7 @@ export class Surfaces {
         const canHold = !holding && v.canHold;
         return {
             pose: s.pose,
+            cast: s.cast,
             kicker: h.kicker,
             title: h.title,
             quip: Copy.quipFor(s.quip, Math.floor(v.now / 600000)),
@@ -412,6 +415,8 @@ export class Surfaces {
             esc: {key: T.escKey, name: T.escName, mouse: T.escMouse, holdMs: TIMES.escHoldMs,
                 text: done >= 0.5 ? T.escHalf : t.early ? T.escChosen : T.escForced(day.streak)},
             tease: t.tease,
+            // who Noodle plays: the stretch column follows the step, the tease is a bust (core/cast.js)
+            cast: {figure: Copy.stretches[current].cast ?? 'takeover', tease: 'tease'},
             stretch: {
                 lines,
                 steps: Copy.stretches.map((s, i) => ({n: String(i + 1), text: s.text, time: T.stepTime(s.sec),
@@ -432,6 +437,7 @@ export function statsHead({sum, sits, firstDay, streak: run, waterGoal, clock}) 
     const S = Copy.stats;
     const ms = sum.longestSitMs;
     const pose = ms > 120 * 60000 ? 'puddle' : ms > 90 * 60000 ? 'knot' : ms > 55 * 60000 ? 'slump' : 'upright';
+    const cast = ms > 120 * 60000 ? 'sit-melt' : ms > 90 * 60000 ? 'sit-late' : ms > 55 * 60000 ? 'sit-slump' : 'sit-fresh';
     let when = null, quip;
     if (ms >= 60000) {
         const long = sits.reduce((a, s) => s.end - s.start > a.end - a.start ? s : a);
@@ -441,7 +447,7 @@ export function statsHead({sum, sits, firstDay, streak: run, waterGoal, clock}) 
         quip = firstDay ? S.firstDay : S.quietToday;
     }
     return {
-        pose, kicker: S.kicker, big: fmtDuration(ms), when, quip,
+        pose, cast, kicker: S.kicker, big: fmtDuration(ms), when, quip,
         tiles: [
             {big: sum.total ? Copy.pop.of(sum.taken, sum.total) : Copy.pop.noneYet, cap: sum.pct === null ? S.moves : S.movesPct(Math.round(sum.pct * 100))},
             {big: Copy.pop.days(run), cap: S.streak},

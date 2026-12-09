@@ -1,5 +1,6 @@
 // Small helpers so the window code reads as layout.
-import {invoke} from './bridge.js';
+import {invoke, listen} from './bridge.js';
+import {drawFigure, drawTray, figure, figureKey, lookKey, normalizeLook, ratioOf, trayKey} from '../core/cast.js';
 import {MOTION} from '../core/motion.js';
 
 // h('div', {class: 'x', text: 'hi', onclick: fn}, child, child...)
@@ -37,40 +38,118 @@ export function fill(el, ...kids) {
 
 export const asset = name => `core/assets/${name}.svg`;
 
-// Each pose's width / height and which poses blink, written by tools/make_assets.py.
-export const POSES = await fetch('core/assets/manifest.json').then(r => r.json());
+// ---- Noodle, drawn by the rig in core/noodle/ through core/cast.js, as inline SVG.
 
-// Noodle as an <img>. Blinks every few seconds, breathes through CSS.
-export function noodle(pose, height, {blink = true, breathe = true, cls = ''} = {}) {
-    const img = h('img', {class: `noodle ${breathe ? 'breathe' : ''} ${cls}`, alt: '', draggable: 'false', style: `height:${height}px`});
+// The look every Noodle in this window wears. Comes with every state and every settings change.
+let look = normalizeLook(null);
+let lookId = lookKey(look);
+const figures = new Set();   // the live ones, redrawn when the look changes
+const svgs = new Map();      // figureKey -> SVG string, so a blink or a pose seen before costs nothing
+const SVG_CACHE = 48;
+
+function cached(k, draw) {
+    let svg = svgs.get(k);
+    if (svg === undefined) {
+        svg = draw();
+        if (svgs.size >= SVG_CACHE)
+            svgs.delete(svgs.keys().next().value);
+        svgs.set(k, svg);
+    }
+    return svg;
+}
+
+export function setLook(raw) {
+    const id = lookKey(raw);
+    if (id === lookId)
+        return;
+    look = normalizeLook(raw);
+    lookId = id;
+    for (const n of [...figures]) {
+        if (n.el.isConnected)
+            n.redraw();
+        else
+            figures.delete(n);
+    }
+}
+export const currentLook = () => look;
+listen('state', s => s?.settings && setLook(s.settings.look));
+listen('settings', s => s && setLook(s.look));
+
+// Noodle for a moment (a core/cast.js key; an old pose name works too), `height` px tall. Whole body from
+// FULL_MIN_PX up, head and chest below; frame forces one. Blinks every few seconds, breathes through CSS.
+export function noodle(key, height, {blink = true, breathe = true, cls = '', frame} = {}) {
+    const el = h('span', {class: `noodle ${breathe ? 'breathe' : ''} ${cls}`, role: 'img', 'aria-hidden': 'true', style: `height:${height}px`});
+    let shut = false;
     const n = {
-        el: img,
+        el,
         pose: null,
+        figure: null,
+        draw() {
+            const opts = {frame, blink: shut ? 1 : 0};
+            el.innerHTML = cached(figureKey(n.pose, look, height, opts), () => drawFigure(n.pose, look, height, opts).svg);
+            el.style.width = `${Math.round(height * ratioOf(n.pose, look, height, {frame}))}px`;
+            el.dataset.cast = n.figure.key;
+            el.dataset.frame = n.figure.frame;
+        },
+        redraw() {
+            n.draw();
+        },
         setPose(p) {
             if (p === n.pose)
                 return;
             n.pose = p;
-            img.src = asset(p);
-            img.classList.toggle('fast', p === 'knot');
+            n.figure = figure(p, height, {frame});
+            n.draw();
+            el.classList.toggle('fast', n.figure.key === 'late');
         },
     };
-    n.setPose(pose);
+    figures.add(n);
+    n.setPose(key);
     if (blink) {
         const tick = () => {
-            if (!img.isConnected)
+            if (!el.isConnected) {
+                figures.delete(n);
                 return;
-            if (POSES.blinks.includes(n.pose)) {
+            }
+            if (n.figure.blink && !document.hidden) {
                 const open = n.pose;
-                img.src = asset(`${open}-blink`);
+                shut = true;
+                n.draw();
                 setTimeout(() => {
+                    shut = false;
                     if (n.pose === open)
-                        img.src = asset(open);
+                        n.draw();
                 }, MOTION.blink.shutMs);
             }
             setTimeout(tick, MOTION.blink.everyMs + Math.random() * MOTION.blink.jitterMs);
         };
         setTimeout(tick, MOTION.blink.everyMs + Math.random() * MOTION.blink.jitterMs);
     }
+    return n;
+}
+
+// The bare head, as in the top bar and the tray: `size` px square. setPose(key) follows the moment.
+export function head(key, size) {
+    const el = h('span', {class: 'noodle noodle-head', role: 'img', 'aria-hidden': 'true', style: `width:${size}px;height:${size}px`});
+    const n = {
+        el,
+        pose: null,
+        draw() {
+            el.innerHTML = cached(trayKey(n.pose, look), () => drawTray(n.pose, look));
+            el.dataset.cast = n.pose;
+        },
+        redraw() {
+            n.draw();
+        },
+        setPose(p) {
+            if (p === n.pose)
+                return;
+            n.pose = p;
+            n.draw();
+        },
+    };
+    figures.add(n);
+    n.setPose(key);
     return n;
 }
 
