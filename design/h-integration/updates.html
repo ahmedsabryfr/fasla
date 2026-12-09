@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noodle updates himself</title>
+<meta name="description" content="How Noodle tells people about a new version and installs it: the Windows app, the GNOME extension and a later Mac app. Recommendation, screens, options, plan, the owner's one-time steps and the technical details.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="app.css">
+<script>try { const t = localStorage.getItem('noodle-h-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<script type="module" src="mocks.js"></script>
+<style>
+/* Only what this page adds to page.css and app.css. */
+.hero-figs .fig { flex:none; }
+.facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+.fact { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+.fact h4 { margin:0 0 4px; font-size:15.5px; }
+.fact p { margin:0; font-size:14.5px; color:var(--muted); }
+.fact .tag { margin-bottom:6px; display:inline-block; }
+.rules { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 22px; padding:0; list-style:none; margin:10px 0 0; }
+.rules li { padding-left:24px; position:relative; font-size:15px; }
+.rules li::before { content:""; position:absolute; left:3px; top:7px; width:10px; height:10px; border-radius:50%; background:var(--good); }
+.rules li.no::before { background:var(--gap); border-radius:2px; transform:rotate(45deg); }
+.mockgrid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; align-items:start; }
+.mockgrid.one { grid-template-columns:1fr; }
+.optgrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:10px; }
+.optc { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.optc.rec { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+.optc h4 { margin:0; font-size:16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.optc p { margin:0; font-size:14.5px; color:var(--muted); }
+.optc dl { margin:4px 0 0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; font-size:13.5px; }
+.optc dt { font-weight:700; color:var(--muted); }
+.optc dd { margin:0; }
+.plat { margin-top:30px; }
+.plat > h3 { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.checklist { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+.checklist li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px 12px 48px; position:relative; font-size:15px; }
+.checklist li::before { content:""; position:absolute; left:14px; top:13px; width:20px; height:20px; border-radius:6px; border:2px solid var(--accent); }
+.checklist li b { display:block; }
+.checklist li span { color:var(--muted); font-size:14px; }
+.checklist .when { font-size:12px; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:.05em; display:block; margin-bottom:2px; }
+pre { background:var(--code); border-radius:10px; padding:12px 14px; overflow-x:auto; font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; margin:8px 0 14px; max-width:100%; white-space:pre; }
+details .in { min-width:0; overflow-wrap:anywhere; }
+details .in h4 { margin-top:18px; }
+.links li { overflow-wrap:anywhere; }
+.verdict { font-weight:700; }
+.verdict.ok { color:var(--good); } .verdict.no { color:var(--gap); }
+
+/* the mocks: Noodle's own cards, sized like the real ones */
+.u-card { display:flex; align-items:flex-end; gap:4px; padding:18px 22px 0 6px; width:540px; }
+.u-col { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; padding-bottom:16px; }
+.u-card .btns .btn { font-size:15px; padding:9px 18px; }
+.u-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px solid rgba(255,214,170,.14); padding-top:9px; margin-top:4px; }
+.u-link { font:700 13px var(--text); color:var(--pasta); text-decoration:underline; text-underline-offset:3px; }
+.u-news { margin:2px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px; }
+.u-news li { font:600 14.5px/1.35 var(--text); color:var(--ink); padding-left:18px; position:relative; }
+.u-news li::before { content:""; position:absolute; left:2px; top:6px; width:8px; height:8px; border-radius:3px; background:var(--mint); }
+.u-prog { height:8px; border-radius:8px; background:rgba(255,242,224,.08); overflow:hidden; margin-top:4px; }
+.u-prog i { display:block; height:100%; width:62%; background:var(--mint); border-radius:8px; }
+.u-cmd { display:flex; align-items:center; gap:8px; background:var(--sunk); border-radius:12px; padding:8px 8px 8px 12px; font:600 13px ui-monospace,Menlo,monospace; color:var(--ink); }
+.u-cmd code { flex:1; background:none; padding:0; font:inherit; color:inherit; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.u-cmd .btn { font-size:13px; padding:5px 12px; }
+.u-step { display:flex; gap:10px; align-items:flex-start; font:600 14.5px/1.35 var(--text); color:var(--muted); }
+.u-step b { flex:none; width:24px; height:24px; border-radius:8px; background:rgba(255,201,92,.16); color:var(--pasta); display:flex; align-items:center; justify-content:center; font:600 14px var(--display); }
+.u-desk { position:relative; padding:44px 16px 18px; display:flex; flex-direction:column; align-items:flex-end; gap:12px; border-radius:12px; overflow:hidden; }
+.u-desk.wd { background:linear-gradient(160deg,#2b4a63,#1e3346); padding:20px 16px 58px; }
+.u-desk.gn { background:radial-gradient(120% 120% at 70% 30%,#3b3b3b,#262626); }
+.u-desk .taskbar .pill { height:30px; font-size:13px; padding:0 10px 0 6px; }
+.u-dot { width:8px; height:8px; border-radius:50%; background:var(--mint); box-shadow:0 0 0 2px #000; display:inline-block; margin-left:2px; }
+
+/* desktop settings window (desktop/ui/noodle.css) */
+.u-win { width:560px; background:var(--bg); border-radius:12px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.08); }
+.u-page { padding:20px 24px 26px; display:flex; flex-direction:column; gap:16px; }
+.u-page h5 { margin:0; font:600 26px var(--display); color:var(--pasta); }
+.u-group h6 { margin:0; font:600 17px var(--display); color:var(--ink); }
+.u-group > p { margin:2px 0 8px; font:600 13.5px var(--text); color:var(--muted); }
+.u-rows { background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+.u-set { display:flex; align-items:center; gap:16px; padding:12px 16px; border-top:1px solid var(--line); }
+.u-set:first-child { border-top:0; }
+.u-set-text { flex:1; display:flex; flex-direction:column; gap:1px; min-width:0; }
+.u-set-title { font:500 15.5px var(--display); color:var(--ink); }
+.u-set-sub { font:600 12.5px var(--text); color:var(--dim); }
+.u-set-sub.u-bad { color:#ffb2a8; }
+.u-sw { width:46px; height:26px; border-radius:99px; background:rgba(255,242,224,.16); position:relative; flex:none; }
+.u-sw::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:99px; background:var(--ink); }
+.u-sw.on { background:var(--mint-deep); } .u-sw.on::after { transform:translateX(20px); }
+.u-set .btn { font-size:14px; padding:7px 15px; }
+.u-sel { font:600 14px var(--text); color:var(--ink); background:var(--sunk); border:1px solid var(--line); border-radius:10px; padding:6px 10px; white-space:nowrap; }
+
+/* GNOME preferences (libadwaita dark), extends .adw in app.css */
+.adw.u-adw { width:560px; }
+.u-adwsw { width:42px; height:24px; border-radius:99px; background:#545458; position:relative; flex:none; }
+.u-adwsw::after { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; }
+.u-adwsw.on { background:#3584e4; } .u-adwsw.on::after { transform:translateX(18px); }
+.u-adwbtn { background:rgba(255,255,255,.1); color:#fff; border-radius:8px; padding:6px 14px; font:700 13.5px "Cantarell","Inter",sans-serif; white-space:nowrap; }
+.adw-row code { background:rgba(255,255,255,.08); color:#eee; font-size:12px; }
+
+@media (max-width:860px) { .mockgrid, .optgrid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+
+<!-- =============================================================== HERO -->
+<div class="hero">
+  <div>
+    <div class="eyebrow">Noodle · Proposal · Updates</div>
+    <h1>Noodle updates himself</h1>
+    <p class="lead">Today nobody finds out when a new Noodle comes out, and updating is done by hand. This page shows how each version of Noodle can tell people about a new version, and where it can, install it with one click. It covers the Windows app, the GNOME version and a later Mac app. Nothing in the apps or the release setup has been changed.</p>
+  </div>
+  <div class="hero-figs" aria-label="Noodle with a new version">
+    <span class="fig" data-pose="due" data-h="140" data-label="Noodle pointing up: psst, there is a new version"></span>
+    <span class="fig" data-pose="thumbs" data-h="140" data-label="Noodle giving a thumbs up after updating"></span>
+  </div>
+</div>
+
+<div class="summary">
+  <div class="box rec">
+    <h3>What I recommend</h3>
+    <ul>
+      <li><b>Windows: one click, then he restarts himself.</b> Once a day Noodle quietly checks GitHub. If there is a new version, he shows a small card at a calm moment, never during a break or a call. You click “Update now”. He closes, installs and comes back in a few seconds, with your timer and history kept. Every download carries your digital signature and is thrown away if the signature is wrong.</li>
+      <li><b>GNOME, installed from GitHub: a notice and clear steps.</b> GNOME cannot swap an extension while it runs, and you need to log out after any update anyway. So Noodle tells you a new version exists, shows the one command to run, and reminds you to log out. He does not download or run anything himself.</li>
+      <li><b>GNOME, later: publish on GNOME's extension website.</b> Then GNOME updates Noodle by itself, once a day, safely. Noodle is not on that website today. That is a separate decision with its own work (see decision 3).</li>
+      <li><b>Mac: wait.</b> There is no Mac app to update yet. Proper Mac updates need Apple's developer program (99 US dollars a year). Decide when the Mac app is real.</li>
+      <li><b>First, tidy up the version number.</b> Today the release is called 0.1.1 but the Windows app thinks it is 0.1.0. An updater needs one honest number.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>The short version</h3>
+    <ol>
+      <li>How Noodle is released today, and what is missing.</li>
+      <li>What people will see: the update card, the “what's new” note, the settings, and what happens when it fails.</li>
+      <li>Options for Windows, GNOME and Mac, with effort and risk.</li>
+      <li>A plan in five steps.</li>
+      <li>What you must do yourself, once, as a checklist. And 8 decisions.</li>
+    </ol>
+    <div class="nums">
+      <div><b>1</b>click to update on Windows</div>
+      <div><b>1×</b>a day he checks</div>
+      <div><b>0</b>things sent about you</div>
+    </div>
+  </div>
+</div>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#today">Today</a><a href="#see">What you see</a><a href="#when">When he asks</a><a href="#options">Options</a><a href="#plan">Plan</a><a href="#checklist">Your checklist</a><a href="#decide">Decisions</a><a href="#tech">Technical</a>
+  <button class="themebtn" type="button" id="themebtn">Theme: auto</button>
+</nav>
+
+<!-- =============================================================== TODAY -->
+<h2 id="today">How Noodle is released today</h2>
+<p>You push a version tag (for example <code>v0.1.1</code>). GitHub then builds two files and puts them on the <a href="https://github.com/ahmedsabryfr/noodle/releases">releases page</a>: a GNOME package and a Windows installer. That part works. Everything after it is manual.</p>
+<div class="facts">
+  <div class="fact"><span class="tag ok">works</span><h4>Releases build themselves</h4><p>A tag makes a release with <code>noodle-gnome.tar.gz</code> (280 KB) and the Windows installer (2 MB). Two releases exist: 0.1.0 and 0.1.1, both on 6 December.</p></div>
+  <div class="fact"><span class="tag gap">missing</span><h4>Nobody hears about a new version</h4><p>Neither app ever looks for updates. People only find out if they visit the releases page.</p></div>
+  <div class="fact"><span class="tag gap">missing</span><h4>Updating is by hand</h4><p>GNOME: run <code>git pull &amp;&amp; ./install.sh</code>, then log out and in. Windows: download the new installer and run it, past the warning.</p></div>
+  <div class="fact"><span class="tag gap">problem</span><h4>The version numbers disagree</h4><p>The release is 0.1.1, but the Windows installer is named and built as 0.1.0, and the GNOME version says “1”. An updater would think 0.1.1 users still need 0.1.1.</p></div>
+  <div class="fact"><span class="tag gap">problem</span><h4>Nothing is signed</h4><p>The Windows installer has no code-signing certificate, so Windows warns “unknown publisher”. On Windows 11 with Smart App Control on, unsigned apps are blocked outright.</p></div>
+  <div class="fact"><span class="tag">note</span><h4>Not on GNOME's extension website</h4><p>I searched extensions.gnome.org on 9 December: no Noodle. Everyone on GNOME has installed from GitHub.</p></div>
+</div>
+<p class="note warn"><b>One honest catch:</b> people who already have 0.1.0 or 0.1.1 have no update check. They will need to update by hand one last time. After that, updates reach them. The Windows build has also never been run on Windows, so the first update must be tested on a real Windows PC before anyone relies on it.</p>
+
+<!-- =============================================================== WHAT YOU SEE -->
+<h2 id="see">What people will see</h2>
+<p>All of it uses Noodle's own cards and voice. The words below are drafts in his tone; the real ones go into <code>core/copy.js</code> with everything else he says.</p>
+
+<section class="screen" id="s-card">
+  <h3>1 · “There's a newer me”: the update card</h3>
+  <p>One card, once a day at most, at a calm moment. Noodle points up like he does for a break, but the card is mint, not orange, so it never feels like a warning.</p>
+  <div class="mockgrid">
+    <div class="pane"><div class="lab">Windows <span class="tag rec">Recommended · one click</span></div>
+      <div class="fit" data-w="580"><div class="fit-in"><div class="u-desk wd app">
+        <div class="app card u-card">
+          <span class="fig" data-pose="due" data-h="150" data-label="Noodle pointing up"></span>
+          <div class="u-col">
+            <span class="kicker mint">New version · 0.2.0</span>
+            <div class="card-title">I got an upgrade. Well, almost.</div>
+            <div class="card-body">It takes a few seconds. I close, I come back. Your timer waits for me.</div>
+            <div class="btns"><button class="btn mintbtn" type="button">Update now</button><button class="btn ghost" type="button">Not now</button></div>
+            <div class="u-foot"><span class="u-link">What's new?</span><span class="dim">Skip this version</span></div>
+          </div>
+        </div>
+        <div class="taskbar"><span class="pill"><span class="fig" data-kind="tray" data-pose="fresh" data-h="20" data-nozoom></span>38m<span class="u-dot" title="update waiting"></span></span><span>10:42</span></div>
+      </div></div></div>
+      <p class="cap">“Not now” brings it back tomorrow. “Skip this version” never shows this version again. While an update waits, the pill gets a small mint dot and the menu gets an “Update to 0.2.0” row.</p>
+    </div>
+    <div class="pane"><div class="lab">Windows · after the click</div>
+      <div class="fit" data-w="580"><div class="fit-in"><div class="u-desk wd app">
+        <div class="app card u-card">
+          <span class="fig" data-anim="reach" data-h="150" data-fps="30" data-label="Noodle stretching while he updates"></span>
+          <div class="u-col">
+            <span class="kicker mint">Updating · 0.2.0</span>
+            <div class="card-title">Hold still. I'm changing.</div>
+            <div class="card-body">Checking my signature, then I'll vanish for a few seconds.</div>
+            <div class="u-prog"><i></i></div>
+            <div class="card-foot"><span class="dim">1.2 of 2.0 MB</span><span class="dim">back in a moment</span></div>
+          </div>
+        </div>
+        <div class="taskbar"><span class="pill"><span class="fig" data-kind="tray" data-pose="fresh" data-h="20" data-nozoom></span>38m</span><span>10:42</span></div>
+      </div></div></div>
+      <p class="cap">Windows then shows its own small progress window for a moment (Tauri's “passive” mode). No password or admin prompt: Noodle is installed for the user only.</p>
+    </div>
+  </div>
+  <div class="mockgrid">
+    <div class="pane"><div class="lab">GNOME, installed from GitHub <span class="tag rec">Recommended · notice and steps</span></div>
+      <div class="fit" data-w="580"><div class="fit-in"><div class="u-desk gn app">
+        <div class="topbar"><span class="clock">Tue 10:42</span><span class="ind"><span class="fig" data-kind="tray" data-pose="fresh" data-h="20" data-nozoom></span>38m<span class="u-dot"></span></span><span>⏻</span></div>
+        <div class="app card u-card">
+          <span class="fig" data-pose="due" data-h="150" data-label="Noodle pointing up"></span>
+          <div class="u-col">
+            <span class="kicker mint">New version · 0.2.0</span>
+            <div class="card-title">There's a newer me on GitHub.</div>
+            <div class="card-body">GNOME can't swap me while I'm running. It's one command and a log out.</div>
+            <div class="btns"><button class="btn mintbtn" type="button">Show me how</button><button class="btn ghost" type="button">Not now</button></div>
+            <div class="u-foot"><span class="u-link">What's new?</span><span class="dim">Skip this version</span></div>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+    <div class="pane"><div class="lab">GNOME · “Show me how”</div>
+      <div class="fit" data-w="580"><div class="fit-in"><div class="u-desk gn app">
+        <div class="topbar"><span class="clock">Tue 10:42</span><span class="ind"><span class="fig" data-kind="tray" data-pose="fresh" data-h="20" data-nozoom></span>38m<span class="u-dot"></span></span><span>⏻</span></div>
+        <div class="app card u-card" style="padding-left:22px">
+          <div class="u-col">
+            <span class="kicker mint">Update to 0.2.0 · two steps</span>
+            <div class="card-title">Easy. Then I'm new.</div>
+            <div class="u-step"><b>1</b><span>Open a terminal and run this. You installed me from <code style="background:none;padding:0;color:var(--ink)">~/noodle</code>.</span></div>
+            <div class="u-cmd"><code>cd ~/noodle &amp;&amp; git pull &amp;&amp; ./install.sh</code><button class="btn ghost" type="button">Copy</button></div>
+            <div class="u-step"><b>2</b><span>Log out and back in. Your settings and history stay.</span></div>
+            <div class="btns"><button class="btn ghost" type="button">Open the release page</button><button class="btn ghost" type="button">Done</button></div>
+          </div>
+        </div>
+      </div></div></div>
+      <p class="cap">The installer remembers where Noodle was installed from, so the command is the right one. If he came from the downloaded package instead of git, step 1 says “Download the new package” with a link and the same <code>./install.sh</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-new">
+  <h3>2 · “What's new”: the note after updating</h3>
+  <p>The first time the new version starts, he celebrates and says, in three short lines, what changed. It uses the same note as “Break done”, so it disappears on its own after 15 seconds. The lines come from release notes you write in his voice (see the checklist).</p>
+  <div class="mockgrid">
+    <div class="pane"><div class="lab">Windows and GNOME, same note</div>
+      <div class="fit" data-w="560"><div class="fit-in"><div class="mockbg d" style="justify-content:flex-end">
+        <div class="app card toast full">
+          <span class="fig" data-anim="celebrate" data-h="140" data-fps="30" data-label="Noodle celebrating"></span>
+          <div class="toast-col" style="width:320px">
+            <span class="kicker mint">Updated · 0.1.1 → 0.2.0</span>
+            <div class="card-title">New me. Same spine.</div>
+            <ul class="u-news">
+              <li>I stand next to the card now, instead of hanging off it.</li>
+              <li>Eye breaks wait until your call ends.</li>
+              <li>Fixed: your streak no longer forgets Sundays.</li>
+            </ul>
+            <div class="card-foot" style="margin-top:6px"><span class="u-link">All the notes</span><span class="dim">gone in 15 s</span></div>
+          </div>
+        </div>
+      </div></div></div>
+      <p class="cap">The example lines are made up. If a release has no notes, he says only “New me. Same spine.” with the version.</p>
+    </div>
+    <div class="pane"><div class="lab">The same lines before updating</div>
+      <div class="fit" data-w="560"><div class="fit-in"><div class="mockbg d" style="justify-content:flex-end">
+        <div class="app card toast">
+          <div class="bust-sq"><span class="fig" data-kind="bust" data-pose="thumbs" data-h="72"></span></div>
+          <div class="toast-col" style="width:320px">
+            <span class="kicker mint">What's in 0.2.0</span>
+            <ul class="u-news">
+              <li>I stand next to the card now, instead of hanging off it.</li>
+              <li>Eye breaks wait until your call ends.</li>
+              <li>Fixed: your streak no longer forgets Sundays.</li>
+            </ul>
+            <div class="btns"><button class="btn mintbtn" type="button">Update now</button><button class="btn ghost" type="button">Back</button></div>
+          </div>
+        </div>
+      </div></div></div>
+      <p class="cap">“What's new?” on the update card flips the card to this. Notes are shown as plain text: no pictures, no links from GitHub are opened by themselves.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-settings">
+  <h3>3 · The “Updates” section in settings</h3>
+  <p>A new group at the end of settings, in both apps. It always shows the version you have, so a person can tell you which one they run when they report a problem.</p>
+  <div class="mockgrid">
+    <div class="pane"><div class="lab">Windows settings</div>
+      <div class="fit" data-w="560"><div class="fit-in">
+        <div class="app u-win">
+          <div class="win-title"><span>Noodle settings</span><span class="x"><i>–</i><i>▢</i><i>✕</i></span></div>
+          <div class="u-page">
+            <div class="u-group"><h6>Updates</h6><p>Noodle asks GitHub once a day if there is a newer version. Nothing about you is sent.</p>
+              <div class="u-rows">
+                <div class="u-set"><span class="u-set-text"><span class="u-set-title">Check for updates</span><span class="u-set-sub">Once a day, and when Noodle starts</span></span><span class="u-sw on" role="img" aria-label="on"></span></div>
+                <div class="u-set"><span class="u-set-text"><span class="u-set-title">When there is one</span><span class="u-set-sub">Ask first: a card, you click. Install by himself: when your computer starts, before he says hello</span></span><span class="u-sel">Ask me first ▾</span></div>
+                <div class="u-set"><span class="u-set-text"><span class="u-set-title">You have 0.2.0</span><span class="u-set-sub">The newest. Checked today at 09:14</span></span><button class="btn ghost" type="button">Check now</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <p class="cap">The middle row only exists if you choose to offer automatic installing (decision 1). Without it the section has two rows.</p>
+    </div>
+    <div class="pane"><div class="lab">GNOME settings</div>
+      <div class="fit" data-w="560"><div class="fit-in">
+        <div class="adw u-adw">
+          <div class="adw-head"><div class="sw"><span>Noodle</span><span class="on">Settings</span><span>Stats</span></div><span class="x">✕</span></div>
+          <div class="adw-body">
+            <div class="adw-group"><h5>Updates</h5><p>Noodle asks GitHub once a day if there is a newer version. Nothing about you is sent.</p>
+              <div class="adw-list">
+                <div class="adw-row"><span class="l">Check for updates<small>Once a day, and when you log in</small></span><span class="u-adwsw on" role="img" aria-label="on"></span></div>
+                <div class="adw-row"><span class="l">You have 0.1.1<small>0.2.0 is out. Checked today at 09:14</small></span><span class="u-adwbtn">How to update</span></div>
+                <div class="adw-row"><span class="l">Installed from<small><code>~/noodle</code> with git</small></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <p class="cap">If Noodle is one day installed from GNOME's extension website, this group shows only the version and “Updates come from GNOME Extensions”. GNOME handles the rest.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-fail">
+  <h3>4 · When it goes wrong</h3>
+  <p>Three things can fail. Only one of them is worth a card. The rule: a failed update must never leave Noodle broken or half-installed, and it must never nag.</p>
+  <div class="mockgrid">
+    <div class="pane"><div class="lab">The download or the signature failed (Windows)</div>
+      <div class="fit" data-w="580"><div class="fit-in"><div class="u-desk wd app">
+        <div class="app card u-card">
+          <span class="fig" data-pose="slump" data-expr="ouch" data-h="140" data-label="Noodle slumped, it did not work"></span>
+          <div class="u-col">
+            <span class="kicker hot">Update · didn't work</span>
+            <div class="card-title">That didn't take. I'm still the old me.</div>
+            <div class="card-body">The download stopped halfway. Nothing changed and nothing broke. I'll try again tomorrow.</div>
+            <div class="btns"><button class="btn ghost" type="button">Try again</button><button class="btn ghost" type="button">Get it from the website</button></div>
+          </div>
+        </div>
+        <div class="taskbar"><span class="pill"><span class="fig" data-kind="tray" data-pose="fresh" data-h="20" data-nozoom></span>38m</span><span>10:42</span></div>
+      </div></div></div>
+      <p class="cap">If the signature is wrong, the body says: “This download didn't carry my signature, so I threw it away.” Then no “Try again” until a new version appears.</p>
+    </div>
+    <div class="pane"><div class="lab">The daily check failed: no card, one quiet line</div>
+      <div class="fit" data-w="560"><div class="fit-in">
+        <div class="app u-win">
+          <div class="win-title"><span>Noodle settings</span><span class="x"><i>–</i><i>▢</i><i>✕</i></span></div>
+          <div class="u-page">
+            <div class="u-group"><h6>Updates</h6>
+              <div class="u-rows">
+                <div class="u-set"><span class="u-set-text"><span class="u-set-title">Check for updates</span><span class="u-set-sub">Once a day, and when Noodle starts</span></span><span class="u-sw on" role="img" aria-label="on"></span></div>
+                <div class="u-set"><span class="u-set-text"><span class="u-set-title">You have 0.2.0</span><span class="u-set-sub u-bad">Couldn't reach GitHub at 09:14. No internet? I'll try tomorrow.</span></span><button class="btn ghost" type="button">Check now</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <p class="cap">Offline, GitHub down, a company firewall: all of these are silent. Noodle is a break reminder first; he never complains about the internet.</p>
+    </div>
+  </div>
+  <ul class="rules">
+    <li><b>Check failed:</b> silent. A quiet line in settings. Try again the next day.</li>
+    <li><b>Download failed or signature wrong:</b> the card above, once. The old version keeps running.</li>
+    <li class="no"><b>The new version itself is bad:</b> that is a release problem, not an app one. See “Rollback” in the technical part: the fix is a newer version.</li>
+  </ul>
+</section>
+
+<!-- =============================================================== WHEN -->
+<h2 id="when">When he checks, and when he asks</h2>
+<p>A break reminder that pops up a card in the middle of a meeting is worse than no update at all. So the update card follows the same quiet rules as the rest of Noodle, plus a few of its own.</p>
+<div class="ba">
+  <div class="box"><h3>When he checks</h3>
+    <ul class="rules" style="grid-template-columns:1fr">
+      <li>One minute after Noodle starts, then every 24 hours.</li>
+      <li>At most once a day, even if you restart him ten times.</li>
+      <li>Never when your computer says it is offline.</li>
+      <li>Never if you turned “Check for updates” off.</li>
+      <li>The check is one small file from GitHub. It takes under a second and you never see it.</li>
+    </ul>
+  </div>
+  <div class="box"><h3>When he shows the card</h3>
+    <ul class="rules" style="grid-template-columns:1fr">
+      <li>Best moment: 30 seconds after “Break done”. You just came back; you are between things.</li>
+      <li>Otherwise: early in a work stretch, when the break is more than 10 minutes away.</li>
+      <li class="no">Never during a break, a heads-up, a nag or the takeover.</li>
+      <li class="no">Never while a break is held: a call, screen sharing, a video, Do Not Disturb, or “done for today”.</li>
+      <li class="no">Never twice on the same day. Never again for a skipped version.</li>
+    </ul>
+  </div>
+</div>
+<p class="note">Restarting is safe. Noodle already saves his timer when he closes and picks it up when he starts (this is how a locked screen works today). An update loses a few seconds, not your work stretch, your streak or your history.</p>
+
+<!-- =============================================================== OPTIONS -->
+<h2 id="options">The options, per platform</h2>
+<p>Effort is a rough guess for the person building it, including testing. Risk is what could go wrong for the people using Noodle.</p>
+
+<div class="plat">
+  <h3>Windows app</h3>
+  <div class="optgrid">
+    <div class="optc"><h4>A · Tell only</h4>
+      <p>Noodle checks and shows the card. “Update” opens the releases page. You download and run the installer like the first time.</p>
+      <dl><dt>Effort</dt><dd>About a day</dd><dt>Risk</dt><dd>Low</dd><dt>Feels like</dt><dd>A chore. Windows' “unknown publisher” warning appears on every update, because the file comes from a browser.</dd></dl>
+    </div>
+    <div class="optc rec"><h4>B · Download and ask <span class="tag rec">Recommended</span></h4>
+      <p>Noodle checks, asks with the card, and on “Update now” downloads, checks your signature, installs and restarts. Uses Tauri's official updater.</p>
+      <dl><dt>Effort</dt><dd>3 to 4 days, plus a Windows PC to test on</dd><dt>Risk</dt><dd>Low to medium. You must keep one secret key safe forever.</dd><dt>Feels like</dt><dd>One click and a few seconds. You choose when.</dd></dl>
+    </div>
+    <div class="optc"><h4>C · Fully automatic</h4>
+      <p>Like B, but no question. A new version installs by itself when the computer starts, before Noodle says hello. Then the “what's new” note.</p>
+      <dl><dt>Effort</dt><dd>B plus about a day</dd><dt>Risk</dt><dd>Medium. A bad release reaches everyone before anyone clicks anything.</dd><dt>Feels like</dt><dd>Invisible. Best for people who never open settings.</dd></dl>
+    </div>
+  </div>
+  <p class="why">Why B: it is nearly as easy as C for the user, and it keeps people in control while the Windows build is still young. C can be added later as a choice in settings (decision 1). A is only worth it as a stop-gap.</p>
+</div>
+
+<div class="plat">
+  <h3>GNOME extension</h3>
+  <div class="optgrid">
+    <div class="optc rec"><h4>A · Notice and steps <span class="tag rec">Recommended now</span></h4>
+      <p>For people who installed from GitHub. Noodle checks, shows the card, and “Show me how” gives the exact command and the log-out reminder.</p>
+      <dl><dt>Effort</dt><dd>2 to 3 days</dd><dt>Risk</dt><dd>Low. Noodle downloads and runs nothing.</dd><dt>Feels like</dt><dd>Clear, but the user still opens a terminal once per update.</dd></dl>
+    </div>
+    <div class="optc"><h4>B · “Update for me” button</h4>
+      <p>Noodle runs the update himself (git pull or a download, then the installer) and asks you to log out.</p>
+      <dl><dt>Effort</dt><dd>A week, including making the installer safe to run while Noodle is on</dd><dt>Risk</dt><dd>Medium. A failure halfway can leave him broken until you reinstall. Not allowed in spirit on GNOME's website.</dd><dt>Feels like</dt><dd>One click, then a log-out.</dd></dl>
+    </div>
+    <div class="optc"><h4>C · GNOME's extension website <span class="tag">Recommended later</span></h4>
+      <p>Publish Noodle on extensions.gnome.org. GNOME checks every day and installs updates at the next login, by itself.</p>
+      <dl><dt>Effort</dt><dd>About a week of preparation, then a review wait of unknown length</dd><dt>Risk</dt><dd>Review may say no or ask for changes (see decision 3).</dd><dt>Feels like</dt><dd>Normal GNOME: “Extension updates are ready”, log out, done.</dd></dl>
+    </div>
+  </div>
+  <p class="why">Why A now and C later: A is cheap, safe and helps everyone who has Noodle today. C is the real answer on GNOME, but it depends on a review you don't control. B costs the most and is the riskiest, and it stops being needed once C exists. In the version published on the website, the GitHub check is switched off, because GNOME does the job.</p>
+</div>
+
+<div class="plat">
+  <h3>Mac app (when there is one)</h3>
+  <div class="optgrid">
+    <div class="optc rec"><h4>A · Wait <span class="tag rec">Recommended now</span></h4>
+      <p>There is a Mac simulation but no Mac app to download. Nothing to update yet.</p>
+      <dl><dt>Effort</dt><dd>None</dd><dt>Cost</dt><dd>None</dd></dl>
+    </div>
+    <div class="optc"><h4>B · Unsigned, tell only</h4>
+      <p>Ship the Mac app without Apple's approval; Noodle only tells people a new version exists.</p>
+      <dl><dt>Effort</dt><dd>About a day on top of the Mac app</dd><dt>Risk</dt><dd>macOS calls the app “not verified”; people must allow it in Privacy &amp; Security every time they install by hand.</dd></dl>
+    </div>
+    <div class="optc"><h4>C · Signed, notarised, one click</h4>
+      <p>Same updater as Windows. Apple checks and stamps each build, so macOS trusts it.</p>
+      <dl><dt>Effort</dt><dd>2 to 3 days on top of the Mac app</dd><dt>Cost</dt><dd>99 US dollars a year (Apple Developer Program), and a Mac to create the certificate on.</dd></dl>
+    </div>
+  </div>
+</div>
+
+<div class="plat">
+  <h3>Linux desktop app</h3>
+  <p>Not built today: on Linux, Noodle is the GNOME extension. If a Linux version of the Windows app is ever made for KDE and others, only the <b>AppImage</b> form can update itself with Tauri's updater. People who install a .deb or .rpm package get option A (tell only), because their system's package manager owns those files.</p>
+</div>
+
+<!-- =============================================================== PLAN -->
+<h2 id="plan">The plan</h2>
+<div class="phases">
+  <div class="phase"><span class="n">1</span><div><h3>One version number, honest releases</h3><p>The tag becomes the only version number; the release build writes it into every file that needs it. A release stays hidden (a draft) until both files are on it, so nobody is offered a half-finished release. Release notes come from a short file you write in Noodle's voice.</p></div><span class="size">about a day</span>
+    <ul><li>Nothing changes for users. This must come first: updaters trust version numbers.</li></ul></div>
+  <div class="phase"><span class="n">2</span><div><h3>Windows: one-click updates</h3><p>You create the signing key once (checklist). The release build signs the installer and publishes a small <code>latest.json</code> file. Noodle gets the check, the card, “what's new”, the settings rows and the failure card.</p></div><span class="size">3 to 4 days</span>
+    <ul><li>Test on a real Windows PC: install 0.2.0 by hand, publish 0.2.1, watch Noodle update himself, check the timer and history survived.</li><li>Everyone on 0.1.x installs 0.2.0 by hand, once.</li></ul></div>
+  <div class="phase"><span class="n">3</span><div><h3>GNOME: the notice</h3><p>The same daily check against GitHub, the GNOME card with the exact command, “what's new” after the next login, and the settings group. <code>install.sh</code> notes where it was run from.</p></div><span class="size">2 to 3 days</span>
+    <ul><li>Shares the “should I show it now” rules and all the words with Windows, through the shared core.</li></ul></div>
+  <div class="phase"><span class="n">4</span><div><h3>Optional: GNOME's extension website</h3><p>Prepare a website build (fonts bundled, no GitHub check, metadata cleaned up), submit it, answer review. After approval, GitHub users can switch to it.</p></div><span class="size">about a week + review</span>
+    <ul><li>Only if you say yes to decision 3.</li></ul></div>
+  <div class="phase"><span class="n">5</span><div><h3>Later, if wanted</h3><p>“Install by himself” as a choice on Windows. A test channel for early versions. The Mac app's updates, once it exists and you decide on Apple's fee.</p></div><span class="size">as needed</span></div>
+</div>
+
+<!-- =============================================================== CHECKLIST -->
+<h2 id="checklist">Your checklist: things only you can do</h2>
+<p>These need your accounts, so nobody else should do them. The person building it can sit with you for steps 1 to 4; they take about 15 minutes together. Do not paste the private key or its password into a chat, an email or an AI tool.</p>
+<ol class="checklist">
+  <li><span class="when">Once, before step 2</span><b>Make the signing key pair on your own computer.</b><span>One command (<code>npm run tauri signer generate -- -w ~/.tauri/noodle.key</code> in the <code>desktop</code> folder). Choose a strong password when it asks. It makes two files: a private key (secret) and a public key (fine to share).</span></li>
+  <li><span class="when">Once, right after</span><b>Back up the private key and its password in two safe places.</b><span>For example your password manager, and a USB stick kept at home. If this key is lost, people who already have Noodle can never be updated again: they would have to reinstall by hand. If it is stolen, someone could sign a fake Noodle.</span></li>
+  <li><span class="when">Once</span><b>Put the key into GitHub as two secrets.</b><span>On GitHub: the noodle repository, Settings, Secrets and variables, Actions, “New repository secret”. Name one <code>TAURI_SIGNING_PRIVATE_KEY</code> and paste the private key file's contents. Name the other <code>TAURI_SIGNING_PRIVATE_KEY_PASSWORD</code> and paste the password. GitHub never shows them again, not even to you.</span></li>
+  <li><span class="when">Once</span><b>Give the public key to whoever builds it.</b><span>It is a line of text that goes into the app's settings file. It is safe to share.</span></li>
+  <li><span class="when">Once</span><b>Turn on two-factor sign-in for your GitHub account</b> <span>(if it is not on already). Whoever controls your GitHub account controls what Noodle users are offered.</span></li>
+  <li><span class="when">Once, for step 2</span><b>Find a Windows PC or a Windows virtual machine for the first test.</b><span>The Windows app has never run on Windows. Nobody should get updates until one update has been watched end to end.</span></li>
+  <li><span class="when">Every release</span><b>Write the release notes in Noodle's voice, then push the tag.</b><span>One file, up to three short lines, like “I stand next to the card now.” Then <code>git tag v0.2.1</code> and <code>git push origin v0.2.1</code>, as today. The rest is automatic.</span></li>
+  <li><span class="when">Only if you choose</span><b>Later: Apple Developer Program (99 US dollars a year)</b> <span>for a trusted Mac app, and an account on extensions.gnome.org for decision 3.</span></li>
+</ol>
+
+<!-- =============================================================== DECISIONS -->
+<h2 id="decide">Decisions for you</h2>
+<div class="decisions">
+  <div class="decision"><h3>Windows: ask first, or install by himself?</h3><p><b>My advice: ask first (option B) for now.</b> Add “Install by himself” as a choice in settings after a few releases have gone smoothly.</p></div>
+  <div class="decision"><h3>Is “Check for updates” on by default?</h3><p><b>My advice: on.</b> The check sends nothing about the person (details below), and an app nobody updates slowly breaks. The first “Hi, I'm Noodle” note can add “I'll check for new versions once a day. Settings can stop that.”</p></div>
+  <div class="decision"><h3>Publish on GNOME's extension website?</h3><p><b>My advice: yes, but as its own project after step 3.</b> It gives GNOME users real automatic updates. Know before you start: the website's rules say extensions with signs of being written by AI “will be rejected”, and the developer must be able to explain the code. Noodle's code is written with AI help, so the person submitting must know it well. The fonts also need bundling, because website installs never run <code>install.sh</code>.</p></div>
+  <div class="decision"><h3>GNOME: an “Update for me” button for GitHub installs?</h3><p><b>My advice: no.</b> It is the riskiest piece here and still needs a log-out. Revisit only if the website route (decision 3) is refused.</p></div>
+  <div class="decision"><h3>Who holds the signing key?</h3><p><b>My advice: only you</b>, plus GitHub's secret store. Not the developer's laptop, not the repository.</p></div>
+  <div class="decision"><h3>A test channel for early versions?</h3><p><b>My advice: not now.</b> It is cheap to add later (a second list file that only test users read). Worth it once more than a handful of people use Noodle.</p></div>
+  <div class="decision"><h3>Pay for a Windows code-signing certificate?</h3><p><b>My advice: not yet.</b> Updates do not need it: they use your own key. It would remove the “unknown publisher” warning on the first install, and stop Windows 11's Smart App Control from blocking Noodle. Microsoft's own signing service exists; I could not see its price from here.</p></div>
+  <div class="decision"><h3>Mac: pay Apple 99 US dollars a year?</h3><p><b>Decide when the Mac app is real.</b> Without it, Mac users see “not verified” and one-click updates are not dependable.</p></div>
+</div>
+
+<!-- =============================================================== TECHNICAL -->
+<h2 id="tech">Technical details</h2>
+<p class="muted">For whoever builds it. Closed by default.</p>
+
+<details><summary>Today's release setup, file by file</summary><div class="in">
+<ul>
+<li><code>.github/workflows/release.yml</code>: on a <code>v*</code> tag, job <code>gnome</code> runs the core tests, <code>tools/package.sh</code>, then <code>gh release create … --generate-notes</code> (published immediately). Job <code>windows</code> (needs gnome) runs <code>npx tauri build --bundles nsis</code> and <code>gh release upload</code>s the <code>.exe</code>. If the Windows job fails, the release is already public with only the GNOME file.</li>
+<li><code>.github/workflows/windows.yml</code>: the same build on pushes to main, kept as an Actions artifact. <code>tests.yml</code>: core tests.</li>
+<li>Version numbers: tag <code>v0.1.1</code>; <code>desktop/src-tauri/tauri.conf.json</code> <code>"version": "0.1.0"</code>; <code>Cargo.toml</code> <code>0.1.0</code>; <code>desktop/package.json</code> <code>0.1.0</code>; <code>extension/metadata.json</code> <code>"version": 1</code> and no <code>version-name</code>; <code>tools/package.sh</code> writes the tag into a <code>VERSION</code> file inside the tarball (not installed by <code>install.sh</code>).</li>
+<li>Windows bundle: NSIS only, <code>"installMode": "currentUser"</code> (no admin), unsigned. Plugins: single-instance, autostart. Capability <code>default.json</code>: <code>core:default</code> only.</li>
+<li>Live API check, 9 Dec: <code>GET /repos/ahmedsabryfr/noodle/releases/latest</code> returned v0.1.1 with <code>noodle-gnome.tar.gz</code> (283,051 bytes) and <code>Noodle_0.1.0_x64-setup.exe</code> (1,991,899 bytes), each with a <code>sha256</code> digest; headers <code>x-ratelimit-limit: 60</code>, <code>cache-control: max-age=60</code>.</li>
+<li>Timer state already survives restarts: <code>Engine.serialize()</code> / <code>restore()</code> in <code>core/engine.js</code> (a gap under the away threshold continues the stretch).</li>
+</ul>
+</div></details>
+
+<details><summary>Phase 1: one version source and draft releases</summary><div class="in">
+<ul>
+<li>The tag is the source. A small script (<code>tools/stamp-version.mjs</code>) writes <code>X.Y.Z</code> into <code>tauri.conf.json</code>, <code>Cargo.toml</code>, <code>desktop/package.json</code> and <code>extension/metadata.json</code> <code>"version-name"</code> during the release build. Locally, the same script bumps them before tagging, and a check in <code>tests.yml</code> fails if they disagree.</li>
+<li><code>metadata.json</code>: gjs.guide says <code>version</code> “SHOULD NOT be set by extension developers” and “GNOME Shell may automatically upgrade or downgrade an extension if the version field is set.” Drop it before any website submission; add <code>version-name</code> (shown to users) and <code>url</code> (required on the website).</li>
+<li>Release notes: <code>docs/releases/vX.Y.Z.md</code>, a short list in Noodle's voice. Used for the GitHub release body (<code>--notes-file</code>), the <code>notes</code> field of <code>latest.json</code>, and the in-app “what's new”. Apps show them as plain text, first 3 bullet lines, each cut at 90 characters.</li>
+<li>The release is created as a draft and published by a last job only when every job succeeded. <code>/releases/latest</code> ignores drafts and prereleases (GitHub docs), so users never see a release without its update file.</li>
+</ul>
+<pre>jobs:
+  gnome:
+    # … tests, package as today …
+      - name: Create the release as a draft
+        run: gh release create "$GITHUB_REF_NAME" dist/noodle-gnome.tar.gz --draft
+               --title "Noodle $GITHUB_REF_NAME" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
+  windows:
+    needs: gnome
+    # … checkout, node, rust, npm ci as today …
+      - name: Stamp the version from the tag
+        shell: bash
+        run: node ../tools/stamp-version.mjs "${GITHUB_REF_NAME#v}"
+      - name: Build the signed installer and its update signature
+        run: npx tauri build --bundles nsis
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Write latest.json (version, notes, pub_date, windows-x86_64 url + signature)
+        shell: bash
+        run: node ../tools/latest-json.mjs "$GITHUB_REF_NAME" > latest.json
+      - name: Add the installer, its signature and latest.json to the draft
+        shell: bash
+        run: gh release upload "$GITHUB_REF_NAME" src-tauri/target/release/bundle/nsis/*-setup.exe
+               src-tauri/target/release/bundle/nsis/*-setup.exe.sig latest.json
+  publish:
+    needs: [gnome, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+        env: { GH_TOKEN: ${{ github.token }} }</pre>
+<p>Alternative: replace the build and upload steps with <code>tauri-apps/tauri-action@v1</code> (<code>projectPath: desktop</code>, <code>tagName: ${{ github.ref_name }}</code>, <code>releaseDraft: true</code>); it writes <code>latest.json</code> itself (<code>uploadUpdaterJson</code>, default true). Its README warns that <code>releaseDraft</code> must match the existing release's draft status. The hand-written version above keeps today's workflow shape and has no extra dependency; either works.</p>
+</div></details>
+
+<details><summary>Phase 2: the Tauri updater on Windows</summary><div class="in">
+<h4>Dependencies and set-up</h4>
+<pre># desktop/src-tauri/Cargo.toml
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-updater = "2"
+
+// desktop/src-tauri/src/main.rs, in the builder's setup
+#[cfg(desktop)]
+app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;</pre>
+<h4><code>tauri.conf.json</code></h4>
+<pre>{
+  "bundle": {
+    "createUpdaterArtifacts": true,
+    "targets": ["nsis"],
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "&lt;the public key text, not a path&gt;",
+      "endpoints": ["https://github.com/ahmedsabryfr/noodle/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  }
+}</pre>
+<h4>Where the logic lives</h4>
+<ul>
+<li><b>Rust owns the update</b> (<code>src/updates.rs</code>): <code>update_check</code> and <code>update_install</code> commands, following the “Updater command” pattern in the Tauri docs (the pending <code>Update</code> kept in managed state, progress sent over a channel). So the web side never needs <code>updater:default</code>; <code>capabilities/default.json</code> stays <code>core:default</code> plus the app's own commands. Restart with <code>app.restart()</code>, so the process plugin is not needed either.</li>
+<li>Rust also runs the daily check from start-up, independent of the web UI. If a release ever ships a broken UI, the next fixed release can still arrive.</li>
+<li><b>The core decides when to ask.</b> A new pure module <code>core/updates.js</code>: compare versions, apply the “calm moment” rules (mode work, level calm, not held, no quiet reasons, not paused, more than 10 min to <code>dueAt</code>, or 30 s after a taken break), “not now” until tomorrow, “skip” per version, “what's new” when <code>lastSeenVersion</code> differs from the running version. <code>core/surfaces.js</code> gets an <code>update</code> card kind with the lowest priority, and the words go in <code>core/copy.js</code> (<code>Copy.updates</code>). Both apps share all of this.</li>
+<li>Settings: <code>update-check</code> (b, true), <code>update-mode</code> (s, “ask”; “auto” only if decision 1 adds it), stored like every other key via <code>core/settings.js</code>. Non-settings state (<code>skippedVersion</code>, <code>lastCheck</code>, <code>lastSeenVersion</code>, <code>lastError</code>) in the existing <code>state</code> file.</li>
+</ul>
+<h4>What the docs say happens on Windows</h4>
+<ul>
+<li>“On Windows the application is automatically exited when the install step is executed due to a limitation of Windows installers.” <code>on_before_exit</code> lets the app save first: call <code>App.stop()</code> there so the timer state is written.</li>
+<li><code>installMode</code> “passive”: “a small window with a progress bar … without requiring any user interaction. Generally recommended and the default mode.” “quiet” cannot request admin rights; we need none, because the NSIS bundle is per user (<code>%LOCALAPPDATA%</code>).</li>
+<li>Signature checking “cannot be disabled”. Endpoints: “TLS is enforced in production mode.” A non-2XX answer moves on to the next endpoint; with one endpoint, it is a failed check.</li>
+<li>Updates only go up by default (“checks if the update version is greater than the current app version”). Downgrades need a custom <code>version_comparator</code>; we do not use one.</li>
+</ul>
+<h4>Not verified, test on Windows</h4>
+<ul>
+<li>Whether the NSIS updater relaunches Noodle by itself after installing, or the app must be relaunched another way. The docs only say the app exits.</li>
+<li>That the autostart entry and the single-instance lock behave across the swap.</li>
+<li>That a file downloaded by the updater (not a browser) does not trigger SmartScreen. Likely, because SmartScreen keys on browser downloads, but not checked. Smart App Control (Windows 11) blocks unsigned apps regardless, per the Tauri signing docs.</li>
+</ul>
+</div></details>
+
+<details><summary>Phase 3: the GNOME check (GitHub installs)</summary><div class="in">
+<ul>
+<li>Request: <code>GET https://api.github.com/repos/ahmedsabryfr/noodle/releases/latest</code> with <code>Accept: application/vnd.github+json</code> and <code>User-Agent: Noodle-GNOME</code> (GitHub requires one). Read <code>tag_name</code>, <code>html_url</code>, <code>body</code>. Libsoup 3 from the shell process (<code>Soup.Session</code>, <code>send_and_read_async</code>, <code>GLib.PRIORITY_LOW</code>, a <code>Gio.Cancellable</code> cancelled in <code>disable()</code>, the timeout source removed in <code>disable()</code>, as the review rules require). GNOME Shell's own extension updater uses the same library the same way.</li>
+<li>Skip when <code>Gio.NetworkMonitor.get_default().network_available</code> is false. Timeout 15 s. Any error: store it for the settings line, try again in 24 h.</li>
+<li>Rate limit: unauthenticated API calls get 60 per hour per IP address. One call a day per machine is far below that, even for many machines behind one office connection. A <code>304</code> answer to an ETag request only stops counting when authenticated, so caching by ETag does not help here; the 24 h stored timestamp is the cache.</li>
+<li><code>install.sh</code> writes the folder it ran from and whether it is a git clone into <code>~/.local/share/gnome-shell/extensions/noodle@break-reminder/installed-from</code>, so the card can show the right command.</li>
+<li>Version shown: <code>this.metadata['version-name']</code>.</li>
+<li>“Copy” button: <code>St.Clipboard</code>, on click only. The website's rules require clipboard use to be declared in the description, but the website build has no update card at all, so this does not arise there.</li>
+<li>Website build (phase 4): <code>tools/package.sh --ego</code> leaves the check out (a one-line <code>core/channel.js</code> that says <code>'ego'</code>), so GNOME is the only updater.</li>
+</ul>
+</div></details>
+
+<details><summary>Security and privacy</summary><div class="in">
+<ul>
+<li><b>Windows:</b> every installer is checked against the public key compiled into the app before it runs. A changed file, a fake mirror or a hijacked download fails. The private key exists only in your backups and as a GitHub secret. HTTPS is enforced.</li>
+<li><b>Who can still ship a bad Noodle:</b> anyone who gets both your GitHub account and the key secret through it (the workflow can use the secret). Two-factor sign-in, and nobody else with write access to the repository, are the real protection.</li>
+<li><b>GNOME notice:</b> downloads nothing, runs nothing. The release text is shown as plain text, never as markup. The version is checked against <code>^v\d+\.\d+\.\d+$</code> before use. The release link is opened only if it starts with <code>https://github.com/ahmedsabryfr/noodle/releases/</code>.</li>
+<li><b>What a check reveals:</b> to GitHub (owned by Microsoft), the same as visiting a web page: the computer's IP address, the time, and a program name (“Noodle-GNOME”, or the Tauri updater's own). No user ID, no settings, no history. The Windows request is a fixed URL, so it does not even include the version. GitHub's download counter goes up when someone actually downloads an update; that is the only number you get. Nothing is “telemetry” in the website rules' sense.</li>
+<li>For comparison: GNOME itself already sends every user-installed extension's UUID and version to extensions.gnome.org once a day (<code>checkForUpdates</code> in <code>js/ui/extensionDownloader.js</code>), including Noodle's.</li>
+<li><b>Opt-out:</b> the “Check for updates” switch stops every request.</li>
+</ul>
+</div></details>
+
+<details><summary>Rollback, failures and the test channel</summary><div class="in">
+<ul>
+<li><b>A bad release:</b> turn it back into a draft on GitHub (so <code>/latest</code> points at the previous one and no one else gets it), fix, release a <b>higher</b> number. Users already on the bad one get the fix through the normal update. Rolling back to an older number is deliberately not supported: it would need a custom version comparator, and it opens the door to downgrade tricks.</li>
+<li><b>A release so bad Noodle cannot start:</b> the update check runs in Rust at start-up before the UI, so it survives a broken UI. If Rust itself crashes, people must reinstall by hand from the releases page. The test on Windows before publishing is the guard.</li>
+<li><b>Lost private key:</b> no further updates can reach existing users. Recovery means a new key in a new version that everyone installs by hand. The updater can take a public key at run time (“key rotation”), but only if that is built in before the key is lost.</li>
+<li><b>Test channel (later):</b> GitHub prereleases are ignored by <code>/latest</code>. A second file, for example on a fixed <code>channel-beta</code> release, plus a Rust-side endpoint switch (runtime endpoints are Rust only, per the docs). GNOME: read <code>/releases</code> and take the newest including prereleases.</li>
+</ul>
+</div></details>
+
+<details><summary>macOS and Linux details</summary><div class="in">
+<ul>
+<li><b>macOS:</b> the updater uses a <code>.app.tar.gz</code> plus <code>.sig</code>, and the <code>darwin-aarch64</code> / <code>darwin-x86_64</code> entries in <code>latest.json</code>. Tauri's docs: code signing needs an Apple Developer account, “paid (99$ per year) or on the free plan (only for testing and development purposes)”; with the free plan “you will not be able to notarize your application and it will still show up as not verified”. Without an Apple certificate, use an ad-hoc signature (<code>"signingIdentity": "-"</code>) to avoid Apple Silicon calling the download “damaged”, but it “does not prevent macOS from requiring users to whitelist the installation in their Privacy &amp; Security settings”. Apple confirms the fee is 99 USD a year, in local currency. CI needs <code>APPLE_CERTIFICATE</code>, <code>APPLE_CERTIFICATE_PASSWORD</code>, <code>KEYCHAIN_PASSWORD</code> and notarisation credentials as secrets.</li>
+<li><b>Linux app (hypothetical):</b> with <code>createUpdaterArtifacts: true</code> the AppImage itself is the update file (<code>.AppImage</code> + <code>.AppImage.sig</code>). Build on Ubuntu 22.04 for glibc reasons (Tauri's AppImage page). .deb and .rpm have no self-update; tell only.</li>
+</ul>
+</div></details>
+
+<details><summary>What the GNOME rules and GNOME itself actually say</summary><div class="in">
+<ul>
+<li><b>No rule names self-updating directly.</b> I read the whole review guidelines page. The relevant lines: “Extensions are reviewed carefully for malicious code, malware and security risks”. “Use of external scripts and binaries is strongly discouraged.” “Extensions MUST NOT include binary executables or libraries.” “Extensions may install modules from well-known services such as pip, npm or yarn but MUST require explicit user action.” “Extensions which modify, reload or interact with other extensions or the extension system are generally discouraged … reviewed on a case-by-case basis and may be rejected.” “Extensions MUST NOT use any telemetry tools to track users and share the user data online.” “Extensions must not be AI-generated … Submissions with … indications of AI-generated output will be rejected.”</li>
+<li><b>My reading:</b> code that downloads and replaces itself would skip the review that the website exists for, and touches the extension system, so expect a rejection. A version check that only reads public release information is not telemetry and is not forbidden. Neither is stated word for word, so this is a judgement, not a quote.</li>
+<li><b>How GNOME updates website extensions</b> (gnome-shell source, main branch): on start-up and then every <code>UPDATE_CHECK_TIMEOUT = 24 * 60 * 60</code> seconds, the shell posts every user extension's UUID and version to extensions.gnome.org, downloads any upgrade, shows “Extension Updates Available”, and installs it at the next login. Only when installation is allowed and the Extensions app (or Extension Manager) is installed (<code>updatesSupported</code>). I read <code>main</code>; 46 to 50 may differ in detail.</li>
+<li>Searched the website's API on 9 December for “noodle” and for the UUID <code>noodle@break-reminder</code>: not found.</li>
+</ul>
+</div></details>
+
+<details><summary>Documentation I checked (9 December 2026)</summary><div class="in">
+<ul class="links">
+<li><a href="https://tauri.app/plugin/updater/">Tauri: Updater plugin</a>. Read from its source (<code>tauri-docs</code>, branch v2) because v2.tauri.app timed out from here. Keys, <code>latest.json</code>, artifacts, <code>installMode</code>, Windows exit, permissions, downgrades.</li>
+<li><a href="https://tauri.app/plugin/process/">Tauri: Process plugin</a> (<code>relaunch</code>, <code>process:default</code>).</li>
+<li><a href="https://tauri.app/distribute/windows-installer/">Tauri: Windows installer</a> (per-user install needs no admin, <code>%LOCALAPPDATA%</code>).</li>
+<li><a href="https://tauri.app/distribute/sign/windows/">Tauri: Windows code signing</a> (SmartScreen, Smart App Control, EV no longer gives instant reputation, Azure Artifact Signing).</li>
+<li><a href="https://tauri.app/distribute/sign/macos/">Tauri: macOS code signing</a> (99 USD a year, notarisation, ad-hoc signing).</li>
+<li><a href="https://tauri.app/distribute/pipelines/github/">Tauri: GitHub pipeline</a> and <a href="https://github.com/tauri-apps/tauri-action">tauri-action README</a> (<code>@v1</code>, <code>uploadUpdaterJson</code>, <code>updaterJsonPreferNsis</code>, <code>releaseId</code>/<code>tagName</code>, <code>releaseDraft</code>).</li>
+<li><a href="https://tauri.app/distribute/appimage/">Tauri: AppImage</a> (glibc baseline).</li>
+<li><a href="https://gjs.guide/extensions/review-guidelines/review-guidelines.html">GNOME Shell extension review guidelines</a> and <a href="https://gjs.guide/extensions/overview/anatomy.html">extension anatomy</a> (<code>version</code>, <code>version-name</code>, <code>url</code>).</li>
+<li><a href="https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/js/ui/extensionSystem.js">gnome-shell extensionSystem.js</a> and <a href="https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/js/ui/extensionDownloader.js">extensionDownloader.js</a> (daily update check).</li>
+<li><a href="https://extensions.gnome.org/extension-query/?search=noodle">extensions.gnome.org search</a> (Noodle is not listed).</li>
+<li><a href="https://docs.github.com/en/rest/releases/releases#get-the-latest-release">GitHub: get the latest release</a> (drafts and prereleases excluded), <a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api">rate limits</a> (60 an hour unauthenticated, per IP), <a href="https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api">best practices</a> (a 304 is free only when authorised).</li>
+<li><a href="https://developer.apple.com/support/enrollment/">Apple: program enrollment</a> (99 USD a year).</li>
+<li><a href="https://azure.microsoft.com/en-us/pricing/details/artifact-signing/">Azure Artifact Signing pricing</a>: the price did not load (shown as “$-”); 5,000 signatures a month in Basic.</li>
+</ul>
+</div></details>
+
+<details><summary>Risks and what I could not verify</summary><div class="in">
+<ul>
+<li><b>The Windows app has never run on Windows</b> (its own README says so). The updater adds one more untested path. Phase 2 includes a real end-to-end test before anyone relies on it.</li>
+<li>Whether Noodle restarts by himself after a Windows update; whether autostart and single-instance survive; whether updater downloads avoid SmartScreen. All to test.</li>
+<li>Whether the website reviewers accept the update notice in a GitHub build at all is moot: the website build leaves it out. Whether they accept Noodle (size, AI rule, fonts) is unknown.</li>
+<li>GNOME Shell versions 46 to 49 were not read for the update mechanism; only <code>main</code>.</li>
+<li>Prices for Windows code signing were not available from here.</li>
+<li>The effort numbers are estimates, not measurements.</li>
+<li>Everyone on 0.1.x must update by hand once; there is no way to reach them first.</li>
+</ul>
+</div></details>
+
+<footer>Design round h · updates. A proposal only: the apps, <code>install.sh</code> and the release workflows are untouched; no keys, secrets, tags or releases were created. Figures are drawn by <code>../f-character-25d/noodle/</code>. Related: <a href="index.html">Noodle moves in</a>.</footer>
+</main>
+<script>
+(function () {
+  var b = document.getElementById('themebtn'), order = ['auto', 'light', 'dark'];
+  function cur() { return document.documentElement.dataset.theme || 'auto'; }
+  function show() { b.textContent = 'Theme: ' + cur(); }
+  b.addEventListener('click', function () {
+    var n = order[(order.indexOf(cur()) + 1) % 3];
+    if (n === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = n;
+    try { if (n === 'auto') localStorage.removeItem('noodle-h-theme'); else localStorage.setItem('noodle-h-theme', n); } catch (e) {}
+    show();
+  });
+  show();
+})();
+</script>
+</body>
+</html>
