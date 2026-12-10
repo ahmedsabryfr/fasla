@@ -62,7 +62,7 @@ export function drawBody(ctx, S, w, opts = {}) {
     return ribbon(C, rootT(A), t1, sleeveHW(C), {start: 'dome', end: 'arc', endBulge: 2.2, steps: 14, ...(slant ? {endAng: acrossAng(C, t1) + slant} : {})});
   };
   const sleeveDraw = A => {
-    const C = A.C, sv = {...top.sleeve, t1: sleeveT1(C)}, lw = sleeveHW(C), dirL = sideLight(C, .3), wc = armW(0) + 8;
+    const C = A.C, sv = {...top.sleeve, t1: sleeveT1(C)}, lw = sleeveHW(C), dirL = sideLight(C, .3, .55, p.softLight || 0), wc = armW(0) + 8;
     let inner = '';
     if (top.stripes) {
       // the body's stripes carried down the arm: the same width and spacing in px, the first one where the body's first
@@ -123,7 +123,7 @@ export function drawBody(ctx, S, w, opts = {}) {
     // (the union is drawn as one group inside the discs, over the plain body: clipped once, its edge leaves no seam)
     tsvg = line + bands.join('') + (top ? '' : inDisc(bands.map((s, i) => s + sides.map(A => A.tube.bands[i]).join('')).join(''))) + spec;
   }
-  const sideL = sideLight(spine, .5);
+  const sideL = sideLight(spine, .5, .55, p.softLight || 0);
   if (bot) {
     const hw = prof(TW / 2 + 2.2);
     const d = ribbon(spine, bot.seat[0], bot.seat[1], hw, {start: 'arc', startBulge: 2.6, end: 'arc', endBulge: 5, startAng: hemAng(bot.seat[0], 1), endAng: hemAng(1, 1), steps: 16});
@@ -140,7 +140,7 @@ export function drawBody(ctx, S, w, opts = {}) {
     const d = ribbon(spine, M.neck ? tN0 : 0, top.t1, null, {left: hl, right: hr, start: 'dome', end: 'arc', endBulge: top.style === 'rain' ? 5 : 3.2, endAng: eAng, steps: 22});
     let inner = '';
     if (top.stripes) {
-      const SR = ramp(top.stripe), sl = sideLight(spine, .45);
+      const SR = ramp(top.stripe), sl = sideLight(spine, .45, .55, p.softLight || 0);
       // each stripe is a ribbon on the same spine and is shaded with the same slide, so the shade lines up across stripes
       for (const t of top.stripes) inner += blob(ctx, ribbon(spine, t, t + .07, null, {left: hl, right: hr, start: 'arc', startBulge: 2.6, end: 'arc', endBulge: 2.6}), SR, TW + 6, {dir: sl, noLine: true}).svg;
     }
@@ -233,7 +233,7 @@ export function drawBody(ctx, S, w, opts = {}) {
     const C = curve([hip, l.knee, foot]);
     const v1 = nrm(sub(l.knee, hip)), v2 = nrm(sub(foot, l.knee)), bend = Math.acos(clamp(dot(v1, v2), -1, 1)) * 180 / Math.PI;
     // a straight leg is lit square to it; a bent one by the key light itself, so thigh and shin both get their shade side
-    const dirL = bend > 35 ? mul(LIGHT, .85) : sideLight(C, .5), steps = bend > 25 ? 22 : 12;
+    const dirL = bend > 35 ? mul(LIGHT, .85) : sideLight(C, .5, .55, p.softLight || 0), steps = bend > 25 ? 22 : 12;
     let s = tube(ctx, C.d, D.legW, SK, {});
     let sil = `<use xlink:href="#${ctx.def(C.d)}" fill="none" stroke-width="${f(D.legW + 2 * ow)}" stroke-linecap="round"/>`;
     if (bot) {

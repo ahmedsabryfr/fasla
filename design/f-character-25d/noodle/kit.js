@@ -156,8 +156,11 @@ function ribbon(C, t0, t1, hw, o = {}) {
   return 'M' + pt(Lp[0]) + smoothTail(Lp) + cap(Lp[Lp.length - 1], Rp[Rp.length - 1], t1, o.end || 'arc', o.endBulge, 1) + smoothTail(Rr) + cap(Rp[0], Lp[0], t0, o.start || 'flat', o.startBulge, -1) + 'Z';
 }
 // perpendicular light for a ribbon on a curve, so stripes and hems are not edged on their ends
-function sideLight(C, t, min = .55) {
+// soft (animation only, default 0): within |d| < soft the shade slides through zero to the other side instead of
+// jumping there, so a limb turning past the light does not flip its shading in one frame (outside it, the same result)
+function sideLight(C, t, min = .55, soft = 0) {
   const tg = C.tan(t), nn = [-tg[1], tg[0]], d = dot(LIGHT, nn);
+  if (soft > 0 && Math.abs(d) < soft) return mul(nn, min * d / soft);
   return mul(nn, Math.sign(d || 1) * Math.max(Math.abs(d), min));
 }
 

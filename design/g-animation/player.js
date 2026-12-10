@@ -4,7 +4,7 @@
      mountDemo(el, 'wave', {mode: 'both'});     // one demo into an element
      mountAll(document);                        // every <div data-demo="idle"> (data-mode, data-look optional)
 
-   mountDemo(el, name, options) -> controller {play(), pause(), setMode(m), destroy(), stats}
+   mountDemo(el, name, options) -> controller {play(), pause(), setMode(m), setSpeed(1 | .25), step(±1), destroy(), stats}
      name      a key of ANIMS (anims.js) or of options.anims
      options   mode 'smooth' | 'old' | 'both' (default 'smooth'), look (rig look, default {face:'dots', top:'bare',
                outfit:'desk'}), seed, anims, poses, controls (default true), caption (default true)
@@ -18,6 +18,9 @@
    The smooth pane applies each frame's `body` (motion.js) as a CSS transform about the feet on a wrapper around the
    figure, and draws the ground shadow in a static layer under it, the way GNOME applies it to the actor. When a frame's
    pose and opts equal the previous frame's, the SVG is not redrawn: only the transform moves.
+
+   Inspecting: a 0.25x button (slow motion) and one-frame back / forward buttons (a 60 fps frame; stepping pauses); the
+   readout shows the time and frame number in the loop.
 
    For tests: window.__noodleDemos = [{name, mode, fps, drawsPerSec, msPerFrame, frames, playing}] (live; msPerFrame =
    average ms of frameAt + render + DOM swap per new drawing) and data-fps on each demo root.
@@ -45,7 +48,11 @@ const CSS = `
 .nd-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
 .nd-title{font-weight:650;font-size:15px;margin:0}
 .nd-blurb{color:var(--nd-muted);font-size:13px;margin:0}
-.nd-stage{display:flex;justify-content:center;gap:8px;background:var(--nd-stage);border-radius:10px;padding:8px 4px 4px;min-width:0}
+.nd-stage{position:relative;display:flex;justify-content:center;gap:8px;background:var(--nd-stage);border-radius:10px;padding:8px 4px 4px;min-width:0}
+.nd-resume{position:absolute;left:50%;top:10px;transform:translateX(-50%);font:inherit;font-size:13px;color:var(--nd-ink);background:var(--nd-bg);border:1px solid var(--nd-line);border-radius:999px;padding:6px 14px;min-height:32px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.nd-resume:hover{border-color:var(--nd-accent)}
+.nd-resume:focus-visible{outline:2px solid var(--nd-accent);outline-offset:2px}
+.nd-resume[hidden]{display:none}
 .nd-pane{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;flex:0 1 auto}
 .nd-pane[hidden]{display:none}
 .nd-fig{height:clamp(170px,56vw,250px);aspect-ratio:200/262;max-width:100%;contain:strict}
@@ -110,7 +117,9 @@ export function mountDemo(el, name, options = {}) {
   const figO = h(doc, 'div', {class: 'nd-fig', style: figStyle, role: 'img', 'aria-label': `Noodle, ${title.toLowerCase()}, key poses only`});
   const paneS = h(doc, 'div', {class: 'nd-pane'}, [figS, h(doc, 'div', {class: 'nd-label', text: 'Smooth (60 fps)'})]);
   const paneO = h(doc, 'div', {class: 'nd-pane'}, [figO, h(doc, 'div', {class: 'nd-label', text: 'Old way (key poses)'})]);
-  const stage = h(doc, 'div', {class: 'nd-stage'}, [paneS, paneO]);
+  // a demo that is not playing says so over the figure (another demo on screen has the frame budget, or it was paused)
+  const resume = h(doc, 'button', {type: 'button', class: 'nd-resume', hidden: true, text: 'Paused · tap to play', 'aria-label': `Play the ${title.toLowerCase()} animation`, onclick: () => play(true)});
+  const stage = h(doc, 'div', {class: 'nd-stage'}, [paneS, paneO, resume]);
   const seg = h(doc, 'fieldset', {class: 'nd-seg'}, [h(doc, 'legend', {text: `Playback style for ${title}`})]);
   for (const [m, label] of MODES) {
     const input = h(doc, 'input', {type: 'radio', name: `nd-mode-${id}`, value: m, onchange: () => setMode(m)});
@@ -118,23 +127,27 @@ export function mountDemo(el, name, options = {}) {
     seg.appendChild(h(doc, 'label', {}, [input, doc.createTextNode(label)]));
   }
   const playBtn = h(doc, 'button', {type: 'button', class: 'nd-btn', 'aria-pressed': 'false', onclick: () => (state.playing ? pause(true) : play(true))});
+  // inspecting: quarter speed, and one 60 fps frame back / forward (stepping pauses)
+  const slowBtn = h(doc, 'button', {type: 'button', class: 'nd-btn', 'aria-pressed': 'false', text: '0.25×', title: 'Quarter speed', onclick: () => setSpeed(state.speed === 1 ? .25 : 1)});
+  const backBtn = h(doc, 'button', {type: 'button', class: 'nd-btn', text: '◀ frame', 'aria-label': `One frame back in the ${title.toLowerCase()} animation`, onclick: () => step(-1)});
+  const fwdBtn = h(doc, 'button', {type: 'button', class: 'nd-btn', text: 'frame ▶', 'aria-label': `One frame forward in the ${title.toLowerCase()} animation`, onclick: () => step(1)});
   const read = h(doc, 'div', {class: 'nd-read', 'aria-label': 'Frame rate and draw cost'});
-  const rFps = h(doc, 'span'), rDraw = h(doc, 'span'), rMs = h(doc, 'span');
-  read.append(rFps, rDraw, rMs);
+  const rFps = h(doc, 'span'), rDraw = h(doc, 'span'), rMs = h(doc, 'span'), rT = h(doc, 'span', {'data-time': ''});
+  read.append(rFps, rDraw, rMs, rT);
   const noteBtn = h(doc, 'button', {type: 'button', class: 'nd-btn', text: 'Play anyway', onclick: () => { state.forced = true; note.hidden = true; play(true); }});
   const note = h(doc, 'div', {class: 'nd-note', hidden: true}, [h(doc, 'span', {text: 'Your system asks for reduced motion, so this shows a still pose.'}), noteBtn]);
   const kids = [];
   if (options.caption !== false) kids.push(h(doc, 'div', {class: 'nd-head'}, [h(doc, 'h3', {class: 'nd-title', text: title}), anim.blurb ? h(doc, 'p', {class: 'nd-blurb', text: anim.blurb}) : null]));
   kids.push(stage);
-  if (options.controls !== false) kids.push(h(doc, 'div', {class: 'nd-bar'}, [seg, playBtn]), read);
+  if (options.controls !== false) kids.push(h(doc, 'div', {class: 'nd-bar'}, [seg, playBtn, slowBtn, backBtn, fwdBtn]), read);
   kids.push(note);
   for (const k of kids) root.appendChild(k);
   el.appendChild(root);
 
   // ---------------------------------------------------------------- state and stats
-  const stats = {name, mode, fps: 0, drawsPerSec: 0, msPerFrame: 0, frames: 0, playing: false};
+  const stats = {name, mode, speed: 1, t: 0, fps: 0, drawsPerSec: 0, msPerFrame: 0, frames: 0, playing: false};
   registry().push(stats);
-  const state = {playing: false, wanted: true, visible: true, hidden: doc.visibilityState === 'hidden', forced: false, t: 0, last: 0, raf: 0, oldKey: -1};
+  const state = {speed: 1, playing: false, wanted: true, visible: true, hidden: doc.visibilityState === 'hidden', forced: false, t: 0, last: 0, raf: 0, oldKey: -1};
   const ticks = [], draws = [], costs = [];
   const oldCache = new Map();
   // a measuring harness can set window.__noodleTrace = [] to get every smooth frame's costs
@@ -207,10 +220,12 @@ export function mountDemo(el, name, options = {}) {
     rFps.innerHTML = `screen <b>${state.playing ? Math.round(stats.fps) : 0}</b> fps`;
     rDraw.innerHTML = `new drawings <b>${state.playing ? stats.drawsPerSec : 0}</b>/s`;
     rMs.innerHTML = mode === 'old' ? 'rig <b>cached</b> (key poses only)' : `rig <b>${stats.msPerFrame.toFixed(1)}</b> ms/drawing`;
+    const lt = C.L > 0 ? ((state.t % C.L) + C.L) % C.L : 0;
+    rT.innerHTML = `t <b>${Math.round(lt)}</b> ms · frame <b>${Math.round(lt * 60 / 1000)}</b>${state.speed !== 1 ? ' · <b>0.25×</b>' : ''}`;
   }
   function tick(now) {
     if (!state.playing) return;
-    state.t += Math.min(100, now - state.last); state.last = now;
+    state.t += Math.min(100, now - state.last) * state.speed; state.last = now; stats.t = state.t;
     ticks.push(now);
     if (mode !== 'old') drawSmooth(state.t, now);
     if (mode !== 'smooth') drawOld(state.t, now);
@@ -229,19 +244,36 @@ export function mountDemo(el, name, options = {}) {
     } else if (!run && state.playing) {
       state.playing = false; cancelAnimationFrame(state.raf);
     }
-    stats.playing = state.playing;
+    stats.playing = state.playing; if (!state.playing) { stats.fps = 0; stats.drawsPerSec = 0; }
     const showPlay = !state.playing;
     playBtn.textContent = showPlay ? 'Play' : 'Pause';
     playBtn.setAttribute('aria-label', `${showPlay ? 'Play' : 'Pause'} the ${title.toLowerCase()} animation`);
     playBtn.setAttribute('aria-pressed', String(!showPlay));
     note.hidden = !(reduced && reduced.matches && !state.forced);
+    resume.hidden = state.playing || !note.hidden || state.stepped;
     if (!state.playing) updateReadout(performance.now(), true);
   }
   function play(user) {
-    state.wanted = true; if (user && reduced && reduced.matches) state.forced = true;
+    state.wanted = true; state.stepped = false; if (user && reduced && reduced.matches) state.forced = true;
     if (user && group) group.prefer(member); else sync();
   }
   function pause() { state.wanted = false; sync(); }
+  function setSpeed(v) {
+    state.speed = v; stats.speed = v;
+    slowBtn.setAttribute('aria-pressed', String(v !== 1));
+    updateReadout(performance.now(), true);
+  }
+  function step(dir) {
+    state.stepped = true;   // inspecting frame by frame: no "tap to play" over the figure
+    if (state.playing || state.wanted) pause();
+    state.still = null;   // the still-pose blinker must not draw over a stepped frame
+    state.t = Math.round((state.t + dir * 1000 / 60) * 1000) / 1000;
+    const now = performance.now();
+    if (mode !== 'old') { lastKey = ''; drawSmooth(state.t, now); }
+    if (mode !== 'smooth') { state.oldKey = -1; drawOld(state.t, now); }
+    stats.t = state.t;
+    updateReadout(now, true);
+  }
   function setMode(m) {
     mode = m; stats.mode = m; root.setAttribute('data-mode', m);
     paneS.hidden = m === 'old'; paneO.hidden = m === 'smooth';
@@ -251,7 +283,7 @@ export function mountDemo(el, name, options = {}) {
   }
 
   // options.group (from makeGroup): only the most visible demo of the group plays, so several demos on one screen don't
-  // split the frame budget between them; the others show a still pose until scrolled to (or played by hand)
+  // split the frame budget between them; the others show a still pose and a "Paused · tap to play" button
   const group = options.group;
   const member = {ratio: 0, set(v) { state.visible = v; sync(); }};
   const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => {
@@ -287,11 +319,13 @@ export function mountDemo(el, name, options = {}) {
     const R = registry(), i = R.indexOf(stats); if (i >= 0) R.splice(i, 1);
     root.remove();
   }
-  return {play: () => play(true), pause, setMode, destroy, stats, compiled: C, root};
+  return {play: () => play(true), pause, setMode, setSpeed, step, destroy, stats, compiled: C, root};
 }
 
 /* makeGroup(): demos mounted with the same {group} play one at a time: the most visible one, or the one last played by
-   hand while it stays on screen. */
+   hand while it stays on screen. (Playing every visible demo at once was tried: two or three together pulled each
+   one down to 32-44 fps in headless Chrome, which defeats a page about 60 fps.) The others show a still pose with a
+   "Paused · tap to play" button over it, so a still demo does not look broken. */
 export function makeGroup() {
   const members = new Set();
   let preferred = null;

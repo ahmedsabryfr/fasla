@@ -44,7 +44,9 @@
    Limits, honestly: the head tops (bow, noodle hair) have no physics in the rig. They only follow the face's `curl`
    (perk) parameter, so the "hair" layer here nudges curl from the head's lagged vertical motion; the bare head (the
    default top) has nothing to move. */
-import {tween, resolveKeyPose, FACES, POSES, GROUND} from '../f-character-25d/noodle/index.js';
+import {tween, resolveKeyPose, FACES, POSES, GROUND, Hands} from '../f-character-25d/noodle/index.js';
+import {solve} from '../f-character-25d/noodle/skeleton.js';
+import {curve} from '../f-character-25d/noodle/kit.js';
 
 // ================================================================ easing
 const PI = Math.PI;
@@ -209,9 +211,251 @@ function basePose(C, q) {
   const A = C.keys[q.i], B = C.keys[q.j];
   if (q.phase === 'hold') return clone(A.pose);
   const e = q.e, o = {at: A.at};
-  if (e >= 0 && e <= 1) return tween(A.pose, B.pose, e, o);
+  if (e >= 0 && e <= 1) return tweenM(A.pose, B.pose, e, o);
   const [t1, t0, k] = e > 1 ? [.999, .98, (e - .999) / .019] : [.001, .02, (.001 - e) / .019];
-  return extrapolate(tween(A.pose, B.pose, t1, o), tween(A.pose, B.pose, t0, o), k);
+  return extrapolate(tweenM(A.pose, B.pose, t1, o), tweenM(A.pose, B.pose, t0, o), k);
+}
+
+// ================================================================ the in-between, without pops
+/* tweenM(a, b, t, {at}): the rig's tween plus what keeps an in-between from popping:
+     hands   a hand that changes side (back <-> palm) or thumb side (flip) rolls about its fingers to edge-on and swaps
+             there, on the side of edge-on where both drawings match (a back -> palm roll that also changes the thumb side
+             is a real roll: the edge-on drawings are the same hand; the rig's tween assumed the opposite edge)
+     props   sparks and sweat drops grow in (with a small overshoot) and shrink out; motion lines and arcs draw on and off
+             along their length; a prop both keys have slides
+     faces   marks (sweat, sparkles, veins ...) fade instead of switching; the big eyes grow a shut shape out of the
+             closed lids (shutRamp) and two shut kinds meet in that line; a change of eye kind (spiral, star) hides
+             under a blink (returned as pose._blink, frameAt folds it into opts.blink)
+     arms    an arm crossing the torso's depth swaps order where the least of it overlaps the body, and its cast shadow
+             fades (castK) once the wrist is over the chest; a hand moving onto a grip is drawn over the held arm all
+             the way; a shoulder (s) set by one key only no longer jumps by the arm's drop at the end
+     feet    planted feet that must move step (lift, arc, land) instead of sliding
+     spine   keys with different spine joint counts are both resampled finely, so the torso does not jump as a move
+             leaves or reaches a hold
+   frameAt also sets the rig's softLight on every frame: shading that turns past the light goes through flat instead
+   of flipping sides. */
+const SW_AT = {start: 0, middle: .5, end: 1};
+const SOFT_LIGHT = .2;
+const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const flipOf = a => (a.flip !== undefined ? a.flip : a.side === 'L' ? 1 : -1);
+export function tweenM(a, b, t, o = {}) {
+  if (t <= 0 || t >= 1) return tween(a, b, t, o);
+  const [a0, b0] = spinePair(a, b), [a1, b1] = shoulderPair(a0, b0);
+  const r = tween(a1, b1, t, o);
+  const s = typeof o.at === 'number' ? o.at : SW_AT[o.at] !== undefined ? SW_AT[o.at] : .5;
+  rollHands(r, a, b, t, s);
+  crossTorso(r, a, b, t);
+  gripHands(r, a, b);
+  stepFeet(r, a, b, t);
+  r.props = blendProps(a.props || [], b.props || [], t);
+  blendFaces(r, a, b, t, s);
+  return r;
+}
+// two keys whose spines have a different number of joints: the rig's tween resamples the shorter one to the other's
+// count, and a spline through 4 points on a 3-point spine's curve is not that curve (half a pixel off along the whole
+// torso), so the body jumped as a move left or reached a hold (sideLean, the knit's stripes most). Both are resampled
+// here to SPINE_N joints instead, which stays on each key's own curve (0.03 px).
+const SPINE_N = 13, spineCache = new WeakMap();
+function spinePair(a, b) {
+  if (!a.spine || !b.spine || a.spine.length === b.spine.length) return [a, b];
+  const res = p => {
+    let c = spineCache.get(p);
+    if (!c) { const C = curve(p.spine); c = {...p, spine: Array.from({length: SPINE_N}, (_, i) => C.at(i / (SPINE_N - 1)))}; spineCache.set(p, c); }
+    return c;
+  };
+  return [res(a), res(b)];
+}
+// an arm whose shoulder (s) one key sets and the other leaves to the rig: the rig's tween fills the missing one with the
+// solved joint, which already has the arm's drop in it, and then adds the drop again (an explicit s gets the drop on
+// top), so the shoulder jumped by the drop when the move ended (neckTilt: 4 px). Filled here without the drop instead.
+const SOLVED = new WeakMap();
+function shoulderPair(a, b) {
+  const A = bySide(a.arms), B = bySide(b.arms);
+  const need = side => { const x = A[side], y = B[side]; return x && y && !x.grip && !y.grip && !x.s !== !y.s; };
+  const sides = Object.keys(A).filter(need);
+  if (!sides.length) return [a, b];
+  const fillS = (p, q) => {
+    const P = bySide(p.arms), Q = bySide(q.arms);
+    if (!sides.some(sd => !P[sd].s && Q[sd].s)) return p;
+    let S = SOLVED.get(p); if (!S) { S = solve(p, null); SOLVED.set(p, S); }
+    const c = clone(p);
+    c.arms.forEach((m, i) => {
+      if (!sides.includes(m.side) || m.s || !Q[m.side].s) return;
+      const J = S.ARMS[i].s, d = m.drop || 0;
+      m.s = [J[0] - S.sd[0] * d, J[1] - S.sd[1] * d];
+    });
+    return c;
+  };
+  return [fillS(a, b), fillS(b, a)];
+}
+function rollHands(r, a, b, t, s0) {
+  const A = bySide(a.arms), B = bySide(b.arms);
+  for (const m of r.arms) {
+    const x = A[m.side], y = B[m.side];
+    if (!x || !y || x.grip || y.grip) continue;
+    const hx = Hands.resolve(x), hy = Hands.resolve(y), fx = flipOf(x), fy = flipOf(y);
+    const vd = hx.view !== hy.view, fd = fx !== fy;
+    if (!vd && !fd) continue;
+    // edge-on at E before the swap and Eb after it; pick the sign that turns the hand least
+    const cost = E => Math.abs(hx.turn - E) + Math.abs((vd && fd ? E : -E) - hy.turn);
+    const E = cost(90) <= cost(-90) ? 90 : -90, Eb = vd && fd ? E : -E;
+    const s = clamp(s0, .2, .8);
+    if (t < s) { m.view = hx.view; m.flip = fx; m.turn = lerp(hx.turn, E, t / s); }
+    else { m.view = hy.view; m.flip = fy; m.turn = lerp(Eb, hy.turn, (t - s) / (1 - s)); }
+  }
+}
+/* An arm whose depth crosses the torso's (z 30: behind <-> in front) used to swap drawing order in the middle of the
+   move, when it lay right over the body: it vanished behind the chest and popped out in front. The swap now happens
+   before the wrist reaches the torso (coming forward) or after it has left (going back), at the sample there where the
+   hand is furthest from the body, so the least of it overlaps the torso when the order changes. The shadow it throws
+   on the chest fades in only once the wrist is over the torso (out before it leaves): faded in straight away it lay on
+   the chest beside a hanging arm, like a ghost sleeve. Both moments are found once per pair of keys (sampled through
+   the tween). */
+const TORSO_Z = 30, crossCache = new WeakMap();
+function crossT(a, b, side, up) {
+  let per = crossCache.get(a); if (!per) crossCache.set(a, per = new WeakMap());
+  let m = per.get(b); if (!m) per.set(b, m = {});
+  if (m[side] !== undefined) return m[side];
+  const N = 40, inside = [], away = [];
+  for (let i = 0; i <= N; i++) {
+    const r = tween(a, b, i / N), arm = r.arms.find(x => x.side === side);
+    const sp = r.spine, h = arm.h, hw = 18 * (r.bodyW || 1) + 2;
+    // the spine's x at the wrist's height (the torso is upright enough for this)
+    let x = sp[0][0];
+    for (let j = 1; j < sp.length; j++) if ((sp[j - 1][1] - h[1]) * (sp[j][1] - h[1]) <= 0) { const u = (h[1] - sp[j - 1][1]) / ((sp[j][1] - sp[j - 1][1]) || 1); x = lerp(sp[j - 1][0], sp[j][0], u); }
+    if (h[1] > sp[sp.length - 1][1] + 8) x = sp[sp.length - 1][0];
+    inside.push(Math.abs(h[0] - x) < hw && h[1] > sp[0][1] - 4 && h[1] < sp[sp.length - 1][1] + 14);
+    away.push(Math.abs(h[0] - x));
+  }
+  let t;
+  if (up) {
+    const i = inside.indexOf(true), e = i < 0 ? N / 2 : i;
+    let best = 0; for (let j = 0; j < e; j++) if (away[j] >= away[best]) best = j;
+    t = i < 0 ? .5 : Math.max(.01, Math.min((best + .5) / N, (i - .5) / N));
+  } else {
+    const i = inside.lastIndexOf(true), e = i < 0 ? N / 2 : i;
+    let best = N; for (let j = N; j > e; j--) if (away[j] >= away[best]) best = j;
+    t = i < 0 ? .5 : Math.min(.99, Math.max((best - .5) / N, (i + .5) / N));
+  }
+  // when the wrist is over the torso (the shadow's moment)
+  const iw = up ? inside.indexOf(true) : inside.lastIndexOf(true);
+  m[side + 'w'] = iw < 0 ? t : up ? Math.max(t, (iw - .5) / N) : Math.min(t, (iw + .5) / N);
+  return (m[side] = t);
+}
+function crossTorso(r, a, b, t) {
+  const A = bySide(a.arms), B = bySide(b.arms);
+  for (const m of r.arms) {
+    const x = A[m.side], y = B[m.side]; if (!x || !y) continue;
+    const za = x.z, zb = y.z;
+    if ((za < TORSO_Z) === (zb < TORSO_Z)) continue;
+    const up = za < TORSO_Z, ts = crossT(a, b, m.side, up), tw = crossCache.get(a).get(b)[m.side + 'w'];
+    if (up) m.z = t < ts ? Math.min(za, TORSO_Z - .5) : lerp(TORSO_Z + .5, zb, (t - ts) / (1 - ts));
+    else m.z = t >= ts ? Math.min(zb, TORSO_Z - .5) : lerp(za, TORSO_Z + .5, t / ts);
+    // the shadow it throws on the body fades in once the wrist is over the torso (out before it leaves)
+    m.castK = up ? sstep(tw, Math.min(1, tw + .3), t) : 1 - sstep(Math.max(0, tw - .3), tw, t);
+  }
+}
+/* A grip held by one key only is off during the move (the rig's tween slides the wrist to where the grip puts it). A
+   gripping hand is drawn over the limb it holds, so the free hand travelling there is drawn over that arm for the whole
+   move: it does not slide under the arm and pop on top when the grip takes hold. */
+function gripHands(r, a, b) {
+  const A = bySide(a.arms), B = bySide(b.arms), R = bySide(r.arms);
+  for (const m of r.arms) {
+    const x = A[m.side], y = B[m.side]; if (!x || !y || !!x.grip === !!y.grip) continue;
+    const g = (x.grip || y.grip), held = R[g.arm || g.hand];
+    if (!held || g.tap) continue;
+    m.handZ = Math.max(m.z, held.z) + .6;
+  }
+}
+/* Feet on the ground in both keys used to slide along it. A planted foot that has to move now steps: it stays put,
+   lifts, travels in an arc and lands, inside its own part of the move; two feet that both move take turns (the first
+   lifts at the start, the second lands at the end), so he never hovers. A toe direction change (dir) happens in the
+   air. */
+const GROUNDED = 226;
+function stepFeet(r, a, b, t) {
+  const A = bySide(a.legs), B = bySide(b.legs), moving = [];
+  for (const m of r.legs || []) {
+    const x = A[m.side], y = B[m.side]; if (!x || !y) continue;
+    const dx = Math.abs(y.foot[0] - x.foot[0]);
+    if (x.foot[1] >= GROUNDED && y.foot[1] >= GROUNDED && dx > 3) moving.push({m, x, y, dx});
+  }
+  moving.forEach((f, i) => {
+    const [w0, w1] = moving.length === 1 ? [.08, .92] : i === 0 ? [0, .58] : [.42, 1];
+    const u = clamp((t - w0) / (w1 - w0)), e = u * u * (3 - 2 * u);
+    const lin = lerp2(f.x.foot, f.y.foot, t), foot = lerp2(f.x.foot, f.y.foot, e);
+    const lift = Math.sin(PI * u) * Math.min(10, 2.5 + f.dx * .3);
+    foot[1] -= lift;
+    const d = [foot[0] - lin[0], foot[1] - lin[1]];
+    f.m.foot = foot; f.m.knee = [f.m.knee[0] + d[0] * .55, f.m.knee[1] + d[1] * .45];
+    if (f.x.dir !== f.y.dir) f.m.dir = u < .5 ? f.x.dir : f.y.dir;
+    if (lift > .6) f.m.ground = false;
+  });
+}
+// a polyline cut to the first k of its length
+function partLine(pts, k) {
+  const seg = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+  const want = L * k, out = [pts[0].slice()]; let acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    if (acc + seg[i - 1] >= want) { const u = seg[i - 1] ? (want - acc) / seg[i - 1] : 0; out.push(lerp2(pts[i - 1], pts[i], u)); break; }
+    acc += seg[i - 1]; out.push(pts[i].slice());
+  }
+  if (out.length < 2) out.push(out[0].slice());
+  return out;
+}
+// a prop at k of its size (k 0..1+): drops and sparks scale, lines and arcs draw along their length
+function propAt(q, k) {
+  if (k <= .02) return null;
+  const r = clone(q);
+  if (q.t === 'lines' || q.t === 'arc') { if (k < 1) r.pts = partLine(q.pts, Math.min(1, k)); if (k < .6) delete r.arrow; return r; }
+  if (q.t === 'spark' || q.t === 'sweat') { r.s = (q.s || 1) * k; return r; }
+  return k >= .5 ? r : null;
+}
+const backOut = u => 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2);
+function blendProps(pa, pb, t) {
+  const out = [], used = new Set();
+  const kin = sstep(.45, 1, t), kout = 1 - sstep(0, .45, t);
+  pa.forEach(q => {
+    const j = pb.findIndex((x, n) => !used.has(n) && x.t === q.t && (x.pts || []).length === (q.pts || []).length && !!x.back === !!q.back);
+    if (j < 0) { const x = propAt(q, q.t === 'lines' || q.t === 'arc' ? kout : kout); if (x) out.push(x); return; }
+    used.add(j);
+    const x = pb[j], m = clone(t < .5 ? q : x);
+    if (q.p && x.p) m.p = lerp2(q.p, x.p, t);
+    if (q.pts && x.pts) m.pts = q.pts.map((v, i) => lerp2(v, x.pts[i], t));
+    if (q.s !== undefined || x.s !== undefined) m.s = lerp(q.s || 1, x.s || 1, t);
+    if (q.r !== undefined || x.r !== undefined) m.r = (q.r || 0) + angDiff(q.r || 0, x.r || 0) * t;
+    out.push(m);
+  });
+  pb.forEach((x, n) => {
+    if (used.has(n)) return;
+    const k = x.t === 'spark' || x.t === 'sweat' ? (kin > 0 ? backOut(kin) * (kin < 1 ? 1 : 1) : 0) : kin;
+    const y = propAt(x, kin >= 1 ? 1 : k); if (y) out.push(y);
+  });
+  return out;
+}
+const specOf = (p, k) => (p.faceBy && p.faceBy[k] !== undefined ? p.faceBy[k] : p.face);
+function blendFaces(r, a, b, t, s) {
+  let blinkK = 0;
+  for (const k of Object.keys(r.faceBy || {})) {
+    const F = FACES[k], sp = r.faceBy[k];
+    if (!F || !sp || typeof sp !== 'object' || !sp.mix) continue;
+    const EA = F.exprOf(specOf(a, k) || 'neutral'), EB = F.exprOf(specOf(b, k) || 'neutral');
+    // marks: those only one key has fade (out early in the move, in late)
+    const ma = EA.marks || [], mb = EB.marks || [], W = {};
+    for (const n of ma) if (!mb.includes(n)) W[n] = 1 - sstep(.08, .55, t);
+    for (const n of mb) if (!ma.includes(n)) W[n] = sstep(.45, .92, t);
+    if (Object.keys(W).length) { sp.marks = [...new Set([...ma, ...mb])]; sp.markW = W; }
+    if (k === 'eyes') {
+      sp.shutRamp = 1;
+      if (EA.shutKind !== EB.shutKind) {
+        // two shut kinds: the eye passes through the closed-lid line (shut .5) right at the switch
+        const E = F.exprOf(sp), sh = E.shut.map(v => (v > .5 ? .5 + (v - .5) * sstep(0, .22, Math.abs(t - s)) : v));
+        sp.shut = sh;
+      }
+      if (EA.eyeKind !== EB.eyeKind) blinkK = Math.max(blinkK, 1 - sstep(.05, .14, Math.abs(t - s)));
+    }
+  }
+  if (blinkK > 0) r._blink = blinkK;
 }
 
 // ================================================================ tracks: procedural curves
@@ -341,6 +585,9 @@ export function frameAt(animIn, ms, o = {}) {
   const C = anim.compiled ? anim : compile(anim, o), M = C.M, F = C.follow;
   if (!C.keys.length) return null;
   const q = locate(C, ms), p = basePose(C, q);
+  // a sleeve, leg or stripe turning past the light shades through flat instead of flipping sides (the rig's softLight;
+  // on in every frame, holds too, so it never switches on or off)
+  p.softLight = SOFT_LIGHT;
 
   // ---- follow-through and overlap: elbow, wrist and hand angle trail the body; head trails the neck
   const needTaps = (F.arms || F.head || F.hair || F.lift);
@@ -429,7 +676,8 @@ export function frameAt(animIn, ms, o = {}) {
   // ---- face: gaze darts, blink, hair perk from the head's motion (the head squashes with the body transform)
   const gaze = gazeAt(C.glances, ms);
   const curl = Math.round(clamp(-hairDy * .06, -.7, .7) * 100) / 100;
-  const blink = faceLayers(p, {gaze, curl, blink: blinkAt(C.blinks, ms), face: o.face || 'dots'});
+  const kindBlink = p._blink && (o.face || 'dots') === 'eyes' ? p._blink : 0; delete p._blink;
+  const blink = faceLayers(p, {gaze, curl, blink: Math.max(blinkAt(C.blinks, ms), kindBlink), face: o.face || 'dots'});
   roundPose(p);
   for (const k of Object.keys(body)) body[k] = Math.round(body[k] * 1e4) / 1e4 + 0;
   return {pose: p, opts: {blink: Math.round(blink * 1000) / 1000}, body, shadow: shadowOf(p), key: q.i, phase: q.phase};

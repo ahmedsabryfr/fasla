@@ -66,6 +66,12 @@ export function render(poseIn, lookIn, opts = {}) {
   const acc = p.acc || L.acc;
   const S = solve(p, top, opts.lod);
   const {parts, contacts} = drawBody(ctx, S, {top, bot, shoes: L.shoes, SK}, opts);
+  // an arm's castK (animation only, 0..1): how dark the shadow it casts is, so a shadow can fade in as an arm comes
+  // forward instead of appearing in one frame. Left out, nothing changes.
+  for (const q of parts) {
+    const km = /^(arm|hand)([LR])$/.exec(q.key || ''), a = km && p.arms.find(x => x.side === km[2]);
+    if (a && a.castK !== undefined) q.castK = clamp(+a.castK, 0, 1);
+  }
   const {spine, yaw, pitch} = S;
 
   // ---------- head
@@ -93,11 +99,11 @@ export function render(poseIn, lookIn, opts = {}) {
     body += q.svg;
     if (!q.recv || opts.flat) continue;
     // a caster may name its only receivers (a gripping hand's fingers shadow only the limb they hold)
-    const casters = parts.filter(c => c.cast && c.z > q.z && c.silId && c !== q && (!c.castOn || c.castOn.includes(q.key)));
+    const casters = parts.filter(c => c.cast && c.z > q.z && c.silId && c !== q && (!c.castOn || c.castOn.includes(q.key)) && !(c.castK <= .004));
     if (!casters.length) continue;
     // the shadow is the receiver itself redrawn in its own darker colours, shown only where the nearer parts'
     // silhouettes, slid away from the light, fall on it: a crisp mask
-    const m = ctx.raw(i => `<mask id="${i}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${W + 120}" height="${H + 120}">${casters.map(c => `<g transform="translate(${pt(c.castOff || CAST)})">${use(c.silId, 'fill="#fff" stroke="#fff"')}</g>`).join('')}</mask>`);
+    const m = ctx.raw(i => `<mask id="${i}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${W + 120}" height="${H + 120}">${casters.map(c => `<g transform="translate(${pt(c.castOff || CAST)})"${c.castK !== undefined && c.castK < 1 ? ` opacity="${Math.round(c.castK * 100) / 100}"` : ''}>${use(c.silId, 'fill="#fff" stroke="#fff"')}</g>`).join('')}</mask>`);
     body += `<g mask="url(#${m})">${shadeSvg(q.svg)}</g>`;
   }
   // the ground: one soft shadow under the figure and a darker contact under each shoe that touches it

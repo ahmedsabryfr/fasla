@@ -4,7 +4,7 @@
 
    STRETCH_ANIMS = {standUp, sideLean, crossArm, neckTilt, lookFar, sitIdle, shush, tapWatch, hips, panic}
    ALL_ANIMS     = the animation proposal's ANIMS plus these. */
-import {POSES} from '../f-character-25d/noodle/index.js';
+import {POSES, tween, mirror} from '../f-character-25d/noodle/index.js';
 import {ANIMS} from '../g-animation/anims.js';
 
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -12,8 +12,27 @@ const P = name => clone(POSES[name]);
 
 // standing up out of the chair: the chair stays where it was in the seated pose, so it does not jump
 const seated = P('seated');
-const standing = (() => { const p = P('standing'); p.chair = seated.chair.slice(); return p; })();
+// the back foot pushes off toe-right (heel up) instead of the rig pose's toe-left, so the foot does not flip over
+// during the move (a toe direction cannot blend)
+// The back leg stays in front of the seat (z 28 as when seated; at the rig's 22 the seat plank jumped over the thigh
+// halfway up), and the far arm stays a far arm (z under 10 as when seated; crossing 10 swapped its sleeve drawing).
+const standing = (() => {
+  const p = P('standing'); p.chair = seated.chair.slice();
+  Object.assign(p.legs.find(l => l.side === 'L'), {dir: 1, ang: -40, z: 28});
+  p.arms.find(a => a.side === 'R').z = 9.9;
+  return p;
+})();
 const half = (() => { const p = P('seated'); p.face = 'neutral'; return p; })();
+
+// the side lean's way up: the arm rises out at the side to overhead while the body starts to lean. Straight from the
+// rig's neutral to its `side` pose, the hand's path ran through the chest and the head (the arm vanished behind the body
+// and came out on the far side of the head)
+const sideMid = (() => {
+  const p = tween(POSES.neutral, POSES.side, .45), R = p.arms.find(a => a.side === 'R');
+  Object.assign(R, {e: [134, 60], h: [126, 29], rot: 258, hand: 'open', view: 'palm', flip: 1, turn: 10}); delete R.drop;
+  return p;
+})();
+const sideMidM = mirror(sideMid);
 
 export const STRETCH_ANIMS = {
   standUp: {
@@ -26,11 +45,16 @@ export const STRETCH_ANIMS = {
   },
   sideLean: {
     name: 'sideLean', loop: true, title: 'Lean left, lean right', still: 1900,
+    // each move goes through sideMid: ease in to it, out of it, so it does not stop there
     keys: [
-      {pose: 'neutral', hold: 300, move: 1100, ease: 'sine'},
-      {pose: 'side', hold: 1500, move: 1100, ease: 'sine'},
-      {pose: 'neutral', hold: 300, move: 1100, ease: 'sine'},
-      {pose: 'side', mirror: true, hold: 1500, move: 1100, ease: 'sine'},
+      {pose: 'neutral', hold: 300, move: 520, ease: 'in'},
+      {pose: sideMid, hold: 0, move: 580, ease: 'out'},
+      {pose: 'side', hold: 1500, move: 580, ease: 'in'},
+      {pose: sideMid, hold: 0, move: 520, ease: 'out'},
+      {pose: 'neutral', hold: 300, move: 520, ease: 'in'},
+      {pose: sideMidM, hold: 0, move: 580, ease: 'out'},
+      {pose: 'side', mirror: true, hold: 1500, move: 580, ease: 'in'},
+      {pose: sideMidM, hold: 0, move: 520, ease: 'out'},
     ],
     motion: {breathe: {cycles: 3, amp: 1.4}, blink: {every: 3100, double: .2}},
   },

@@ -47,6 +47,7 @@ const BASE = {
   by: -6.4, ba: 0, bc: .4, bw: 2.4, bl: 4.4, bx: 0, bt: .5,
   mw: 2.6, mx: 0, my: 0, smile: 1.4, tilt: 0, mo: 0, round: 0, wob: 0, cat: 0, teeth: 0, tongue: 0, lip: 0,
   cheek: 0, blush: .8, blushY: 0, gaze: [0, 0], squash: 0, curl: 0, spring: 0, marks: [],
+  markW: null,   // animation only: {mark: 0..1} opacity of a mark fading in or out (a listed mark need not be in marks)
 };
 const EXPRESSIONS = {
   neutral:   {},
@@ -97,6 +98,7 @@ function blendExpr(a, b, t) {
   const A = exprOf(a), B = exprOf(b), r = {};
   for (const k in A) {
     if (k === 'marks') r[k] = (t < .5 ? A : B)[k].slice();
+    else if (k === 'markW') r[k] = (t < .5 ? A : B)[k];
     else if (Array.isArray(A[k])) r[k] = A[k].map((v, i) => v + (B[k][i] - v) * t);
     else r[k] = A[k] + (B[k] - A[k]) * t;
   }
@@ -236,7 +238,10 @@ function marksSvg(E, m, eyes, mouthQ, lod) {
   const small = lod === 'small' || lod === 'tray';
   let s = '';
   const X = x => f(x * m);
-  for (const k of E.marks) {
+  const MW = E.markW || null, list = MW ? [...new Set([...E.marks, ...Object.keys(MW)])] : E.marks;
+  for (const k of list) {
+    const w = MW && MW[k] !== undefined ? Math.min(1, Math.max(0, MW[k])) : 1, s0 = s;
+    if (w <= .004) continue;
     if (k === 'sweat') s += sweat([15 * m, -9], .85, 20 * m);
     else if (k === 'sweat2' && !small) s += sweat([-15.6 * m, -3], .6, -24 * m);
     else if (k === 'bead') s += bead(10.5 * m, -8.5, 1.1, 10 * m) + (small ? '' : bead(-11 * m, -6, .8, -10 * m));
@@ -262,6 +267,7 @@ function marksSvg(E, m, eyes, mouthQ, lod) {
       const o = add(mouthQ, [2.2 * m, -1]);
       s += `<g transform="translate(${f(o[0])} ${f(o[1])}) scale(${f(m)} 1)"><path d="M0 0C3 -1 5 -3 6.4 -6.6C7.6 -9.6 10.6 -11.6 13.4 -10.4C16 -9.2 15.8 -5.6 13 -4.6C11 -3.9 9.6 -3.4 8.6 -1.6" fill="#f3ecff" stroke="#b7a6d8" stroke-width=".7" opacity=".92"/><circle cx="11.4" cy="-7.8" r=".55" fill="#6a5a8a"/><circle cx="13.6" cy="-7.4" r=".55" fill="#6a5a8a"/></g>`;
     }
+    if (w < 1 && s !== s0) s = s0 + `<g opacity="${Math.round(w * 100) / 100}">${s.slice(s0.length)}</g>`;
   }
   return s;
 }

@@ -38,6 +38,10 @@ import {sparkle} from '../props.js';
 //         curl -1..1   wilted flat .. perky (0) .. sprung straight   curlTight 0..1  corkscrews tighter
 //  marks  marks [..]   'sweat' 'sweats' 'tear' 'tears' 'well' 'sparkle' 'twinkle' 'vein' 'steam' 'zzz' 'shock' 'soul'
 //                      'gloom' 'puff' 'flush' 'bang' 'drip'     side ±1   which side one-sided marks go on (mirror flips)
+//  animation only (an in-between frame; a still pose leaves them out and draws exactly as before)
+//         markW {mark: 0..1}  opacity of each listed mark (a mark fading in or out; a listed mark need not be in marks)
+//         shutRamp 0 | 1  1: an eye clamping shut grows its shutKind shape out of the closed lids' line between shut .5
+//                      and .85 instead of snapping into it (and two kinds meet in that line)
 // R.blendExpr(a, b, t): numbers and [l,r] lerp, strings and marks switch at .5.
 // A pose's face: a name, {expr: name, look: [x, y], ...overrides} or {mix: [a, b, t], look, ...overrides}.
 // look: a gaze target in face units (a point on a plane in front of the face; [0, 0] = the user, [12, 0] = far right).
@@ -48,7 +52,7 @@ const EXPR0 = {
   brow: 1, browY: [0, 0], browTilt: [0, 0], browCurve: [.6, .6], browX: [0, 0], browW: 1,
   mouthX: 0, mouthY: 0, mouthW: 2.6, open: 0, upper: .2, curve: .9, asym: 0, square: 0, lens: 0, wobble: 0,
   teethT: 0, teethB: 0, tongue: 0, pout: 0, dimple: 0,
-  cheek: 0, blush: .6, sx: 1, sy: 1, curl: 0, curlTight: 0, spring: 0, marks: [], side: 1,
+  cheek: 0, blush: .6, sx: 1, sy: 1, curl: 0, curlTight: 0, spring: 0, marks: [], side: 1, markW: null, shutRamp: 0,
 };
 const X = (o, l, r) => ({[o]: [l, r === undefined ? l : r]});
 const EXPRESSIONS = {
@@ -196,7 +200,10 @@ function face(ctx, E, fl, SK, yaw, pitch, o = {}) {
   const LW = tray ? 1.9 : small ? 1.7 : 1.05, RING = tray ? 1.15 : small ? .9 : LW;   // small: thin rings, so the whites stay white          // feature line
   let blink = o.blink === true ? 1 : (o.blink || 0);
   let svg = '', brows = '', marks = '';
-  const has = k => E.marks.includes(k);
+  // markW (animation): a mark's opacity while it fades in or out
+  const MW = E.markW || null, mw = k => (MW && MW[k] !== undefined ? clamp(MW[k], 0, 1) : 1);
+  const has = k => (E.marks.includes(k) || (MW && MW[k] !== undefined)) && mw(k) > .004;
+  const fade = (k, x) => (!x || mw(k) >= 1 ? x : `<g opacity="${Math.round(mw(k) * 100) / 100}">${x}</g>`);
   const S = E.side >= 0 ? 1 : -1;
   // gaze: the expression's, or the pose's look target; then turned back towards the viewer by `user`
   let g = E.gaze.slice();
@@ -210,7 +217,7 @@ function face(ctx, E, fl, SK, yaw, pitch, o = {}) {
     const m = M(sx * 8.2, 5.2 - E.cheek * .6, .2); if (!m) continue;
     let s = '';
     if (bl > .02) s += `<ellipse rx="${f(2.6 + bl * .7)}" ry="${f(1.4 + bl * .35)}" fill="${fl.blush}" opacity="${f(clamp(.3 + bl * .42, 0, .95) * 100) / 100}"/>`;
-    if (has('flush') && !small) s += [-1.6, 0, 1.6].map(x => `<path d="M${f(x + .5)} -.9 L${f(x - .5)} .9" stroke="${mix(fl.blush, OUT, .35)}" stroke-width=".55" stroke-linecap="round"/>`).join('');
+    if (has('flush') && !small) s += fade('flush', [-1.6, 0, 1.6].map(x => `<path d="M${f(x + .5)} -.9 L${f(x - .5)} .9" stroke="${mix(fl.blush, OUT, .35)}" stroke-width=".55" stroke-linecap="round"/>`).join(''));
     if (E.cheek > .35 && !small) s += `<path d="M${f(-sx * 2.4)} ${f(-2.6)} Q${f(sx * .4)} ${f(-1.4 - E.cheek)} ${f(sx * 2.8)} ${f(-3.2)}" fill="none" stroke="${SK.core}" stroke-width=".8" stroke-linecap="round" opacity=".8"/>`;
     if (s) svg += `<g transform="${mtx(m)}">${s}</g>`;
   }
@@ -225,7 +232,32 @@ function face(ctx, E, fl, SK, yaw, pitch, o = {}) {
     const m = M(cx, cy); if (!m) continue;
     let e = '';
     const shut = E.shut[i];
-    if (shut > .5) {
+    const amp = shut > .5 && E.shutRamp ? clamp((shut - .5) / .35) : 1;
+    if (shut > .5 && amp < 1) {
+      // animation: the shutKind shape grows out of the line the closed lids draw at shut = .5 (same points, width and
+      // colour there), so an eye closing into a chevron or an arc does not snap, and two kinds meet in that line
+      const w = a * .86, k = E.shutKind, sw = tray ? 2.4 : small ? 2.2 : 1.7;
+      let tT = E.lidT[i], tB = E.lidB[i] + E.cheek * .12; const gap = Math.max(0, 1.02 - tT - tB); tT += gap * .78; tB += gap * .22;
+      const par = (t, tilt, curve, top) => { const sg = top ? 1 : -1, y0 = top ? -b + 2 * b * t : b - 2 * b * t; return x => { const s = x / a * sx; return y0 + sg * (tilt * s * b * .5 + curve * (1 - s * s) * b * .4); }; };
+      const yT = par(tT, E.lidTTilt[i], E.lidTCurve[i] * .4, true), yB = par(tB, E.lidBTilt[i], E.lidBCurve[i] + E.cheek * .9, false);
+      const base = u => { const x = -a * .82 + a * 1.64 * u, eh = b * Math.sqrt(1 - x * x / (a * a)); return [x, clamp((yT(x) + yB(x)) / 2, -eh, eh)]; };
+      const qb = (p0, c, p1, u) => [0, 1].map(j => (1 - u) * (1 - u) * p0[j] + 2 * u * (1 - u) * c[j] + u * u * p1[j]);
+      let P, B;
+      if (k === 'squeeze') {
+        // outer end -> inner corner -> outer end; at amp 0 it runs along the lid line and back
+        const o0 = [sx * w, -2.8], v = [-sx * w * .7, .2], o1 = [sx * w, 3];
+        P = [0, 1, 2, 3].map(j => lerp(o0, v, j / 3)).concat([1, 2, 3].map(j => lerp(v, o1, j / 3)));
+        const ub = j => (sx > 0 ? 1 - j / 3 : j / 3);
+        B = [0, 1, 2, 3].map(j => base(ub(j))).concat([2, 1, 0].map(j => base(ub(j))));
+      } else {
+        const [p0, c, p1] = k === 'happy' ? [[-w, 1.6], [0, -4.6 - E.cheek], [w, 1.6]] : k === 'calm' ? [[-w, 0], [0, 3.6], [w, 0]] : [[-w, .6], [0, .6], [w, .6]];
+        P = Array.from({length: 7}, (_, j) => qb(p0, c, p1, j / 6));
+        B = Array.from({length: 7}, (_, j) => base(j / 6));
+      }
+      const Q = P.map((q, j) => lerp(B[j], q, amp)), lw0 = LW * 1.2;
+      e += `<path d="${k === 'squeeze' ? 'M' + Q.map(pt).join('L') : smooth(Q)}" fill="none" stroke="${mix(OUT, EYE, amp)}" stroke-width="${f(lw0 + (sw - lw0) * amp)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (k === 'squeeze' && !small && amp > .3) e += `<path d="M${f(sx * (w + 1.2))} ${f(-4)} l${f(sx * .9)} -1.2 M${f(sx * (w + 1.4))} 4.2 l${f(sx * .9)} 1.2" stroke="${EYE}" stroke-width=".8" stroke-linecap="round" opacity="${Math.round((amp - .3) / .7 * 100) / 100}"/>`;
+    } else if (shut > .5) {
       // clamped shut: an arc, a soft u, or a chevron, a little wider than the eye was
       const w = a * .86, k = E.shutKind, sw = f(tray ? 2.4 : small ? 2.2 : 1.7);
       const d = k === 'happy' ? `M${f(-w)} ${f(1.6)} Q0 ${f(-4.6 - E.cheek)} ${f(w)} ${f(1.6)}`
@@ -279,7 +311,7 @@ function face(ctx, E, fl, SK, yaw, pitch, o = {}) {
             inner += `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(pr)}" ry="${f(pr * 1.08)}" fill="${EYE}"/>`;
             const hs = !tray && pr > .9 && E.shine > 0;
             if (hs && !small) {
-              if (has('sparkle')) inner += sparkle([px + pr * .42, py + pr * .3], pr * .085, '#fff');
+              if (has('sparkle')) inner += fade('sparkle', sparkle([px + pr * .42, py + pr * .3], pr * .085, '#fff'));
               inner += `<circle cx="${f(px - pr * .32)}" cy="${f(py - pr * .38)}" r="${f(pr * (E.shine > 1.5 ? .36 : .33))}" fill="#fff"/>`;
               if (E.shine > 1.5) inner += `<circle cx="${f(px + pr * .38)}" cy="${f(py + pr * .4)}" r="${f(pr * .17)}" fill="#fff"/>`;
             } else if (hs && small && pr > 1.6) inner += `<circle cx="${f(px - pr * .3)}" cy="${f(py - pr * .35)}" r="${f(pr * .34)}" fill="#fff"/>`;
@@ -288,7 +320,7 @@ function face(ctx, E, fl, SK, yaw, pitch, o = {}) {
         // tears welling: water filling the bottom of the eye, a bright line on top
         if (has('well') && !tray) {
           const wy = b * .38, Q = [[-a - 1, wy + .3], [-a * .5, wy - .35], [0, wy + .25], [a * .5, wy - .3], [a + 1, wy + .2], [a + 1, b + 1], [-a - 1, b + 1]];
-          inner += `<path d="M${Q.map(pt).join('L')}Z" fill="#8fd6ff" opacity=".85"/>` + (small ? '' : `<path d="M${f(-a * .55)} ${f(wy + .35)} Q${f(-a * .1)} ${f(wy - .2)} ${f(a * .3)} ${f(wy + .3)}" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round"/>`);
+          inner += fade('well', `<path d="M${Q.map(pt).join('L')}Z" fill="#8fd6ff" opacity=".85"/>` + (small ? '' : `<path d="M${f(-a * .55)} ${f(wy + .35)} Q${f(-a * .1)} ${f(wy - .2)} ${f(a * .3)} ${f(wy + .3)}" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round"/>`));
         }
         const white = wd ? use(wd.id, 'fill="#fff"') : `<ellipse rx="${f(a)}" ry="${f(b)}" fill="#fff"/>`;
         const clip = wd ? ctx.clip(wd.id) : ctx.raw(id => `<clipPath id="${id}"><ellipse rx="${f(a)}" ry="${f(b)}"/></clipPath>`);
@@ -299,8 +331,8 @@ function face(ctx, E, fl, SK, yaw, pitch, o = {}) {
       }
     }
     // tears streaming down from the outer corner
-    if (has('tears') && !tray) e += `<path d="M${f(sx * a * .6)} ${f(b * .7)} Q${f(sx * (a + .6))} ${f(b + 3)} ${f(sx * (a - .2))} ${f(b + 7)} Q${f(sx * (a + 1.6))} ${f(b + 4)} ${f(sx * (a * .9))} ${f(b * .7)}Z" fill="#8fd6ff" stroke="#2a5a7a" stroke-width=".5"/>`;
-    if (has('tear') && sx === S) e += `<g transform="translate(${f(sx * (a + .2))} ${f(b * .95)}) scale(${tray ? .55 : .38})">` + sweatShape() + '</g>';
+    if (has('tears') && !tray) e += fade('tears', `<path d="M${f(sx * a * .6)} ${f(b * .7)} Q${f(sx * (a + .6))} ${f(b + 3)} ${f(sx * (a - .2))} ${f(b + 7)} Q${f(sx * (a + 1.6))} ${f(b + 4)} ${f(sx * (a * .9))} ${f(b * .7)}Z" fill="#8fd6ff" stroke="#2a5a7a" stroke-width=".5"/>`);
+    if (has('tear') && sx === S) e += fade('tear', `<g transform="translate(${f(sx * (a + .2))} ${f(b * .95)}) scale(${tray ? .55 : .38})">` + sweatShape() + '</g>');
     svg += `<g transform="${mtx(m)}">${e}</g>`;
   }
 
@@ -361,26 +393,26 @@ function face(ctx, E, fl, SK, yaw, pitch, o = {}) {
       if (has('soul') && !small) {
         // a wisp from the mouth corner out past the cheek, and the little ghost of him floating up beside the head
         const q = m.m.slice(4), x0 = q[0] - S * E.mouthW * .8, y0 = q[1], gx = -S * 17.5, gy = -12;
-        marks += `<path d="M${f(x0)} ${f(y0)} C${f(x0 - S * 6)} ${f(y0 + 1)} ${f(gx + S * 1)} ${f(gy + 12)} ${f(gx + S * 1.2)} ${f(gy + 3)} L${f(gx - S * 1.6)} ${f(gy + 3)} C${f(gx - S * 3)} ${f(gy + 12)} ${f(x0 - S * 5)} ${f(y0 + 2.6)} ${f(x0)} ${f(y0)}Z" fill="#f4fbff" opacity=".7"/>` +
+        marks += fade('soul', `<path d="M${f(x0)} ${f(y0)} C${f(x0 - S * 6)} ${f(y0 + 1)} ${f(gx + S * 1)} ${f(gy + 12)} ${f(gx + S * 1.2)} ${f(gy + 3)} L${f(gx - S * 1.6)} ${f(gy + 3)} C${f(gx - S * 3)} ${f(gy + 12)} ${f(x0 - S * 5)} ${f(y0 + 2.6)} ${f(x0)} ${f(y0)}Z" fill="#f4fbff" opacity=".7"/>` +
           `<g transform="translate(${f(gx)} ${f(gy)})"><path d="M-4 3.4 C-4.6 -1 -4 -5.4 0 -5.4 C4 -5.4 4.6 -1 4 3.4 L2.6 2.2 L1.4 3.6 L0 2.2 L-1.4 3.6 L-2.6 2.2Z" fill="#f4fbff" stroke="#9fb6cc" stroke-width=".7" stroke-linejoin="round"/>` +
-          `<path d="M-2.2 -1.6 Q-1.4 -.8 -.6 -1.6 M.6 -1.6 Q1.4 -.8 2.2 -1.6" fill="none" stroke="${EYE}" stroke-width=".6" stroke-linecap="round"/><ellipse cy=".8" rx=".7" ry=".5" fill="${EYE}"/></g>`;
+          `<path d="M-2.2 -1.6 Q-1.4 -.8 -.6 -1.6 M.6 -1.6 Q1.4 -.8 2.2 -1.6" fill="none" stroke="${EYE}" stroke-width=".6" stroke-linecap="round"/><ellipse cy=".8" rx=".7" ry=".5" fill="${EYE}"/></g>`);
       }
     }
   }
 
   // ---------- marks round the head (in head space, one-sided ones on side S)
   const big = tray ? 1.5 : small ? 1.3 : 1;
-  if (has('sweat')) marks += `<g transform="translate(${f(S * 12.6)} -8.4) rotate(${S * 18}) scale(${f(.62 * big)})">${sweatShape()}</g>`;
-  if (has('sweats')) for (const [x, y, r, s] of [[-14, -11, -30, .66], [14.6, -12.6, 34, .56], [16.2, -2, 40, .42], [-16.4, -1, -46, .4]]) marks += `<g transform="translate(${f(x)} ${f(y)}) rotate(${r}) scale(${f(s * big)})">${sweatShape()}</g>`;
-  if (has('drip')) marks += `<g transform="translate(${f(S * 12.8)} -7.4) rotate(${-S * 10}) scale(${f(.5 * big)})">${sweatShape()}</g>`;
-  if (has('shock') && !tray) marks += [[-15, -16, -21, -21], [0, -21, 0, -28], [15, -16, 21, -21], [-18.5, -6, -25, -7], [18.5, -6, 25, -7]].map(([x1, y1, x2, y2]) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${OUT}" stroke-width="${f(1.3 * big)}" stroke-linecap="round"/>`).join('');
-  if (has('vein')) marks += `<g transform="translate(${f(S * 7.6)} -11) rotate(${S * 14})" fill="none" stroke="#d6283a" stroke-width="${f(1.1 * big)}" stroke-linecap="round">${[0, 90, 180, 270].map(r => `<path transform="rotate(${r})" d="M.8 -2.4 Q.7 -.8 2.4 -.8"/>`).join('')}</g>`;
-  if (has('steam') && !small) for (const [sx, k] of [[S, 1], [S, .6]]) marks += `<path transform="translate(${f(sx * (k > .8 ? 12.4 : 15.4))} ${k > .8 ? -10.6 : -4}) scale(${f(sx * k)} ${f(k)}) rotate(-20)" d="M0 0 C2.6 -1 2 -3.8 4.4 -4.2 C6.8 -4.6 7.4 -2 9 -3.4 C10.2 -6.6 7 -9 4.6 -7.6 C3.6 -10 -.4 -9 .2 -6.4 C-2 -5.6 -1.8 -1.2 0 0Z" fill="#fdf7f2" stroke="#b9a9b8" stroke-width=".7"/>`;
-  if (has('puff') && !tray) marks += `<g transform="translate(${f(S * 9)} 12.6)" fill="#fdf7f2" stroke="#b9a9b8" stroke-width=".6"><circle cx="${f(S * 1.6)}" r="1.7"/><circle cx="${f(S * 4.4)}" cy="-.6" r="2.3"/><circle cx="${f(S * 7.8)}" cy="-1.2" r="2.8"/></g>`;
-  if (has('zzz')) marks += `<g fill="none" stroke="#a9c8ff" stroke-linecap="round" stroke-linejoin="round">${(tray ? [[10, -12, 3.6]] : [[12.4, -12.4, 2.2], [16.4, -17.4, 3], [21.4, -23.4, 3.8]]).map(([x, y, s]) => `<path d="M${f(S * x - s / 2)} ${f(y - s / 2)} h${f(s)} l${f(-s)} ${f(s)} h${f(s)}" stroke-width="${f(tray ? 1.9 : small ? 1.5 : 1.1)}"/>`).join('')}</g>`;
-  if (has('gloom') && !small) marks += [-5, -2.4, 0, 2.4, 5].map((x, j) => `<path d="M${x} ${-12.6 + (j % 2) * .8} L${x} ${-6.6 - Math.abs(x) * .3}" stroke="#7d6aa8" stroke-width=".85" stroke-linecap="round" opacity=".55"/>`).join('');
-  if (has('twinkle') && !tray) marks += sparkle([S * -16.4, -13.6], .45, '#fff4cf') + sparkle([S * 17, -5], .32, '#fff4cf') + (small ? '' : sparkle([S * 13.4, -18.6], .26, '#7ef0c4'));
-  if (has('bang')) marks += `<g transform="translate(${f(S * 16.2)} -14) rotate(${S * 14})"><path d="M-1.1 -6 L1.1 -6 L.6 1 L-.6 1Z" fill="#ff6f61" stroke="${OUT}" stroke-width=".7" stroke-linejoin="round"/><circle cy="3.4" r="1.2" fill="#ff6f61" stroke="${OUT}" stroke-width=".7"/></g>`;
+  if (has('sweat')) marks += fade('sweat', `<g transform="translate(${f(S * 12.6)} -8.4) rotate(${S * 18}) scale(${f(.62 * big)})">${sweatShape()}</g>`);
+  if (has('sweats')) { let acc = ''; for (const [x, y, r, s] of [[-14, -11, -30, .66], [14.6, -12.6, 34, .56], [16.2, -2, 40, .42], [-16.4, -1, -46, .4]]) acc += `<g transform="translate(${f(x)} ${f(y)}) rotate(${r}) scale(${f(s * big)})">${sweatShape()}</g>`; marks += fade('sweats', acc); }
+  if (has('drip')) marks += fade('drip', `<g transform="translate(${f(S * 12.8)} -7.4) rotate(${-S * 10}) scale(${f(.5 * big)})">${sweatShape()}</g>`);
+  if (has('shock') && !tray) marks += fade('shock', [[-15, -16, -21, -21], [0, -21, 0, -28], [15, -16, 21, -21], [-18.5, -6, -25, -7], [18.5, -6, 25, -7]].map(([x1, y1, x2, y2]) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${OUT}" stroke-width="${f(1.3 * big)}" stroke-linecap="round"/>`).join(''));
+  if (has('vein')) marks += fade('vein', `<g transform="translate(${f(S * 7.6)} -11) rotate(${S * 14})" fill="none" stroke="#d6283a" stroke-width="${f(1.1 * big)}" stroke-linecap="round">${[0, 90, 180, 270].map(r => `<path transform="rotate(${r})" d="M.8 -2.4 Q.7 -.8 2.4 -.8"/>`).join('')}</g>`);
+  if (has('steam') && !small) { let acc = ''; for (const [sx, k] of [[S, 1], [S, .6]]) acc += `<path transform="translate(${f(sx * (k > .8 ? 12.4 : 15.4))} ${k > .8 ? -10.6 : -4}) scale(${f(sx * k)} ${f(k)}) rotate(-20)" d="M0 0 C2.6 -1 2 -3.8 4.4 -4.2 C6.8 -4.6 7.4 -2 9 -3.4 C10.2 -6.6 7 -9 4.6 -7.6 C3.6 -10 -.4 -9 .2 -6.4 C-2 -5.6 -1.8 -1.2 0 0Z" fill="#fdf7f2" stroke="#b9a9b8" stroke-width=".7"/>`; marks += fade('steam', acc); }
+  if (has('puff') && !tray) marks += fade('puff', `<g transform="translate(${f(S * 9)} 12.6)" fill="#fdf7f2" stroke="#b9a9b8" stroke-width=".6"><circle cx="${f(S * 1.6)}" r="1.7"/><circle cx="${f(S * 4.4)}" cy="-.6" r="2.3"/><circle cx="${f(S * 7.8)}" cy="-1.2" r="2.8"/></g>`);
+  if (has('zzz')) marks += fade('zzz', `<g fill="none" stroke="#a9c8ff" stroke-linecap="round" stroke-linejoin="round">${(tray ? [[10, -12, 3.6]] : [[12.4, -12.4, 2.2], [16.4, -17.4, 3], [21.4, -23.4, 3.8]]).map(([x, y, s]) => `<path d="M${f(S * x - s / 2)} ${f(y - s / 2)} h${f(s)} l${f(-s)} ${f(s)} h${f(s)}" stroke-width="${f(tray ? 1.9 : small ? 1.5 : 1.1)}"/>`).join('')}</g>`);
+  if (has('gloom') && !small) marks += fade('gloom', [-5, -2.4, 0, 2.4, 5].map((x, j) => `<path d="M${x} ${-12.6 + (j % 2) * .8} L${x} ${-6.6 - Math.abs(x) * .3}" stroke="#7d6aa8" stroke-width=".85" stroke-linecap="round" opacity=".55"/>`).join(''));
+  if (has('twinkle') && !tray) marks += fade('twinkle', sparkle([S * -16.4, -13.6], .45, '#fff4cf') + sparkle([S * 17, -5], .32, '#fff4cf') + (small ? '' : sparkle([S * 13.4, -18.6], .26, '#7ef0c4')));
+  if (has('bang')) marks += fade('bang', `<g transform="translate(${f(S * 16.2)} -14) rotate(${S * 14})"><path d="M-1.1 -6 L1.1 -6 L.6 1 L-.6 1Z" fill="#ff6f61" stroke="${OUT}" stroke-width=".7" stroke-linejoin="round"/><circle cy="3.4" r="1.2" fill="#ff6f61" stroke="${OUT}" stroke-width=".7"/></g>`);
   return {svg, brows, marks};
 }
 function sweatShape() {
