@@ -21,13 +21,13 @@ A break reminder with a character. Noodle lives in your top bar and his posture 
 
 | Platform | Folder | State |
 | --- | --- | --- |
-| GNOME Shell 46 to 50 on Linux | `extension/` | Works. Tested on 46 (Ubuntu 24.04) and 50. Versions 47 to 49 are allowed but untested. |
+| GNOME Shell 46 to 51 on Linux | `extension/` | Works. Tested on 46 (Ubuntu 24.04), 47 (Fedora 41), 48 (Debian 13), 49 (Fedora 43), 50 and 51 (Fedora 45). |
 | Windows 10 and 11 | `desktop/` | Written and type-checked, but never run on Windows. |
 | macOS, KDE | none yet | [Help wanted](CONTRIBUTING.md). The timer is already written, see `core/`. |
 
 ## Install on GNOME
 
-You need GNOME Shell 46 or newer, up to 50. Ubuntu 24.04 has 46. Check with `gnome-shell --version`.
+You need GNOME Shell 46 or newer, up to 51. Ubuntu 24.04 has 46. Check with `gnome-shell --version`.
 
 ```sh
 git clone https://github.com/ahmedsabryfr/noodle.git

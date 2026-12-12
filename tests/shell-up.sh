@@ -9,6 +9,9 @@ export XDG_CONFIG_HOME="$T/config" XDG_DATA_HOME="$T/data" XDG_CACHE_HOME="$T/ca
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
 NOODLE_DEST="$XDG_DATA_HOME/gnome-shell/extensions" NOODLE_FONTS="$XDG_DATA_HOME/fonts" "$here/install.sh" >/dev/null
 schemas="$XDG_DATA_HOME/gnome-shell/extensions/noodle@break-reminder/schemas"
+# A fresh data folder looks like the first login on this major version, so the shell would ask
+# extensions.gnome.org for updates and load no extension until it answers. Say that check is done.
+touch "$XDG_DATA_HOME/gnome-shell/update-check-$(gnome-shell --version | grep -oE '[0-9]+' | head -1)"
 rm -f "$T/bus"
 display="noodle-$(basename "$T")"
 echo "$display" > "$T/display"

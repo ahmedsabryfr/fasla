@@ -28,11 +28,13 @@ The acceptance run needs GNOME Shell and Node. It starts a headless shell, walks
 tests/acceptance.sh /tmp/noodle-accept
 ```
 
-Noodle supports GNOME Shell 46 to 50, so a change has to work on the oldest one too. This runs the same walk on GNOME 46 inside Docker (the image is about 1.3 GB):
+Noodle supports GNOME Shell 46 to 51, so a change has to work on the other versions too. This runs the same walk on another version inside Docker:
 
 ```sh
-tests/gnome46/run.sh /tmp/noodle-46
+tests/gnome/run.sh 46 /tmp/noodle-46
 ```
+
+The first argument is the version: 46 (Ubuntu 24.04), 47 (Fedora 41), 48 (Debian 13), 49 (Fedora 43) or 51 (Fedora 45). Each has its own folder in `tests/gnome/`. The first run builds an image of 1.3 to 2 GB, and later runs reuse it. Remove it with `docker rmi noodle-gnome46`. GNOME 50 is the one on the host, so use `tests/acceptance.sh` for it.
 
 The Windows app has its own checks that run in a browser on any OS. See "Mock mode" in [desktop/README.md](desktop/README.md).
 
