@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Noodle for Windows (and later macOS): a Tauri 2 app around core/.",
+  "description": "Noodle for Windows and macOS: a Tauri 2 app around core/.",
   "scripts": {
     "mock": "node scripts/serve.mjs",
     "check": "node scripts/check-mock.mjs",

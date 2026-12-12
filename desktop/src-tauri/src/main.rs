@@ -1,5 +1,5 @@
-// Noodle for Windows. The timer is core/ running in a hidden "brain" webview; this side only
-// senses, stores, and opens and places windows. See desktop/README.md.
+// Noodle for Windows and macOS. The timer is core/ running in a hidden "brain" webview; this side
+// only senses, stores, and opens and places windows. See desktop/README.md.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod files;
@@ -34,6 +34,12 @@ fn main() {
         ])
         .on_window_event(shell::on_window_event)
         .setup(|app| {
+            // macOS: a menu bar app, with no Dock icon and no app menu (Info.plist says LSUIElement too)
+            #[cfg(target_os = "macos")]
+            {
+                app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                platform::keep_awake();
+            }
             let handle = app.handle();
             files::apply_autostart(handle, &files::read(handle, "settings"));
             tray::build(handle)?;
@@ -48,6 +54,9 @@ fn main() {
         // no windows open is normal for Noodle: only the tray's Quit ends it
         RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
         RunEvent::Exit => platform::set_grayscale(false),
+        // macOS: opening the app again (Finder, Spotlight) while it runs, as a second launch does elsewhere
+        #[cfg(target_os = "macos")]
+        RunEvent::Reopen { .. } => shell::toggle(_app),
         _ => {}
     });
 }

@@ -1,15 +1,18 @@
 // The tray icon: the backup way in. The icon is the current pose, the tooltip the minutes left.
+// On macOS it is Noodle's home instead of the pill: the menu bar item, a wider picture with the
+// pose and the minutes as one chip. Left click: the popover. Right click: this menu.
 use serde::Deserialize;
 use serde_json::json;
 use std::{thread, time::Duration};
+#[cfg(not(target_os = "macos"))]
+use tauri::image::Image;
 use tauri::{
-    image::Image,
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Emitter,
 };
 
-const ID: &str = "noodle";
+pub const ID: &str = "noodle";
 
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let item = |id: &str, text: &str| MenuItem::with_id(app, id, text, true, None::<&str>);
@@ -34,6 +37,9 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         .on_menu_event(|app, e| on_menu(app, e.id().as_ref()))
         .on_tray_icon_event(|tray, e| {
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
+                // the popover opens under the item that was clicked, on that display
+                #[cfg(target_os = "macos")]
+                crate::platform::item_clicked();
                 crate::shell::toggle(tray.app_handle());
             }
         });
@@ -78,14 +84,23 @@ pub struct Icon {
 }
 
 // The brain draws the pose into RGBA bytes (desktop/ui/js/tray-icon.js) and sends it here.
+// macOS: the menu bar item's chip (desktop/ui/js/menubar-item.js) at 2x, and title, its words for VoiceOver.
 #[tauri::command]
-pub async fn set_tray(app: AppHandle, tooltip: String, icon: Option<Icon>) -> Result<(), String> {
+pub async fn set_tray(app: AppHandle, tooltip: String, icon: Option<Icon>, title: Option<String>) -> Result<(), String> {
     let Some(tray) = app.tray_by_id(ID) else { return Ok(()) };
     tray.set_tooltip(Some(&tooltip)).map_err(|e| e.to_string())?;
-    if let Some(i) = icon {
-        if i.rgba.len() == (i.w * i.h * 4) as usize {
-            tray.set_icon(Some(Image::new_owned(i.rgba, i.w, i.h))).map_err(|e| e.to_string())?;
-        }
+    #[cfg(target_os = "macos")]
+    {
+        crate::platform::set_item(&tray, icon.map(|i| (i.rgba, i.w, i.h)), title)
     }
-    Ok(())
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = title;
+        if let Some(i) = icon {
+            if i.rgba.len() == (i.w * i.h * 4) as usize {
+                tray.set_icon(Some(Image::new_owned(i.rgba, i.w, i.h))).map_err(|e| e.to_string())?;
+            }
+        }
+        Ok(())
+    }
 }

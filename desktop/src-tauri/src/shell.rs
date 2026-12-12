@@ -14,6 +14,9 @@
 //   take-<i>    the break itself, whole monitor
 //   settings, stats   ordinary windows
 //
+// macOS: no pill (the menu bar item in tray.rs is Noodle's home), everything hangs from the menu
+// bar, and geometry and window sizes are in points. Levels and Spaces are set in platform/mac.
+//
 // Never hold the lock while calling a window method: window calls from a command thread wait for
 // the main thread, and the main thread may be waiting for the lock in on_window_event.
 use crate::{files, platform};
@@ -25,9 +28,18 @@ use std::{
     time::{Duration, Instant},
 };
 use tauri::{
-    AppHandle, Emitter, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
-    WebviewWindowBuilder, Window, WindowEvent,
+    AppHandle, Emitter, Manager, Monitor, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, WindowEvent,
 };
+#[cfg(not(target_os = "macos"))]
+use tauri::{PhysicalPosition, PhysicalSize};
+#[cfg(target_os = "macos")]
+use tauri::{LogicalPosition, LogicalSize};
+
+// What bridge.js calls `os`. A build that says nothing is the Windows one.
+#[cfg(target_os = "macos")]
+const OS: Option<&str> = Some("mac");
+#[cfg(not(target_os = "macos"))]
+const OS: Option<&str> = None;
 
 // Every webview must get the same arguments, or WebView2 refuses to create the later ones.
 // They stop Chromium slowing timers in hidden and covered windows, which the brain is.
@@ -81,12 +93,24 @@ fn role_of(label: &str) -> (&str, Option<usize>) {
 
 fn build(app: &AppHandle, label: &str, role: &str, kind: Option<&str>) -> tauri::Result<WebviewWindow> {
     // bridge.js reads this before anything else runs
-    let boot = format!("window.__NOODLE__ = {};", json!({"w": role, "label": label, "kind": kind}));
+    let mut noodle = json!({"w": role, "label": label, "kind": kind});
+    if let Some(os) = OS {
+        noodle["os"] = json!(os);
+    }
+    let boot = format!("window.__NOODLE__ = {noodle};");
     let b = WebviewWindowBuilder::new(app, label, WebviewUrl::App("index.html".into()))
         .initialization_script(&boot)
         .visible(false);
     #[cfg(windows)]
     let b = b.additional_browser_args(BROWSER_ARGS);
+    // WebKit slows a hidden page's timers (macOS 14+ lets us say no); and a click on a card of an
+    // app in the background should press the button, not only bring the app forward
+    #[cfg(target_os = "macos")]
+    let b = match role {
+        "brain" => b.background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled),
+        "popover" | "card" | "alert" | "take" => b.accept_first_mouse(true),
+        _ => b,
+    };
     let b = match role {
         "settings" | "stats" => b
             .title(if role == "stats" { "Noodle · today's stats" } else { "Noodle settings" })
@@ -105,15 +129,23 @@ fn build(app: &AppHandle, label: &str, role: &str, kind: Option<&str>) -> tauri:
             .inner_size(10.0, 10.0),
     };
     let b = if matches!(role, "brain" | "glow") { b.focusable(false) } else { b };
+    #[cfg(target_os = "macos")]
+    {
+        let w = b.build()?;
+        platform::prepare(&w);
+        Ok(w)
+    }
+    #[cfg(not(target_os = "macos"))]
     b.build()
 }
 
-// The brain, the pill and the (hidden) popover live for the whole run.
+// The brain, the pill and the (hidden) popover live for the whole run. macOS has no pill.
 pub fn start(app: &AppHandle) -> tauri::Result<()> {
     if let Some(at) = files::read(app, "place").get("pill").and_then(|p| serde_json::from_value::<(i32, i32)>(p.clone()).ok()) {
         inner(app).pill_at = Some(at);
     }
     build(app, "brain", "brain", None)?;
+    #[cfg(not(target_os = "macos"))]
     build(app, "pill", "pill", None)?;
     build(app, "popover", "popover", None)?;
     Ok(())
@@ -121,6 +153,7 @@ pub fn start(app: &AppHandle) -> tauri::Result<()> {
 
 // ---- where things go: ui/js/placement.js decides, in the brain. Here we measure and move.
 
+#[cfg(not(target_os = "macos"))]
 fn rect_json(x: i32, y: i32, w: u32, h: u32) -> serde_json::Value {
     json!({"x": x, "y": y, "w": w, "h": h})
 }
@@ -129,12 +162,38 @@ fn monitors(app: &AppHandle) -> Vec<Monitor> {
     app.available_monitors().unwrap_or_default()
 }
 
+#[cfg(not(target_os = "macos"))]
 fn primary(app: &AppHandle, mons: &[Monitor]) -> usize {
     let p = app.primary_monitor().ok().flatten();
     p.and_then(|p| mons.iter().position(|m| m.position() == p.position())).unwrap_or(0)
 }
 
+// The display that gets the break's message and Esc: the primary monitor on Windows, the
+// active display on macOS (as placement.js takeKind says).
+#[cfg(not(target_os = "macos"))]
+fn main_display(app: &AppHandle, mons: &[Monitor]) -> usize {
+    primary(app, mons)
+}
+
+#[cfg(target_os = "macos")]
+fn main_display(app: &AppHandle, mons: &[Monitor]) -> usize {
+    geometry(app, mons)["active"].as_u64().unwrap_or(0) as usize
+}
+
+// What placement.js needs on macOS, in points: the displays, the menu bar item, what the card and
+// the alert show. platform/mac/desk.rs measures.
+#[cfg(target_os = "macos")]
+fn geometry(app: &AppHandle, _mons: &[Monitor]) -> serde_json::Value {
+    let want = inner(app).want.clone();
+    let item = app.tray_by_id(crate::tray::ID).and_then(|t| platform::item_frame(&t));
+    let mut g = platform::desk(item);
+    g["card"] = json!(want.card);
+    g["alert"] = json!(want.alert);
+    g
+}
+
 // What placement.js needs, in physical pixels: the monitors, where the pill is, what the alert shows.
+#[cfg(not(target_os = "macos"))]
 fn geometry(app: &AppHandle, mons: &[Monitor]) -> serde_json::Value {
     let (want, pill_at) = {
         let s = inner(app);
@@ -191,10 +250,24 @@ pub async fn put(app: AppHandle, label: String, rect: Option<Rect>) {
         if label == "pill" {
             inner(&app).pill_placed = Some((r.x, r.y));
         }
-        let _ = win.set_size(PhysicalSize::new(r.w.max(1) as u32, r.h.max(1) as u32));
-        let _ = win.set_position(PhysicalPosition::new(r.x, r.y));
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = win.set_size(PhysicalSize::new(r.w.max(1) as u32, r.h.max(1) as u32));
+            let _ = win.set_position(PhysicalPosition::new(r.x, r.y));
+        }
+        // macOS: points, as measured
+        #[cfg(target_os = "macos")]
+        {
+            let _ = win.set_size(LogicalSize::new(r.w.max(1) as f64, r.h.max(1) as f64));
+            let _ = win.set_position(LogicalPosition::new(r.x as f64, r.y as f64));
+        }
     }
     let then = inner(&app).after.remove(&label);
+    // macOS: level and Spaces again before it shows, in case the window was not ready when made
+    #[cfg(target_os = "macos")]
+    if then.is_some() {
+        platform::prepare(&win);
+    }
     match then {
         Some(After::Reveal) => reveal(&win),
         Some(After::Focus) => {
@@ -251,7 +324,7 @@ pub async fn surfaces(app: AppHandle, want: Want) {
     let was = std::mem::replace(&mut inner(&app).want, want.clone());
     let mons = monitors(&app);
     let n = mons.len().max(1);
-    let main = primary(&app, &mons);
+    let main = main_display(&app, &mons);
 
     // the glow first, so cards made after it sit above it
     for i in 0..n {
@@ -329,10 +402,27 @@ pub async fn surfaces(app: AppHandle, want: Want) {
 fn close(app: &AppHandle, label: &str) {
     if let Some(w) = app.get_webview_window(label) {
         let _ = w.destroy();
+        #[cfg(target_os = "macos")]
+        let_go(app);
     }
     let mut s = inner(app);
     s.sizes.remove(label);
     s.after.remove(label);
+}
+
+// macOS: Noodle may have become the active app (the popover, the break, a click on a card). Once
+// none of the windows that want the keyboard is left, the app before us gets focus back.
+#[cfg(target_os = "macos")]
+fn let_go(app: &AppHandle) {
+    // a break on its way (the popover's "take a break now") takes focus itself
+    let starting = inner(app).want.takeover;
+    let keeps = starting
+        || app.webview_windows().into_iter().any(|(label, w)| {
+            matches!(role_of(&label).0, "settings" | "stats" | "popover" | "take") && w.is_visible().unwrap_or(false)
+        });
+    if !keeps {
+        platform::let_go();
+    }
 }
 
 #[tauri::command]
@@ -361,6 +451,8 @@ fn hide(app: &AppHandle) {
     if w.is_visible().unwrap_or(false) {
         let _ = w.hide();
         inner(app).popover_hidden = Some(Instant::now());
+        #[cfg(target_os = "macos")]
+        let_go(app);
     }
 }
 
@@ -388,6 +480,17 @@ pub async fn open(app: &AppHandle, name: &str) {
             Err(e) => return eprintln!("Noodle: could not open {name}: {e}"),
         },
     };
+    // macOS: a new one goes in the middle of the active display (placement.js), then shows
+    #[cfg(target_os = "macos")]
+    if !w.is_visible().unwrap_or(false) {
+        {
+            let mut s = inner(app);
+            s.sizes.insert(name.to_string(), (760.0, 780.0));
+            s.after.insert(name.to_string(), After::Focus);
+        }
+        place(app, name);
+        return;
+    }
     let _ = w.show();
     let _ = w.set_focus();
 }
@@ -409,6 +512,8 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
         WindowEvent::CloseRequested { api, .. } if !matches!(label, "settings" | "stats") => api.prevent_close(),
         WindowEvent::Focused(false) if label == "popover" => hide(app),
         WindowEvent::Moved(p) if label == "pill" => pill_moved(app, p.x, p.y),
+        #[cfg(target_os = "macos")]
+        WindowEvent::Destroyed if matches!(label, "settings" | "stats") => let_go(app),
         _ => {}
     }
 }

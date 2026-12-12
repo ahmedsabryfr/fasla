@@ -1,6 +1,6 @@
 // The macOS desktop for mock.js: displays with a menu bar, a Dock, app windows, and a switch that
-// puts a display into another app's fullscreen Space. There is no native Mac code yet: these are
-// the rules it is to follow, written here once so the Rust side can be written to match.
+// puts a display into another app's fullscreen Space. These are the rules the native Mac code
+// (src-tauri/src/platform/mac/, and the macOS branches of shell.rs and tray.rs) follows.
 //
 // Where windows go, and the rules for levels and Spaces, are in ui/js/placement.js. This file
 // measures what those rules need: the displays, the visible frames, the menu bar items.
