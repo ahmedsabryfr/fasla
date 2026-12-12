@@ -29,6 +29,7 @@ export class Cards {
         this._dismissed = 0;   // level the user let time out
         this._toast = null;
         this._toastIdle = 0;
+        this._discardId = 0;
         this._round = 0;       // which line of copy to use, moves on with every break
     }
 
@@ -83,7 +84,7 @@ export class Cards {
     // Leaves with a short fade instead of blinking out.
     _fadeAway(actor) {
         if (!animate() || !actor.mapped) {
-            actor.destroy();
+            this._discard(actor);
             return;
         }
         this._fading.add(actor);
@@ -96,6 +97,27 @@ export class Cards {
                 if (this._fading.delete(actor))
                     actor.destroy();
             },
+        });
+    }
+
+    // An actor that goes before the shell has laid it out once is still in the stage's layout queue,
+    // and the shell logs a critical when it gets to it. So hide it, and destroy it after the next frame.
+    _discard(actor) {
+        if (!actor.mapped || actor.has_allocation()) {
+            actor.destroy();
+            return;
+        }
+        actor.hide();
+        this._fading.add(actor);
+        if (this._discardId)
+            return;
+        this._discardId = global.stage.connect('after-paint', () => {
+            global.stage.disconnect(this._discardId);
+            this._discardId = 0;
+            for (const a of [...this._fading]) {
+                if (!a.visible && this._fading.delete(a))
+                    a.destroy();
+            }
         });
     }
 
@@ -437,6 +459,10 @@ export class Cards {
     destroy() {
         this._clear();
         this.clearToast();
+        if (this._discardId) {
+            global.stage.disconnect(this._discardId);
+            this._discardId = 0;
+        }
         const fading = [...this._fading];
         this._fading.clear();
         for (const a of fading)

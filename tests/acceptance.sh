@@ -5,6 +5,9 @@
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 T="$1"
+# The walk moves the clock about four hours on and then checks today's counts. Run it where it is
+# ten in the morning, so it never crosses midnight. (POSIX zone: NOODLE5 is UTC-5, NOODLE-3 is UTC+3.)
+export TZ="NOODLE$(( 10#$(date -u +%H) - 10 ))"
 [ -f "$T/pid" ] && "$here/tests/ctl.sh" "$T" down >/dev/null 2>&1
 sleep 1; rm -rf "$T"; mkdir -p "$T/data" "$T/shots/small"
 node "$here/tests/seed-log.mjs" "$T/data" >/dev/null
