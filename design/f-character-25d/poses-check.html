@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noodle: pose check</title>
+<style>
+  :root { --bg: #2a1524; --panel: #361c2f; --line: #4d2a44; --ink: #fff2e0; --dim: #c9a9bd; --mint: #7ef0c4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .grp { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .grp > span { color: var(--dim); margin-right: 4px; }
+  button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--mint); color: #1d0f1a; border-color: var(--mint); font-weight: 600; }
+  input[type=range] { accent-color: var(--mint); }
+  main { padding: 8px 16px 40px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 22px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--w, 220px), 1fr)); gap: 10px; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 6px 8px; cursor: zoom-in; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { text-align: center; color: var(--dim); font-size: 12px; }
+  .err { color: #ff9a8f; padding: 20px; font-size: 12px; }
+  dialog { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 10px; color: var(--ink); max-width: 96vw; }
+  dialog::backdrop { background: rgba(10, 2, 8, .8); }
+  dialog .row { display: flex; gap: 8px; overflow-x: auto; }
+  dialog .row div { flex: 0 0 auto; text-align: center; color: var(--dim); font-size: 12px; }
+  dialog svg { height: min(78vh, 720px); width: auto; display: block; }
+</style>
+<header>
+  <h1>Noodle: pose check</h1>
+  <div class="grp" id="outfit"><span>Clothes</span></div>
+  <div class="grp" id="face"><span>Face</span></div>
+  <div class="grp" id="top"><span>Head</span></div>
+  <div class="grp"><span>Size</span><input id="size" type="range" min="130" max="420" value="220"></div>
+</header>
+<main id="main"></main>
+<dialog id="dlg"><div id="dlgTitle" style="margin:2px 6px 8px;font-weight:600"></div><div class="row" id="dlgRow"></div></dialog>
+<script type="module">
+// Every pose of the rig, drawn live from ./noodle/ (so it always shows the current code), in the clothes, face and
+// head top picked above. Click a pose to see it large in every outfit side by side.
+import {render, POSE_GROUPS, OUTFITS, FACES, HEAD_TOPS} from './noodle/index.js';
+import {POSES_EXTRA} from '../g-animation/anims.js';
+
+const GROUP_NAME = {states: 'App states', stretch: 'Stretches', grips: 'Grips', extras: 'Extras', shoulders: 'Shoulders'};
+const groups = {...POSE_GROUPS, animation: POSES_EXTRA};
+const TOPS = ['bare', 'bow', 'strands'].filter(k => HEAD_TOPS[k]);   // the three approved head tops
+const q = new URLSearchParams(location.hash.slice(1));
+const look = {outfit: q.get('outfit') || 'desk', face: q.get('face') || 'dots', top: q.get('top') || 'bare'};
+const VB = '-30 -40 260 290';
+const draw = (pose, L) => { try { return render(pose, L, {viewBox: VB}); } catch (e) { return `<div class="err">${String(e.message || e)}</div>`; } };
+
+function picker(id, key, opts) {
+  const el = document.getElementById(id);
+  for (const [v, label] of opts) {
+    const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+    b.onclick = () => { look[key] = v; paint(); };
+    el.appendChild(b);
+  }
+}
+picker('outfit', 'outfit', Object.entries(OUTFITS).map(([k, o]) => [k, o.name || k]));
+picker('face', 'face', Object.keys(FACES).map(k => [k, k === 'dots' ? 'Dot eyes' : k === 'eyes' ? 'Big eyes' : k]));
+picker('top', 'top', TOPS.map(k => [k, k[0].toUpperCase() + k.slice(1)]));
+
+const main = document.getElementById('main'), dlg = document.getElementById('dlg');
+function paint() {
+  for (const [id, key] of [['outfit', 'outfit'], ['face', 'face'], ['top', 'top']])
+    for (const b of document.querySelectorAll(`#${id} button`)) b.setAttribute('aria-pressed', b.dataset.v === look[key]);
+  history.replaceState(null, '', '#' + new URLSearchParams(look));
+  main.innerHTML = '';
+  for (const [g, poses] of Object.entries(groups)) {
+    const h = document.createElement('h2'); h.textContent = `${GROUP_NAME[g] || 'Animation in-betweens'} (${Object.keys(poses).length})`; main.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; main.appendChild(grid);
+    for (const [name, pose] of Object.entries(poses)) {
+      const f = document.createElement('figure');
+      f.innerHTML = draw(pose, look) + `<figcaption>${name}</figcaption>`;
+      f.onclick = () => zoom(name, pose);
+      grid.appendChild(f);
+    }
+  }
+}
+function zoom(name, pose) {
+  document.getElementById('dlgTitle').textContent = `${name}: every outfit (click outside to close)`;
+  document.getElementById('dlgRow').innerHTML = Object.entries(OUTFITS).map(([k, o]) => `<div>${draw(pose, {...look, outfit: k})}${o.name || k}</div>`).join('');
+  dlg.showModal();
+}
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+const size = document.getElementById('size');
+size.oninput = () => main.style.setProperty('--w', size.value + 'px');
+paint();
+</script>
+</html>

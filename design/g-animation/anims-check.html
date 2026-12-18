@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noodle: animation check</title>
+<style>
+  :root { --bg: #2a1524; --card: #361c2f; --line: #4d2a44; --ink: #fff2e0; --muted: #c9a9bd; --accent: #7ef0c4; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .grp { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .grp > span { color: var(--muted); margin-right: 4px; }
+  header button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+  header button[aria-pressed="true"] { background: var(--accent); color: #1d0f1a; border-color: var(--accent); font-weight: 600; }
+  main { padding: 8px 16px 40px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+</style>
+<header>
+  <h1>Noodle: animation check</h1>
+  <div class="grp" id="outfit"><span>Clothes</span></div>
+  <div class="grp" id="face"><span>Face</span></div>
+  <div class="grp" id="top"><span>Head</span></div>
+</header>
+<main id="main"></main>
+<script type="module">
+// Every animation we have, playing live from the current rig and motion code: the five from the animation proposal
+// (anims.js) and the ten break-screen stretches (../h-integration/takeover-anims.js). Each card has its own
+// play / pause, 0.25x slow motion and one-frame step buttons (player.js).
+import {mountDemo} from './player.js';
+import {ANIMS} from './anims.js';
+import {STRETCH_ANIMS, ALL_ANIMS} from '../h-integration/takeover-anims.js';
+import {OUTFITS, FACES, HEAD_TOPS} from '../f-character-25d/noodle/index.js';
+
+const q = new URLSearchParams(location.hash.slice(1));
+const look = {outfit: q.get('outfit') || 'desk', face: q.get('face') || 'dots', top: q.get('top') || 'bare'};
+const SETS = [['Everyday animations', ANIMS], ['Break-screen stretches', STRETCH_ANIMS]];
+const main = document.getElementById('main');
+let live = [];
+
+function picker(id, key, opts) {
+  const el = document.getElementById(id);
+  for (const [v, label] of opts) {
+    const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+    b.onclick = () => { look[key] = v; paint(); };
+    el.appendChild(b);
+  }
+}
+picker('outfit', 'outfit', Object.entries(OUTFITS).map(([k, o]) => [k, o.name || k]));
+picker('face', 'face', Object.keys(FACES).map(k => [k, k === 'dots' ? 'Dot eyes' : k === 'eyes' ? 'Big eyes' : k]));
+picker('top', 'top', ['bare', 'bow', 'strands'].filter(k => HEAD_TOPS[k]).map(k => [k, k[0].toUpperCase() + k.slice(1)]));
+
+function paint() {
+  for (const id of ['outfit', 'face', 'top'])
+    for (const b of document.querySelectorAll(`#${id} button`)) b.setAttribute('aria-pressed', b.dataset.v === look[id]);
+  history.replaceState(null, '', '#' + new URLSearchParams(look));
+  for (const c of live) { try { c.destroy(); } catch {} }
+  live = []; main.innerHTML = '';
+  for (const [title, set] of SETS) {
+    const h = document.createElement('h2'); h.textContent = `${title} (${Object.keys(set).length})`; main.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; main.appendChild(grid);
+    for (const name of Object.keys(set)) {
+      const el = document.createElement('div'); grid.appendChild(el);
+      try { live.push(mountDemo(el, name, {anims: ALL_ANIMS, look: {...look}, mode: 'smooth'})); }
+      catch (e) { el.textContent = `${name}: ${e.message || e}`; }
+    }
+  }
+}
+paint();
+</script>
+</html>

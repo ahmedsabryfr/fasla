@@ -4,7 +4,7 @@
 
    ANIMS = {idle, idleLite, wave, reach, celebrate}; each also carries `title` and `blurb` for a demo caption, optionally
    `viewBox` (render opts: room for a hop) and `still` (ms of the frame shown for reduced motion). */
-import {POSES} from '../f-character-25d/noodle/index.js';
+import {POSES, tween} from '../f-character-25d/noodle/index.js';
 
 const clone = x => JSON.parse(JSON.stringify(x));
 const P = name => clone(POSES[name]);
@@ -35,8 +35,15 @@ const waveAntic = (() => {
   return p;
 })();
 const waveMid = (() => { const p = P('wave'); p.props = []; return p; })();   // the motion itself replaces the motion lines
-const waveA = swing(clone(waveMid), 'R', -11);
+const waveA = swing(clone(waveMid), 'R', -7);   // -11 took the glove onto the side of the head
 const waveB = (() => { const p = swing(clone(waveMid), 'R', 17); p.tilt = 10; p.head = add(p.head, [.8, 0]); return p; })();
+// the drop after the wave: the forearm part way down with the hand already limp (back of the hand, fingers down), so
+// the glove does not pass through flat and palm up on the way down (it read as presenting something)
+const waveDrop = (() => {
+  const p = tween(waveMid, neutral, .4);
+  Object.assign(arm(p, 'R'), {e: [149, 104], h: [164, 136], hand: 'relax', rot: 110, flip: -1, turn: -50});
+  return p;
+})();
 
 // celebrate: the crouch before the hop (arms swung back, chin down); the squash itself is the motion layer's
 const crouch = (() => {
@@ -93,7 +100,8 @@ export const ANIMS = {
       {pose: waveB, hold: 0, move: 290, ease: 'sine'},
       {pose: waveA, hold: 0, move: 290, ease: 'sine'},
       {pose: waveB, hold: 0, move: 200, ease: 'sine'},
-      {pose: waveMid, hold: 260, move: 620, ease: 'cubic', at: .55},
+      {pose: waveMid, hold: 260, move: 260, ease: 'in', at: .3},
+      {pose: waveDrop, hold: 0, move: 360, ease: 'out'},
     ],
     motion: {breathe: {cycles: 1, amp: .8}, blink: {every: 3600, double: 0}},
   },
@@ -101,7 +109,8 @@ export const ANIMS = {
   // the guided overhead reach shown during a break: arms out, up (heels lift), hold with deep breaths and a gentle
   // sway, back down. 6.35 s, seamless.
   reach: {
-    name: 'reach', loop: true, title: 'Overhead reach', still: 3000, blurb: 'The break stretch: up, hold and breathe, back down.',
+    // headroom for the gloves overhead (they reach y -18); the default frame's shape, ground at 250
+    name: 'reach', loop: true, title: 'Overhead reach', still: 3000, viewBox: '-6 -26 212 276', blurb: 'The break stretch: up, hold and breathe, back down.',
     keys: [
       {pose: neutral, hold: 700, move: 800, ease: 'cubic'},
       {pose: 'reachMid', hold: 150, move: 1000, ease: 'outCubic'},
@@ -118,7 +127,8 @@ export const ANIMS = {
   // a hop: crouch (squash, anticipation), launch (stretch), the air, land on one foot (squash), settle, jazz hands
   // shimmering, back to rest. 3.2 s, seamless.
   celebrate: {
-    name: 'celebrate', loop: true, title: 'Celebrate', viewBox: '0 -40 200 290', still: 2280, blurb: 'Squash, stretch, a hop and a landing, jazz hands.',
+    // the gloves reach y -54 at the top of the hop: headroom to -62, same shape as before (ground at 250)
+    name: 'celebrate', loop: true, title: 'Celebrate', viewBox: '-5 -62 214 312', still: 2280, blurb: 'Squash, stretch, a hop and a landing, jazz hands.',
     keys: [
       {pose: neutral, hold: 300, move: 260, ease: 'cubic'},
       {pose: crouch, hold: 80, move: 250, ease: 'outCubic', at: .25},
