@@ -116,6 +116,12 @@ npx tauri build    :: installer in src-tauri\target\release\bundle\nsis\
 
 The installer is per-user NSIS and unsigned, so SmartScreen will warn. `.github/workflows/windows.yml` builds the same installer on `windows-latest` and keeps it as the `noodle-windows-installer` artifact.
 
+## Releases and updates
+
+The version is set in one go by `tools/set-version.sh X.Y.Z` (`tauri.conf.json`, `Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json` and the extension's `metadata.json`). The steps for a release are in the main [README](../README.md#releases).
+
+The updater reads `plugins.updater` in `tauri.conf.json`: the public key, and one address, `releases/latest/download/latest.json` on GitHub. An ordinary build makes no update files and needs no key. Only the release workflow adds `--config ../tools/tauri-release.conf.json`, which turns on `bundle.createUpdaterArtifacts`; that build needs the private key in `TAURI_SIGNING_PRIVATE_KEY` (the key or a path to it) and its password in `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. It writes a `.sig` next to the Windows installer, and `Noodle.app.tar.gz` with its `.sig` on macOS. `tools/make-latest-json.sh` turns the signatures into `latest.json`.
+
 ## Build on macOS
 
 You need macOS 12 or later, the Xcode Command Line Tools (`xcode-select --install`), Rust (`rustup`) and Node 20+.

@@ -1,6 +1,6 @@
 [package]
 name = "noodle"
-version = "0.1.0"
+version = "0.1.2"
 description = "Noodle, a playful break reminder"
 edition = "2021"
 publish = false

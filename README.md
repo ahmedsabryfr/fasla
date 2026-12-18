@@ -79,12 +79,20 @@ The same tests run on every push. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
 
 ## Releases
 
-Pushing a tag makes a release with the GNOME package and the Windows installer.
+The version number lives in the repository. Set it, commit, then tag that commit:
 
 ```sh
+tools/set-version.sh 0.2.0
+git commit -am "Version 0.2.0"
 git tag v0.2.0
-git push origin v0.2.0
+git push origin main v0.2.0
 ```
+
+The tag starts `.github/workflows/release.yml`. It stops at once if the tag and the files disagree. Otherwise it opens a draft release with the GNOME package, adds the signed Windows installer and the signed Mac app, then adds `latest.json` and publishes the release. Both apps read `latest.json` to learn that a new version is out. If a build fails, the release stays a draft and nobody is told about an update: fix the problem and run the failed jobs again, or delete the draft and the tag.
+
+To say what changed, add `docs/releases/v0.2.0.md` before you tag ([how](docs/releases/README.md)). The update card shows those lines.
+
+Signing needs two repository secrets, `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep the key safe: without it, installed apps can no longer be updated.
 
 ## Credits
 
