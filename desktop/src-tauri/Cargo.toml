@@ -1,6 +1,6 @@
 [package]
 name = "fasla"
-version = "0.1.2"
+version = "0.1.3"
 description = "Fasla, a playful break reminder"
 license = "MIT"
 edition = "2021"

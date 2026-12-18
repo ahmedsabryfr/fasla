@@ -22,8 +22,9 @@ A break reminder with a character. Fasla puts Noodle in your top bar, and his po
 | Platform | Folder | State |
 | --- | --- | --- |
 | GNOME Shell 46 to 51 on Linux | `extension/` | Works. Tested on 46 (Ubuntu 24.04), 47 (Fedora 41), 48 (Debian 13), 49 (Fedora 43), 50 and 51 (Fedora 45). |
-| Windows 10 and 11 | `desktop/` | Written and type-checked, but never run on Windows. |
-| macOS, KDE | none yet | [Help wanted](CONTRIBUTING.md). The timer is already written, see `core/`. |
+| Windows 10 and 11 | `desktop/` | Beta. Built by CI, but not yet run on a real Windows machine. |
+| macOS 12 and newer | `desktop/` | Beta. Built by CI, but not yet run on a real Mac. |
+| KDE | none yet | [Help wanted](CONTRIBUTING.md). The timer is already written, see `core/`. |
 
 ## Install on GNOME
 
@@ -43,6 +44,8 @@ gnome-extensions enable fasla@break-reminder
 
 Noodle appears in the top bar and says hello a few seconds later.
 
+The extension checks once a day whether a new version is out and tells you. It does not update itself: run the installer again.
+
 **No git?** Each [release](https://github.com/ahmedsabryfr/fasla/releases) has `fasla-gnome.tar.gz`. Unpack it and run the `install.sh` inside. The steps after that are the same.
 
 **To update,** run `git pull && ./install.sh`, then log out and back in.
@@ -53,9 +56,13 @@ Noodle appears in the top bar and says hello a few seconds later.
 
 [INSTALL.md](INSTALL.md) is the longer guide. It covers a second machine, moving your settings and history across, and what to do when something does not work.
 
-## Install on Windows
+## Install on Windows or macOS (beta)
 
-Each [release](https://github.com/ahmedsabryfr/fasla/releases) has a `Fasla_..._x64-setup.exe`. It is unsigned, so SmartScreen will warn you. Nobody has run this build on Windows yet, so expect bugs. [desktop/README.md](desktop/README.md) lists what is most likely to break.
+The Windows and Mac apps are a beta. They are built and checked by CI, but nobody has run them on real hardware yet, so expect bugs. [desktop/README.md](desktop/README.md) lists what is most likely to break. From this version on they update themselves: when a new version is out, Noodle asks before installing it.
+
+**Windows 10 and 11.** Each [release](https://github.com/ahmedsabryfr/fasla/releases) has a `Fasla_..._x64-setup.exe`. The installer is not signed, so SmartScreen warns you. To go on, click "More info", then "Run anyway".
+
+**macOS 12 and newer.** Each release has a `Fasla_..._universal.dmg` for Apple silicon and Intel. Open it and drag Fasla to Applications. The app is not notarised by Apple, so macOS refuses to open it the first time. To go on, open System Settings, then Privacy & Security, and click "Open Anyway" next to Fasla. On macOS 14 and older you can instead Control-click the app and choose Open. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Fasla.app` once.
 
 ## How the code is laid out
 

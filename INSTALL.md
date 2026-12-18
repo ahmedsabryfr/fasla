@@ -80,6 +80,8 @@ From a release: download and unpack the new `fasla-gnome.tar.gz`, then run its `
 
 Either way, log out and back in so GNOME loads the new code. Your settings and history are kept.
 
+You do not have to watch for new versions: once a day the extension looks for one and tells you when it is out.
+
 ## Coming from Noodle (v0.1.0 to v0.1.2)
 
 Up to v0.1.2 the app was called Noodle and installed as `noodle@break-reminder`. Now the app is Fasla and Noodle is only the character, so the extension has a new name, `fasla@break-reminder`. Get the new version (step 1) and run its `install.sh` once. It:
@@ -115,6 +117,10 @@ This leaves your history in `~/.local/share/fasla`. Delete that folder too if yo
 | The text looks plain or the wrong size | The fonts did not load. Run `fc-list \| grep -i fredoka`. If it prints nothing, run `./install.sh` again and log out and back in. |
 | Settings do not open | Run `gnome-extensions prefs fasla@break-reminder` in a terminal and read the error. |
 
-## Windows
+## Windows and macOS (beta)
 
-Download `Fasla_..._x64-setup.exe` from the [releases page](https://github.com/ahmedsabryfr/fasla/releases) and run it. It installs for your user only and is unsigned, so SmartScreen will warn you: choose "More info", then "Run anyway". This build has not been run on Windows yet. [desktop/README.md](desktop/README.md) lists what to watch for.
+The Windows and Mac apps are a beta. CI builds and checks them, but they have not been run on real hardware yet, so expect bugs. [desktop/README.md](desktop/README.md) lists what to watch for. From v0.1.3 on, both update themselves: when a new version is out, Noodle asks, and the app installs it and starts again.
+
+**Windows 10 and 11.** Download `Fasla_..._x64-setup.exe` from the [releases page](https://github.com/ahmedsabryfr/fasla/releases) and run it. It installs for your user only. The installer is not signed, so SmartScreen warns you: click "More info", then "Run anyway".
+
+**macOS 12 and newer.** Download `Fasla_..._universal.dmg` from the same page, open it and drag Fasla to Applications. It runs on Apple silicon and Intel. The app is not notarised by Apple, so macOS blocks it the first time you open it: go to System Settings, then Privacy & Security, and click "Open Anyway" next to Fasla. On macOS 14 and older, Control-click the app and choose Open instead. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Fasla.app` once.
