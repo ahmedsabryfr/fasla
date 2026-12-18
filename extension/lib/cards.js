@@ -25,6 +25,7 @@ export class Cards {
         this._alertId = null;
         this._card = null;     // the nudge or the toast on screen: {id, root, ...}
         this._fading = new Set(); // on their way out, destroyed when the fade ends or on disable
+        this._discardId = 0;   // after-paint handler that destroys actors removed before their first layout
     }
 
     // ---- placement
@@ -79,7 +80,7 @@ export class Cards {
     // Leaves with a short fade instead of blinking out.
     _fadeAway(actor) {
         if (!animate() || !actor.mapped) {
-            actor.destroy();
+            this._discard(actor);
             return;
         }
         this._fading.add(actor);
@@ -92,6 +93,27 @@ export class Cards {
                 if (this._fading.delete(actor))
                     actor.destroy();
             },
+        });
+    }
+
+    // An actor that goes before the shell has laid it out once is still in the stage's layout queue,
+    // and the shell logs a critical when it gets to it. So hide it, and destroy it after the next frame.
+    _discard(actor) {
+        if (!actor.mapped || actor.has_allocation()) {
+            actor.destroy();
+            return;
+        }
+        actor.hide();
+        this._fading.add(actor);
+        if (this._discardId)
+            return;
+        this._discardId = global.stage.connect('after-paint', () => {
+            global.stage.disconnect(this._discardId);
+            this._discardId = 0;
+            for (const a of [...this._fading]) {
+                if (!a.visible && this._fading.delete(a))
+                    a.destroy();
+            }
         });
     }
 
@@ -407,6 +429,10 @@ export class Cards {
     destroy() {
         this._clearAlert();
         this._clearCard();
+        if (this._discardId) {
+            global.stage.disconnect(this._discardId);
+            this._discardId = 0;
+        }
         const fading = [...this._fading];
         this._fading.clear();
         for (const a of fading)
