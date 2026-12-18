@@ -2,6 +2,7 @@
 name = "fasla"
 version = "0.1.2"
 description = "Fasla, a playful break reminder"
+license = "MIT"
 edition = "2021"
 publish = false
 

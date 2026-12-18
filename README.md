@@ -96,6 +96,10 @@ To say what changed, add `docs/releases/v0.2.0.md` before you tag ([how](docs/re
 
 Signing needs two repository secrets, `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep the key safe: without it, installed apps can no longer be updated.
 
+## Licence
+
+Fasla is under the MIT licence. See [LICENSE](LICENSE).
+
 ## Credits
 
 The fonts are Fredoka and Nunito, both under the SIL Open Font License.
