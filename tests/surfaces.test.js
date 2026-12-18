@@ -7,8 +7,8 @@ import {done, eq, ok, test} from './harness.js';
 const MIN = 60000;
 
 // An App and its Surfaces, wired the way a platform wires them.
-function rig({config = {eyeEnabled: false, postureEnabled: false}, caps = {}, settings = {}, screens = 2} = {}) {
-    const r = {now: 1_000_000_000_000, quiet: [], idle: 10000};
+function rig({config = {eyeEnabled: false, postureEnabled: false}, caps = {}, settings = {}, screens = 2, now = 1_000_000_000_000} = {}) {
+    const r = {now, quiet: [], idle: 10000};
     const files = {};
     r.app = new App({
         storage: {read: n => files[n] ?? null, write: (n, d) => { files[n] = d; }},
@@ -195,7 +195,10 @@ test('feedback toasts after snooze, hold, release, pause and resume, and none wi
 });
 
 test('done for today: no ladder, the bar says off, the popover offers to come back', () => {
-    const r = rig();
+    // "Done for today" ends at 4 in the morning, local time, so start at noon wherever the test runs.
+    const noon = new Date(1_000_000_000_000);
+    noon.setHours(12, 0, 0, 0);
+    const r = rig({now: noon.getTime()});
     r.run(60);
     r.act('pause');
     r.run(3 * 60 * 60);
