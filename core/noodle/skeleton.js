@@ -64,9 +64,12 @@ export function solve(p, top, lod) {
     }
     const tJ = project(J), lat = dot(sub(J, spine.at(tJ)), across(tJ)) * sx;
     // joined: the arm's root is part of the torso's own form (see the union in body.js). Every side arm, and a front arm
-    // that leaves the shoulder outwards (hands on the head, a visor): only its far end is in front of anything.
-    const kind = kindOf(a), join = kind === 'side' || (kind === 'front' && !a.s && a.e && a.join !== false && dot(nrm(sub(a.e, J)), out) > .25 && lat > baseHw(tJ) - 8);
-    return {a: {...a}, s: J, sx, out, kind, join, raise, tJ, lat};
+    // that leaves the shoulder outwards (hands on the head, a visor): only its far end is in front of anything. Not a
+    // forearm folded flat back up the upper arm, its hand back at its own shoulder (a watch held up): that arm lies over
+    // its whole root, and the union would show the upper arm through it as a loose patch of cloth
+    const folded = a.e && a.h && len(sub(a.h, J)) < .25 * len(sub(a.e, J));
+    const kind = kindOf(a), join = kind === 'side' || (kind === 'front' && !a.s && a.e && a.join !== false && !folded && dot(nrm(sub(a.e, J)), out) > .25 && lat > baseHw(tJ) - 8);
+    return {a: {...a}, s: J, sx, out, kind, join, raise, tJ, lat, folded};
   });
   for (const A of ARMS) if (!A.a.grip) A.C = curve([A.s, A.a.e, A.a.h]);
   // grip arms are solved after the arm or hand they hold: the wrist is placed from the target, not from the data

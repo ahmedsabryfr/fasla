@@ -57,11 +57,13 @@ export function drawBody(ctx, S, w, opts = {}) {
   // a side arm is drawn from a little way inside the body, so its lit side runs on into the body's instead of ending
   // in a round cap under the body's shade (see the union below)
   const rootT = A => A.join ? -ROOT_IN / A.C.total : 0;
-  const sleeveD = A => {
+  // from: where the ribbon starts along the arm (default its root); a later start is the forearm's own copy (below)
+  // (start: the start's shape; default a dome at the root, flat for a later start)
+  const sleeveD = (A, from, start) => {
     const C = A.C, t1 = sleeveT1(C), slant = top.sleeve.slant ? underSide(A) * top.sleeve.slant : 0;
-    return ribbon(C, rootT(A), t1, sleeveHW(C), {start: 'dome', end: 'arc', endBulge: 2.2, steps: 14, ...(slant ? {endAng: acrossAng(C, t1) + slant} : {})});
+    return ribbon(C, from === undefined ? rootT(A) : from, t1, sleeveHW(C), {start: start || (from === undefined ? 'dome' : 'flat'), end: 'arc', endBulge: 2.2, steps: 14, ...(slant ? {endAng: acrossAng(C, t1) + slant} : {})});
   };
-  const sleeveDraw = A => {
+  const sleeveDraw = (A, from, start) => {
     const C = A.C, sv = {...top.sleeve, t1: sleeveT1(C)}, lw = sleeveHW(C), dirL = sideLight(C, .3, .55, p.softLight || 0), wc = armW(0) + 8;
     let inner = '';
     if (top.stripes) {
@@ -71,7 +73,7 @@ export function drawBody(ctx, S, w, opts = {}) {
       for (let s0 = Math.max(4, (top.stripes[0] - A.tJ) * Ls * 1.08); s0 / C.total + wd < end; s0 += per) { const t = s0 / C.total; inner += blob(ctx, ribbon(C, t, t + wd, lw, {start: 'arc', startBulge: 1.6, end: 'arc', endBulge: 1.6}), ramp(top.stripe), wc, {dir: dirL, noLine: true}).svg; }
     }
     if (sv.hem) { const th = sv.hem / C.total; inner += blob(ctx, ribbon(C, sv.t1 - th - .03, sv.t1 + .03, t => lw(t) + 1, {start: 'arc', startBulge: 1.2, end: 'flat'}), ramp(mix(top.colour, '#3a1530', .1)), wc, {dir: dirL, noLine: true}).svg; }
-    const b = blobParts(ctx, sleeveD(A), TR, wc, {dir: dirL});
+    const b = blobParts(ctx, sleeveD(A, from, start), TR, wc, {dir: dirL});
     let extra = '';
     if (sv.rib) extra = blob(ctx, ribbon(C, sv.t1 - sv.rib, sv.t1, t => lw(t) - .4, {start: 'arc', startBulge: 1.6, end: 'arc', endBulge: 2}), ramp(mix(top.colour, '#3a1530', .12)), wc - 1, {dir: dirL}).svg;
     return {...b, inner, extra, svg: b.line + b.rim + `<g clip-path="url(#${b.clip})">${b.lv.join('')}${inner}</g>` + extra};
@@ -81,6 +83,15 @@ export function drawBody(ctx, S, w, opts = {}) {
     const t0 = rootT(A);
     A.tube = profTube(ctx, A.C, t0, 1, t => armW(t) / 2, t => armW(t) / 2, SK, {spec: A.C.total > 50 ? A.C.part(.2, .38, 4) : null});
     if (top && top.sleeve) A.sleeve = sleeveDraw(A);
+    // a joined front arm hides its root where it lies over the body (the torso draws it there, below). That mask is cut
+    // in screen space, so a forearm folding back over the chest (a shush, a watch, a grip) would be hidden with it: the
+    // forearm, elbow to wrist, is drawn a second time on its own, with its own line, over the masked arm
+    if (A.kind === 'front' && A.join && !opts.noUnion) {
+      let tE = 0, bd = 1e9;
+      for (let i = 0; i <= 100; i++) { const d = len(sub(A.C.at(i / 100), A.a.e)); if (d < bd) { bd = d; tE = i / 100; } }
+      A.fore = profTube(ctx, A.C, tE, 1, t => armW(t) / 2, t => armW(t) / 2, SK, {}); A.foreT = tE; A.foreAt = A.C.at(tE);
+      if (top && top.sleeve && sleeveT1(A.C) > tE + .03) A.foreSleeve = sleeveDraw(A, tE);
+    }
   }
 
   // ---------- torso: skin, then the bottom's seat, then the top
@@ -258,16 +269,44 @@ export function drawBody(ctx, S, w, opts = {}) {
     const front = A.kind === 'front';
     let s = A.tube.line + A.tube.fill + A.tube.spec, sil = A.tube.sil;
     if (A.sleeve) { s += A.sleeve.svg; sil += `<use xlink:href="#${A.sleeve.id}" stroke-width="${f(2 * ow)}"/>`; }
-    if (a.watch) { const q = C.at(typeof a.watch === 'number' ? a.watch : .86); s += sphere(q, 5, ramp('#7ef0c4'), 2) + `<path d="M${f(q[0])} ${f(q[1] - 2.6)} L${f(q[0])} ${f(q[1])} L${f(q[0] + 2)} ${f(q[1] + 1)}" stroke="${OUT}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`; }
+    const watch = a.watch ? (q => sphere(q, 5, ramp('#7ef0c4'), 2) + `<path d="M${f(q[0])} ${f(q[1] - 2.6)} L${f(q[0])} ${f(q[1])} L${f(q[0] + 2)} ${f(q[1] + 1)}" stroke="${OUT}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`)(C.at(typeof a.watch === 'number' ? a.watch : .86)) : '';
     // a front arm grows out of the shoulder: fade its root (line and fill) inside the shoulder mass, so it has no end
     // (its shadow silhouette fades the same way, or the shadow would show through the faded root)
     if (front && A.join && !opts.noUnion) {
-      // joined at the shoulder but in front further on: inside the body, near the joint, the torso's layer draws it
-      const paint = use(shapeId, 'fill="#000"');
+      // joined at the shoulder but in front further on: inside the body, near the joint, the torso's layer draws it.
+      // The shadow silhouette is masked the same way (the hidden root would cast a ghost of itself on the chest).
+      // An arm in front of the head (z > 40) is hidden inside the head's outline there too: its root, started inside the
+      // body, comes out above the torso where it narrows to the neck, and would draw its line over the chin and cheek
+      const paint = use(shapeId, 'fill="#000"') + (a.z > 40 && p.head ? `<circle cx="${f(p.head[0])}" cy="${f(p.head[1])}" r="${f(D.R + ow / 2)}" fill="#000"/>` : '');
       const cl = ctx.raw(i => `<clipPath id="${i}"><circle cx="${f(A.s[0])}" cy="${f(A.s[1])}" r="${f(A.reach)}"/></clipPath>`);
       const fm = ctx.raw(i => `<mask id="${i}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${W + 120}" height="${H + 120}"><rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="#fff"/><g clip-path="url(#${cl})">${paint}</g></mask>`);
-      s = `<g mask="url(#${fm})">${s}</g>`;
-    } else if (front) { const fm = rootFade(ctx, C.at(0), (armW(0) / 2 + e0 + ow) / .55 + 1.5); s = `<g mask="url(#${fm})">${s}</g>`; sil = `<g mask="url(#${fm})">${sil}</g>`; }
+      // the forearm's own copy (see above), inside the disc only: outside it the arm is drawn whole anyway. The copy's cut
+      // end (a round cap with a line) is cut off square at the elbow: its lines run to the elbow and stop at the crease,
+      // where the whole arm's own outline takes over, and the cap behind it is not drawn
+      const fs = A.foreSleeve, fore = A.fore.line + A.fore.fill + (fs ? fs.svg : ''), foreSil = A.fore.sil + (fs ? `<use xlink:href="#${fs.id}" stroke-width="${f(2 * ow)}"/>` : '');
+      const P = A.foreAt, g = C.tan(A.foreT), nn = [-g[1], g[0]], BIG = 400;
+      const back = [add(P, mul(nn, BIG)), sub(P, mul(nn, BIG)), sub(sub(P, mul(nn, BIG)), mul(g, BIG)), sub(add(P, mul(nn, BIG)), mul(g, BIG))];
+      const cm = ctx.raw(i => `<mask id="${i}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${W + 120}" height="${H + 120}"><circle cx="${f(A.s[0])}" cy="${f(A.s[1])}" r="${f(A.reach)}" fill="#fff"/><path d="M${back.map(pt).join('L')}Z" fill="#000"/></mask>`);
+      s = `<g mask="url(#${fm})">${s}</g><g mask="url(#${cm})">${fore}</g>`;
+      sil = `<g mask="url(#${fm})">${sil}</g><g mask="url(#${cm})">${foreSil}</g>`;
+    } else if (front && !A.folded) {
+      // an arm that leaves the shoulder inwards, across the chest (the shoulder stretch): the fade is slid back behind
+      // the joint, so only the root's round end (on the shoulder) fades and the arm itself runs on from the shoulder.
+      // Centred on the joint it hid the first half of the upper arm and left a soft ghost of it on the chest
+      const r = (armW(0) / 2 + e0 + ow) / .55 + 1.5, k = sm((-dot(C.tan(0), A.out) - .55) / .3);
+      const fm = rootFade(ctx, sub(C.at(0), mul(C.tan(0), r * .9 * k)), r);
+      s = `<g mask="url(#${fm})">${s}</g>`; sil = `<g mask="url(#${fm})">${sil}</g>`;
+    } else if (front) {
+      // a forearm folded flat back up the upper arm, its hand at the shoulder (the watch; skeleton.js `folded`): no fade
+      // (it would take the forearm and the wrist with the root) and no union; the root is under the hand. In one drawing
+      // the upper arm's sleeve lies over the forearm, so the forearm is drawn again on top from the elbow. Its round start
+      // (and its sleeve's, domed) is the elbow itself: the arm turns back there
+      let tE = 0, bd = 1e9;
+      for (let i = 0; i <= 100; i++) { const d = len(sub(C.at(i / 100), a.e)); if (d < bd) { bd = d; tE = i / 100; } }
+      const ft = profTube(ctx, C, tE, 1, t => armW(t) / 2, t => armW(t) / 2, SK, {}), fs = top && top.sleeve && sleeveT1(C) > tE + .03 ? sleeveDraw(A, tE, 'dome') : null;
+      s += ft.line + ft.fill + (fs ? fs.svg : '');
+    }
+    s += watch;
     // a hand in a pocket: no glove; the forearm is cut at the pocket mouth (a line through h, across the forearm, turned by
     // pocket deg when pocket is a number) and the mouth is drawn over the cut
     if (a.pocket) {

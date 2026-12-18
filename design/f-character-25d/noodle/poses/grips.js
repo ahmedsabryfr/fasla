@@ -15,15 +15,18 @@ export default {
   legs: [leg('L', [76, 200], [68, 233], {ang: 0}), leg('R', [102, 198], [112, 233], {snap: true})],
   face: 'strain', faceBy: {eyes: {expr: 'strain', shut: [1, 0], look: [12, 2], mouthW: 3.6, marks: ['sweat']}},   // a wince: one eye shut, one peeking at the wrist
   props: [{t: 'arc', pts: [[184, 44], [176, 34], [162, 34]], c: '#7ef0c4', arrow: true}]},
-  // three-quarter view, turned away. The far arm crosses the chest at shoulder height, straight; the near hand comes up
-  // from below and wraps the upper arm just above the elbow. The stretched shoulder stays down.
+  // three-quarter view, turned to screen left. The screen-right arm crosses the chest at shoulder height, straight, its
+  // elbow just past the other side; the other arm bends at its own shoulder, elbow down and out past the flank, and its
+  // forearm comes up across the chest so the hand hooks over the crossing arm just inside the elbow. The stretched
+  // shoulder stays down. (The old holding arm had its elbow at the waist with the forearm folded back up over the upper
+  // arm: the two overlapped, and the rig's shoulder union drew it as a ghost down the flank with a stub at the waist.)
   shoulder: {spine: [[101, 67], [100, 106], [101, 160]], head: [104, 43], tilt: 5, turn: -.42,
   shoulders: {tilt: -2}, pelvis: {tilt: 2},
   arms: [
     arm('R', null, [76, 90], [42, 88], {hand: 'flat', rot: 176, flip: 1, z: 48, drop: 2, size: 1.02}),
-    arm('L', null, [68, 134], [0, 0], {z: 46, grip: {arm: 'R', t: .42, thumb: 1, lean: -8}}),
+    arm('L', null, [52, 118], [0, 0], {z: 46, turn: 40, grip: {arm: 'R', t: .45, thumb: 1, lean: 45}}),
   ],
   legs: [leg('L', [92, 200], [88, 233]), leg('R', [111, 199], [116, 233])],
   face: 'strain',
-  props: [{t: 'arc', pts: [[30, 112], [44, 120], [58, 116]], c: '#7ef0c4', arrow: true}]},
+  props: [{t: 'arc', pts: [[24, 70], [38, 61], [54, 64]], c: '#7ef0c4', arrow: true}]},
 };

@@ -36,14 +36,14 @@ export default {
     face: 'nudge', faceBy: {dots: {expr: 'nudge', gaze: [0, 0], look: [27, 8]}},  // eyes on the raised finger
     props: [{t: 'q', p: [179, 26]}, {t: 'lines', pts: [[166, 58], [174, 54]], c: '#ffc95c'}, {t: 'lines', pts: [[167, 70], [175, 70]], c: '#ffc95c'}]},
   // panic: squashed low and wide, knees knocked together, both hands clutching the sides of the head, elbows out
-  late: {spine: [[100, 95], [96, 131], [101, 172]], head: [100, 71], tilt: 0, turn: 0, bodyW: 1.18,
+  late: {spine: [[100, 95], [96, 131], [101, 172]], head: [100, 66], tilt: 0, turn: 0, bodyW: 1.18,
     pelvis: {tilt: 0, drop: 5},
-    arms: [arm('L', null, [38, 60], [66, 46], {hand: 'claw', rot: -14, flip: 1, z: 42, cast: false, drop: -3}),
-           arm('R', null, [162, 60], [134, 46], {hand: 'claw', rot: -166, flip: -1, z: 43, cast: false, drop: -3})],
+    arms: [arm('L', null, [38, 52], [64, 36], {hand: 'claw', rot: -14, flip: 1, handZ: 42, cast: false}),
+           arm('R', null, [162, 52], [136, 36], {hand: 'claw', rot: -166, flip: -1, handZ: 43, cast: false})],
     legs: [leg('L', [98, 209], [78, 233], {dir: 1}), leg('R', [103, 209], [123, 233], {dir: -1, z: 22})],
-    face: 'panic', faceBy: {eyes: {expr: 'panic', marks: ['shock']}},   // the pose has its own sweat drops
-    props: [{t: 'sweat', p: [50, 34], s: 1.4, r: -20}, {t: 'sweat', p: [152, 26], s: 1.2, r: 25}, {t: 'sweat', p: [160, 96], s: .9, r: 30},
-            {t: 'lines', pts: [[82, 20], [78, 12]], c: '#ff6f61'}, {t: 'lines', pts: [[100, 17], [100, 9]], c: '#ff6f61'}, {t: 'lines', pts: [[118, 20], [122, 12]], c: '#ff6f61'}]},
+    face: 'panic', faceBy: {dots: {expr: 'panic', marks: [], squash: -.04}, eyes: {expr: 'panic', marks: []}},   // the pose has its own sweat drops and shock lines
+    props: [{t: 'sweat', p: [38, 25], s: 1.4, r: -20}, {t: 'sweat', p: [164, 20], s: 1.2, r: 25}, {t: 'sweat', p: [160, 96], s: .9, r: 30},
+            {t: 'lines', pts: [[87, 9], [84, 2]], c: '#ff6f61'}, {t: 'lines', pts: [[100, 8], [100, 1]], c: '#ff6f61'}, {t: 'lines', pts: [[113, 9], [116, 2]], c: '#ff6f61'}]},
   // do not disturb: hip slung out to screen left, shoulders leaning back the other way, a shush finger up the lips
   held: {spine: [[95, 66], [96, 98], [94, 130], [91, 160]], head: [92, 43], tilt: 6, turn: .2, acc: 'headphones',
     pelvis: {tilt: 4}, shoulders: {tilt: -3},
