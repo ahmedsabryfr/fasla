@@ -12,7 +12,7 @@ import Rsvg from 'gi://Rsvg?version=2.0';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {drawFigure, stage} from './core/cast.js';
-import {stats as S} from './core/copy.js';
+import {stats as S, updates as U} from './core/copy.js';
 import {rowsFor} from './core/settings.js';
 import {statsHead} from './core/surfaces.js';
 import {dayKey, lastDays, streak, summarize} from './core/stats.js';
@@ -109,6 +109,10 @@ export default class NoodlePrefs extends ExtensionPreferences {
                 if (r.dependsOn)
                     made[r.dependsOn].bind_property('active', row, 'sensitive', GObject.BindingFlags.SYNC_CREATE);
             }
+            // the version that is running, for whoever reports a problem
+            const version = this.metadata['version-name'];
+            if (g.id === 'updates' && version)
+                group.add(new Adw.ActionRow({title: U.have(version)}));
         }
         return page;
     }

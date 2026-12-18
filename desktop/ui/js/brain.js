@@ -11,11 +11,13 @@ import {trayKey} from '../core/cast.js';
 import {menubarItem} from './menubar-item.js';
 import {wiggleAngle, wiggleMs} from '../core/motion.js';
 import {place} from './placement.js';
+import {Updates} from '../core/updates.js';
 
 const WIGGLE_FRAMES = 14; // the menu bar item draws the posture wiggle as this many pictures
 const mac = bridge.os === 'mac';
 // What this desktop can do, for core/surfaces.js: where Noodle lives, and whether the screen greys.
-const CAPS = mac ? {home: 'menubar', grey: 'never'} : {home: 'pill', grey: 'setting'};
+// Both can update themselves: the native side downloads and installs (src-tauri/src/updates.rs).
+const CAPS = mac ? {home: 'menubar', grey: 'never', update: 'install'} : {home: 'pill', grey: 'setting', update: 'install'};
 
 let docs = {};
 let settings = normalize({});
@@ -29,6 +31,9 @@ let lastTray = '';
 let wiggled = 0;
 let drawing = Promise.resolve();
 let introTimer = 0;
+let updates = null;     // core/updates.js: what is known about newer versions, kept in the `updates` document
+let savedUpdates = '';
+let checking = false;
 
 // ---- the platform contract for core/app.js
 
@@ -58,6 +63,7 @@ function boot() {
     model = new Surfaces(CAPS);
     model._round = round;
     model.settings = settings;
+    model.updates = updates;
     app.connect(onApp);
     // Back within minutes of a lock in the middle of a break: start() reopens it.
     app.start();
@@ -94,10 +100,20 @@ async function main() {
     const loaded = await bridge.invoke('load') ?? {};
     docs = {log: loaded.log ?? null, state: loaded.state ?? null};
     settings = normalize(loaded.settings);
+    updates = new Updates(loaded.version);
+    updates.load(loaded.updates, bridge.now());
+    savedUpdates = JSON.stringify(loaded.updates ?? null);
 
     bridge.listen('tick', s => {
         sensed = {reasons: s.reasons ?? [], idleMs: s.idleMs ?? 0, screens: s.screens ?? 1};
         app?.tick();
+        if (app && updates.checkDue(bridge.now(), settings['update-check']))
+            checkForUpdate();
+    });
+    bridge.listen('update-progress', p => {
+        model?.updateProgress(p.done, p.total);
+        if (app)
+            render();
     });
     bridge.listen('lock', () => shutdown());
     bridge.listen('unlock', () => {
@@ -138,10 +154,43 @@ function onAction(name, arg) {
         model.key(app); // typing during a break gets a comment now and then
     } else if (name === 'escDown' || name === 'escUp') {
         esc = name === 'escDown';
-    } else {
-        model.act(app, name, arg);
+    } else if (name === 'updateCheck') {
+        checkForUpdate(); // not on any button yet: the mock asks this way
+    } else if (model.act(app, name, arg) && name === 'updateNow') {
+        install();
     }
     render();
+}
+
+// ---- updates: the native side fetches and installs, core/updates.js decides, the model shows
+
+// Once a day. Nothing is said when it fails: offline and GitHub being down are not his business.
+async function checkForUpdate() {
+    if (checking)
+        return;
+    checking = true;
+    try {
+        updates.checked(bridge.now(), await bridge.invoke('update_check'));
+    } catch {
+        updates.checkFailed(bridge.now());
+    }
+    checking = false;
+    if (app)
+        render();
+}
+
+// "Update now". The native side downloads, checks the signature, installs and restarts into the new
+// version; it only comes back here when that failed, and then he carries on as he was.
+async function install() {
+    app.save();
+    try {
+        await bridge.invoke('update_install');
+    } catch {
+        if (app) {
+            model.updateFailed(app);
+            render();
+        }
+    }
 }
 
 function sound(name) {
@@ -155,6 +204,11 @@ function render() {
     picture = model.picture(app, {screens: sensed.screens});
     for (const name of picture.sounds)
         sound(name);
+    const doc = JSON.stringify(updates.doc());
+    if (doc !== savedUpdates) {
+        savedUpdates = doc;
+        bridge.invoke('write_doc', {name: 'updates', data: updates.doc()});
+    }
     publish();
 }
 
@@ -170,7 +224,8 @@ function publish(force = false) {
     bridge.emit('state', state);
 
     const want = {
-        card: p?.card?.kind ?? null,
+        // the update card is laid out and placed as the nudge is: buttons, and Noodle beside it
+        card: p?.card ? p.card.kind === 'toast' ? 'toast' : 'nudge' : null,
         alert: p?.alert?.kind ?? null,
         glow: !!p?.glow,
         // macOS cannot grey other apps: there the glow window brings its own dark wash instead

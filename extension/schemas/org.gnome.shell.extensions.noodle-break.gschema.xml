@@ -30,5 +30,7 @@
     <key name="look" type="s"><default>'{"face":"dots","top":"bare","outfit":"desk"}'</default><summary>Noodle's look as JSON: face, head top, skin, outfit and hat</summary></key>
     <key name="prefs-page" type="s"><default>'settings'</default><summary>Page the preferences window opens on; the window clears it once shown</summary></key>
     <key name="debug" type="b"><default>false</default><summary>Allow the test hooks on D-Bus</summary></key>
+
+    <key name="update-check" type="b"><default>true</default><summary>Look for a newer version once a day</summary></key>
   </schema>
 </schemalist>

@@ -19,6 +19,7 @@ The core is plain JavaScript modules with no dependencies and no imports from an
 | `noodle/` | The character rig (a copy of `design/f-character-25d/noodle/`, where it is edited; `tools/sync_rig.sh` copies it over). Plain ES modules, no DOM: both apps import it. |
 | `settings.js` | Every setting once: key, type, default, range, which engine setting it feeds, which platforms have it, its row and its words. The GNOME gschema is generated from it (`gjs -m tools/make_gschema.js`); both settings UIs draw `rowsFor(platform)`; `engineConfig()` turns stored values into the engine's config. |
 | `surfaces.js` | The presentation model. `new Surfaces(caps)` takes what a platform can do (`home`: where Noodle lives, `bar`, `pill` or `menubar`; `grey`: `always`, `setting` or `never`) and `picture(app)` returns everything on screen: bar, popover rows and footer, card (nudge or toast), alert, glow, grey, takeover, and the sounds to play. Toasts, the nudge's 20 s, the eye countdown and the wiggle run on the App's clock. |
+| `updates.js` | Is there a newer version, and may he say so now. Strict `X.Y.Z` versions, the manifest (`latest.json` of the latest GitHub release) read as untrusted text, one check a day, the calm-moment rule, "not now" and "skip this version". No I/O: the platform fetches (GNOME: `extension/lib/updates.js`; desktop: Tauri's updater in `src-tauri/src/updates.rs`), sets `surfaces.updates = new Updates(runningVersion)` and keeps `updates.doc()` as a third document, `updates`. The card (`kind: 'update'`), the popover row and `bar.dot` come from `surfaces.js`; `caps.update` is `install` or `notice`. |
 | `motion.js` | Durations, easings, entrance offsets and the wiggle's steps. Easings are Clutter mode names; `CSS_EASE` maps them for the web. |
 | `palette.js` | The named colours the three stylesheets share. `tests/palette.test.js` checks they agree. |
 | `assets/` | The old Noodle's poses as SVG, and `manifest.json`. No app draws them any more; they go with `tools/make_assets.py` in step 6 of the integration plan. |
@@ -120,6 +121,7 @@ gjs -m tests/app.test.js
 gjs -m tests/look.test.js
 gjs -m tests/settings.test.js    # also: the gschema is not stale
 gjs -m tests/surfaces.test.js    # what every surface shows, scenario by scenario
+gjs -m tests/updates.test.js     # versions, the manifest, when to check, when the update card may show
 gjs -m tests/palette.test.js     # the three stylesheets agree
 gjs -m tests/poses.test.js       # assets/manifest.json matches the SVGs
 gjs -m tests/placement.test.js   # where the desktop app's windows go

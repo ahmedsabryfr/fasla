@@ -32,6 +32,24 @@ function nudge(c) {
         fig.el);
 }
 
+// A newer version: laid out as the nudge, in mint, with no fuse. Asking, working (the download's progress
+// instead of buttons) or failed. Notes are plain text, as everything here.
+function update(c) {
+    const fig = noodle(c.cast, 0, {stage: 'nudge'});
+    const progress = c.phase === 'working' ? h('div', {class: 'update-progress', text: c.progress}) : null;
+    live = {progress};
+    return h('div', {class: 'nudge update', 'data-phase': c.phase},
+        h('div', {class: 'card'},
+            h('div', {class: 'kicker mint', text: c.kicker}),
+            h('div', {class: 'card-title', text: c.title}),
+            h('div', {class: 'card-body', text: c.body}),
+            c.notes.length > 0 && h('ul', {class: 'update-notes'}, c.notes.map(n => h('li', {text: n}))),
+            progress,
+            c.buttons.length > 0 && buttons(c.buttons),
+            c.foot && h('div', {class: 'card-foot'}, h('button', {class: 'link', text: c.foot.label, onclick: () => act(c.foot.action)}))),
+        fig.el);
+}
+
 // Most notes show his head and chest in a rounded tile; the ones that celebrate show him whole (core/cast.js).
 function toast(c) {
     const on = toastStage(c.cast);
@@ -55,14 +73,16 @@ listen('state', s => {
     }
     if (c.id !== shownId) {
         shownId = c.id;
-        fill(root, c.kind === 'nudge' ? nudge(c) : toast(c));
+        fill(root, c.kind === 'nudge' ? nudge(c) : c.kind === 'update' ? update(c) : toast(c));
         dropIn(root.firstElementChild);
-        document.documentElement.dataset.card = c.kind;
+        document.documentElement.dataset.card = c.kind === 'toast' ? 'toast' : 'nudge';
     }
     if (live.count)
         live.count.textContent = c.count;
     if (live.letGo)
         live.letGo.textContent = c.letGo;
+    if (live.progress)
+        live.progress.textContent = c.progress;
 });
 
 emit('hello');

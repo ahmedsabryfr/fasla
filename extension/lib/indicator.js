@@ -19,6 +19,7 @@ const ICONS = {
     snooze: ['alarm-symbolic'], skip: ['media-skip-forward-symbolic'], hold: ['audio-headphones-symbolic'],
     pause: ['weather-clear-night-symbolic'], stats: ['utilities-system-monitor-symbolic'], settings: ['emblem-system-symbolic'],
     look: ['preferences-desktop-appearance-symbolic', 'applications-graphics-symbolic'],
+    update: ['software-update-available-symbolic', 'emblem-synchronizing-symbolic'],
 };
 const icon = (name, style_class) => new St.Icon({gicon: new Gio.ThemedIcon({names: ICONS[name]}), style_class});
 const OFF_OPACITY = 115; // a footer button that does nothing yet
@@ -39,6 +40,9 @@ class NoodleIndicator extends PanelMenu.Button {
         this._text = label('', 'noodle-ind-text');
         this._box.add_child(this._mini.actor);
         this._box.add_child(this._text);
+        // a small mint dot while a newer version waits (the popover has the row)
+        this._dot = new St.Widget({style_class: 'noodle-ind-dot', y_align: Clutter.ActorAlign.CENTER, visible: false});
+        this._box.add_child(this._dot);
         this.add_child(this._box);
 
         this._buildPopover();
@@ -60,6 +64,7 @@ class NoodleIndicator extends PanelMenu.Button {
         }
         this._mini.setPose(b.cast);
         this._text.text = b.text;
+        this._dot.visible = !!b.dot;
 
         // What a screen reader says for the button: the popover headline, in words.
         if (b.spoken !== this.accessible_name)

@@ -35,13 +35,16 @@ pub async fn load(app: AppHandle) -> Value {
         "settings": read(&app, "settings"),
         "log": read(&app, "log"),
         "state": read(&app, "state"),
+        // what core/updates.js remembers between checks, and the version that is running
+        "updates": read(&app, "updates"),
+        "version": app.package_info().version.to_string(),
     })
 }
 
 #[tauri::command]
 pub async fn write_doc(app: AppHandle, name: String, data: Value) -> Result<(), String> {
     match name.as_str() {
-        "log" | "state" => write(&app, &name, &data),
+        "log" | "state" | "updates" => write(&app, &name, &data),
         _ => Err(format!("no document called {name}")),
     }
 }

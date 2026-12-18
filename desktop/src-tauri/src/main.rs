@@ -7,6 +7,7 @@ mod platform;
 mod shell;
 mod ticker;
 mod tray;
+mod updates;
 
 use tauri::RunEvent;
 use tauri_plugin_autostart::MacosLauncher;
@@ -16,6 +17,8 @@ fn main() {
         // must be the first plugin: a second launch just opens the popover of the first one
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| shell::toggle(app)))
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--autostart"])))
+        // only its Rust side is used (updates.rs): no window may call the plugin's own commands
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(shell::Shell::default())
         .invoke_handler(tauri::generate_handler![
             files::load,
@@ -31,6 +34,8 @@ fn main() {
             shell::drag_pill,
             tray::set_tray,
             platform::sound,
+            updates::update_check,
+            updates::update_install,
         ])
         .on_window_event(shell::on_window_event)
         .setup(|app| {

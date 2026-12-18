@@ -284,3 +284,14 @@ button.row:hover { background: rgba(255, 242, 224, .08); }
 .dot.snoozed { background: #f09a3d; }
 .dot.skipped { background: var(--tomato); }
 .dot.eye { width: 7px; height: 7px; background: var(--sky); }
+
+/* ---------- a newer version: the update card (the nudge's layout, mint), the pill's dot, the settings line ---------- */
+.card-body { white-space: pre-line; }
+.update-notes { list-style: none; display: flex; flex-direction: column; gap: 3px; font-weight: 600; font-size: 14px; color: var(--ink); }
+.update-notes li { padding-left: 14px; position: relative; overflow-wrap: anywhere; }
+.update-notes li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 99px; background: var(--mint); }
+.update-progress { font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--mint); min-height: 1.3em; }
+.update .link { font-family: var(--text); font-weight: 700; font-size: 12.5px; color: var(--dim); text-decoration: underline; padding: 2px 0; }
+.update .link:hover { color: var(--muted); }
+.pill-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--mint); flex: none; }
+.page .version { font-weight: 700; font-size: 12.5px; color: var(--dim); }

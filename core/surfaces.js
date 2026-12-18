@@ -9,6 +9,7 @@ import {Level} from './engine.js';
 import * as Copy from './copy.js';
 import {barState, ceilMin, headline, mmss} from './look.js';
 import {fmtDuration} from './stats.js';
+import {quiet} from './updates.js';
 
 // When things appear and go away, in seconds.
 export const TIMES = {
@@ -19,15 +20,20 @@ export const TIMES = {
     introSec: 14,
     wiggleHoldMs: 1400, // he stands up straight for the posture wiggle this long
     escHoldMs: 3000,  // hold Esc this long to leave a break
+    updateSec: 40,    // the update card left alone this long goes away, and comes back tomorrow
+    updateFailedSec: 20,
+    updatedSec: 15,   // "what's new", the first run after an update
 };
 
 // caps: what this platform can do and what it calls things.
 //   home   'bar' (GNOME top bar), 'pill' (Windows), 'menubar' (macOS)
 //   grey   'always' (the screen loses its colour at the pressure level), 'setting' (only with the
 //          grayscale setting on), 'never'
+//   update 'install' (the app can update itself: the desktop app) or 'notice' (he only says where to
+//          get it: GNOME). Only matters once the platform sets `updates`.
 export class Surfaces {
     constructor(caps = {}) {
-        this.caps = {home: 'bar', grey: 'always', ...caps};
+        this.caps = {home: 'bar', grey: 'always', update: 'notice', ...caps};
         this.settings = {'feedback-toasts': true, sounds: true, grayscale: false};
         this._seq = 0;
         this._shown = 0;       // ladder level on screen
@@ -40,6 +46,11 @@ export class Surfaces {
         this._eyeUntil = 0;
         this._wiggleAt = 0;
         this._sounds = [];
+        // A platform that looks for new versions sets this to a core/updates.js Updates. Without one,
+        // nothing about updates is ever shown.
+        this.updates = null;
+        this._upd = null;      // the update card: {id, phase: 'ask' | 'working' | 'failed', version, ...}
+        this._breakEndAt = 0;
     }
 
     _id(kind) {
@@ -81,6 +92,7 @@ export class Surfaces {
             this._take = null;
             this.hideLadder();
             this._round++;
+            this._breakEndAt = v.now;
             if (data.result === 'taken') {
                 this._setToast(v.now, ['stretch', 'done'], Copy.pick(Copy.ended.taken, seed), null, TIMES.toastSec);
                 this._sound('complete'); // you are standing somewhere else: tell your ears it is over
@@ -100,6 +112,8 @@ export class Surfaces {
     // ---- what the user did. Runs the action on the App and answers it, so a click never goes unanswered.
 
     act(app, name, arg) {
+        if (name.startsWith('update'))
+            return this._actUpdate(app.view(), name);
         const before = app.view();
         const water = app.day().water;
         switch (name) {
@@ -157,11 +171,103 @@ export class Surfaces {
         this._toast = null;
     }
 
+    // ---- a new version (core/updates.js decides, this shows). The platform does the real work: when
+    // act(app, 'updateNow') returns true it installs (caps.update 'install') or opens the release page.
+
+    _actUpdate(v, name) {
+        const offer = this.updates?.waiting();
+        switch (name) {
+        case 'updateShow': // from the popover row: now, whatever the moment, short of a break
+            if (!offer || this._take || this._upd?.phase === 'working')
+                return false;
+            this._toast = null;
+            this._upd = {id: this._id('update'), phase: 'ask', version: offer.version, byUser: true, until: v.now + TIMES.updateSec * 1000};
+            this.updates.asked(v.now);
+            return true;
+        case 'updateLater':
+            if (this._upd?.phase !== 'working')
+                this._upd = null;
+            return true;
+        case 'updateSkip':
+            if (this._upd?.phase === 'working')
+                return false;
+            this.updates?.skip();
+            this._upd = null;
+            return true;
+        case 'updateNow':
+            if (!offer || this._upd?.phase === 'working')
+                return false;
+            this._upd = this.caps.update === 'install'
+                ? {id: this._id('update'), phase: 'working', version: offer.version, progress: null} : null;
+            return true;
+        }
+        return false;
+    }
+
+    // The download moves on. Bytes so far, and the total if the server said.
+    updateProgress(done, total) {
+        if (this._upd?.phase === 'working')
+            this._upd.progress = Copy.updates.progress(done, total);
+    }
+
+    // The install did not happen. One plain card; he carries on as he was.
+    updateFailed(app) {
+        const v = app.view();
+        this._upd = {id: this._id('update'), phase: 'failed', version: this._upd?.version ?? this.updates?.offer?.version ?? '',
+            until: v.now + TIMES.updateFailedSec * 1000};
+    }
+
+    // Moved on by every picture, after the ladder: the update card has the lowest priority of all.
+    _update(v) {
+        const u = this.updates;
+        if (!u)
+            return;
+        const offer = u.waiting();
+        const busy = this._nudge || this._toast || this._alert || this._take;
+        // the first run after an update: he says so once, as a note that leaves by itself
+        if (u.updated && !busy && !this._upd && v.mode === 'work' && v.now - u.startedAt >= TIMES.introDelaySec * 1000) {
+            const n = u.takeUpdated();
+            this._setToast(v.now, ['stretch', 'done'], Copy.updates.updatedTitle, n.notes.join('\n') || null, TIMES.updatedSec,
+                {hint: Copy.updates.updatedHint(n.from, n.to)});
+            return;
+        }
+        const c = this._upd;
+        if (c?.phase === 'ask') {
+            // gone when its time is up, when a break or its nudge comes, and (unless the user asked for it)
+            // the moment anything else wants the spot or it stops being quiet
+            if (!offer || v.now >= c.until || this._nudge || v.mode !== 'work' || (!c.byUser && (this._toast || this._alert || !quiet(v))))
+                this._upd = null;
+        } else if (c?.phase === 'failed' && v.now >= c.until) {
+            this._upd = null;
+        }
+        if (!this._upd && !busy && u.mayAsk(v, this._breakEndAt)) {
+            this._upd = {id: this._id('update'), phase: 'ask', version: offer.version, byUser: false, until: v.now + TIMES.updateSec * 1000};
+            u.asked(v.now);
+        }
+    }
+
+    _updateCard() {
+        const c = this._upd, U = Copy.updates, can = this.caps.update;
+        const card = {kind: 'update', id: c.id, phase: c.phase, pose: 'peek', cast: c.phase === 'ask' ? 'due' : 'owed',
+            notes: [], buttons: [], foot: null, progress: null};
+        if (c.phase === 'working') {
+            return {...card, kicker: U.workingKicker(c.version), title: U.workingTitle, body: U.workingBody, progress: c.progress ?? ''};
+        }
+        if (c.phase === 'failed') {
+            return {...card, kicker: U.failedKicker, title: U.failedTitle, body: U.failedBody, buttons: [
+                {label: U.retry, action: 'updateNow', style: 'go'}, {label: U.later, action: 'updateLater', style: 'ghost'}]};
+        }
+        return {...card, kicker: U.kicker(c.version), title: U.title[can], body: U.body[can], notes: this.updates.offer?.notes ?? [],
+            buttons: [{label: U.go[can], action: 'updateNow', style: 'go'}, {label: U.later, action: 'updateLater', style: 'ghost'}],
+            foot: {label: U.skip, action: 'updateSkip'}};
+    }
+
     // Everything off the screen, as after a fresh start.
     reset() {
         this.hideLadder();
         this._toast = null;
         this._take = null;
+        this._upd = null;
     }
 
     hideLadder() {
@@ -276,6 +382,7 @@ export class Surfaces {
             this._toast = null;
         if (!this._shown && this._alert)
             this._alert = null;
+        this._update(v);
 
         const sounds = this._sounds;
         this._sounds = [];
@@ -300,6 +407,8 @@ export class Surfaces {
             const left = Math.max(0, Math.ceil((this._nudge.until - v.now) / 1000));
             return {...this._nudge, letGo: Copy.cards.letGo(left)};
         }
+        if (this._upd)
+            return this._updateCard();
         if (!this._toast)
             return null;
         const t = this._toast;
@@ -326,6 +435,8 @@ export class Surfaces {
             title: h.title,
             spoken: Copy.bar.spoken(title, h.kicker),
             tooltip: Copy.bar.tooltip(title),
+            // a small dot on Noodle's home while a newer version waits
+            dot: !!this.updates?.waiting(),
         };
     }
 
@@ -377,6 +488,9 @@ export class Surfaces {
                     ]},
                 {id: 'pause', icon: 'pause', visible: v.paused || v.canPause, title: v.paused ? P.resume : P.pause,
                     hint: v.paused ? P.resumeHint : P.pauseHint, action: v.paused ? 'resume' : 'pause'},
+                // quiet, and only while a newer version waits: it brings the update card up
+                {id: 'update', icon: 'update', visible: !!this.updates?.waiting(), title: Copy.updates.row(this.updates?.offer?.version ?? ''),
+                    hint: Copy.updates.rowHint[this.caps.update], action: 'updateShow'},
             ],
             // Three buttons at the bottom. "Make him yours" opens the look screen once there is one; until then it
             // is shown, greyed (enabled: false), so the place is known.

@@ -25,6 +25,8 @@ const SHIPPED = {
     'sounds': ['b', true], 'feedback-toasts': ['b', true], 'intro-shown': ['b', false], 'prefs-page': ['s', 'settings'], 'debug': ['b', false],
     // added with the new Noodle (step 1 of the integration plan)
     'look': ['s', '{"face":"dots","top":"bare","outfit":"desk"}'],
+    // added with the update check
+    'update-check': ['b', true],
 };
 
 test('every GNOME key keeps its name, type, default and range', () => {
@@ -82,6 +84,7 @@ test('rows follow the platform and its words', () => {
         'heads-up-min', 'nag-after-min', 'pressure-after-min', 'takeover-enabled', 'takeover-after-min', 'max-snoozes', 'snooze-min',
         'pause-on-mic', 'pause-on-camera', 'pause-on-share', 'pause-on-video', 'pause-on-dnd',
         'water-goal', 'sounds', 'feedback-toasts', 'intro-shown',
+        'update-check',
     ]);
 });
 

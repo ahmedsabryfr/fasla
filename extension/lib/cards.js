@@ -129,6 +129,8 @@ export class Cards {
             this._clearCard();
             if (c?.kind === 'nudge')
                 this._showNudge(c, anchor);
+            else if (c?.kind === 'update')
+                this._showUpdate(c, anchor);
             else if (c?.kind === 'toast')
                 this._showToast(c, anchor);
         }
@@ -203,6 +205,42 @@ export class Cards {
         this._placeUnderNoodle(root, fig, anchor);
         this._dropIn(root);
         this._card = {id: c.id, root, letGo};
+    }
+
+    // A newer version: the nudge's layout with a mint kicker and no countdown. The notes are plain text
+    // (St.Label never reads markup unless asked to). On GNOME the main button only opens the release page.
+    _showUpdate(c, anchor) {
+        const root = hbox('noodle-nudge');
+        // A horizontal box asks for its height first, with no width in mind (width-for-height), and a wrapping
+        // label then answers with the height of one long line. The nudge never notices: Noodle beside it is
+        // taller than its card. This card can be taller than him, so its height must follow its width.
+        root.request_mode = Clutter.RequestMode.HEIGHT_FOR_WIDTH;
+
+        const card = vbox('noodle-card noodle-card-nudge noodle-card-update', {y_align: Clutter.ActorAlign.END});
+        card.add_child(label(c.kicker, 'noodle-kicker noodle-kicker-mint'));
+        card.add_child(text(c.title, 'noodle-card-title'));
+        card.add_child(text(c.body, 'noodle-card-body'));
+        for (const n of c.notes)
+            card.add_child(text(`•  ${n}`, 'noodle-update-note'));
+        if (c.progress)
+            card.add_child(label(c.progress, 'noodle-update-note'));
+        if (c.buttons.length)
+            card.add_child(this._buttons(c.buttons));
+        if (c.foot) {
+            const foot = hbox('noodle-card-foot');
+            foot.add_child(button(c.foot.label, 'noodle-link', () => this._actions[c.foot.action]()));
+            card.add_child(foot);
+        }
+        root.add_child(card);
+
+        const fig = this._noodle(c.cast, 0, {stage: 'nudge'});
+        fig.actor.y_align = Clutter.ActorAlign.END;
+        root.add_child(fig.actor);
+
+        Main.layoutManager.addTopChrome(root);
+        this._placeUnderNoodle(root, fig, anchor);
+        this._dropIn(root);
+        this._card = {id: c.id, root};
     }
 
     // Puts `root` so that the Noodle at its right edge stands under the middle of the indicator.

@@ -22,6 +22,7 @@ export const GROUPS = [
     {id: 'ladder', title: 'When you ignore a break', description: 'Minutes are counted from the first nudge. Starting the break at any point ends the ladder.'},
     {id: 'quiet', title: 'Stay quiet while', description: 'The break is held, not cancelled. You get it a minute after the reason ends.'},
     {id: 'other', title: 'Other', description: null},
+    {id: 'updates', title: 'Updates', description: 'One small file from GitHub tells Noodle if there is a newer version. Nothing about you is sent.'},
 ];
 
 const MIN = 'Minutes';
@@ -107,6 +108,13 @@ export const SETTINGS = [
         summary: 'Page the preferences window opens on; the window clears it once shown'},
     {key: 'debug', type: 'b', def: false, group: 'other', on: ['gnome'], row: false,
         summary: 'Allow the test hooks on D-Bus'},
+
+    // What is remembered between checks (the skipped version, the last check) is not a setting: it is the
+    // `updates` document, see core/updates.js.
+    {key: 'update-check', type: 'b', def: true, group: 'updates',
+        title: 'Check for updates',
+        sub: {gnome: 'Once a day. He only tells you: nothing is downloaded or installed', other: 'Once a day. He asks before he installs anything'},
+        summary: 'Look for a newer version once a day'},
 ];
 
 export const BY_KEY = Object.fromEntries(SETTINGS.map(s => [s.key, s]));

@@ -4,6 +4,7 @@
 import {invoke, listen} from './bridge.js';
 import {fill, h} from './dom.js';
 import {ROWS, SCHEMA, normalize} from './settings-schema.js';
+import {updates as U} from '../core/copy.js';
 
 document.title = 'Noodle settings';
 let settings = normalize({});
@@ -51,6 +52,10 @@ fill(page,
     h('h1', {text: 'Settings'}),
     ROWS.map(g => group(g, g.rows.map(r => r.kind === 'intro' ? introRow(r) : r.kind === 'spin' ? spin(r.key, r.title, r.sub) : toggle(r.key, r.title, r.sub)))));
 
+// the version that is running, under the last group (Updates), for whoever reports a problem
+const version = h('p', {class: 'version', hidden: true});
+page.append(version);
+
 // a row that only makes sense while its switch is on
 function sync() {
     for (const r of ROWS.flatMap(g => g.rows).filter(x => x.dependsOn)) {
@@ -69,4 +74,10 @@ function show(s) {
 }
 
 listen('settings', show);
-invoke('load').then(d => show(d?.settings));
+invoke('load').then(d => {
+    show(d?.settings);
+    if (d?.version) {
+        version.textContent = U.have(d.version);
+        version.hidden = false;
+    }
+});

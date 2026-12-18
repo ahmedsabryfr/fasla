@@ -134,3 +134,9 @@
 .noodle-step-on { border-color: #7ef0c4; background-color: rgba(126, 240, 196, 0.13); }
 .noodle-step-on .noodle-step-n { background-color: #7ef0c4; color: #08321f; }
 .noodle-step-done .noodle-step-text { color: #9c7a89; }
+
+/* a newer version: the dot in the bar, and the update card (the nudge's layout) */
+.noodle-ind-dot { width: 7px; height: 7px; border-radius: 99px; background-color: #7ef0c4; }
+.noodle-update-note { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 14px; color: #fff2e0; }
+.noodle-btn.noodle-link { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 700; font-size: 12.5px; color: #9c7a89; padding: 2px 0; text-decoration: underline; }
+.noodle-btn.noodle-link:hover { color: #d4b3bf; }

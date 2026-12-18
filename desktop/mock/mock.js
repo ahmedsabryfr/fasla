@@ -20,7 +20,9 @@ const native = {
     os: OS,
     offset: 0,
     locked: false,
-    docs: {log: null, state: null, settings: null},
+    docs: {log: null, state: null, settings: null, updates: null},
+    version: '0.1.2',        // the version this pretend app is; "offer an update" offers a later one
+    update: null,            // what update_check finds: {version, notes} or null
     wins: new Map(),         // label -> {el, frame, role, m, w, h, visible}
     listeners: [],           // {label, name, fn, win}
     want: {},
@@ -41,7 +43,8 @@ native.port = (label, win) => ({
         queueMicrotask(() => {
             try {
                 const out = commands[cmd] ? commands[cmd](label, args) : reject(new Error(`mock: no command ${cmd}`));
-                resolve(out === undefined ? null : win.JSON.parse(JSON.stringify(out)));
+                // a command may take its time (update_install), as an async Rust command does
+                Promise.resolve(out).then(v => resolve(v === undefined || v === null ? null : win.JSON.parse(JSON.stringify(v))), reject);
             } catch (e) {
                 reject(e);
             }
@@ -191,7 +194,7 @@ function after(label, w) {
 // ---- commands, as in src-tauri/src/main.rs
 
 const commands = {
-    load: () => ({...native.docs}),
+    load: () => ({...native.docs, version: native.version}),
 
     write_doc: (_l, {name, data}) => {
         native.docs[name] = JSON.parse(JSON.stringify(data));
@@ -320,6 +323,36 @@ const commands = {
     set_tray: (_l, args) => plat.setTray(args),
 
     sound: (_l, {name}) => note(`sound ${name}`),
+
+    // src-tauri/src/updates.rs: the real one asks GitHub; here the "Update" controls decide
+    update_check: () => native.update,
+
+    // Downloads for two seconds, then fails (with "install fails" ticked) or restarts as the new version.
+    update_install: () => new Promise((_resolve, reject) => {
+        const total = 2097152;
+        let done = 0;
+        const step = setInterval(() => {
+            done = Math.min(total, done + 262144);
+            emitTo('brain', 'update-progress', {done, total});
+            if (done < total)
+                return;
+            clearInterval(step);
+            if (!native.update || $('update-fails').checked) {
+                reject(new Error('mock: the download failed'));
+                return;
+            }
+            // the app restarts into the new version: a fresh brain, the saved documents kept
+            emitTo('brain', 'quit', {});
+            native.version = native.update.version;
+            native.update = null;
+            setTimeout(() => {
+                destroy('brain');
+                create('brain', 'brain');
+                native.wins.get('brain').el.style.display = 'none';
+                note(`restarted as ${native.version}`);
+            }, 300);
+        }, 250);
+    }),
 };
 
 // ---- the clock and the sensors
@@ -440,6 +473,14 @@ function start() {
     $('unlock').onclick = native.unlock;
     $('seed').onclick = native.seed;
     $('reset').onclick = () => location.reload();
+    // A release that does not exist: the brain is told to look now, and finds it. The card then comes at a
+    // calm moment, once a day; "show card" is the popover's row.
+    $('update-offer').onclick = () => {
+        native.update = {version: '9.9.9', notes: '- I stand next to the card now, instead of hanging off it.\n- Eye breaks wait until your call ends.\n- Fixed: your streak no longer forgets Sundays.'};
+        emitTo('brain', 'action', {name: 'updateCheck', arg: null});
+        note('update 9.9.9 offered');
+    };
+    $('update-show').onclick = () => emitTo('brain', 'action', {name: 'updateShow', arg: null});
 
     // a click anywhere on the desktop takes focus away from the popover
     desk.addEventListener('pointerdown', e => {

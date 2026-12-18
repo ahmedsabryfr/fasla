@@ -132,6 +132,35 @@ export const said = {
     waterGoal: n => `${n} glasses. I'm mostly water, and now so are you.`,
 };
 
+// A new version. `can` is what this platform does about it (caps.update in core/surfaces.js):
+// 'install' (the desktop app updates itself) or 'notice' (GNOME: he only tells you).
+// None of it names the app, only the version.
+export const updates = {
+    kicker: v => `VERSION ${v} IS OUT`,
+    title: {install: 'I got an upgrade. Well, almost.', notice: "There's a newer me on GitHub."},
+    body: {
+        install: 'It takes a few seconds. I close, I come back. Your timer waits for me.',
+        notice: "I can't swap myself while I'm running. Download it from the release page, or run git pull && ./install.sh where you keep me. It loads after you log out and back in.",
+    },
+    go: {install: 'Update now', notice: 'See the release'},
+    later: 'Not now',
+    skip: 'Skip this version',
+    row: v => `Update to ${v}`,
+    rowHint: {install: 'one click', notice: 'how to get it'},
+    workingKicker: v => `UPDATING TO ${v}`,
+    workingTitle: "Hold still. I'm changing.",
+    workingBody: "Checking the signature, then I'll vanish for a few seconds.",
+    progress: (done, total) => total ? `${mb(done)} of ${mb(total)} MB` : `${mb(done)} MB`,
+    failedKicker: "UPDATE · DIDN'T WORK",
+    failedTitle: "That didn't take. I'm still the old me.",
+    failedBody: 'Nothing changed and nothing broke. You can try again, or leave it till tomorrow.',
+    retry: 'Try again',
+    updatedHint: (from, to) => `Updated · ${from} → ${to}`,
+    updatedTitle: 'New me. Same spine.',
+    have: v => `You have version ${v}`,
+};
+const mb = bytes => (bytes / 1048576).toFixed(1);
+
 // The first thing he says, once, right after install.
 export const intro = {
     title: "Hi. I'm Noodle.",

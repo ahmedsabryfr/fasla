@@ -10,12 +10,14 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {App} from './core/app.js';
 import {engineConfig, settingsFor} from './core/settings.js';
 import {Surfaces, TIMES} from './core/surfaces.js';
+import {RELEASES_URL, Updates, offerFromText, releaseUrl} from './core/updates.js';
 import {Cards} from './lib/cards.js';
 import {Indicator} from './lib/indicator.js';
 import {Pictures} from './lib/pictures.js';
 import {Sensors} from './lib/sensors.js';
 import {FileStorage} from './lib/storage.js';
 import {Takeover} from './lib/takeover.js';
+import {UpdateCheck} from './lib/updates.js';
 
 const DBUS_PATH = '/org/gnome/Shell/Extensions/Noodle';
 const DBUS_XML = `<node>
@@ -39,16 +41,26 @@ export default class NoodleExtension extends Extension {
         this._idleOverride = null;
 
         this._sensors = new Sensors(this._settings);
+        this._storage = new FileStorage();
         this._app = new App({
-            storage: new FileStorage(),
+            storage: this._storage,
             sense: () => ({quietReasons: this._sensors.reasons(), idleMs: this._idleOverride ?? this._sensors.idleMs}),
             clock: () => Date.now() + this._warp,
             config: this._cfg(),
             waterGoal: this._settings.get_int('water-goal'),
         });
         // What every surface shows is decided in core/surfaces.js. GNOME greys the windows itself.
-        this._model = new Surfaces({home: 'bar', grey: 'always'});
+        // A newer version: he only says so and shows where to get it (update: 'notice').
+        this._model = new Surfaces({home: 'bar', grey: 'always', update: 'notice'});
         this._model.settings = this._values();
+        // What is known about newer versions (core/updates.js), kept in updates.json next to the log.
+        // The version that runs is metadata.json's version-name; without one, nothing is ever checked.
+        this._updates = new Updates(this.metadata['version-name']);
+        const savedUpdates = this._storage.read('updates');
+        this._updates.load(savedUpdates, this._now());
+        this._savedUpdates = JSON.stringify(savedUpdates);
+        this._model.updates = this._updates;
+        this._updateCheck = new UpdateCheck();
         this._settingsId = this._settings.connect('changed', () => {
             this._app.setConfig(this._cfg());
             this._app.waterGoal = this._settings.get_int('water-goal');
@@ -80,6 +92,16 @@ export default class NoodleExtension extends Extension {
             sound: name => this._sound(name),
             openStats: () => this._openPrefs('stats'),
             openSettings: () => this._openPrefs('settings'),
+            // the update card and its popover row. "See the release" opens the release page, nothing more.
+            updateShow: act('updateShow'),
+            updateLater: act('updateLater'),
+            updateSkip: act('updateSkip'),
+            updateNow: () => {
+                const version = this._updates.waiting()?.version;
+                if (this._model.act(app, 'updateNow') && version)
+                    this._openRelease(version);
+                this._render();
+            },
         };
         this._actions = actions;
         this._cards = new Cards(this._pictures, actions);
@@ -100,6 +122,7 @@ export default class NoodleExtension extends Extension {
         app.start();
         this._tickId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
             this._app.tick();
+            this._lookForUpdate();
             return GLib.SOURCE_CONTINUE;
         });
 
@@ -138,6 +161,11 @@ export default class NoodleExtension extends Extension {
         this._introId = 0;
         this._dbus.unexport();
         this._dbus = null;
+        // a check on its way is cancelled, and its answer never arrives
+        this._updateCheck.destroy();
+        this._updateCheck = null;
+        this._updates = null;
+        this._storage = null;
         this._settings.disconnect(this._settingsId);
         this._takeover?.destroy();
         this._takeover = null;
@@ -166,6 +194,42 @@ export default class NoodleExtension extends Extension {
         });
     }
 
+    // The App's clock, test warp included.
+    _now() {
+        return Date.now() + this._warp;
+    }
+
+    // ---- updates: a notice only. Once a day one small file is read from GitHub; nothing is downloaded or run.
+
+    _lookForUpdate() {
+        if (!this._updates.checkDue(this._now(), this._settings.get_boolean('update-check')))
+            return;
+        // no network: not a failed check, just not now
+        if (this._updateCheck.busy || !this._updateCheck.online)
+            return;
+        this._updateCheck.fetch(text => {
+            // any failure is silent: he is a break reminder, not a network monitor
+            if (text === null)
+                this._updates.checkFailed(this._now());
+            else
+                this._updates.checked(this._now(), offerFromText(text, this._updates.running));
+            this._render();
+        });
+    }
+
+    // The release page of that version on GitHub, in the browser. The link is built from the checked
+    // version number, never taken from the manifest.
+    _openRelease(version) {
+        const url = releaseUrl(version);
+        if (!url?.startsWith(RELEASES_URL))
+            return;
+        try {
+            Gio.AppInfo.launch_default_for_uri(url, global.create_app_launch_context(0, -1));
+        } catch (e) {
+            console.error(`Noodle: could not open the release page: ${e.message}`);
+        }
+    }
+
     // Every setting as a plain object, for the model.
     _values() {
         const out = {};
@@ -181,6 +245,12 @@ export default class NoodleExtension extends Extension {
         const p = this._model.picture(this._app, {screens: Main.layoutManager.monitors.length});
         for (const name of p.sounds)
             this._sound(name);
+        // what the update check remembers, saved when it changes (a check, Not now, Skip)
+        const doc = JSON.stringify(this._updates.doc());
+        if (doc !== this._savedUpdates) {
+            this._savedUpdates = doc;
+            this._storage.write('updates', this._updates.doc());
+        }
         this._indicator.update(p);
         this._cards.draw(p, this._indicator);
         if (p.takeover && this._takeover?.id !== p.takeover.id) {
@@ -321,6 +391,17 @@ export default class NoodleExtension extends Extension {
             break;
         case 'prefs':
             this._openPrefs(args[0] ?? 'settings');
+            break;
+        case 'update':
+            // `update 0.9.0 some notes`: as if a check had found that version (a | starts a new note). `update check`: look now.
+            if (args[0] === 'check') {
+                this._updates.lastCheck = 0;
+                this._updates.startedAt = 0;
+                this._lookForUpdate();
+            } else {
+                this._updates.checked(this._now(), {version: args[0], notes: args.slice(1).join(' ').replaceAll('|', '\n')});
+                this._render();
+            }
             break;
         case 'posture':
             this._model.event('posture', {}, this._app);

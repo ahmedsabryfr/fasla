@@ -56,7 +56,11 @@ The tray icon is the backup route: the pose as icon, minutes left as tooltip, an
 
 ### Commands (Rust, and the same names in `mock/mock.js`)
 
-`load`, `write_doc {name, data}`, `save_settings {settings}`, `surfaces {want}`, `fit {w, h}`, `put {label, rect}`, `place_all`, `toggle_popover`, `hide_popover`, `open_window {name}`, `drag_pill`, `set_tray {tooltip, icon, title}`, `sound {name}`.
+`load`, `write_doc {name, data}`, `save_settings {settings}`, `surfaces {want}`, `fit {w, h}`, `put {label, rect}`, `place_all`, `toggle_popover`, `hide_popover`, `open_window {name}`, `drag_pill`, `set_tray {tooltip, icon, title}`, `sound {name}`, `update_check`, `update_install`.
+
+### Updates
+
+`src/updates.rs` uses Tauri's updater plugin from Rust only; no window may call the plugin itself (the capability stays `core:default`). The brain decides when with `core/updates.js`: a minute after start and then once a day it calls `update_check`, which answers `{version, notes}` or null; a failure is silent. The card, the popover row and the pill's dot come from the picture. "Update now" calls `update_install`: it checks again, downloads (sending `update-progress {done, total}`), verifies the signature and installs. On Windows the plugin then starts the NSIS installer (passive, with `/R`, so the installer starts the new version) and exits the app; on macOS it swaps the `.app` and `update_install` restarts the app. An error comes back to the brain, which shows one card and carries on. What is remembered (last check, skipped version, the offer) is `updates.json` next to the other documents; `load` also returns the running `version`. The endpoint, public key and install mode are `plugins.updater` in `tauri.conf.json`. In the mock, the "Update" controls offer a pretend 9.9.9 and can make the install fail.
 
 ### Sensors
 
