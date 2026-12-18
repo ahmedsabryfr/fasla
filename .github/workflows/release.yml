@@ -34,6 +34,16 @@ jobs:
       - name: The tag matches the version in the files
         run: tools/set-version.sh --check "$TAG"
 
+      # Installed apps look for latest.json at one fixed address. A release made anywhere else
+      # (before the repository was renamed, or in a fork) would never reach them.
+      - name: The apps look for updates in this repository
+        run: |
+          want="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json"
+          grep -qF "\"$want\"" desktop/src-tauri/tauri.conf.json \
+            || { echo "::error::desktop/src-tauri/tauri.conf.json does not look for updates at $want"; exit 1; }
+          grep -qF "'$want'" core/updates.js \
+            || { echo "::error::core/updates.js does not look for updates at $want"; exit 1; }
+
       - name: The signing key is set
         run: |
           if [ -z "$KEY" ]; then
@@ -166,10 +176,13 @@ jobs:
       - name: Fetch the signatures from the draft
         run: gh release download "$TAG" --pattern '*.sig' --dir sigs
 
+      # the download links point at the repository the release is in
       - name: Build latest.json
         run: |
           tools/make-latest-json.sh "$TAG" sigs > latest.json
           cat latest.json
+        env:
+          FASLA_REPO: ${{ github.repository }}
 
       # every file latest.json points at must be in the release under exactly that name
       - name: Check that the release has the files latest.json names
