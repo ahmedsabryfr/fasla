@@ -24,7 +24,7 @@ fn with_ns_window(win: &WebviewWindow, f: impl FnOnce(&NSWindow, MainThreadMarke
 }
 
 // Right after a window is made, before it shows: its level, and every Space it may appear in.
-// Every Noodle window but settings and stats joins all Spaces and may sit beside another app's
+// Every Fasla window but settings and stats joins all Spaces and may sit beside another app's
 // fullscreen window, so cards and the break reach a display that is in a fullscreen Space.
 pub fn prepare(win: &WebviewWindow) {
     let role = win.label().split('-').next().unwrap_or_default();
@@ -46,7 +46,7 @@ pub fn prepare(win: &WebviewWindow) {
     });
 }
 
-// Show without making Noodle the active app: the user keeps typing where they were.
+// Show without making Fasla the active app: the user keeps typing where they were.
 pub fn show_no_activate(win: &WebviewWindow) {
     with_ns_window(win, |w, _| w.orderFrontRegardless());
 }
@@ -74,7 +74,7 @@ pub fn beep(name: &str) {
     });
 }
 
-// Noodle became the active app for the popover, the break, or a click on a card or the nag. When
+// Fasla became the active app for the popover, the break, or a click on a card or the nag. When
 // that window goes and no settings or stats window is open, hand focus back to the app before us.
 pub fn let_go() {
     DispatchQueue::main().exec_async(|| {
@@ -90,7 +90,7 @@ pub fn let_go() {
 pub fn keep_awake() {
     let token = NSProcessInfo::processInfo().beginActivityWithOptions_reason(
         NSActivityOptions::UserInitiatedAllowingIdleSystemSleep,
-        &NSString::from_str("Noodle counts the minutes to your next break"),
+        &NSString::from_str("Fasla counts the minutes to your next break"),
     );
     std::mem::forget(token);
 }

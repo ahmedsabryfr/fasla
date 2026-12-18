@@ -289,7 +289,7 @@ function draw(frames, lookAt, tooltip) {
         }
         if (frames > 1)
             lastTray = '';
-    }).catch(e => console.error('Noodle: menu bar item', e));
+    }).catch(e => console.error('Fasla: menu bar item', e));
 }
 
-main().catch(e => console.error('Noodle brain failed to start', e));
+main().catch(e => console.error('Fasla brain failed to start', e));

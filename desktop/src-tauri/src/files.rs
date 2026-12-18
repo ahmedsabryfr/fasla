@@ -1,5 +1,5 @@
 // The documents on disk: settings, log and state as JSON in the per-user app data folder
-// (%APPDATA%\app.noodle.breakreminder). The brain owns their content; this only reads and writes.
+// (%APPDATA%\app.fasla.breakreminder). The brain owns their content; this only reads and writes.
 use serde_json::{json, Value};
 use std::{fs, path::PathBuf};
 use tauri::{AppHandle, Emitter, Manager};
@@ -64,7 +64,7 @@ pub fn apply_autostart(app: &AppHandle, settings: &Value) {
     if launcher.is_enabled().unwrap_or(false) != want {
         let done = if want { launcher.enable() } else { launcher.disable() };
         if let Err(e) = done {
-            eprintln!("Noodle: autostart: {e}");
+            eprintln!("Fasla: autostart: {e}");
         }
     }
 }

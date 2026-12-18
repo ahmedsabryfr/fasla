@@ -44,12 +44,12 @@ jobs:
 
       # a .app is a folder; ditto keeps its symlinks and permissions in the zip
       - name: Zip the app
-        run: ditto -c -k --keepParent src-tauri/target/universal-apple-darwin/release/bundle/macos/Noodle.app Noodle-macos.zip
+        run: ditto -c -k --keepParent src-tauri/target/universal-apple-darwin/release/bundle/macos/Fasla.app Fasla-macos.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: noodle-macos
+          name: fasla-macos
           path: |
             desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
-            desktop/Noodle-macos.zip
+            desktop/Fasla-macos.zip
           if-no-files-found: error

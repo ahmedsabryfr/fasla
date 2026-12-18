@@ -22,7 +22,7 @@ export const GROUPS = [
     {id: 'ladder', title: 'When you ignore a break', description: 'Minutes are counted from the first nudge. Starting the break at any point ends the ladder.'},
     {id: 'quiet', title: 'Stay quiet while', description: 'The break is held, not cancelled. You get it a minute after the reason ends.'},
     {id: 'other', title: 'Other', description: null},
-    {id: 'updates', title: 'Updates', description: 'One small file from GitHub tells Noodle if there is a newer version. Nothing about you is sent.'},
+    {id: 'updates', title: 'Updates', description: 'One small file from GitHub tells Fasla if there is a newer version. Nothing about you is sent.'},
 ];
 
 const MIN = 'Minutes';
@@ -73,8 +73,8 @@ export const SETTINGS = [
         title: 'The camera is on', summary: 'Hold breaks while the camera is on'},
     {key: 'pause-on-share', type: 'b', def: true, group: 'quiet',
         title: {gnome: 'The screen is shared or recorded', other: 'The screen is shared (best effort)'},
-        sub: {gnome: null, windows: 'Windows has no way to ask, so Noodle looks for the sharing bars of common apps',
-            mac: 'macOS has no way to ask, so Noodle looks for the sharing windows of common apps'},
+        sub: {gnome: null, windows: 'Windows has no way to ask, so Fasla looks for the sharing bars of common apps',
+            mac: 'macOS has no way to ask, so Fasla looks for the sharing windows of common apps'},
         summary: 'Hold breaks while the screen is shared or recorded'},
     {key: 'pause-on-video', type: 'b', def: true, group: 'quiet',
         title: {gnome: 'A fullscreen video is playing', other: 'A fullscreen video, game or presentation'},
@@ -95,10 +95,10 @@ export const SETTINGS = [
         title: 'Little confirmations', sub: 'A short line from Noodle after you snooze, hold or pause',
         summary: 'Short confirmations after snooze, hold and pause'},
     {key: 'autostart', type: 'b', def: true, group: 'other', on: DESKTOP,
-        title: {windows: 'Start Noodle when you sign in', mac: 'Open Noodle when you log in'}},
+        title: {windows: 'Start Fasla when you sign in', mac: 'Open Fasla when you log in'}},
     {key: 'intro-shown', type: 'b', def: false, group: 'other', row: 'intro',
         title: 'Meet Noodle again',
-        sub: {gnome: 'He introduces himself the next time the extension starts', other: 'He introduces himself the next time Noodle starts'},
+        sub: {gnome: 'He introduces himself the next time the extension starts', other: 'He introduces himself the next time Fasla starts'},
         button: 'Ask him', summary: 'Noodle has introduced himself'},
     // Noodle's look as JSON {face, top, skin, outfit, hat}: one key, so a bigger wardrobe adds no keys.
     // Read it through core/cast.js normalizeLook(), which drops anything unknown. No row yet ("Make him yours" comes later).

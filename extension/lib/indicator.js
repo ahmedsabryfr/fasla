@@ -27,7 +27,7 @@ const OFF_OPACITY = 115; // a footer button that does nothing yet
 export const Indicator = GObject.registerClass(
 class NoodleIndicator extends PanelMenu.Button {
     _init(pictures, actions) {
-        super._init(1.0, 'Noodle');
+        super._init(1.0, 'Fasla');
         this._pics = pictures;
         this._actions = actions;
         this._cls = null;

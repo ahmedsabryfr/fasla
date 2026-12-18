@@ -1,6 +1,6 @@
-# Noodle core
+# Fasla core
 
-Everything about Noodle that is the same on every desktop lives here. The GNOME extension in `extension/` is the first app built on it. A macOS, Windows or KDE app is a second folder next to it that imports this one.
+Everything about Fasla that is the same on every desktop lives here. The GNOME extension in `extension/` is the first app built on it. A macOS, Windows or KDE app is a second folder next to it that imports this one.
 
 The core is plain JavaScript modules with no dependencies and no imports from any platform. It runs unchanged in gjs, Node, a browser, a webview, and JavaScriptCore. It never reads a clock, a file or a sensor itself. The platform hands those in.
 
@@ -106,7 +106,7 @@ A platform draws; the core decides. In practice:
 2. Write the storage and the sense function. `extension/lib/storage.js` and `extension/lib/sensors.js` are the GNOME versions, about 140 lines together.
 3. Add the platform's name to `PLATFORMS` in `settings.js`, mark the keys it has (`on`) and any words of its own (`sub`).
 4. Pick its `caps` for `Surfaces` and draw the picture: an icon in a bar or tray, the cards, the full-screen break. `extension/lib/` and `desktop/ui/js/` are two working versions to read.
-5. Do not change how the timer behaves from inside a platform. If Noodle should act differently, change the core and its tests so every platform gets it.
+5. Do not change how the timer behaves from inside a platform. If Fasla should act differently, change the core and its tests so every platform gets it.
 
 A platform written in a language that cannot run JavaScript would have to port the engine. The tests in `tests/engine.test.js` describe the behaviour a port has to match.
 

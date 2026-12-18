@@ -1,9 +1,9 @@
-// Storage for the core on Linux: one JSON file per name in ~/.local/share/noodle-break.
+// Storage for the core on Linux: one JSON file per name in ~/.local/share/fasla.
 import GLib from 'gi://GLib';
 
 export class FileStorage {
     constructor() {
-        this.dir = GLib.build_filenamev([GLib.get_user_data_dir(), 'noodle-break']);
+        this.dir = GLib.build_filenamev([GLib.get_user_data_dir(), 'fasla']);
     }
 
     _path(name) {
@@ -24,7 +24,7 @@ export class FileStorage {
             GLib.mkdir_with_parents(this.dir, 0o755);
             GLib.file_set_contents(this._path(name), JSON.stringify(data));
         } catch (e) {
-            console.error(`Noodle: could not write ${name}: ${e.message}`);
+            console.error(`Fasla: could not write ${name}: ${e.message}`);
         }
     }
 }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Noodle",
+  "productName": "Fasla",
   "version": "0.1.2",
-  "identifier": "app.noodle.breakreminder",
+  "identifier": "app.fasla.breakreminder",
   "build": {
     "frontendDist": "../ui"
   },
@@ -34,7 +34,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENDQUEzMzBCMjNDOTgxMjQKUldRa2dja2pDek9xekt2SGR1aVVUK2tvV3M1eFRXU0NhczVFTDVLOGVLVGQwY09pRlM5R0UybU4K",
-      "endpoints": ["https://github.com/ahmedsabryfr/noodle/releases/latest/download/latest.json"],
+      "endpoints": ["https://github.com/ahmedsabryfr/fasla/releases/latest/download/latest.json"],
       "windows": {
         "installMode": "passive"
       }

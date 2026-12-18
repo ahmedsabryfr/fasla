@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Prints latest.json, the file both apps read to learn about a new version.
 # Usage: tools/make-latest-json.sh v0.2.0 <folder with the release's .sig files> > latest.json
-# The folder needs Noodle_..._x64-setup.exe.sig and Noodle.app.tar.gz.sig, as the release holds them.
+# The folder needs Fasla_..._x64-setup.exe.sig and Fasla.app.tar.gz.sig, as the release holds them.
 # The notes are docs/releases/<tag>.md, or empty when there is no such file.
-# NOODLE_REPO and NOODLE_PUB_DATE can replace the repository and the date.
+# FASLA_REPO and FASLA_PUB_DATE can replace the repository and the date.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -13,8 +13,8 @@ if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || [ ! -d "$sigs" ]; then
   echo "Usage: tools/make-latest-json.sh vX.Y.Z <folder with .sig files>" >&2
   exit 2
 fi
-repo="${NOODLE_REPO:-ahmedsabryfr/noodle}"
-date="${NOODLE_PUB_DATE:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+repo="${FASLA_REPO:-ahmedsabryfr/fasla}"
+date="${FASLA_PUB_DATE:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 
 # The one signature file that ends in $1; anything but exactly one is an error.
 one_sig() {

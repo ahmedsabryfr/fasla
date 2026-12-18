@@ -5,8 +5,8 @@
 import {Level} from './engine.js';
 
 // The one file both apps read, and the only place a release link may point to.
-export const MANIFEST_URL = 'https://github.com/ahmedsabryfr/noodle/releases/latest/download/latest.json';
-export const RELEASES_URL = 'https://github.com/ahmedsabryfr/noodle/releases/';
+export const MANIFEST_URL = 'https://github.com/ahmedsabryfr/fasla/releases/latest/download/latest.json';
+export const RELEASES_URL = 'https://github.com/ahmedsabryfr/fasla/releases/';
 export const MANIFEST_MAX_BYTES = 64 * 1024;
 
 export const UPDATES = {

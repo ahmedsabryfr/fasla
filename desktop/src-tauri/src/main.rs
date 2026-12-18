@@ -1,4 +1,4 @@
-// Noodle for Windows and macOS. The timer is core/ running in a hidden "brain" webview; this side
+// Fasla for Windows and macOS. The timer is core/ running in a hidden "brain" webview; this side
 // only senses, stores, and opens and places windows. See desktop/README.md.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -53,10 +53,10 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("Noodle could not start");
+        .expect("Fasla could not start");
 
     app.run(|_app, event| match event {
-        // no windows open is normal for Noodle: only the tray's Quit ends it
+        // no windows open is normal for Fasla: only the tray's Quit ends it
         RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
         RunEvent::Exit => platform::set_grayscale(false),
         // macOS: opening the app again (Finder, Spotlight) while it runs, as a second launch does elsewhere

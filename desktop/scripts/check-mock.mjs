@@ -20,7 +20,7 @@ const figureIn = async (page, label, css) => {
 
 console.log('settings schema');
 await step('desktop keys have the GNOME names, defaults and ranges; only GNOME-only keys are missing', async () => {
-    const xml = await readFile(join(here, '..', '..', 'extension', 'schemas', 'org.gnome.shell.extensions.noodle-break.gschema.xml'), 'utf8');
+    const xml = await readFile(join(here, '..', '..', 'extension', 'schemas', 'org.gnome.shell.extensions.fasla.gschema.xml'), 'utf8');
     const keys = [...xml.matchAll(/<key name="([^"]+)" type="(\w)"><default>([^<]+)<\/default>(?:<range min="(-?\d+)" max="(-?\d+)"\/>)?/g)];
     const desk = Object.fromEntries(settingsFor('windows').map(s => [s.key, s]));
     let n = 0;
@@ -63,7 +63,7 @@ await step('first run: he says hello from the pill, once', async () => {
 
 await step('the tray has an icon and a tooltip', async () => {
     const tip = await page.locator('#tray').getAttribute('title');
-    ok(/^Noodle · 50 min till you stand up$/.test(tip), `tooltip is "${tip}"`);
+    ok(/^Fasla · 50 min till you stand up$/.test(tip), `tooltip is "${tip}"`);
     const lit = await page.evaluate(() => [...document.getElementById('tray').getContext('2d').getImageData(0, 0, 32, 32).data].filter((v, i) => i % 4 === 3 && v > 0).length);
     ok(lit > 50, `tray icon has ${lit} drawn pixels`);
 });

@@ -1,4 +1,4 @@
-// The one request Noodle ever makes: the manifest of the latest release, to see if there is a newer
+// The one request Fasla ever makes: the manifest of the latest release, to see if there is a newer
 // version. It reads; it never downloads or runs anything. Async, cancellable, and nothing is left
 // behind after destroy().
 //

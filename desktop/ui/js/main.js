@@ -20,4 +20,4 @@ applyMotion();
 if (ROLES[role])
     import(ROLES[role]);
 else
-    console.error(`Noodle: no window called ${role}`);
+    console.error(`Fasla: no window called ${role}`);

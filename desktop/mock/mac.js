@@ -133,7 +133,7 @@ function menuBar(m) {
     return `<div class="hot"></div><div class="menubar">
       <span class="mb-left"><span class="apple">${ICON.apple}</span><b class="app-name"></b><span class="menus"></span></span>
       ${m.builtIn ? '<span class="notch"></span>' : ''}
-      <span class="mb-right"><span class="mb-item noodle-item" title="Noodle"><canvas></canvas></span>
+      <span class="mb-right"><span class="mb-item noodle-item" title="Fasla"><canvas></canvas></span>
         <span class="mb-item">${ICON.battery}</span><span class="mb-item">${ICON.wifi}</span><span class="mb-item">${ICON.search}</span>
         <span class="mb-item">${ICON.control}</span><span class="mb-clock"></span></span></div>`;
 }

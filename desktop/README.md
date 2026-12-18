@@ -1,4 +1,4 @@
-# Noodle for Windows and macOS
+# Fasla for Windows and macOS
 
 A Tauri 2 app around `core/`. The GNOME extension stays the Linux version; this folder is the Windows and the macOS one. The timer is the core, unchanged: this app only senses, stores, and opens windows.
 
@@ -93,7 +93,7 @@ macOS (`src/platform/mac/`). None of these asks for a permission, so the user se
 
 No grey on macOS (`set_grayscale` does nothing); the glow page draws a dark wash instead. `sound` plays the system sounds Glass (`complete`) and Funk (`dialog-warning`).
 
-Windows on macOS (`src/platform/mac/window.rs`, `desk.rs`): every Noodle window but settings and stats joins all Spaces and may sit beside a fullscreen app (`canJoinAllSpaces | fullScreenAuxiliary | stationary | ignoresCycle`). Levels: glow 25, popover, card and alert 101, takeover 1000 (over the menu bar and the Dock). Cards and the nag show with `orderFrontRegardless`, so the user's app keeps focus, and take the first click (`acceptFirstMouse`). They are Tauri's ordinary NSWindows, not non-activating panels, so a click on a card or the nag makes Noodle the active app; when the card, the nag, the popover or the break goes and no settings or stats window is open, Noodle calls `deactivate` and focus goes back to the app before it. The brain's webview opts out of WebKit's background throttling (macOS 14+), and the app opts out of App Nap.
+Windows on macOS (`src/platform/mac/window.rs`, `desk.rs`): every Fasla window but settings and stats joins all Spaces and may sit beside a fullscreen app (`canJoinAllSpaces | fullScreenAuxiliary | stationary | ignoresCycle`). Levels: glow 25, popover, card and alert 101, takeover 1000 (over the menu bar and the Dock). Cards and the nag show with `orderFrontRegardless`, so the user's app keeps focus, and take the first click (`acceptFirstMouse`). They are Tauri's ordinary NSWindows, not non-activating panels, so a click on a card or the nag makes Fasla the active app; when the card, the nag, the popover or the break goes and no settings or stats window is open, Fasla calls `deactivate` and focus goes back to the app before it. The brain's webview opts out of WebKit's background throttling (macOS 14+), and the app opts out of App Nap.
 
 `place` sends what `mock/mac.js` measures, in points: every `NSScreen` with its visible frame, its menu bar height (what the visible frame leaves at the top, else the notch's safe area or the status bar's thickness), `fs` when another app's window covers the whole display at the normal level (from `CGWindowListCopyWindowInfo`, which gives owner, level and bounds without the Screen Recording permission), the active display (the frontmost app's front window, else the pointer), the display whose item was clicked (the pointer at the last left click on the item), and the item on every display (from the status item's window frame, at the same distance from the right edge on each display). `put` then sizes and moves in points.
 
@@ -101,7 +101,7 @@ The menu bar item is the tray icon: `set_tray` gets the chip at 2x, shown 18 pt 
 
 ### Files
 
-`%APPDATA%\app.noodle.breakreminder\` on Windows, `~/Library/Application Support/app.noodle.breakreminder/` on macOS: `settings.json`, `log.json`, `state.json` (same shapes as on GNOME), and on Windows `place.json` (the pill position). Writes go to a `.tmp` file, then a rename.
+`%APPDATA%\app.fasla.breakreminder\` on Windows, `~/Library/Application Support/app.fasla.breakreminder/` on macOS: `settings.json`, `log.json`, `state.json` (same shapes as on GNOME), and on Windows `place.json` (the pill position). Writes go to a `.tmp` file, then a rename.
 
 ## Build on Windows
 
@@ -114,13 +114,13 @@ npx tauri dev      :: run it, with logs in the terminal
 npx tauri build    :: installer in src-tauri\target\release\bundle\nsis\
 ```
 
-The installer is per-user NSIS and unsigned, so SmartScreen will warn. `.github/workflows/windows.yml` builds the same installer on `windows-latest` and keeps it as the `noodle-windows-installer` artifact.
+The installer is per-user NSIS and unsigned, so SmartScreen will warn: "More info", then "Run anyway". `.github/workflows/windows.yml` builds the same installer on `windows-latest` and keeps it as the `fasla-windows-installer` artifact.
 
 ## Releases and updates
 
 The version is set in one go by `tools/set-version.sh X.Y.Z` (`tauri.conf.json`, `Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json` and the extension's `metadata.json`). The steps for a release are in the main [README](../README.md#releases).
 
-The updater reads `plugins.updater` in `tauri.conf.json`: the public key, and one address, `releases/latest/download/latest.json` on GitHub. An ordinary build makes no update files and needs no key. Only the release workflow adds `--config ../tools/tauri-release.conf.json`, which turns on `bundle.createUpdaterArtifacts`; that build needs the private key in `TAURI_SIGNING_PRIVATE_KEY` (the key or a path to it) and its password in `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. It writes a `.sig` next to the Windows installer, and `Noodle.app.tar.gz` with its `.sig` on macOS. `tools/make-latest-json.sh` turns the signatures into `latest.json`.
+The updater reads `plugins.updater` in `tauri.conf.json`: the public key, and one address, `releases/latest/download/latest.json` on GitHub. An ordinary build makes no update files and needs no key. Only the release workflow adds `--config ../tools/tauri-release.conf.json`, which turns on `bundle.createUpdaterArtifacts`; that build needs the private key in `TAURI_SIGNING_PRIVATE_KEY` (the key or a path to it) and its password in `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. It writes a `.sig` next to the Windows installer, and `Fasla.app.tar.gz` with its `.sig` on macOS. `tools/make-latest-json.sh` turns the signatures into `latest.json`.
 
 ## Build on macOS
 
@@ -130,17 +130,17 @@ You need macOS 12 or later, the Xcode Command Line Tools (`xcode-select --instal
 cd desktop
 npm ci
 npx tauri dev      # run it, with logs in the terminal
-npx tauri build    # Noodle.app and a .dmg in src-tauri/target/release/bundle/{macos,dmg}/
+npx tauri build    # Fasla.app and a .dmg in src-tauri/target/release/bundle/{macos,dmg}/
 # both kinds of Mac in one app:
 rustup target add aarch64-apple-darwin x86_64-apple-darwin
 npx tauri build --target universal-apple-darwin
 ```
 
-`tauri.macos.conf.json` adds the `app` and `dmg` bundles, macOS 12 as the minimum, and ad-hoc signing (`signingIdentity: "-"`); `Info.plist` adds `LSUIElement`, so there is no Dock icon and no app menu (the app also sets the accessory activation policy, which covers `tauri dev`). Not for the App Store, not notarised. A Mac that downloaded the app will refuse to open it the first time: Control-click it and choose Open (macOS 15: System Settings, Privacy & Security, Open Anyway), or `xattr -dr com.apple.quarantine /Applications/Noodle.app`. Move it to Applications before the first run, so the login item points at the right place.
+`tauri.macos.conf.json` adds the `app` and `dmg` bundles, macOS 12 as the minimum, and ad-hoc signing (`signingIdentity: "-"`); `Info.plist` adds `LSUIElement`, so there is no Dock icon and no app menu (the app also sets the accessory activation policy, which covers `tauri dev`). Not for the App Store, not notarised. A Mac that downloaded the app will refuse to open it the first time: Control-click it and choose Open (macOS 15: System Settings, Privacy & Security, Open Anyway), or `xattr -dr com.apple.quarantine /Applications/Fasla.app`. Move it to Applications before the first run, so the login item points at the right place.
 
-Start at login uses the autostart plugin's LaunchAgent (`~/Library/LaunchAgents/Noodle.plist`). macOS 13+ shows a "Background Items Added" notice the first time; that is a notice, not a question.
+Start at login uses the autostart plugin's LaunchAgent (`~/Library/LaunchAgents/Fasla.plist`). macOS 13+ shows a "Background Items Added" notice the first time; that is a notice, not a question.
 
-`.github/workflows/macos.yml` builds the universal app on `macos-latest` and keeps the `.dmg` and a zipped `.app` as the `noodle-macos` artifact.
+`.github/workflows/macos.yml` builds the universal app on `macos-latest` and keeps the `.dmg` and a zipped `.app` as the `fasla-macos` artifact.
 
 ### Permission prompts
 
@@ -248,7 +248,7 @@ On Windows, the parts most likely to need work:
 On macOS, most likely first:
 
 - the menu bar item's picture: its size (Tauri's tray scales icons to at most 22 pt, so the chip is handed to tray-icon at scale 2 to get 18 pt) and the item's frame, which the popover and cards hang from;
-- a click on a card or the nag making Noodle active (they are NSWindows, not non-activating panels) and `deactivate` handing focus back afterwards;
+- a click on a card or the nag making Fasla active (they are NSWindows, not non-activating panels) and `deactivate` handing focus back afterwards;
 - windows showing over another app's fullscreen Space (collection behaviour on Tauri's windows of an accessory app), and the `fs` guess from window bounds;
 - the takeover getting key focus at the screen saver level, and covering the menu bar and the Dock;
 - the hidden brain's timers on macOS 12 and 13, where WebKit's throttling cannot be turned off;

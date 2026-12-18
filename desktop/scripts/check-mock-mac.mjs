@@ -54,7 +54,7 @@ await step('Noodle lives in the menu bar of every display, with the minutes left
         const b = await item(page, i).locator('canvas').boundingBox();
         near(b.height, 18, 'item height');
     }
-    ok(/^Noodle · 50 min till you stand up$/.test(await item(page).getAttribute('title')), 'tooltip');
+    ok(/^Fasla · 50 min till you stand up$/.test(await item(page).getAttribute('title')), 'tooltip');
     await shot(page, 'mac-01-menubar');
 });
 
@@ -96,7 +96,7 @@ await step('settings speak macOS (no grey, no pill), and a change reaches the me
     const text = await frame(page, 'settings').locator('body').innerText();
     for (const word of [/pill/i, /taskbar/i, /Windows/, /monitor/i, /grey/i])
         ok(!word.test(text), `settings say ${word}`);
-    for (const want of ['Warning in the menu bar', 'A Focus is on', 'Open Noodle when you log in', 'menu bar and Dock too'])
+    for (const want of ['Warning in the menu bar', 'A Focus is on', 'Open Fasla when you log in', 'menu bar and Dock too'])
         ok(text.includes(want), `settings lack "${want}"`);
     ok(await frame(page, 'settings').locator('input[name="grayscale"]').count() === 0, 'grey toggle on macOS');
     await input.fill('30');

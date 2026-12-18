@@ -1,8 +1,8 @@
-# Noodle
+# Fasla
 
-A break reminder with a character. Noodle lives in your top bar and his posture copies your spine: the longer you sit, the more he slumps. He asks you to stand up, and he gets dramatic when you don't.
+A break reminder with a character. Fasla puts Noodle in your top bar, and his posture copies your spine: the longer you sit, the more he slumps. He asks you to stand up, and he gets dramatic when you don't.
 
-![Noodle's menu in the top bar](docs/popover.png)
+![Fasla's menu in the top bar, with Noodle](docs/popover.png)
 
 ## What he does
 
@@ -30,20 +30,20 @@ A break reminder with a character. Noodle lives in your top bar and his posture 
 You need GNOME Shell 46 or newer, up to 51. Ubuntu 24.04 has 46. Check with `gnome-shell --version`.
 
 ```sh
-git clone https://github.com/ahmedsabryfr/noodle.git
-cd noodle
+git clone https://github.com/ahmedsabryfr/fasla.git
+cd fasla
 ./install.sh
 ```
 
 Then log out and log back in. GNOME on Wayland only finds a new extension at login. After that, turn him on:
 
 ```sh
-gnome-extensions enable noodle@break-reminder
+gnome-extensions enable fasla@break-reminder
 ```
 
 Noodle appears in the top bar and says hello a few seconds later.
 
-**No git?** Each [release](https://github.com/ahmedsabryfr/noodle/releases) has `noodle-gnome.tar.gz`. Unpack it and run the `install.sh` inside. The steps after that are the same.
+**No git?** Each [release](https://github.com/ahmedsabryfr/fasla/releases) has `fasla-gnome.tar.gz`. Unpack it and run the `install.sh` inside. The steps after that are the same.
 
 **To update,** run `git pull && ./install.sh`, then log out and back in.
 
@@ -53,7 +53,7 @@ Noodle appears in the top bar and says hello a few seconds later.
 
 ## Install on Windows
 
-Each [release](https://github.com/ahmedsabryfr/noodle/releases) has a `Noodle_..._x64-setup.exe`. It is unsigned, so SmartScreen will warn you. Nobody has run this build on Windows yet, so expect bugs. [desktop/README.md](desktop/README.md) lists what is most likely to break.
+Each [release](https://github.com/ahmedsabryfr/fasla/releases) has a `Fasla_..._x64-setup.exe`. It is unsigned, so SmartScreen will warn you. Nobody has run this build on Windows yet, so expect bugs. [desktop/README.md](desktop/README.md) lists what is most likely to break.
 
 ## How the code is laid out
 
@@ -61,10 +61,10 @@ Each [release](https://github.com/ahmedsabryfr/noodle/releases) has a `Noodle_..
 | --- | --- |
 | `core/` | The timer, the stats and every line Noodle says. Plain JavaScript with no platform code. [core/README.md](core/README.md) explains how to build an app on it. |
 | `extension/` | The GNOME Shell extension. |
-| `desktop/` | The Windows app, built with Tauri 2. |
+| `desktop/` | The Windows and macOS app, built with Tauri 2. |
 | `tests/` | Tests for the core, and a script that walks the extension through every state in a headless GNOME Shell. |
 | `design/` | The screen designs as HTML. |
-| `tools/` | Scripts that draw Noodle's poses and build the release package. |
+| `tools/` | Scripts that draw Noodle's poses and build the release packages. |
 | `video/`, `video-collage/` | The launch videos, rendered from code. |
 
 ## Tests
@@ -72,7 +72,7 @@ Each [release](https://github.com/ahmedsabryfr/noodle/releases) has a `Noodle_..
 The core tests need only gjs.
 
 ```sh
-for t in engine stats app look; do gjs -m tests/$t.test.js; done
+for t in engine stats app look settings surfaces updates cast palette placement poses; do gjs -m tests/$t.test.js; done
 ```
 
 The same tests run on every push. See [CONTRIBUTING.md](CONTRIBUTING.md) for the headless acceptance run.

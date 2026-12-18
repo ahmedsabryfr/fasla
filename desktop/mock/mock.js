@@ -82,7 +82,7 @@ const emitAll = (name, data) => deliver(name, JSON.stringify(data ?? {}));
 // the same items as src-tauri/src/tray.rs
 const TRAY_ITEMS = [
     ['break', 'Take a break now'], ['hold30', 'Hold for 30 min'], ['hold60', 'Hold for 60 min'], ['release', 'Release the hold'],
-    ['settings', 'Settings'], ['stats', "Today's stats"], ['quit', 'Quit Noodle'],
+    ['settings', 'Settings'], ['stats', "Today's stats"], ['quit', 'Quit Fasla'],
 ];
 
 // css places the menu, in page coordinates
@@ -308,7 +308,7 @@ const commands = {
         const r = placement.place(name, [760, 780], geometry());
         const [x, y] = r ? [r.x, r.y] : plat.windowAt(name);
         frame.style.cssText = `left:${x}px;top:${y}px;width:760px;height:780px`;
-        frame.innerHTML = plat.windowBar(name === 'stats' ? "Noodle · today's stats" : 'Noodle settings');
+        frame.innerHTML = plat.windowBar(name === 'stats' ? "Fasla · today's stats" : 'Fasla settings');
         const el = document.createElement('iframe');
         el.dataset.label = name;
         el.src = `/index.html?w=${name}&label=${name}${plat.QUERY}`;
@@ -457,7 +457,7 @@ function osSwitch() {
 
 function start() {
     document.body.dataset.os = OS;
-    document.title = `Noodle · mock ${OS === 'mac' ? 'macOS' : 'Windows'} desktop`;
+    document.title = `Fasla · mock ${OS === 'mac' ? 'macOS' : 'Windows'} desktop`;
     osSwitch();
     plat.setup({native, desk, commands, create, place, setRect, show, hide, clamp, monitorAt, trayMenu, emitTo, note, params, $});
     plat.buildDesk();

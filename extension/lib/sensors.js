@@ -13,7 +13,7 @@ export class Sensors {
         this._settings = settings;
         this._dnd = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
 
-        this._mixer = new Gvc.MixerControl({name: 'Noodle break reminder'});
+        this._mixer = new Gvc.MixerControl({name: 'Fasla break reminder'});
         this._mixer.open();
 
         this._camera = new Shell.CameraMonitor();

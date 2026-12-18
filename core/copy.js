@@ -72,8 +72,8 @@ export const cards = {
 // Noodle's home (the top bar item, the pill, the menu bar item) and the popover that hangs from it.
 export const bar = {
     eyes: sec => `eyes ${sec}`,
-    spoken: (title, kicker) => `Noodle. ${title}. ${kicker.toLowerCase()}`,
-    tooltip: title => `Noodle · ${title}`,
+    spoken: (title, kicker) => `Fasla. ${title}. ${kicker.toLowerCase()}`,
+    tooltip: title => `Fasla · ${title}`,
 };
 
 export const pop = {

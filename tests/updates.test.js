@@ -38,7 +38,7 @@ test('a skipped version is that version only', () => {
 });
 
 test('the release link can only point at our releases', () => {
-    eq(releaseUrl('v0.2.0'), 'https://github.com/ahmedsabryfr/noodle/releases/tag/v0.2.0');
+    eq(releaseUrl('v0.2.0'), 'https://github.com/ahmedsabryfr/fasla/releases/tag/v0.2.0');
     eq(releaseUrl('0.2.0/../../evil'), null);
     eq(releaseUrl('0.2.0?x=https://evil.example'), null);
     ok(releaseUrl('1.2.3').startsWith(RELEASES_URL) && MANIFEST_URL.startsWith(`${RELEASES_URL}latest/download/`), 'the fixed place');
@@ -256,7 +256,7 @@ test('install: the card at a calm moment, with Update now, Not now and Skip this
     eq(c.buttons.map(b => [b.label, b.action]), [['Update now', 'updateNow'], ['Not now', 'updateLater']]);
     eq(c.foot, {label: 'Skip this version', action: 'updateSkip'});
     eq([r.p.bar.dot, row(r.p).visible, row(r.p).title, row(r.p).action], [true, true, 'Update to 0.2.0', 'updateShow']);
-    ok(!JSON.stringify(c).includes('Noodle'), 'the update text does not name the app');
+    ok(!/Noodle|Fasla/.test(JSON.stringify(c)), 'the update text does not name the app');
 });
 
 test('notice: the same card says where to get it and that it loads after logging in again', () => {

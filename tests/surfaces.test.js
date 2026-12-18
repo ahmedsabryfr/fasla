@@ -54,7 +54,7 @@ test('calm: the bar counts down, the popover offers a break, nothing else is up'
     const r = rig();
     r.run(60);
     eq([r.p.bar.text, r.p.bar.cls, r.p.bar.pose], ['49m', 'fresh', 'upright']);
-    eq(r.p.bar.tooltip, 'Noodle · 49 min till you stand up');
+    eq(r.p.bar.tooltip, 'Fasla · 49 min till you stand up');
     eq([r.p.card, r.p.alert, r.p.takeover], [null, null, null]);
     eq([r.p.popover.go.visible, r.p.popover.go.label], [true, "Break now, I'm standing"]);
     eq([row(r.p, 'snooze').visible, row(r.p, 'skip').visible, row(r.p, 'hold').visible, row(r.p, 'pause').visible], [false, false, true, true]);

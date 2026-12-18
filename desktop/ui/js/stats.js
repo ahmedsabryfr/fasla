@@ -6,7 +6,7 @@ import {stats as S} from '../core/copy.js';
 import {dayKey, lastDays, streak, summarize} from '../core/stats.js';
 import {statsHead} from '../core/surfaces.js';
 
-document.title = "Noodle · today's stats";
+document.title = "Fasla · today's stats";
 const REDRAW_MS = 5000;
 const C = {pasta: '#ffc95c', mint: '#7ef0c4', tomato: '#ff6f61', amber: '#f09a3d'};
 const page = h('div', {class: 'page'});

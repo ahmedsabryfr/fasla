@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Generated from core/settings.js by tools/make_gschema.js. Edit that, then run: gjs -m tools/make_gschema.js -->
 <schemalist>
-  <schema id="org.gnome.shell.extensions.noodle-break" path="/org/gnome/shell/extensions/noodle-break/">
+  <schema id="org.gnome.shell.extensions.fasla" path="/org/gnome/shell/extensions/fasla/">
     <key name="move-every-min" type="i"><default>50</default><range min="5" max="180"/><summary>Minutes of work before a move break</summary></key>
     <key name="move-min" type="i"><default>5</default><range min="1" max="30"/><summary>Length of a move break in minutes</summary></key>
     <key name="eye-enabled" type="b"><default>true</default><summary>Eye breaks</summary></key>

@@ -29,10 +29,10 @@ jobs:
       - name: Package and install into a temp folder
         run: |
           tools/package.sh ci
-          mkdir /tmp/unpack && tar -xzf dist/noodle-gnome.tar.gz -C /tmp/unpack
+          mkdir /tmp/unpack && tar -xzf dist/fasla-gnome.tar.gz -C /tmp/unpack
           # gnome-shell is not on the runner, so stand in for the version check
           mkdir /tmp/bin && printf '#!/bin/sh\necho "GNOME Shell 50.0"\n' > /tmp/bin/gnome-shell && chmod +x /tmp/bin/gnome-shell
-          PATH="/tmp/bin:$PATH" NOODLE_DEST=/tmp/ext NOODLE_FONTS=/tmp/fonts /tmp/unpack/noodle-gnome/install.sh
-          d='/tmp/ext/noodle@break-reminder'
+          PATH="/tmp/bin:$PATH" FASLA_DEST=/tmp/ext FASLA_FONTS=/tmp/fonts /tmp/unpack/fasla-gnome/install.sh
+          d='/tmp/ext/fasla@break-reminder'
           test -f "$d/extension.js" && test -f "$d/core/app.js" && test -f "$d/schemas/gschemas.compiled"
           ls /tmp/fonts/*.ttf

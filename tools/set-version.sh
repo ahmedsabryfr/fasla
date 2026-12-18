@@ -17,11 +17,11 @@ fi
 places() {
   cat <<'EOF'
 desktop/src-tauri/tauri.conf.json	^(  "version": ")
-desktop/src-tauri/Cargo.toml	^(\[package\]\nname = "noodle"\nversion = ")
-desktop/src-tauri/Cargo.lock	^(\[\[package\]\]\nname = "noodle"\nversion = ")
+desktop/src-tauri/Cargo.toml	^(\[package\]\nname = "fasla"\nversion = ")
+desktop/src-tauri/Cargo.lock	^(\[\[package\]\]\nname = "fasla"\nversion = ")
 desktop/package.json	^(  "version": ")
 desktop/package-lock.json	^(  "version": ")
-desktop/package-lock.json	^(    "": \{\n      "name": "noodle-desktop",\n      "version": ")
+desktop/package-lock.json	^(    "": \{\n      "name": "fasla-desktop",\n      "version": ")
 extension/metadata.json	^(  "version-name": ")
 EOF
 }

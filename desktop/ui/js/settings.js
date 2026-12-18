@@ -6,7 +6,7 @@ import {fill, h} from './dom.js';
 import {ROWS, SCHEMA, normalize} from './settings-schema.js';
 import {updates as U} from '../core/copy.js';
 
-document.title = 'Noodle settings';
+document.title = 'Fasla settings';
 let settings = normalize({});
 const inputs = {};
 const page = h('div', {class: 'page'});
@@ -36,7 +36,7 @@ function toggle(key, title, sub) {
     return row;
 }
 
-// "Meet Noodle again": he says hello the next time Noodle starts.
+// "Meet Noodle again": he says hello the next time Fasla starts.
 function introRow(r) {
     const btn = h('button', {class: 'btn ghost', text: r.button, onclick: () => save(r.key, false)});
     const row = h('div', {class: 'set'}, h('span', {class: 'set-text'}, h('span', {class: 'set-title', text: r.title}), r.sub && h('span', {class: 'set-sub', text: r.sub})), btn);

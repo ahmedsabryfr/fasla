@@ -182,7 +182,7 @@ export default class NoodlePrefs extends ExtensionPreferences {
             monitor = Gio.File.new_for_path(storage._path('log')).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, null);
             monitor.connect('changed', soon);
         } catch (e) {
-            console.warn(`Noodle: no live stats, could not watch the log: ${e.message}`);
+            console.warn(`Fasla: no live stats, could not watch the log: ${e.message}`);
         }
         const tick = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, REFRESH_SEC, () => {
             refresh();

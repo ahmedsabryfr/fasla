@@ -11,7 +11,7 @@ const DRAG_PX = 4;
 const mini = head('fresh', 26);
 const text = h('span', {class: 'pill-text', text: '…'});
 const dot = h('i', {class: 'pill-dot', hidden: true}); // a newer version is waiting (the popover has the row)
-const pill = h('div', {class: 'pill fresh', role: 'button', tabindex: '0', title: 'Noodle'}, mini.el, text, dot);
+const pill = h('div', {class: 'pill fresh', role: 'button', tabindex: '0', title: 'Fasla'}, mini.el, text, dot);
 const root = h('div', {id: 'root', class: 'pill-wrap'}, pill);
 document.body.append(root);
 autoFit(root);

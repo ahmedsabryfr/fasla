@@ -74,7 +74,7 @@ pub fn set_item(tray: &TrayIcon, icon: Option<(Vec<u8>, u32, u32)>, title: Optio
     tray.with_inner_tray_icon(move |t| {
         if let Some(icon) = icon {
             if let Err(e) = t.set_icon(Some(icon)) {
-                eprintln!("Noodle: menu bar item: {e}");
+                eprintln!("Fasla: menu bar item: {e}");
             }
         }
         if let (Some(title), Some(mtm)) = (title, MainThreadMarker::new()) {

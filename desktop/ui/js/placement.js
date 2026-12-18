@@ -1,4 +1,4 @@
-// Where every Noodle window goes, on Windows and on macOS. Pure: no DOM, no clock, no imports.
+// Where every Fasla window goes, on Windows and on macOS. Pure: no DOM, no clock, no imports.
 // The brain asks this for a rectangle whenever the native side (src-tauri/src/shell.rs, or
 // mock/mock.js playing it) sends `place`; the native side only measures the screens and moves
 // windows to the rectangle it gets back with `put`.
@@ -43,7 +43,7 @@
 //   settings, stats   ordinary titled windows, centred on the active display's visible frame.
 //
 //   Levels and Spaces (the native side's part, so the cards show over a fullscreen app): every
-//   Noodle window joins all Spaces and may sit beside a fullscreen app (collectionBehavior
+//   Fasla window joins all Spaces and may sit beside a fullscreen app (collectionBehavior
 //   canJoinAllSpaces | fullScreenAuxiliary | stationary | ignoresCycle), and is a non-activating
 //   panel, so showing a card never takes focus from the user's app. glow-<i> at the status level
 //   (25, above the menu bar at 24); popover, card, alert-<i> at the pop-up menu level (101);

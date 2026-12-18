@@ -1,5 +1,5 @@
 // Noodle's pictures for the shell: the rig in core/noodle/ draws an SVG (core/cast.js), written once to
-// ~/.cache/noodle-break/pictures/<hash of the SVG>.svg and shown from there as today's pictures were.
+// ~/.cache/fasla/pictures/<hash of the SVG>.svg and shown from there as today's pictures were.
 // Drawing is a few milliseconds and happens once per moment, size and look; the shell then rasterises the file
 // when it is first shown. A name made from the content means a file on disk is never stale.
 import Gio from 'gi://Gio';
@@ -11,7 +11,7 @@ const MAX_AGE_DAYS = 30;
 
 export class Pictures {
     constructor(look) {
-        this._dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'noodle-break', 'pictures']);
+        this._dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'fasla', 'pictures']);
         GLib.mkdir_with_parents(this._dir, 0o755);
         this._paths = new Map();   // figureKey / trayKey -> file
         this._live = new Set();    // Noodles on screen, redrawn when the look changes
@@ -57,7 +57,7 @@ export class Pictures {
             try {
                 GLib.file_set_contents(path, svg);
             } catch (e) {
-                console.warn(`Noodle: could not save a picture: ${e.message}`);
+                console.warn(`Fasla: could not save a picture: ${e.message}`);
             }
         }
         this._paths.set(key, path);
@@ -110,7 +110,7 @@ export class Pictures {
             }
             dir.close();
         } catch (e) {
-            console.warn(`Noodle: could not tidy the picture cache: ${e.message}`);
+            console.warn(`Fasla: could not tidy the picture cache: ${e.message}`);
         }
     }
 

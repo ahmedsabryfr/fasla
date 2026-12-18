@@ -28,7 +28,7 @@ export function buildDesk() {
         el.style.cssText = `left:${m.x}px;top:${m.y}px;width:${m.w}px;height:${m.h}px`;
         el.innerHTML = `<div class="name">${m.name}</div><div class="fake-app">typing...</div>`;
         if (i === 0)
-            el.insertAdjacentHTML('beforeend', '<div class="taskbar"><span id="tray-tip"></span><canvas id="tray" width="32" height="32" title="Noodle"></canvas><span>12:00</span></div>');
+            el.insertAdjacentHTML('beforeend', '<div class="taskbar"><span id="tray-tip"></span><canvas id="tray" width="32" height="32" title="Fasla"></canvas><span>12:00</span></div>');
         desk.append(el);
     });
     $('tray').addEventListener('click', () => c.commands.toggle_popover('tray'));

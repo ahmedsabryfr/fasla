@@ -1,6 +1,6 @@
 // Renders core/assets/upright.svg on a rounded dark square, as the 1024 px source for the app icons.
 //   node scripts/make-icon.mjs /tmp/icon.png && npx tauri icon /tmp/icon.png -o src-tauri/icons
-// (then delete the android, ios and Square* files it also makes; Noodle ships only for desktop)
+// (then delete the android, ios and Square* files it also makes; Fasla ships only for desktop)
 import {chromium} from 'playwright';
 import {readFileSync} from 'node:fs';
 

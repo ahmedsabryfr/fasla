@@ -1,4 +1,4 @@
-# Installing Noodle on another machine
+# Installing Fasla on another machine
 
 This is the full guide for the GNOME version. The short version is in the [README](README.md).
 
@@ -14,16 +14,16 @@ Pick one.
 **With git.** Use this if you want updates with one command later.
 
 ```sh
-git clone https://github.com/ahmedsabryfr/noodle.git ~/noodle
-cd ~/noodle
+git clone https://github.com/ahmedsabryfr/fasla.git ~/fasla
+cd ~/fasla
 ```
 
 **From a release.** Use this if you only want to install it.
 
 ```sh
 cd ~
-curl -L https://github.com/ahmedsabryfr/noodle/releases/latest/download/noodle-gnome.tar.gz | tar -xz
-cd noodle-gnome
+curl -L https://github.com/ahmedsabryfr/fasla/releases/latest/download/fasla-gnome.tar.gz | tar -xz
+cd fasla-gnome
 ```
 
 ## Step 2: install
@@ -32,7 +32,7 @@ cd noodle-gnome
 ./install.sh
 ```
 
-This copies two fonts to `~/.local/share/fonts/noodle` and the extension to `~/.local/share/gnome-shell/extensions/noodle@break-reminder`. It needs no root password.
+This copies two fonts to `~/.local/share/fonts/fasla` and the extension to `~/.local/share/gnome-shell/extensions/fasla@break-reminder`. It needs no root password.
 
 ## Step 3: log out and back in
 
@@ -41,7 +41,7 @@ GNOME on Wayland only finds a new extension at login. There is no way around thi
 ## Step 4: turn him on
 
 ```sh
-gnome-extensions enable noodle@break-reminder
+gnome-extensions enable fasla@break-reminder
 ```
 
 Noodle appears in the top bar. A few seconds later he introduces himself.
@@ -53,16 +53,16 @@ Do this if you want the new machine to match the old one.
 **Settings.** On the old machine:
 
 ```sh
-dconf dump /org/gnome/shell/extensions/noodle-break/ > noodle-settings.ini
+dconf dump /org/gnome/shell/extensions/fasla/ > fasla-settings.ini
 ```
 
 Copy the file across, then on the new machine:
 
 ```sh
-dconf load /org/gnome/shell/extensions/noodle-break/ < noodle-settings.ini
+dconf load /org/gnome/shell/extensions/fasla/ < fasla-settings.ini
 ```
 
-**History and streak.** Copy the folder `~/.local/share/noodle-break` from the old machine to the same place on the new one. Do it while Noodle is off on the new machine (`gnome-extensions disable noodle@break-reminder`), then turn him back on.
+**History and streak.** Copy the folder `~/.local/share/fasla` from the old machine to the same place on the new one. Do it while Fasla is off on the new machine (`gnome-extensions disable fasla@break-reminder`), then turn it back on.
 
 The two machines do not sync after this. Each one keeps its own history.
 
@@ -71,12 +71,12 @@ The two machines do not sync after this. Each one keeps its own history.
 With git:
 
 ```sh
-cd ~/noodle
+cd ~/fasla
 git pull
 ./install.sh
 ```
 
-From a release: download and unpack the new `noodle-gnome.tar.gz`, then run its `install.sh`.
+From a release: download and unpack the new `fasla-gnome.tar.gz`, then run its `install.sh`.
 
 Either way, log out and back in so GNOME loads the new code. Your settings and history are kept.
 
@@ -86,18 +86,18 @@ Either way, log out and back in so GNOME loads the new code. Your settings and h
 ./install.sh --uninstall
 ```
 
-This leaves your history in `~/.local/share/noodle-break`. Delete that folder too if you want it gone.
+This leaves your history in `~/.local/share/fasla`. Delete that folder too if you want it gone.
 
 ## If something does not work
 
 | What you see | What to do |
 | --- | --- |
 | `gnome-extensions enable` says the extension does not exist | You have not logged out and back in since installing. |
-| Noodle is not in the top bar after enabling | Run `gnome-extensions info noodle@break-reminder`. If the state is `OUT OF DATE`, your GNOME Shell is older than 46 or newer than 51, or your copy of Noodle is older than v0.1.1: update it. If it is `ERROR`, see the next row. |
-| The state is `ERROR` | Run `journalctl --user -b -g noodle` and open an issue with the output. |
+| Noodle is not in the top bar after enabling | Run `gnome-extensions info fasla@break-reminder`. If the state is `OUT OF DATE`, your GNOME Shell is older than 46 or newer than 51. On a newer GNOME, update Fasla: a later release may support it. If it is `ERROR`, see the next row. |
+| The state is `ERROR` | Run `journalctl --user -b -g fasla` and open an issue with the output. |
 | The text looks plain or the wrong size | The fonts did not load. Run `fc-list \| grep -i fredoka`. If it prints nothing, run `./install.sh` again and log out and back in. |
-| Settings do not open | Run `gnome-extensions prefs noodle@break-reminder` in a terminal and read the error. |
+| Settings do not open | Run `gnome-extensions prefs fasla@break-reminder` in a terminal and read the error. |
 
 ## Windows
 
-Download `Noodle_..._x64-setup.exe` from the [releases page](https://github.com/ahmedsabryfr/noodle/releases) and run it. It installs for your user only and is unsigned, so SmartScreen will warn you: choose "More info", then "Run anyway". This build has not been run on Windows yet. [desktop/README.md](desktop/README.md) lists what to watch for.
+Download `Fasla_..._x64-setup.exe` from the [releases page](https://github.com/ahmedsabryfr/fasla/releases) and run it. It installs for your user only and is unsigned, so SmartScreen will warn you: choose "More info", then "Run anyway". This build has not been run on Windows yet. [desktop/README.md](desktop/README.md) lists what to watch for.

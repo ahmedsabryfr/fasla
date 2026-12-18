@@ -25,7 +25,7 @@ function tauriPort(t) {
 }
 
 function alonePort() {
-    console.info(`Noodle ${label}: no native side, nothing will happen`);
+    console.info(`Fasla ${label}: no native side, nothing will happen`);
     return {
         invoke: async () => null,
         emit: () => {},

@@ -27,11 +27,11 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             &item("settings", "Settings")?,
             &item("stats", "Today's stats")?,
             &PredefinedMenuItem::separator(app)?,
-            &item("quit", "Quit Noodle")?,
+            &item("quit", "Quit Fasla")?,
         ],
     )?;
     let mut tray = TrayIconBuilder::with_id(ID)
-        .tooltip("Noodle")
+        .tooltip("Fasla")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| on_menu(app, e.id().as_ref()))

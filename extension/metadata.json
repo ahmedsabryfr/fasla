@@ -1,10 +1,10 @@
 {
-  "uuid": "noodle@break-reminder",
-  "name": "Noodle",
-  "description": "A creature in your top bar whose posture copies your spine. He reminds you to stand up, and gets dramatic when you don't.",
+  "uuid": "fasla@break-reminder",
+  "name": "Fasla",
+  "description": "A break reminder for the top bar. Noodle, a creature whose posture copies your spine, reminds you to stand up and gets dramatic when you don't.",
   "shell-version": ["46", "47", "48", "49", "50", "51"],
-  "settings-schema": "org.gnome.shell.extensions.noodle-break",
-  "url": "https://github.com/ahmedsabryfr/noodle",
+  "settings-schema": "org.gnome.shell.extensions.fasla",
+  "url": "https://github.com/ahmedsabryfr/fasla",
   "version": 1,
   "version-name": "0.1.2"
 }

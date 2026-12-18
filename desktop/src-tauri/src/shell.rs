@@ -1,4 +1,4 @@
-// Every window Noodle opens, and where it goes. desktop/mock/mock.js plays this part in a browser
+// Every window Fasla opens, and where it goes. desktop/mock/mock.js plays this part in a browser
 // and the UI is tested against it, so keep the two in step.
 //
 // Windows, by label:
@@ -113,12 +113,12 @@ fn build(app: &AppHandle, label: &str, role: &str, kind: Option<&str>) -> tauri:
     };
     let b = match role {
         "settings" | "stats" => b
-            .title(if role == "stats" { "Noodle · today's stats" } else { "Noodle settings" })
+            .title(if role == "stats" { "Fasla · today's stats" } else { "Fasla settings" })
             .inner_size(760.0, 780.0)
             .min_inner_size(520.0, 480.0)
             .center(),
         _ => b
-            .title("Noodle")
+            .title("Fasla")
             .decorations(false)
             .transparent(true)
             .shadow(false)
@@ -410,7 +410,7 @@ fn close(app: &AppHandle, label: &str) {
     s.after.remove(label);
 }
 
-// macOS: Noodle may have become the active app (the popover, the break, a click on a card). Once
+// macOS: Fasla may have become the active app (the popover, the break, a click on a card). Once
 // none of the windows that want the keyboard is left, the app before us gets focus back.
 #[cfg(target_os = "macos")]
 fn let_go(app: &AppHandle) {
@@ -477,7 +477,7 @@ pub async fn open(app: &AppHandle, name: &str) {
         }
         None => match build(app, name, name, None) {
             Ok(w) => w,
-            Err(e) => return eprintln!("Noodle: could not open {name}: {e}"),
+            Err(e) => return eprintln!("Fasla: could not open {name}: {e}"),
         },
     };
     // macOS: a new one goes in the middle of the active display (placement.js), then shows

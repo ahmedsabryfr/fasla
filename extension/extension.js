@@ -1,4 +1,4 @@
-// Noodle: a break reminder that lives in the top bar.
+// Fasla: a break reminder that lives in the top bar, with Noodle in it.
 // This file only wires things together. The rhythm is in core/engine.js.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -19,9 +19,9 @@ import {FileStorage} from './lib/storage.js';
 import {Takeover} from './lib/takeover.js';
 import {UpdateCheck} from './lib/updates.js';
 
-const DBUS_PATH = '/org/gnome/Shell/Extensions/Noodle';
+const DBUS_PATH = '/org/gnome/Shell/Extensions/Fasla';
 const DBUS_XML = `<node>
-  <interface name="org.gnome.Shell.Extensions.Noodle">
+  <interface name="org.gnome.Shell.Extensions.Fasla">
     <method name="Status"><arg type="s" direction="out"/></method>
     <method name="BreakNow"/>
     <method name="Snooze"/>
@@ -226,7 +226,7 @@ export default class NoodleExtension extends Extension {
         try {
             Gio.AppInfo.launch_default_for_uri(url, global.create_app_launch_context(0, -1));
         } catch (e) {
-            console.error(`Noodle: could not open the release page: ${e.message}`);
+            console.error(`Fasla: could not open the release page: ${e.message}`);
         }
     }
 
@@ -281,7 +281,7 @@ export default class NoodleExtension extends Extension {
 
     _sound(name) {
         if (this._settings.get_boolean('sounds'))
-            global.display.get_sound_player().play_from_theme(name, 'Noodle', null);
+            global.display.get_sound_player().play_from_theme(name, 'Fasla', null);
     }
 
     _openPrefs(page) {
@@ -297,7 +297,7 @@ export default class NoodleExtension extends Extension {
             this.openPreferences();
     }
 
-    // ---- D-Bus: `gdbus call --session -d org.gnome.Shell -o /org/gnome/Shell/Extensions/Noodle -m org.gnome.Shell.Extensions.Noodle.Status`
+    // ---- D-Bus: `gdbus call --session -d org.gnome.Shell -o /org/gnome/Shell/Extensions/Fasla -m org.gnome.Shell.Extensions.Fasla.Status`
 
     Status() {
         return JSON.stringify(this._app.status());
@@ -420,7 +420,7 @@ export default class NoodleExtension extends Extension {
                 try {
                     o.screenshot_finish(res);
                 } catch (e) {
-                    console.error(`Noodle: screenshot failed: ${e.message}`);
+                    console.error(`Fasla: screenshot failed: ${e.message}`);
                 }
                 stream.close(null);
             });
