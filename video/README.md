@@ -1,9 +1,10 @@
 # Noodle launch video
 
-Two versions of a teaser for Noodle: black glass, slow macro camera, one warm character in it. Every frame and every sound is made by the code in this folder.
+Three versions of a teaser for Noodle: black glass, slow macro camera, one warm character in it. Every frame and every sound is made by the code in this folder.
 
 - **v1** (38 s) is the mood piece. It looks right but never says what Noodle is.
 - **v2** (46 s) keeps the look, the character and the sound, and is rebuilt so a viewer who has never heard of Noodle understands it with the sound off: it shows a desktop before going macro, puts a person next to Noodle so "you sit, he slumps" is visible, frames the escalation as what happens when you ignore him, and ends on a card that says what it is.
+- **v3** (46 s) is v2 with the new character: the 2.5D rig from `design/f-character-25d/noodle/` (the same code as `core/noodle/`), animated with `design/g-animation/motion.js`. Same shots, timing, camera, captions and sound as v2; only Noodle changed.
 
 ## Render
 
@@ -11,10 +12,11 @@ Two versions of a teaser for Noodle: black glass, slow macro camera, one warm ch
 cd video
 npm install            # once: puppeteer-core, which drives the Chrome you already have
 node render.mjs --v2   # v2: writes out/noodle-launch-v2.mp4 and out/contact-v2.png (about 20 min)
+node render.mjs --v3 --final   # v3: writes out/noodle-launch-v3.mp4 and out/contact-v3.png
 node render.mjs        # v1: writes out/noodle-launch.mp4 and out/contact.png (about 12 min)
 ```
 
-Times are for 16 cores. `--v2` works with every option below; v2 writes its own `frames-v2/`, `stills-v2/`, `sfx-v2.wav` and `contact-v2.png`, so the two versions never overwrite each other. Options, passed after `node render.mjs`:
+Times are for 16 cores. `--v2` and `--v3` work with every option below; each writes its own `frames-v2/`, `stills-v2/`, `sfx-v2.wav`, `contact-v2.png` (and the same with `-v3`), so the versions never overwrite each other. v3 uses v2's encoding and sound settings. `--final` encodes with libx264 as described below; without it the encode is a quick NVENC draft. The render refuses to start while another render or a headless Chrome runs; `--force` starts anyway. Options, passed after `node render.mjs`:
 
 | Option | What it does |
 | --- | --- |
@@ -35,14 +37,15 @@ Encoding differs. v1 uses temporal film grain at CRF 19 with `-tune grain` (abou
 | `src/grid.js` | The 120 BPM beat grid, seeded randomness, typing rhythm. Shared. |
 | `src/kit.js` | Easing, springs, the DOM builder, the 3D camera, the black glass (`soft` rims for v2) and the depth of field. Shared. |
 | `src/v2/` | v2: `timeline.js`, `main.js` (the shots), `index.html`, `style.css` (captions, desktop, person, feature cards). |
+| `src/v3/` | v3: a copy of v2's files with the new Noodle. `timeline.js` has v2's numbers unchanged; `acting.js` holds his performances (one animation per shot he is in, keyed to v2's beats); `main.js` draws him with the rig. |
 | `src/timeline.js` | **The v1 timeline.** Shot boundaries, every timed event (typing, pose changes, selections, the countdown), and `cues()`, the list of sound cues built from those same numbers. |
 | `src/main.js` | The v1 picture. `renderFrame(n)` puts the page in the exact state of frame `n`. No clocks, no CSS animations, all randomness seeded. |
-| `src/noodle.js` | Noodle drawn in code, ported from `tools/noodle.py`, with pose blending so he can spring from upright to lean to slump and overshoot on the way. |
+| `src/noodle.js` | The old Noodle (v1 and v2) drawn in code, ported from `tools/noodle.py`, with pose blending so he can spring from upright to lean to slump and overshoot on the way. |
 | `src/style.css` | Fonts and the materials (black glass, cards, tiles). |
 | `audio/synth.mjs` | Synthesises every sound from oscillators and filtered noise, adds a small reverb, limits and normalises to -1 dBFS peak. `node audio/synth.mjs` writes just the WAV. |
 | `render.mjs` | `--v2` picks the version. Serves the project root, renders frames in parallel headless Chrome, synthesises the sound, encodes with ffmpeg (adding fine luma grain), makes the contact sheet. |
 
-The character art comes straight from `core/assets/*.svg` and `core/fonts/`. JetBrains Mono (OFL, licence in `fonts/`) is used for the mono cards.
+In v1 and v2 the character art comes straight from `core/assets/*.svg`; v3 draws him with the rig every frame. The fonts are from `core/fonts/`. JetBrains Mono (OFL, licence in `fonts/`) is used for the mono cards.
 
 The grid is 120 BPM: one beat is 0.5 s, 30 frames. All cuts land on whole or half beats. Picture and sound both read the version's timeline, so moving an event there moves its sound with it.
 
@@ -61,6 +64,23 @@ Times are seconds (beats in brackets). Captions are plain statements; Noodle's o
 | 7 | 29.0 to 34.0 (58 to 68) | **You stand, he stands.** Same two-figure frame as shot 2: the person stands and reaches up, Noodle springs tall, sparkles. The sitting bar empties and turns mint. | "You stand up." / "So does he." · "Reach up. Like me. Higher." · `SITTING 48 MIN` then `BREAK TAKEN · NEXT ONE IN 50 MIN` | whoosh and boing, shimmer, three rising plucks on the reset, blink |
 | 8 | 34.0 to 41.0 (68 to 82) | **Features.** Four hard-cut cards, each a glossy tile with a small moving icon, a mono title and one plain line. | `EYE BREAKS` "Every 20 minutes, look away for 20 seconds." (eye blinks, looks away) · `WATER, COUNTED` "One click per glass. Goal: 8 a day." (glass fills) · `STREAKS` "Days in a row you took your breaks." (6 becomes 7) · `QUIET ON CALLS` "Mic or camera on? He waits until you hang up." (Noodle in headphones pops up) | a tick on every cut, plus blink, drip, tick, pop for each icon |
 | 9 | 41.0 to 46.0 (82 to 92) | **End card.** Noodle pops up with a warm bloom, blinks, fade to black. | "Noodle" · "A break reminder that lives in your top bar." · `FREE AND OPEN SOURCE · GNOME TODAY, MORE PLATFORMS COMING` | warm chord with sub and shimmer, tick, blinks |
+
+## v3: where the new Noodle is
+
+The film is v2's, beat for beat (see the v2 shot list above). The old character was a yellow noodle with a face; the new one is a person-shaped Noodle with a round head, a mint tee, jeans and gloves, about as tall as the person in shots 2 and 7. Each place he appears, and what changed:
+
+| # | Time | v2 | v3 |
+| --- | --- | --- | --- |
+| 1 | 0.0 to 7.0 | The small upright noodle in the top bar indicator; hops when the camera lands, blinks. | The rig's own top bar icon (`renderTray('fresh')`, his head) at the same size; same hop, glow and blinks. |
+| 2 | 7.0 to 16.0 | Upright, lean, slump on the glossy floor with a reflection, springing between poses. | Feet on the same floor spot, 480 px tall: `fresh` (chest out, fists on hips), a lean (the rig's in-between of neutral and slump, bored face) at 10.0 s, `slump` at 12.75 s, then a lower sigh. Squash on each change, breathing, reflection and warm glow as in v2. |
+| 3 | 16.0 to 21.5 | Hangs upside down out of the top bar beside the card, sways, droops on snooze. | Drops out of the bar and lands sitting on the card's top edge (right end, under his indicator), legs over the front, wagging his finger while it types (`seated` legs with `due`'s arm). On snooze he is surprised, then sulks with his hands in his lap. |
+| 4 | 21.5 to 24.5 | A different drawing in each level tile, a small icon in the quote pill. | Tiles: the lean, `due` with his question mark, `watch` (tapping his watch), `late` (clutching his head, sweating), and `fresh` with a deadpan face. The pill shows his top bar icon for the level (heads-up, due, late). |
+| 5 | 24.5 to 26.5 | Draped over the card's top-left corner, sweat dripping outside the card. | Standing just left of the card in `late`, trembling harder as the count runs out; a drop flies off his head on each drip sound, away from the words. |
+| 7 | 29.0 to 34.0 | Springs from the slump to a full stretch, sparkles. | From the slump through `reachMid` to `reach` on the first beat, up on his toes (`reachHi`) on "Higher.". Same sparkles. |
+| 8 | 39.25 to 41.0 | Noodle in headphones pops up by the mic tile. | `held` (headphones, finger to his lips) pops up on the tile's bottom corner. |
+| 9 | 41.0 to 46.0 | Pops up above the name with a warm bloom, blinks. | Pops up the same way (`neutral`), waves once at 42.25 s, settles, blinks. |
+
+Shot 6 (GET UP.) has no character, as in v2.
 
 ## v1 shot list
 

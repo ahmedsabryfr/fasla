@@ -9,6 +9,7 @@
 //   --out DIR  write to DIR instead of ./out (for benchmarks)
 //   --force    start even if another render/ffmpeg/headless Chrome is running
 //   add --v2 to any of these to work on version 2 (src/v2/), which writes its own *-v2 files
+//   add --v3 for version 3 (src/v3/, v2 with the new character), which writes its own *-v3 files
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,22 +28,25 @@ const opt = k => { const i = args.indexOf(k); return i >= 0 ? (args[i + 1] ?? tr
 const WORKERS = +(opt('--workers') || 4);
 // Which version. v1 and v2 share src/grid.js, src/kit.js, src/noodle.js and src/style.css;
 // each has its own timeline and shots, and writes its own output files so neither overwrites the other.
-const V2 = args.includes('--v2');
-const T = await import(V2 ? './src/v2/timeline.js' : './src/timeline.js');
+// v3 is v2 with the new character: its own src/v3/ and *-v3 files, and v2's encoding and sound settings.
+const V3 = args.includes('--v3');
+const V2 = args.includes('--v2') && !V3;
+const VER = V3 ? 'v3' : V2 ? 'v2' : '';
+const T = await import(VER ? `./src/${VER}/timeline.js` : './src/timeline.js');
 const {FPS, FRAMES, DURATION, W, H} = T;
-const SUF = V2 ? '-v2' : '';
-const PAGE = V2 ? '/video/src/v2/index.html' : '/video/src/index.html';
+const SUF = VER ? '-' + VER : '';
+const PAGE = VER ? `/video/src/${VER}/index.html` : '/video/src/index.html';
 // v1 was encoded for maximum quality (111 MB). v2 lands near 15 MB: a lighter, static luma
 // dither that the encoder can predict, CRF 19, and aq-mode 3, which spends bits on dark flat areas
 // so the gradients do not band.
-const FINAL_VIDEO_ARGS = V2
+const FINAL_VIDEO_ARGS = V2 || V3
     ? ['-vf', 'noise=c0s=3:c0f=u,format=yuv420p', '-c:v', 'libx264', '-preset', 'slower', '-crf', '19', '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1',
         '-profile:v', 'high', '-pix_fmt', 'yuv420p']
     // fine film grain on luma only; it also dithers the dark gradients
     : ['-vf', 'noise=c0s=4:c0f=t,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-tune', 'grain', '-profile:v', 'high', '-pix_fmt', 'yuv420p'];
 // draft: NVENC on the GPU, same filter chain. -x264-params, -tune grain and -crf are libx264-only, so they have no equivalent here.
 const VIDEO_ARGS = args.includes('--final') ? FINAL_VIDEO_ARGS : ['-vf', FINAL_VIDEO_ARGS[1], ...['-c:v', 'h264_nvenc', '-preset', 'p6', '-tune', 'hq', '-rc', 'vbr', '-cq', '20', '-b:v', '0', '-profile:v', 'high', '-pix_fmt', 'yuv420p']];
-const AUDIO_BR = V2 ? '192k' : '256k';
+const AUDIO_BR = V2 || V3 ? '192k' : '256k';
 
 // Render lock: refuse to start while another render, ffmpeg or headless Chrome is running (--force overrides).
 // Our own process tree (ancestors and descendants) is ignored.
