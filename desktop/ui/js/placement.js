@@ -22,6 +22,7 @@
 //   items      the Noodle menu bar item on each display, [{x, w}] (macOS). Status items sit at the
 //              same distance from the right edge on every display.
 //   alert      'nag' or 'pressure', what the alert windows show now
+//   card       'nudge' or 'toast', what the card window shows now (macOS uses it; older callers may leave it out)
 //
 // ---- macOS: the rules, here as code ---------------------------------------------------------
 //   tray        NOT a window: the menu bar item. The brain sends set_tray with the pose and the text
@@ -29,9 +30,11 @@
 //               Left click: toggle_popover. Right click: the tray.rs menu. There is no pill.
 //   popover     under the item that was clicked: centred on it, top at the menu bar's bottom edge,
 //               kept inside the visible frame. Hides when it loses focus.
-//   card        the eye toast (clicks go through) or the nudge, on the active display: right edge
-//               lined up with the item's right edge (plus the card's own shadow margin), top at the
-//               menu bar's bottom. In a fullscreen Space: the top right corner of the display.
+//   card        the eye toast (clicks go through) or the nudge, on the active display, top at the menu
+//               bar's bottom. The toast: right edge lined up with the item's right edge (plus the card's
+//               own shadow margin). The nudge: Noodle stands at its right, so he is put under the item
+//               he came from (his middle under the item's middle). In a fullscreen Space: the top right
+//               corner of the display.
 //   alert-<i>   nag: top right of the visible frame on every display. pressure: centred, 40 up.
 //   glow-<i>    the whole display, clicks go through. The page also draws a dark wash, because the
 //               system cannot grey other apps. The grey setting is hidden and never asked for.
@@ -52,7 +55,10 @@ const PILL_MARGIN = 12;  // the pill's default distance from the work area's cor
 const POPOVER_GAP = 4;   // between the pill and the popover
 const NAG_MARGIN = 8;    // Windows: the nag's distance from the corner, or from the pill
 const PRESSURE_UP = 40;  // the pressure card sits this much above the middle
-const CARD_SHADOW = 22;  // macOS: the transparent margin to the right of the toast and nudge cards
+const CARD_SHADOW = 22;  // macOS: the transparent margin to the right of the toast card
+// macOS: from the nudge window's right edge to the middle of Noodle standing beside the card: the page's right
+// padding (14, noodle.css .nudge) plus half his slot (core/cast.js STAGES.nudge, 120 wide in the default look).
+const NUDGE_FIGURE = 74;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 const has = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
@@ -147,7 +153,8 @@ function placeMac(role, i, px, gap, g) {
         const [w, h] = px(m);
         if (m.fs)
             return {x: m.x + m.w - w, y: m.y, w, h};
-        return {x: clamp(Math.round(it.x + it.w + gap(m, CARD_SHADOW) - w), v.x, v.x + v.w - w), y: v.y, w, h};
+        const right = g.card === 'nudge' ? it.x + it.w / 2 + gap(m, NUDGE_FIGURE) : it.x + it.w + gap(m, CARD_SHADOW);
+        return {x: clamp(Math.round(right - w), v.x, v.x + v.w - w), y: v.y, w, h};
     }
     if (role === 'alert') {
         const m = mons[i];

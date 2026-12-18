@@ -171,7 +171,7 @@ function monitorAt(x, y) {
 
 // What the native side measures, for ui/js/placement.js: the screens, and where the pill is.
 function geometry() {
-    return {os: OS, alert: native.want.alert ?? null, ...plat.geometry()};
+    return {os: OS, alert: native.want.alert ?? null, card: native.want.card ?? null, ...plat.geometry()};
 }
 
 // Ask the brain where the window goes, as shell.rs does; it answers with put.
@@ -209,6 +209,9 @@ const commands = {
         if (want.card) {
             const w = create('card', 'card');
             w.el.classList.toggle('through', want.card === 'toast');
+            // a toast and a nudge stand differently under the macOS menu bar item
+            if (was.card && was.card !== want.card)
+                place('card', w);
         } else {
             destroy('card');
         }

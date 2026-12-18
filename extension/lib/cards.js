@@ -7,6 +7,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {toastStage} from '../core/cast.js';
 import {MOTION} from '../core/motion.js';
 import {Noodle} from './noodle.js';
 import {button, hbox, label, text, vbox} from './ui.js';
@@ -179,7 +180,7 @@ export class Cards {
     _showNudge(c, anchor) {
         const root = hbox('noodle-nudge');
 
-        const card = vbox('noodle-card noodle-card-nudge', {y_align: Clutter.ActorAlign.START});
+        const card = vbox('noodle-card noodle-card-nudge', {y_align: Clutter.ActorAlign.END});
         card.add_child(label(c.kicker, 'noodle-kicker'));
         card.add_child(text(c.title, 'noodle-card-title'));
         card.add_child(text(c.body, 'noodle-card-body'));
@@ -193,18 +194,18 @@ export class Cards {
         card.add_child(foot);
         root.add_child(card);
 
-        // He stands beside the card, whole: a bust would float with its chest cut off.
-        const peek = this._noodle(c.cast, 160, {breathe: false});
-        peek.actor.y_align = Clutter.ActorAlign.START;
-        root.add_child(peek.actor);
+        // He stands beside the card, whole, feet on its bottom line, under the indicator he came from.
+        const fig = this._noodle(c.cast, 0, {stage: 'nudge'});
+        fig.actor.y_align = Clutter.ActorAlign.END;
+        root.add_child(fig.actor);
 
         Main.layoutManager.addTopChrome(root);
-        this._placeUnderNoodle(root, peek, anchor);
+        this._placeUnderNoodle(root, fig, anchor);
         this._dropIn(root);
         this._card = {id: c.id, root, letGo};
     }
 
-    // Puts `root` so that the Noodle at its right edge hangs from the middle of the indicator.
+    // Puts `root` so that the Noodle at its right edge stands under the middle of the indicator.
     _placeUnderNoodle(root, noodle, anchor) {
         const m = Main.layoutManager.primaryMonitor;
         const [w] = this._size(root);
@@ -218,10 +219,12 @@ export class Cards {
 
     _showNag(a) {
         for (const m of Main.layoutManager.monitors) {
+            // He stands at the card's left, hands on his head, feet on its bottom padding line.
             const card = hbox('noodle-card noodle-card-nag');
-            const knot = this._noodle(a.cast, 150);
-            card.add_child(knot.actor);
-            const col = vbox('noodle-card-col');
+            const fig = this._noodle(a.cast, 0, {stage: 'nag'});
+            fig.actor.y_align = Clutter.ActorAlign.END;
+            card.add_child(fig.actor);
+            const col = vbox('noodle-card-col', {y_align: Clutter.ActorAlign.CENTER});
             col.add_child(label(a.kicker, 'noodle-kicker noodle-kicker-hot'));
             col.add_child(text(a.title, 'noodle-card-title noodle-card-title-big'));
             col.add_child(text(a.body, 'noodle-card-body'));
@@ -289,9 +292,10 @@ export class Cards {
             }
 
             const wrap = new St.Widget({style_class: 'noodle-pressure', layout_manager: new Clutter.BinLayout()});
-            // He looks over the top of the card, head and chest, the card in front of his cut edge.
-            const behind = this._noodle(a.cast, 104, {breathe: false, frame: 'bust', tile: false});
-            behind.actor.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.START, x_expand: true, y_expand: true});
+            // He stands on the card's top edge at its right, hands on hips, in front of it, looking down at you.
+            const fig = this._noodle(a.cast, 0, {stage: 'pressure', breathe: false});
+            fig.actor.add_style_class_name('noodle-pressure-fig');
+            fig.actor.set({x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.START, x_expand: true, y_expand: true});
 
             const card = vbox('noodle-card noodle-card-pressure', {y_align: Clutter.ActorAlign.END, x_expand: true, y_expand: true});
             card.add_child(label(a.kicker, 'noodle-kicker noodle-kicker-hot'));
@@ -301,8 +305,8 @@ export class Cards {
             this._counter.push(counter);
             card.add_child(counter);
             card.add_child(this._buttons(a.buttons));
-            wrap.add_child(behind.actor);
             wrap.add_child(card);
+            wrap.add_child(fig.actor);
 
             this._add(wrap);
             const [w, h] = this._size(wrap);
@@ -314,10 +318,13 @@ export class Cards {
     // ---- small things
 
     // A card with Noodle and two lines that nobody has to click. Used for the eye break,
-    // the one-liners after an action, and the hello on first run.
+    // the one-liners after an action, and the hello on first run. Most show his head and chest in a rounded
+    // tile; the ones that celebrate (a finished break, the hello) show him whole, standing on the card's floor.
     _showToast(c, anchor) {
-        const root = hbox('noodle-card noodle-toast', {reactive: false});
-        const n = this._noodle(c.cast, 86);
+        const on = toastStage(c.cast);
+        const root = hbox(`noodle-card noodle-toast ${on === 'toastWhole' ? 'noodle-toast-whole' : ''}`, {reactive: false});
+        const n = this._noodle(c.cast, 0, {stage: on});
+        n.actor.y_align = on === 'toastWhole' ? Clutter.ActorAlign.END : Clutter.ActorAlign.CENTER;
         root.add_child(n.actor);
         const col = vbox('noodle-card-col', {y_align: Clutter.ActorAlign.CENTER});
         col.add_child(text(c.title, 'noodle-card-title'));

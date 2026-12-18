@@ -41,7 +41,9 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .noodle > svg { display: block; width: 100%; height: 100%; overflow: hidden; }
 /* head and chest sit in a rounded tile, so the cut reads as a frame; he breathes inside it */
 .toast .noodle[data-frame="bust"], .pop-head .noodle[data-frame="bust"], .tease .noodle[data-frame="bust"] {
-    background: rgba(18, 6, 14, .42); border-radius: 18px; overflow: hidden; }
+    background: rgba(18, 6, 14, .42); border-radius: 20px; overflow: hidden; }
+/* a whole figure in a slot (dom.js noodle(..., {stage})): centred, feet on the slot's floor */
+.noodle[data-stage] > svg { margin: 0 auto; }
 .noodle[data-frame="bust"].breathe { animation: none; }
 .noodle[data-frame="bust"].breathe > svg { transform-origin: 50% 100%; animation: breathe var(--breathe-ms) var(--breathe-ease) infinite; }
 .noodle[data-frame="bust"].breathe.fast > svg { animation-duration: var(--breathe-fast-ms); }
@@ -103,8 +105,13 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* ---------- popover ---------- */
 .pop { width: 428px; padding: 20px 20px 24px; }
 .pop-in { background: var(--pop); border-radius: 26px; border: 1px solid var(--line); padding: 18px 18px 12px; display: flex; flex-direction: column; gap: 11px; box-shadow: var(--shadow); }
-.pop-head { display: flex; gap: 12px; align-items: center; }
-.pop-headcol { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.pop-head { display: flex; gap: 14px; align-items: flex-end; }
+.pop-headcol { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; padding-bottom: 10px; }
+/* the stage: a lit floor he stands on, his head rising above it */
+.stage { position: relative; flex: none; display: flex; justify-content: center; align-items: flex-end; min-width: 116px; padding-bottom: 2px; }
+.stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: 34px; border-radius: 22px;
+  background: radial-gradient(120% 90% at 50% 100%, rgba(255, 201, 92, .13), rgba(18, 6, 14, .42) 70%); }
+.stage > .noodle { position: relative; }
 .pop-title { font-family: var(--display); font-weight: 600; font-size: 26px; color: var(--pasta); line-height: 1.12; white-space: pre-line; }
 .pop-quip { font-weight: 600; font-size: 14px; color: var(--muted); }
 .cycle { position: relative; height: 18px; }
@@ -121,26 +128,37 @@ button.row:hover { background: rgba(255, 242, 224, .08); }
 .row-title { font-family: var(--display); font-weight: 500; font-size: 15.5px; }
 .row .dim, .row .chips { margin-left: auto; }
 .chips { display: flex; gap: 6px; }
+/* the footer: Stats, Make him yours, Settings */
+.foot-btns { display: flex; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
+.fb { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 6px; border-radius: 14px;
+  font-family: var(--display); font-weight: 500; font-size: 14px; background: rgba(255, 242, 224, .05); white-space: nowrap; }
+.fb svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.fb:hover { background: rgba(255, 242, 224, .12); }
+.fb:disabled { opacity: .45; cursor: default; }
+.fb:disabled:hover { background: rgba(255, 242, 224, .05); }
 
 /* ---------- small cards ---------- */
-.nudge { display: flex; align-items: flex-start; padding: 8px 22px 30px 20px; }
-.nudge .card { width: 380px; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.nudge { display: flex; align-items: flex-end; gap: 4px; padding: 12px 14px 30px 22px; }
+.nudge .card { width: 372px; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 8px; }
 .fuse { height: 4px; border-radius: 4px; background: rgba(255, 201, 92, .55); margin-top: 6px; transform-origin: 0 50%; animation: fuse linear forwards; }
 @keyframes fuse { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .toast { padding: 20px 22px 30px 22px; }
-.toast .card { display: flex; align-items: center; gap: 10px; padding: 14px 22px 14px 12px; }
-.toast-col { width: 300px; display: flex; flex-direction: column; gap: 3px; }
+.toast .card { display: flex; align-items: center; gap: 12px; padding: 12px 22px 12px 12px; }
+.toast-col { width: 290px; display: flex; flex-direction: column; gap: 3px; }
+/* a note that celebrates: the whole figure, standing on the card's floor */
+.toast .card.whole { padding: 8px 22px 0 8px; }
+.toast .card.whole > .noodle { align-self: flex-end; }
+.toast .card.whole .toast-col { padding: 6px 0 12px; }
 .toast-count { font-family: var(--display); font-weight: 600; font-size: 19px; color: var(--sky); }
 
 .nag { padding: 22px 22px 30px; }
-.nag .card { display: flex; align-items: center; gap: 10px; padding: 22px 26px 22px 14px; }
-.nag-col { width: 400px; display: flex; flex-direction: column; gap: 7px; }
+.nag .card { display: flex; align-items: flex-end; gap: 6px; padding: 22px 26px 0 8px; }
+.nag-col { width: 400px; display: flex; flex-direction: column; gap: 7px; padding-bottom: 22px; }
 
-.press { position: relative; padding: 62px 40px 50px; width: 600px; }
-.press .noodle { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
-/* the card covers his cut-off chest: he looks over its top edge */
-.press .card { position: relative; z-index: 1; }
-.press .card { padding: 50px 30px 26px; display: flex; flex-direction: column; gap: 10px; background: #2a1524; border: 2px solid var(--tomato); }
+/* the final notice: he stands on the card's top edge, at its right, in front of it */
+.press { position: relative; padding: 150px 40px 50px; width: 680px; }
+.press .card { position: relative; z-index: 1; padding: 30px 30px 26px; display: flex; flex-direction: column; gap: 10px; background: #2a1524; border: 2px solid var(--tomato); }
+.press > .noodle { position: absolute; right: 96px; top: 0; z-index: 2; }
 .loud { font-family: var(--display); font-weight: 700; font-size: 40px; letter-spacing: -.5px; line-height: 1.05; }
 .counter { font-family: var(--display); font-weight: 600; font-size: 30px; color: var(--tomato); margin-top: 4px; }
 
@@ -230,7 +248,8 @@ button.row:hover { background: rgba(255, 242, 224, .08); }
 .switch input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .stats { background: linear-gradient(160deg, #3a1a30, #1d0f1a); border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 18px; }
-.stats-head { display: flex; gap: 20px; align-items: center; }
+.stats-head { display: flex; gap: 22px; align-items: flex-end; }
+.stats-headcol { display: flex; flex-direction: column; gap: 4px; padding-bottom: 14px; }
 .huge { font-family: var(--display); font-weight: 600; font-size: 64px; color: var(--pasta); line-height: 1; }
 .section { font-family: var(--display); font-weight: 600; font-size: 17px; }
 .legend { font-weight: 700; font-size: 12px; color: var(--muted); }

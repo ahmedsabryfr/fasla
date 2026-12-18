@@ -42,8 +42,11 @@
 .noodle-pop-item { padding: 0; margin: 0; border-radius: 22px; background-color: transparent; }
 .noodle-pop-item:hover, .noodle-pop-item:focus, .noodle-pop-item:selected { background-color: transparent; }
 .noodle-pop-root { width: 372px; padding: 14px 14px 10px 14px; spacing: 11px; }
-.noodle-pop-head { spacing: 12px; }
-.noodle-pop-headcol { spacing: 3px; }
+.noodle-pop-head { spacing: 14px; }
+.noodle-pop-headcol { spacing: 3px; padding-bottom: 10px; }
+/* the stage he stands on: a lit floor, his head rising above it (the floor's height is set by indicator.js) */
+.noodle-stage { min-width: 116px; }
+.noodle-stage-floor { border-radius: 22px; background-color: rgba(18, 6, 14, 0.42); border: 1px solid rgba(255, 201, 92, 0.22); }
 .noodle-pop-title { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 26px; color: #ffc95c; }
 .noodle-pop-quip { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 14px; color: #d4b3bf; }
 .noodle-cycle { height: 18px; }
@@ -55,11 +58,18 @@
 .noodle-row-box { spacing: 11px; }
 .noodle-row-icon { icon-size: 17px; color: #d4b3bf; }
 .noodle-row-title { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 500; font-size: 15.5px; color: #fff2e0; }
+/* the footer: Stats, Make him yours, Settings */
+.noodle-foot { spacing: 8px; border-top: 1px solid rgba(255, 214, 170, 0.16); padding-top: 10px; margin-top: 2px; }
+.noodle-fb { border-radius: 14px; padding: 8px 8px; background-color: rgba(255, 242, 224, 0.05); }
+.noodle-fb:hover, .noodle-fb:focus { background-color: rgba(255, 242, 224, 0.12); }
+.noodle-fb-box { spacing: 6px; }
+.noodle-fb-icon { icon-size: 16px; color: #d4b3bf; }
+.noodle-fb-title { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 500; font-size: 14px; color: #fff2e0; }
 
 /* ---------- cards ---------- */
 .noodle-card { background-color: #43243b; border-radius: 26px; border: 1px solid rgba(255, 214, 170, 0.18); box-shadow: 0 18px 44px 0 rgba(10, 2, 8, 0.6); color: #fff2e0; }
-.noodle-nudge { spacing: 6px; padding: 0 12px 30px 30px; }
-.noodle-card-nudge { width: 330px; padding: 18px 20px 14px 20px; spacing: 8px; margin-top: 12px; }
+.noodle-nudge { spacing: 4px; padding: 12px 12px 30px 30px; }
+.noodle-card-nudge { width: 332px; padding: 18px 20px 14px 20px; spacing: 8px; }
 .noodle-card-title { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 21px; color: #fff2e0; }
 .noodle-card-title-big { font-size: 27px; color: #ffc95c; }
 .noodle-card-body { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 15px; color: #d4b3bf; }
@@ -68,14 +78,19 @@
 .noodle-card-foot-line { border-top: 1px solid rgba(255, 214, 170, 0.14); padding-top: 10px; margin-top: 4px; }
 .noodle-card-hint { font-size: 12.5px; }
 .noodle-foot-icon { icon-size: 16px; color: #9c7a89; }
-.noodle-card-nag { padding: 22px 26px 22px 14px; spacing: 10px; margin: 0 0 40px 40px; }
+.noodle-card-nag { padding: 22px 26px 22px 10px; spacing: 6px; margin: 0 0 40px 40px; }
 .noodle-card-col { spacing: 7px; width: 400px; }
+/* the final notice: he stands on the card's top edge, at its right */
 .noodle-pressure { padding: 0 40px 50px 40px; }
-.noodle-card-pressure { width: 520px; margin-top: 62px; padding: 40px 30px 26px 30px; spacing: 10px; background-color: #2a1524; border: 2px solid #ff6f61; }
+.noodle-card-pressure { width: 540px; margin-top: 150px; padding: 30px 30px 26px 30px; spacing: 10px; background-color: #2a1524; border: 2px solid #ff6f61; }
+.noodle-pressure-fig { margin-right: 56px; }
 .noodle-loud { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 700; font-size: 40px; letter-spacing: -0.5px; color: #fff2e0; }
 .noodle-counter { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 30px; color: #ff6f61; margin-top: 4px; }
-.noodle-toast { padding: 14px 22px 14px 12px; spacing: 10px; margin: 0 14px 40px 40px; }
-.noodle-toast .noodle-card-col { width: 300px; spacing: 3px; }
+.noodle-toast { padding: 12px 22px 12px 12px; spacing: 12px; margin: 0 14px 40px 40px; }
+.noodle-toast .noodle-card-col { width: 290px; spacing: 3px; }
+/* a note that celebrates: the whole figure, standing on the card's floor */
+.noodle-toast-whole { padding: 8px 22px 0 8px; }
+.noodle-toast-whole .noodle-card-col { padding: 6px 0 12px 0; }
 .noodle-toast-count { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 19px; color: #8fd6ff; }
 
 /* ---------- takeover ---------- */

@@ -85,8 +85,8 @@ function draw(log, live) {
 
     fill(page, h('div', {class: 'stats'},
         h('div', {class: 'stats-head'},
-            noodle(top.cast, 150, {frame: 'full'}).el,
-            h('div', {},
+            noodle(top.cast, 0, {stage: 'stats'}).el,
+            h('div', {class: 'stats-headcol'},
                 h('div', {class: 'kicker', text: top.kicker}),
                 h('div', {class: 'huge', text: top.big}),
                 top.when && h('div', {class: 'when', text: top.when}),

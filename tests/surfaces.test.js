@@ -61,6 +61,28 @@ test('calm: the bar counts down, the popover offers a break, nothing else is up'
     eq(row(r.p, 'pause').title, 'Done for today');
 });
 
+test('the popover footer: Stats, Make him yours (greyed until it has a screen), Settings; no stats or settings rows', () => {
+    const r = rig();
+    r.run(60);
+    const f = r.p.popover.foot;
+    eq(f.map(b => [b.id, b.title, b.enabled, b.action]), [
+        ['stats', 'Stats', true, 'openStats'], ['look', 'Make him yours', false, 'openLook'], ['settings', 'Settings', true, 'openSettings']]);
+    eq(f.map(b => b.icon), ['stats', 'look', 'settings']);
+    ok(f.every(b => b.name), 'every footer button has a name for screen readers');
+    eq(r.p.popover.rows.map(x => x.id), ['snooze', 'skip', 'hold', 'pause']);
+});
+
+test('due: the hour bar and the numbers step aside for Snooze and Skip', () => {
+    const r = rig();
+    r.run(60);
+    eq([r.p.popover.cycle.visible, r.p.popover.tilesVisible], [true, true]);
+    r.until(p => p.card?.kind === 'nudge');
+    eq([r.p.popover.cycle.visible, r.p.popover.tilesVisible], [false, false]);
+    ok(row(r.p, 'skip').visible && row(r.p, 'snooze').visible, 'snooze and skip');
+    r.act('startBreak');
+    eq(r.p.popover.tilesVisible, true, 'on a break');
+});
+
 test('due: the nudge, with its kicker, minutes on the button, snooze, and it lets go after 20 s', () => {
     const r = rig();
     r.until(p => p.card?.kind === 'nudge');

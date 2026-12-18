@@ -1,7 +1,9 @@
 // Noodle in the top bar, and the popover that hangs from him.
 // What he shows comes from the picture core/surfaces.js makes, so every desktop draws the same Noodle.
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
@@ -12,11 +14,14 @@ import {Noodle} from './noodle.js';
 import {button, hbox, label, spacer, text, vbox} from './ui.js';
 
 const STATES = ['fresh', 'warn', 'due', 'late', 'held', 'brk', 'eye'];
-// the popover's rows, by the id core/surfaces.js gives them
+// the popover's rows and footer buttons, by the icon core/surfaces.js names (first name the theme has wins)
 const ICONS = {
-    snooze: 'alarm-symbolic', skip: 'media-skip-forward-symbolic', hold: 'audio-headphones-symbolic',
-    pause: 'weather-clear-night-symbolic', stats: 'utilities-system-monitor-symbolic', settings: 'emblem-system-symbolic',
+    snooze: ['alarm-symbolic'], skip: ['media-skip-forward-symbolic'], hold: ['audio-headphones-symbolic'],
+    pause: ['weather-clear-night-symbolic'], stats: ['utilities-system-monitor-symbolic'], settings: ['emblem-system-symbolic'],
+    look: ['preferences-desktop-appearance-symbolic', 'applications-graphics-symbolic'],
 };
+const icon = (name, style_class) => new St.Icon({gicon: new Gio.ThemedIcon({names: ICONS[name]}), style_class});
+const OFF_OPACITY = 115; // a footer button that does nothing yet
 
 export const Indicator = GObject.registerClass(
 class NoodleIndicator extends PanelMenu.Button {
@@ -96,12 +101,20 @@ class NoodleIndicator extends PanelMenu.Button {
         item.add_child(root);
         this.menu.addMenuItem(item);
 
-        // Noodle and the headline
+        // Noodle, whole, on a small lit stage, and the headline beside him, level with his feet
         const head = hbox('noodle-pop-head');
-        this._big = new Noodle(this._pics, 'fresh', 104); // head and chest: a whole figure's face does not read at 104 px
-        head.add_child(this._big.actor);
-        const col = vbox('noodle-pop-headcol', {x_expand: true, y_align: Clutter.ActorAlign.CENTER});
-        this._kicker = label('', 'noodle-kicker');
+        this._big = new Noodle(this._pics, 'fresh', 0, {stage: 'popover'});
+        this._big.actor.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END});
+        const stage = new St.Widget({style_class: 'noodle-stage', layout_manager: new Clutter.BinLayout(), y_align: Clutter.ActorAlign.END});
+        // The floor: a rounded panel under his feet, his head rising above it. Its height is set in pixels: a
+        // widget with nothing in it has no size of its own to fill a slot with.
+        this._floor = new St.Widget({style_class: 'noodle-stage-floor', x_align: Clutter.ActorAlign.FILL, y_align: Clutter.ActorAlign.END});
+        this._fitFloor();
+        stage.add_child(this._floor);
+        stage.add_child(this._big.actor);
+        head.add_child(stage);
+        const col = vbox('noodle-pop-headcol', {x_expand: true, y_align: Clutter.ActorAlign.END});
+        this._kicker = text('', 'noodle-kicker'); // wraps: the column beside the stage is narrow
         this._title = text('', 'noodle-pop-title');
         this._quip = text('', 'noodle-pop-quip');
         col.add_child(this._kicker);
@@ -135,6 +148,18 @@ class NoodleIndicator extends PanelMenu.Button {
         // the rows, made on the first fill: which and in what order is the picture's call
         this._rows = vbox('noodle-rows');
         root.add_child(this._rows);
+
+        // the footer: Stats, Make him yours, Settings
+        // Each button as wide as its words, the room left shared out: equal thirds would cut "Make him yours".
+        this._foot = hbox('noodle-foot', {x_expand: true});
+        root.add_child(this._foot);
+    }
+
+    // The floor starts 34 px below the top of his slot (core/cast.js STAGES.popover), as in the proposal.
+    _fitFloor() {
+        // Size and top margin are both set, so the floor lands under his feet whatever the bin's alignment does.
+        this._floor.margin_top = 34;
+        this._floor.set_size(Math.max(116, this._big.width), Math.max(0, this._big.height - 34));
     }
 
     _act(name, arg) {
@@ -168,7 +193,7 @@ class NoodleIndicator extends PanelMenu.Button {
         this._row = {};
         for (const r of rows) {
             const box = hbox('noodle-row-box', {x_expand: true, x_align: Clutter.ActorAlign.FILL});
-            box.add_child(new St.Icon({icon_name: ICONS[r.id], style_class: 'noodle-row-icon'}));
+            box.add_child(icon(r.icon, 'noodle-row-icon'));
             const t = label('', 'noodle-row-title');
             box.add_child(t);
             box.add_child(spacer());
@@ -195,8 +220,24 @@ class NoodleIndicator extends PanelMenu.Button {
         }
     }
 
+    _buildFoot(foot) {
+        this._footBtn = {};
+        for (const f of foot) {
+            const box = hbox('noodle-fb-box', {x_align: Clutter.ActorAlign.CENTER});
+            box.add_child(icon(f.icon, 'noodle-fb-icon'));
+            const t = label('', 'noodle-fb-title');
+            t.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+            box.add_child(t);
+            const made = {t, data: f};
+            made.b = button(box, 'noodle-fb', () => made.data.enabled && this._act(made.data.action), {x_expand: true});
+            this._foot.add_child(made.b);
+            this._footBtn[f.id] = made;
+        }
+    }
+
     _fillPopover(pop) {
         this._big.setPose(pop.cast);
+        this._fitFloor(); // a new look can change his slot
         this._quip.text = pop.quip;
         this._kicker.text = pop.kicker;
         this._title.text = pop.title;
@@ -210,6 +251,7 @@ class NoodleIndicator extends PanelMenu.Button {
 
         if (!this._tile)
             this._buildTiles(pop.tiles);
+        this._tiles.visible = pop.tilesVisible;
         for (const t of pop.tiles) {
             this._tile[t.id].big.text = t.big;
             this._tile[t.id].cap.text = t.cap;
@@ -236,6 +278,17 @@ class NoodleIndicator extends PanelMenu.Button {
             } else {
                 made.b.accessible_name = r.title;
             }
+        }
+
+        if (!this._footBtn)
+            this._buildFoot(pop.foot);
+        for (const f of pop.foot) {
+            const made = this._footBtn[f.id];
+            made.data = f;
+            made.t.text = f.title;
+            made.b.accessible_name = f.name;
+            made.b.reactive = made.b.can_focus = f.enabled;
+            made.b.opacity = f.enabled ? 255 : OFF_OPACITY;
         }
     }
 

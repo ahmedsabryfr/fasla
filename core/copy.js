@@ -106,7 +106,11 @@ export const pop = {
     pauseHint: 'pause till tomorrow',
     resume: 'Back on duty',
     resumeHint: 'start a fresh cycle',
-    stats: "Today's stats",
+    // the footer: three buttons under the rows
+    stats: 'Stats',
+    statsName: "Today's stats",
+    look: 'Make him yours',
+    lookSoon: 'Coming soon: dress Noodle up',
     settings: 'Settings',
 };
 

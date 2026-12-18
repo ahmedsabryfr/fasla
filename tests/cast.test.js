@@ -100,6 +100,88 @@ test('every moment the surfaces name is in the cast', () => {
     }
 });
 
+test('every moment a surface shows is one its stage makes room for', () => {
+    const r = {now: 1_000_000_000_000, quiet: []};
+    const files = {};
+    const app = new App({
+        storage: {read: n => files[n] ?? null, write: (n, d) => { files[n] = d; }},
+        sense: () => ({quietReasons: r.quiet, idleMs: 10000}), clock: () => r.now,
+        config: {eyeEnabled: true, postureEnabled: true},
+    });
+    const s = new Surfaces({});
+    const seen = {popover: new Set(), nudge: new Set(), nag: new Set(), pressure: new Set(), toast: new Set()};
+    const look = p => {
+        seen.popover.add(p.popover.cast);
+        if (p.card?.kind === 'nudge')
+            seen.nudge.add(p.card.cast);
+        if (p.card?.kind === 'toast')
+            seen.toast.add(p.card.cast);
+        if (p.alert)
+            seen[p.alert.kind].add(p.alert.cast);
+    };
+    app.connect((name, data) => name === 'update' ? look(s.picture(app, {screens: 2})) : s.event(name, data, app));
+    app.start();
+    s.intro(app);
+    const run = sec => {
+        for (let i = 0; i < sec; i++) {
+            r.now += 1000;
+            app.tick();
+        }
+    };
+    run(80 * 60);
+    // a held break, owed after the call, and a snooze, a hold and done for today
+    r.quiet = ['mic'];
+    run(60 * 60);
+    r.quiet = [];
+    run(5 * 60);
+    s.act(app, 'snooze');
+    run(60);
+    s.act(app, 'hold', 30);
+    run(60);
+    s.act(app, 'pause');
+    run(60);
+    for (const k of ['popover', 'nudge', 'nag', 'pressure'])
+        for (const key of seen[k])
+            ok(Cast.STAGES[k].keys.includes(key), `${k} shows ${key}, its stage has no room for it`);
+    for (const k of ['fresh', 'lean', 'slump', 'due', 'late', 'brk', 'paused'])
+        ok(seen.popover.has(k), `the popover never showed ${k}`);
+    ok(seen.nudge.has('due') && seen.nudge.has('owed'), `nudge: ${[...seen.nudge]}`);
+    eq(Cast.toastStage('intro'), 'toastWhole');
+    eq(Cast.toastStage('done'), 'toastWhole');
+    for (const key of seen.toast)
+        ok(['intro', 'done'].includes(key) === (Cast.toastStage(key) === 'toastWhole'), `${key}: only the hello and a finished break stand whole`);
+    for (const ms of [0, 60 * MIN, 100 * MIN, 150 * MIN]) {
+        const h = statsHead({sum: {longestSitMs: ms, total: 0, pct: null, skipped: 0, water: 0}, sits: [{start: 0, end: ms}],
+            firstDay: false, streak: 0, waterGoal: 8, clock: () => '9:00'});
+        ok(Cast.STAGES.stats.keys.includes(h.cast), `stats ${h.cast}`);
+    }
+});
+
+test('the stages: the proposal\'s sizes, whole figures that fit their slot in every look', () => {
+    const want = {popover: 164, nudge: 172, nag: 196, pressure: 170, toast: 72, toastWhole: 140, stats: 190};
+    for (const [name, height] of Object.entries(want)) {
+        const def = Cast.stage(name);
+        eq(def.height, height, `${name} height in the default look`);
+        for (const look of LOOKS) {
+            const s = Cast.stage(name, look);
+            if (name === 'toast') {
+                eq(s, {height: 72, width: 72, frame: 'bust'}, 'toast');
+                continue;
+            }
+            eq(s.frame, 'full', name);
+            ok(s.width <= Cast.STAGES[name].maxWidth, `${name} ${JSON.stringify(look)} is ${s.width} wide`);
+            ok(s.height >= Cast.FULL_MIN_PX, `${name} ${JSON.stringify(look)} is ${s.height} tall: the face would not read`);
+            for (const key of Cast.STAGES[name].keys) {
+                const w = s.height * Cast.ratioOf(key, look, s.height, {frame: 'full'});
+                ok(w <= s.width + 0.5, `${key} is ${w} wide in the ${name} slot of ${s.width}`);
+                eq(Cast.figure(key, s.height, {frame: s.frame}).frame, 'full', `${name} ${key}`);
+            }
+        }
+    }
+    // the slot does not change with the pose: the layout around him stays put
+    eq(Cast.stage('popover', null), Cast.stage('popover', {face: 'eyes'}));
+});
+
 test('the look: anything in, a valid look out, the stored default is the default', () => {
     eq(Cast.normalizeLook(null), {face: 'dots', top: 'bare', outfit: 'desk'});
     eq(Cast.normalizeLook('not json'), Cast.normalizeLook({}));

@@ -68,6 +68,17 @@ test('macOS: the popover under the clicked item, the card under the active one o
     eq(place('card', [380, 150], fs), {x: 2412, y: 0, w: 380, h: 150});
 });
 
+test('macOS: the nudge puts Noodle (74 px in from its right edge) under the middle of the item', () => {
+    // item 0: x 1300, w 60, its middle at 1330; the card: right edge at 1330 + 74
+    eq(place('card', [540, 230], mac({card: 'nudge'})), {x: 864, y: 37, w: 540, h: 230});
+    eq(place('card', [540, 230], mac({card: 'toast'})), {x: 842, y: 37, w: 540, h: 230});
+    // kept inside the visible frame when the item is near the edge
+    eq(place('card', [540, 230], mac({card: 'nudge', items: [{x: 1490, w: 20}, {x: 2580, w: 60}]})), {x: 972, y: 37, w: 540, h: 230});
+    // Windows: the nudge is lined up with the pill like every card; Noodle is at its right, above the pill
+    const pill = {x: 1328, y: 800, w: 100, h: 40};
+    eq(place('card', [540, 230], win({pill, card: 'nudge'})), {x: 888, y: 570, w: 540, h: 230});
+});
+
 test('macOS: the nag top right of the visible frame, settings centred on it', () => {
     eq(place('alert-0', [400, 200], mac()), {x: 1112, y: 37, w: 400, h: 200});
     eq(place('settings', [760, 780], mac({active: 1})), {x: 1772, y: 24, w: 760, h: 780});

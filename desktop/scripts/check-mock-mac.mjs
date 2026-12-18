@@ -119,11 +119,20 @@ await step('right click on the item gives the menu, which opens the stats', asyn
     await page.locator('[data-window="stats"] .bar button').click();
 });
 
-// the card hangs under the item: right edges lined up (the card's shadow margin is 22), top on the menu bar
-async function underItem(i) {
+// the card hangs under the item, top on the menu bar. The toast: right edges lined up (the card's shadow margin
+// is 22). The nudge: Noodle stands at its right, his middle under the item's middle (placement.js NUDGE_FIGURE).
+async function underItem(i, kind = 'toast') {
     const c = await box(page, 'card'), it = await item(page, i).boundingBox();
     near(c.y, await barBottom(page, i), 'card top vs menu bar');
-    near(c.x + c.width, it.x + it.width + 22, 'card right vs item right');
+    if (kind === 'toast') {
+        near(c.x + c.width, it.x + it.width + 22, 'card right vs item right');
+        return;
+    }
+    const n = await frame(page, 'card').locator('.nudge > .noodle').boundingBox();
+    const k = await frame(page, 'card').locator('.nudge > .card').boundingBox();
+    near(n.x + n.width / 2, it.x + it.width / 2, 'Noodle under the item', 4);
+    ok(k.x + k.width <= n.x + 1, 'the card is not to the left of Noodle');
+    ok(n.height >= 140, `Noodle is ${Math.round(n.height)} px tall, not a whole figure`);
 }
 
 await step('20 minutes in: the eye toast drops from the item, click-through, the item counts down', async () => {
@@ -147,7 +156,7 @@ await step('due: the nudge under the item, with snooze', async () => {
     ok(!(await page.locator(sel('card')).evaluate(e => e.classList.contains('through'))), 'nudge is click-through');
     await titled(page, /^now$/);
     await page.waitForTimeout(500);
-    await underItem(0);
+    await underItem(0, 'nudge');
     await shot(page, 'mac-06-nudge');
 });
 

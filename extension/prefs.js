@@ -11,7 +11,7 @@ import Rsvg from 'gi://Rsvg?version=2.0';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {drawFigure} from './core/cast.js';
+import {drawFigure, stage} from './core/cast.js';
 import {stats as S} from './core/copy.js';
 import {rowsFor} from './core/settings.js';
 import {statsHead} from './core/surfaces.js';
@@ -200,13 +200,15 @@ export default class NoodlePrefs extends ExtensionPreferences {
         return page;
     }
 
-    // Noodle for a moment of core/cast.js, drawn by the rig and painted by librsvg at the window's own scale.
-    _figure(key, height, look) {
-        const fig = drawFigure(key, look, height, {frame: 'full'});
+    // Noodle for a moment of core/cast.js on one of its STAGES, drawn by the rig and painted by librsvg at the
+    // window's own scale: centred in the stage's slot, feet on its floor.
+    _figure(key, on, look) {
+        const s = stage(on, look);
+        const fig = drawFigure(key, look, s.height, {frame: s.frame});
         const handle = Rsvg.Handle.new_from_data(new TextEncoder().encode(fig.svg));
-        const width = Math.round(height * fig.ratio);
-        const area = new Gtk.DrawingArea({content_width: width, content_height: height, valign: Gtk.Align.CENTER});
-        area.set_draw_func((_a, cr, w, h) => handle.render_document(cr, new Rsvg.Rectangle({x: 0, y: 0, width: w, height: h})));
+        const fw = Math.round(s.height * fig.ratio);
+        const area = new Gtk.DrawingArea({content_width: s.width, content_height: s.height, valign: Gtk.Align.END});
+        area.set_draw_func((_a, cr, w, h) => handle.render_document(cr, new Rsvg.Rectangle({x: Math.round((w - fw) / 2), y: 0, width: fw, height: h})));
         return area;
     }
 
@@ -229,9 +231,10 @@ export default class NoodlePrefs extends ExtensionPreferences {
         // headline and tiles, as core/surfaces.js has them
         const sits = sitsOf(today, open);
         const top = statsHead({sum, sits, firstDay, streak: run, waterGoal: goal, clock});
-        const head = new Gtk.Box({spacing: 20});
-        head.append(this._figure(top.cast, 150, settings.get_string('look')));
-        const hcol = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 2, valign: Gtk.Align.CENTER, hexpand: true});
+        const head = new Gtk.Box({spacing: 22});
+        // he stands beside the longest sit, his feet level with its last line
+        head.append(this._figure(top.cast, 'stats', settings.get_string('look')));
+        const hcol = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 4, valign: Gtk.Align.END, hexpand: true, margin_bottom: 14});
         hcol.append(lbl(top.kicker, 'noodle-kicker'));
         hcol.append(lbl(top.big, 'noodle-huge'));
         if (top.when)

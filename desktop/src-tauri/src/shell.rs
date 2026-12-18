@@ -192,7 +192,7 @@ fn geometry(app: &AppHandle, _mons: &[Monitor]) -> serde_json::Value {
     g
 }
 
-// What placement.js needs, in physical pixels: the monitors, where the pill is, what the alert shows.
+// What placement.js needs, in physical pixels: the monitors, where the pill is, what the card and the alert show.
 #[cfg(not(target_os = "macos"))]
 fn geometry(app: &AppHandle, mons: &[Monitor]) -> serde_json::Value {
     let (want, pill_at) = {
@@ -214,7 +214,7 @@ fn geometry(app: &AppHandle, mons: &[Monitor]) -> serde_json::Value {
             r
         })
         .collect();
-    json!({"os": "windows", "monitors": mons, "primary": main, "pill": pill, "pillAt": pill_at, "alert": want.alert})
+    json!({"os": "windows", "monitors": mons, "primary": main, "pill": pill, "pillAt": pill_at, "card": want.card, "alert": want.alert})
 }
 
 // Ask the brain where a window goes, from the size its page asked for. It answers with put.

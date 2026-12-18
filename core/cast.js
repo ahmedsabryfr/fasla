@@ -12,7 +12,8 @@ import * as Rig from './noodle/index.js';
 //
 // pose: a key of Rig.POSES. expr: the face, when it differs from the pose's own. tray: a Rig.TRAY_STATES key for the
 // top bar / tray / menu bar head. kind: 'full' (whole body) unless 'bust' is wanted at every size.
-// blink: false for a face whose eyes are shut already.
+// blink: false for a face whose eyes are shut already. whole: a small note that celebrates (the first hello, a
+// finished break) shows him whole instead of head and chest (STAGES below).
 // The comments say where a pose is a stand-in for one not made yet (Noodle Studio work, see the integration proposal).
 export const CAST = {
     // the working hour
@@ -38,7 +39,7 @@ export const CAST = {
     'step-walk': {pose: 'wave', expr: 'fresh', tray: 'brk'},          // stand-in: a walk is missing
     eye: {pose: 'look', expr: 'lookfar', tray: 'fresh'},
     tease: {pose: 'late', expr: 'suspicious', tray: 'brk', kind: 'bust'},
-    done: {pose: 'brk', expr: 'celebrate', tray: 'fresh'},
+    done: {pose: 'brk', expr: 'celebrate', tray: 'fresh', whole: true},
     skipped: {pose: 'slump', expr: 'ouch', tray: 'slump'},             // stand-in: melting is missing
     cancelled: {pose: 'neutral', expr: 'deadpan', tray: 'fresh'},
     away: {pose: 'thumbs', expr: 'smug', tray: 'away'},
@@ -46,7 +47,7 @@ export const CAST = {
     paused: {pose: 'seated', expr: 'sleepy', tray: 'paused', blink: false}, // stand-in: asleep is missing
     released: {pose: 'fresh', expr: 'fresh', tray: 'fresh'},
     water: {pose: 'thumbs', expr: 'smug', tray: 'fresh'},              // stand-in: drinking is missing
-    intro: {pose: 'wave', expr: 'fresh', tray: 'fresh'},
+    intro: {pose: 'wave', expr: 'fresh', tray: 'fresh', whole: true},
     // the stats page, by the longest sit
     'sit-fresh': {pose: 'fresh', expr: 'fresh', tray: 'fresh'},
     'sit-slump': {pose: 'slump', expr: 'slump', tray: 'slump'},
@@ -217,6 +218,42 @@ export function slot(keys, look, height, maxWidth) {
     const h = Math.max(1, Math.floor(Math.min(height, maxWidth / ratio)));
     return {height: h, width: Math.ceil(h * ratio)};
 }
+
+// ---- where he stands on each surface
+//
+// The same in every app (the integration proposal's "after" pictures, design/h-integration/). height: his height in
+// px; maxWidth: the room the layout gives him; keys: every moment that can appear there, so the slot fits the widest
+// and the layout does not move as he changes pose. frame 'bust': head and chest in a square tile, at any height.
+//   popover    on a small lit stage beside the headline, feet level with its last line
+//   nudge      beside the heads-up card, on its right, feet on the card's bottom line
+//   nag        standing on the big warning card's floor, at its left
+//   pressure   standing on the final notice's top edge, at its right, looking down
+//   toast      the small notes: head and chest in a rounded tile
+//   toastWhole the small notes that celebrate (CAST[key].whole): the whole body
+//   stats      beside the longest sit, feet on the line under it
+export const STAGES = Object.freeze({
+    popover: {height: 164, maxWidth: 124,
+        keys: ['fresh', 'lean', 'slump', 'headsUp', 'due', 'late', 'snoozed', 'held', 'brk', 'paused']},
+    nudge: {height: 172, maxWidth: 130, keys: ['due', 'owed']},
+    nag: {height: 196, maxWidth: 130, keys: ['late']},
+    pressure: {height: 170, maxWidth: 110, keys: ['pressure']},
+    toast: {height: 72, frame: 'bust'},
+    toastWhole: {height: 140, maxWidth: 120, keys: ['done', 'intro']},
+    stats: {height: 190, maxWidth: 140, keys: ['sit-fresh', 'sit-slump', 'sit-late', 'sit-melt']},
+});
+
+// The figure for a surface: {height, width, frame}. Draw him at `height` with `frame` (always pass it: a slot made
+// narrow by a tall hat could otherwise fall under FULL_MIN_PX and turn into a bust) and centre him in `width`.
+export function stage(name, look = DEFAULT_LOOK) {
+    const s = STAGES[name];
+    if (s.frame === 'bust')
+        return {height: s.height, width: s.height, frame: 'bust'};
+    const {height, width} = slot(s.keys, look, s.height, s.maxWidth);
+    return {height, width, frame: 'full'};
+}
+
+// Which stage a small note uses for its moment.
+export const toastStage = key => castOf(key).whole ? 'toastWhole' : 'toast';
 
 // The 24 x 24 head for the top bar, the tray and the menu bar. Always the bare head (the rig sees to that).
 export function drawTray(key, look, opts = {}) {

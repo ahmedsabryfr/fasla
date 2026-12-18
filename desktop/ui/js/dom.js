@@ -1,6 +1,6 @@
 // Small helpers so the window code reads as layout.
 import {invoke, listen} from './bridge.js';
-import {drawFigure, drawTray, figure, figureKey, lookKey, normalizeLook, ratioOf, trayKey} from '../core/cast.js';
+import {drawFigure, drawTray, figure, figureKey, lookKey, normalizeLook, ratioOf, stage, trayKey} from '../core/cast.js';
 import {MOTION} from '../core/motion.js';
 
 // h('div', {class: 'x', text: 'hi', onclick: fn}, child, child...)
@@ -77,32 +77,54 @@ listen('settings', s => s && setLook(s.look));
 
 // Noodle for a moment (a core/cast.js key; an old pose name works too), `height` px tall. Whole body from
 // FULL_MIN_PX up, head and chest below; frame forces one. Blinks every few seconds, breathes through CSS.
-export function noodle(key, height, {blink = true, breathe = true, cls = '', frame} = {}) {
-    const el = h('span', {class: `noodle ${breathe ? 'breathe' : ''} ${cls}`, role: 'img', 'aria-hidden': 'true', style: `height:${height}px`});
+// stage: a core/cast.js STAGES name instead of height and frame. He then stands centred in a slot of that stage's
+// width, the same for every moment that can appear there, so the layout around him does not move.
+export function noodle(key, height, {blink = true, breathe = true, cls = '', frame, stage: on} = {}) {
+    const el = h('span', {class: `noodle ${breathe ? 'breathe' : ''} ${cls}`, role: 'img', 'aria-hidden': 'true'});
     let shut = false;
+    // the size and framing for the look now (a hat makes a stage's slot a little smaller)
+    const size = () => {
+        if (!on)
+            return {height, frame, width: null};
+        return stage(on, look);
+    };
     const n = {
         el,
         pose: null,
         figure: null,
         draw() {
-            const opts = {frame, blink: shut ? 1 : 0};
-            el.innerHTML = cached(figureKey(n.pose, look, height, opts), () => drawFigure(n.pose, look, height, opts).svg);
-            el.style.width = `${Math.round(height * ratioOf(n.pose, look, height, {frame}))}px`;
+            const s = size();
+            const opts = {frame: s.frame, blink: shut ? 1 : 0};
+            const svg = cached(figureKey(n.pose, look, s.height, opts), () => drawFigure(n.pose, look, s.height, opts).svg);
+            const w = Math.round(s.height * ratioOf(n.pose, look, s.height, {frame: s.frame}));
+            el.innerHTML = svg;
+            el.style.height = `${s.height}px`;
+            el.style.width = `${s.width ?? w}px`;
+            if (s.width) {
+                // centred in the slot, feet on its floor
+                const img = el.firstElementChild;
+                img.style.width = `${w}px`;
+                img.style.margin = '0 auto';
+            }
             el.dataset.cast = n.figure.key;
             el.dataset.frame = n.figure.frame;
         },
         redraw() {
+            n.figure = figure(n.pose, size().height, {frame: size().frame});
             n.draw();
         },
         setPose(p) {
             if (p === n.pose)
                 return;
             n.pose = p;
-            n.figure = figure(p, height, {frame});
+            const s = size();
+            n.figure = figure(p, s.height, {frame: s.frame});
             n.draw();
             el.classList.toggle('fast', n.figure.key === 'late');
         },
     };
+    if (on)
+        el.dataset.stage = on;
     figures.add(n);
     n.setPose(key);
     if (blink) {

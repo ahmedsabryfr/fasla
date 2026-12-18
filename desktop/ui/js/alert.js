@@ -13,10 +13,11 @@ let counter = null;
 
 const buttons = list => h('div', {class: 'btns'}, list.map(b => button(b.label, b.style, () => act(b.action, b.arg))));
 
+// He stands on the card's own floor at its left, hands on his head.
 function nag(a) {
-    const knot = noodle(a.cast, 150);
+    const fig = noodle(a.cast, 0, {stage: 'nag'});
     return h('div', {class: 'nag'},
-        h('div', {class: 'card'}, knot.el,
+        h('div', {class: 'card'}, fig.el,
             h('div', {class: 'nag-col'},
                 h('div', {class: 'kicker hot', text: a.kicker}),
                 h('div', {class: 'card-title big', text: a.title}),
@@ -26,9 +27,10 @@ function nag(a) {
 }
 
 function pressure(a) {
-    const drape = noodle(a.cast, 104, {breathe: false});
+    // He stands on the card's top edge, hands on hips, looking down at you
+    const fig = noodle(a.cast, 0, {stage: 'pressure', breathe: false});
     counter = h('div', {class: 'counter', text: a.counter});
-    // Noodle goes after the card so he stands in front of its top edge (head and chest)
+    // Noodle goes after the card so his feet stand in front of its top edge
     return h('div', {class: 'press'},
         h('div', {class: 'card'},
             h('div', {class: 'kicker hot', text: a.kicker}),
@@ -36,7 +38,7 @@ function pressure(a) {
             h('div', {class: 'card-body', text: a.body}),
             counter,
             buttons(a.buttons)),
-        drape.el);
+        fig.el);
 }
 
 listen('state', s => {

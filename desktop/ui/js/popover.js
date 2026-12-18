@@ -10,6 +10,7 @@ const ICONS = {
     hold: 'M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H5a1 1 0 0 1-1-1v-4Zm16 0h-3v5h2a1 1 0 0 0 1-1v-4Z',
     pause: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
     stats: 'M3 12h4l3-7 4 14 3-7h4',
+    look: 'M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.2.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.7.4a1 1 0 0 0 1.2-.6l1-3a1 1 0 0 0-.5-1.2Z',
     settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.2-1.3L14.3 3h-4l-.4 2.4a7.6 7.6 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.6 7.6 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3Z',
 };
 
@@ -29,7 +30,9 @@ function run(name, arg) {
         act(name, arg);
 }
 
-const big = noodle('fresh', 104); // head and chest: at 104 px a whole figure's face does not read
+// the whole figure on a small lit stage; his pose follows the hour (core/cast.js STAGES.popover)
+const big = noodle('fresh', 0, {stage: 'popover'});
+const stageBox = h('div', {class: 'stage'}, big.el);
 const kicker = h('div', {class: 'kicker'});
 const title = h('div', {class: 'pop-title'});
 const quip = h('div', {class: 'pop-quip'});
@@ -45,15 +48,16 @@ const cycleBox = h('div', {}, cycle, h('div', {class: 'cycle-labels'}, barLeft, 
 
 const tiles = h('div', {class: 'tiles'});
 const rows = h('div', {class: 'rows'});
-let tile = null, row = null; // made on the first picture, by id
+const foot = h('div', {class: 'foot-btns'});
+let tile = null, row = null, footBtn = null; // made on the first picture, by id
 let current = null;          // the popover picture the buttons act on
 
 const go = button('', 'go', () => run(current.go.action));
 
 const root = h('div', {id: 'root', class: 'pop'},
     h('div', {class: 'pop-in'},
-        h('div', {class: 'pop-head'}, big.el, h('div', {class: 'pop-headcol'}, kicker, title, quip)),
-        cycleBox, tiles, go, rows));
+        h('div', {class: 'pop-head'}, stageBox, h('div', {class: 'pop-headcol'}, kicker, title, quip)),
+        cycleBox, tiles, go, rows, foot));
 document.body.append(root);
 autoFit(root);
 
@@ -90,6 +94,13 @@ function build(pop) {
         rows.append(el);
         row[r.id] = {el, t, hint, chips};
     });
+    footBtn = {};
+    pop.foot.forEach((f, fi) => {
+        const t = h('span', {text: f.title});
+        const b = h('button', {class: 'fb', 'data-id': f.id, onclick: () => current.foot[fi].enabled && run(current.foot[fi].action)}, icon(f.icon), t);
+        foot.append(b);
+        footBtn[f.id] = {b, t};
+    });
 }
 
 let eyeKey = '';
@@ -125,6 +136,7 @@ listen('state', s => {
     barLeft.textContent = pop.cycle.left;
     barRight.textContent = pop.cycle.right;
 
+    tiles.hidden = !pop.tilesVisible;
     for (const t of pop.tiles) {
         tile[t.id].b.textContent = t.big;
         tile[t.id].cap.textContent = t.cap;
@@ -144,6 +156,14 @@ listen('state', s => {
             made.chips[i].setAttribute('aria-label', c.name);
             made.chips[i].hidden = !c.visible;
         });
+    }
+
+    for (const f of pop.foot) {
+        const made = footBtn[f.id];
+        made.t.textContent = f.title;
+        made.b.disabled = !f.enabled;
+        made.b.title = f.name;
+        made.b.setAttribute('aria-label', f.name);
     }
 });
 

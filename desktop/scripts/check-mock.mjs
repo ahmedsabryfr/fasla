@@ -10,6 +10,12 @@ import {agrees, finish, frame, gone, launch, mock, ok, openDesk, see, sel, setSe
 
 const here = dirname(fileURLToPath(import.meta.url));
 
+// Noodle in window `label`, found by `css`: his framing ('full' or 'bust') and his box on the page.
+const figureIn = async (page, label, css) => {
+    const n = frame(page, label).locator(css).first();
+    return {frame: await n.getAttribute('data-frame'), cast: await n.getAttribute('data-cast'), box: await n.boundingBox()};
+};
+
 // ---- the settings match the GNOME schema
 
 console.log('settings schema');
@@ -49,6 +55,9 @@ await step('the pill shows Noodle and the minutes left', async () => {
 await step('first run: he says hello from the pill, once', async () => {
     await see(page, 'card', "Hi. I'm Noodle.", 6000);
     await see(page, 'card', /I live down here/);
+    // the first hello celebrates: the whole figure, not head and chest
+    const f = await figureIn(page, 'card', '.toast .noodle');
+    ok(f.frame === 'full' && f.cast === 'intro', `hello Noodle is ${f.frame} ${f.cast}`);
     ok(await mock(page, m => m.docs.settings?.['intro-shown']) === true, 'intro-shown not saved');
 });
 
@@ -67,6 +76,14 @@ await step('clicking the pill opens the popover', async () => {
     // placement.js, asked through the brain: above the pill, right edges lined up, 4 px apart
     const [pill, pop] = [await page.locator(sel('pill')).boundingBox(), await page.locator(sel('popover')).boundingBox()];
     ok(Math.abs(pop.x + pop.width - pill.x - pill.width) < 1 && Math.abs(pop.y + pop.height + 4 - pill.y) < 1, 'popover above the pill');
+    // the whole figure on a stage beside the headline, and the footer: Stats, Make him yours (greyed), Settings
+    const f = await figureIn(page, 'popover', '.stage .noodle');
+    ok(f.frame === 'full' && f.box.height >= 140, `popover Noodle is ${f.frame}, ${Math.round(f.box.height)} px`);
+    const foot = frame(page, 'popover').locator('.foot-btns .fb');
+    ok(await foot.count() === 3, 'three footer buttons');
+    ok((await foot.allInnerTexts()).map(t => t.trim()).join('|') === 'Stats|Make him yours|Settings', 'footer words');
+    ok(await foot.nth(1).isDisabled(), 'Make him yours is not greyed');
+    ok(await frame(page, 'popover').locator('.row', {hasText: "Today's stats"}).count() === 0, 'stats still a row');
     await shot(page, '02-popover');
 });
 
@@ -95,6 +112,8 @@ await step('the tray menu opens the stats window', async () => {
     await see(page, 'stats', 'This week');
     const bars = await frame(page, 'stats').locator('.week-fill').count();
     ok(bars >= 6, `${bars} week bars drawn from the seeded log`);
+    const f = await figureIn(page, 'stats', '.stats-head .noodle');
+    ok(f.frame === 'full' && f.box.height >= 180, `stats Noodle is ${f.frame}, ${Math.round(f.box.height)} px`);
     await shot(page, '04-stats');
     await page.locator('[data-window="stats"] .bar button').click();
 });
@@ -104,6 +123,8 @@ await step('20 minutes in: the eye break toast, click-through', async () => {
     await visible(page, 'card');
     await see(page, 'card', /^\d+ s$/);
     ok(await page.locator(sel('card')).evaluate(e => e.classList.contains('through')), 'toast is not click-through');
+    const f = await figureIn(page, 'card', '.toast .noodle');
+    ok(f.frame === 'bust' && f.cast === 'eye', `eye note Noodle is ${f.frame} ${f.cast}`);
     await shot(page, '05-eye');
 });
 
@@ -116,6 +137,12 @@ await step('due: the nudge, with snooze', async () => {
     await agrees(page, 'card', 'card');
     ok(!(await page.locator(sel('card')).evaluate(e => e.classList.contains('through'))), 'nudge is click-through');
     await see(page, 'pill', /^now$/);
+    // Noodle stands beside the card, on its right, whole
+    const f = await figureIn(page, 'card', '.nudge > .noodle');
+    const c = await frame(page, 'card').locator('.nudge > .card').boundingBox();
+    ok(f.frame === 'full' && f.box.height >= 160, `nudge Noodle is ${f.frame}, ${Math.round(f.box.height)} px`);
+    ok(f.box.x >= c.x + c.width - 1, 'Noodle is not to the right of the card');
+    ok(Math.abs(f.box.y + f.box.height - c.y - c.height) < 2, 'Noodle\'s feet are not on the card\'s bottom line');
     await shot(page, '06-nudge');
 });
 
@@ -131,6 +158,8 @@ await step('3 minutes ignored: the nag on every monitor', async () => {
         await visible(page, l);
         await see(page, l, /IGNORED FOR 3 MINUTES/);
         await agrees(page, l, 'alert');
+        const f = await figureIn(page, l, '.nag .noodle');
+        ok(f.frame === 'full' && f.cast === 'late' && f.box.height >= 180, `${l}: Noodle is ${f.frame} ${f.cast}, ${Math.round(f.box.height)} px`);
     }
     await see(page, 'pill', /^\+\dm$/);
     ok((await mock(page, m => m.log)).some(t => t.includes('dialog-warning')), 'no warning sound');
@@ -144,6 +173,11 @@ await step('8 minutes ignored: pressure glow on every monitor, no grey by defaul
         await visible(page, `glow-${i}`);
         await see(page, `alert-${i}`, /Takeover in \d+:\d\d/);
         await agrees(page, `alert-${i}`, 'alert');
+        // he stands on the card's top edge
+        const f = await figureIn(page, `alert-${i}`, '.press > .noodle');
+        const c = await frame(page, `alert-${i}`).locator('.press > .card').boundingBox();
+        ok(f.frame === 'full' && f.cast === 'pressure', `pressure Noodle is ${f.frame} ${f.cast}`);
+        ok(f.box.y < c.y && f.box.y + f.box.height > c.y && f.box.y + f.box.height < c.y + 40, 'Noodle is not standing on the card\'s top edge');
     }
     ok(!/colour/.test(await frame(page, 'alert-0').locator('body').innerText()), 'the colour line without grey');
     ok(await page.locator(sel('glow-0')).evaluate(e => e.classList.contains('through')), 'glow is not click-through');

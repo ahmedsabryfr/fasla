@@ -179,7 +179,7 @@ The full rules, levels and Spaces included, are written once at the top of `mock
 
 - **No pill.** The menu bar item is the tray icon with a wider picture: Noodle's pose and the text (`50m`, `now`, `+4m`, `held`, `eyes 12`, `3:10`) drawn as one chip, 18 pt high at 2x, not a template image, so it reads on light and dark menu bars. `set_tray` also gets `title` (the text, for VoiceOver) and, during the posture wiggle, 14 frames marked `frame: 'wiggle'`. Left click: popover. Right click: the tray menu.
 - **Popover**: under the clicked item, centred on it, top at the menu bar's bottom edge.
-- **Eye toast and nudge**: on the active display, hanging under the item (right edges lined up, top at the menu bar). In a fullscreen Space: the display's top right corner.
+- **Eye toast and nudge**: on the active display, hanging under the item, top at the menu bar. The toast's right edge lines up with the item's; the nudge puts Noodle, who stands at its right, under the item (placement gets the card's kind as `g.card`). In a fullscreen Space: the display's top right corner.
 - **Nag**: top right under the menu bar, every display. **Pressure**: dark wash plus red edge over each whole display (menu bar included), clicks pass through, card centred. No grey on macOS.
 - **Takeover**: every whole display, over the menu bar and the Dock; the active display gets the message and Esc. Hold Esc 3 s, typing is teased.
 - Every window joins all Spaces and may sit beside a fullscreen app, so the cards and the takeover show over another app's fullscreen Space.

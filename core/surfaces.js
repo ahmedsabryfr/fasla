@@ -350,10 +350,13 @@ export class Surfaces {
             kicker: h.kicker,
             title: h.title,
             quip: Copy.quipFor(s.quip, Math.floor(v.now / 600000)),
+            // When a break is due, the hour bar and the three numbers step aside for Snooze and Skip,
+            // so the menu does not grow.
             cycle: {
-                visible: !v.paused, progress: v.progress ?? 0, move: c.moveEveryMin / total, eyes,
+                visible: !v.paused && !due, progress: v.progress ?? 0, move: c.moveEveryMin / total, eyes,
                 left: c.eyeEnabled ? P.eyesEvery(c.eyeEveryMin) : P.eyesOff, right: P.move(c.moveMin),
             },
+            tilesVisible: !due,
             tiles: [
                 {id: 'moves', big: day.total > 0 ? P.of(day.taken, day.total) : P.noneYet, cap: P.moves},
                 {id: 'water', big: P.of(day.water, day.waterGoal), cap: P.glasses, button: {label: P.plusOne, name: P.plusOneName, action: 'water'}},
@@ -374,8 +377,13 @@ export class Surfaces {
                     ]},
                 {id: 'pause', icon: 'pause', visible: v.paused || v.canPause, title: v.paused ? P.resume : P.pause,
                     hint: v.paused ? P.resumeHint : P.pauseHint, action: v.paused ? 'resume' : 'pause'},
-                {id: 'stats', icon: 'stats', visible: true, title: P.stats, hint: '', action: 'openStats'},
-                {id: 'settings', icon: 'settings', visible: true, title: P.settings, hint: '', action: 'openSettings'},
+            ],
+            // Three buttons at the bottom. "Make him yours" opens the look screen once there is one; until then it
+            // is shown, greyed (enabled: false), so the place is known.
+            foot: [
+                {id: 'stats', icon: 'stats', title: P.stats, name: P.statsName, enabled: true, action: 'openStats'},
+                {id: 'look', icon: 'look', title: P.look, name: P.lookSoon, enabled: false, action: 'openLook'},
+                {id: 'settings', icon: 'settings', title: P.settings, name: P.settings, enabled: true, action: 'openSettings'},
             ],
         };
     }

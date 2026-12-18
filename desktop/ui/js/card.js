@@ -5,6 +5,7 @@
 import {act, emit, listen} from './bridge.js';
 import {autoFit, button, fill, h, noodle} from './dom.js';
 import {dropIn} from './motion.js';
+import {toastStage} from '../core/cast.js';
 
 const root = h('div', {id: 'root'});
 document.body.append(root);
@@ -16,26 +17,29 @@ let live = null; // the parts that change every second: {count} or {letGo}
 const buttons = list => h('div', {class: 'btns'}, list.map(b => button(b.label, b.style, () => act(b.action, b.arg))));
 
 function nudge(c) {
-    // the whole figure beside the card: a bust would float with its chest cut off
-    const peek = noodle(c.cast, 160, {breathe: false});
+    // He stands beside the card, whole, at its right: under the menu bar item on macOS, above the pill on Windows
+    const fig = noodle(c.cast, 0, {stage: 'nudge'});
     const letGo = h('span', {class: 'dim', text: c.letGo});
     live = {letGo};
     const fuse = h('div', {class: 'fuse', style: `animation-duration:${c.seconds}s`});
-    return h('div', {class: 'nudge'}, peek.el,
+    return h('div', {class: 'nudge'},
         h('div', {class: 'card'},
             h('div', {class: 'kicker', text: c.kicker}),
             h('div', {class: 'card-title', text: c.title}),
             h('div', {class: 'card-body', text: c.body}),
             buttons(c.buttons), fuse,
-            h('div', {class: 'card-foot'}, letGo, c.snoozesLeft && h('span', {class: 'dim', text: c.snoozesLeft}))));
+            h('div', {class: 'card-foot'}, letGo, c.snoozesLeft && h('span', {class: 'dim', text: c.snoozesLeft}))),
+        fig.el);
 }
 
+// Most notes show his head and chest in a rounded tile; the ones that celebrate show him whole (core/cast.js).
 function toast(c) {
-    const n = noodle(c.cast, 86);
+    const on = toastStage(c.cast);
+    const n = noodle(c.cast, 0, {stage: on});
     const count = c.count ? h('div', {class: 'toast-count', text: c.count}) : null;
     live = {count};
     return h('div', {class: 'toast'},
-        h('div', {class: 'card'}, n.el,
+        h('div', {class: `card ${on === 'toastWhole' ? 'whole' : ''}`}, n.el,
             h('div', {class: 'toast-col'},
                 h('div', {class: 'card-title', text: c.title}),
                 c.body && h('div', {class: 'card-body', text: c.body}),
