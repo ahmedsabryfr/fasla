@@ -80,6 +80,23 @@ From a release: download and unpack the new `fasla-gnome.tar.gz`, then run its `
 
 Either way, log out and back in so GNOME loads the new code. Your settings and history are kept.
 
+## Coming from Noodle (v0.1.0 to v0.1.2)
+
+Up to v0.1.2 the app was called Noodle and installed as `noodle@break-reminder`. Now the app is Fasla and Noodle is only the character, so the extension has a new name, `fasla@break-reminder`. Get the new version (step 1) and run its `install.sh` once. It:
+
+- turns `noodle@break-reminder` off and deletes it, with its fonts and its picture cache, so you never have two of them in the top bar;
+- copies your history, streak and timer from `~/.local/share/noodle-break` to `~/.local/share/fasla`, if that folder does not exist yet;
+- copies your settings from `/org/gnome/shell/extensions/noodle-break/` to `/org/gnome/shell/extensions/fasla/`, if Fasla has no settings yet. This needs the `dconf` command; without it Fasla starts with the default settings.
+
+The old history folder and the old settings stay where they were, so nothing is lost if something goes wrong. Once Fasla works, you can delete them:
+
+```sh
+rm -rf ~/.local/share/noodle-break
+dconf reset -f /org/gnome/shell/extensions/noodle-break/
+```
+
+Then log out and back in. If Noodle was on, Fasla starts on its own. If not, turn it on with `gnome-extensions enable fasla@break-reminder`.
+
 ## Removing
 
 ```sh

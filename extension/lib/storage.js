@@ -1,4 +1,5 @@
 // Storage for the core on Linux: one JSON file per name in ~/.local/share/fasla.
+// Up to 0.1.2 the folder was ~/.local/share/noodle-break; install.sh copies it over once.
 import GLib from 'gi://GLib';
 
 export class FileStorage {

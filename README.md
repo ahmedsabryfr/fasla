@@ -49,6 +49,8 @@ Noodle appears in the top bar and says hello a few seconds later.
 
 **To remove,** run `./install.sh --uninstall`.
 
+**Had it when it was called Noodle?** Versions up to 0.1.2 installed as `noodle@break-reminder`. Run the new `install.sh` once. It turns the old extension off, removes it, and copies your settings and history across. Then log out and back in.
+
 [INSTALL.md](INSTALL.md) is the longer guide. It covers a second machine, moving your settings and history across, and what to do when something does not work.
 
 ## Install on Windows
