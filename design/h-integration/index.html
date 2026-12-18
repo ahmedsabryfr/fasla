@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noodle moves in</title>
+<meta name="description" content="How the new Noodle enters the GNOME extension and the desktop app: every screen before and after, the customisation screen, the state map, the code changes and a phased plan.">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="app.css">
+<script>try { const t = localStorage.getItem('noodle-h-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<script type="module" src="mocks.js"></script>
+<script src="../f-character-25d/zoom.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" data-nozoom>
+  <defs>
+    <symbol id="i-alarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 10 8-10 8V4zM19 5v14"/></symbol>
+    <symbol id="i-phones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.2.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.7.4a1 1 0 0 0 1.2-.6l1-3a1 1 0 0 0-.5-1.2z"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  </defs>
+</svg>
+<main>
+
+<!-- =============================================================== HERO -->
+<div class="hero">
+  <div>
+    <div class="eyebrow">Noodle · Proposal · Bringing the new character into the apps</div>
+    <h1>Noodle moves in</h1>
+    <p class="lead">The new Noodle has arms, legs, gloves and a face that acts. This page shows where he goes in both apps, how each screen changes around him, the new “Make him yours” screen, and a step-by-step plan. Nothing in the apps has been changed yet.</p>
+  </div>
+  <div class="hero-figs" aria-label="The new Noodle in four app moods">
+    <span class="fig" data-pose="fresh" data-h="150"></span>
+    <span class="fig" data-pose="due" data-h="150"></span>
+    <span class="fig" data-pose="late" data-h="150"></span>
+    <span class="fig" data-pose="brk" data-h="150"></span>
+  </div>
+</div>
+
+<div class="summary">
+  <div class="box rec">
+    <h3>What I recommend</h3>
+    <ul>
+      <li><b>Give him room.</b> The old Noodle was a short tube. The new one is tall, about 2 wide to 5 high, so every screen gets a little stage he stands on. Cards and the menu grow by about 40 to 60 pixels in height; nothing gets wider.</li>
+      <li><b>Show the whole body where it carries the message</b> (menu, warning cards, break screen, stats). Use the head and chest where space is tight (small notes). The top bar and tray stay the bare head, as decided.</li>
+      <li><b>Make the break screen a guided stretch.</b> One stretch at a time: Noodle does it big in the middle, with one plain instruction, a timer for that step and the steps as dots. Today's list of five steps goes.</li>
+      <li><b>Ship in six steps</b>, still pictures first. The new Noodle can be in both apps after the first step, with today's layouts. Movement comes later, through one shared path.</li>
+      <li><b>GNOME needs care:</b> its rules for published extensions “strongly discourage” helper programs. So the first steps need no helper at all, and the helper is only built when the stretch animations need it, with a fallback if review says no.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>The short version</h3>
+    <ol>
+      <li>Where he is today: 9 places, at 26 to 500 pixels tall.</li>
+      <li>Every screen, before and after, with options where there is a real choice.</li>
+      <li>A new screen to dress him: face, head top, skin, outfit, hat.</li>
+      <li>Every app moment matched to a pose, and the poses still missing.</li>
+      <li>The plan in six steps, and 8 decisions for you.</li>
+    </ol>
+    <div class="nums">
+      <div><b>23</b>poses ready</div>
+      <div><b>6</b>poses missing</div>
+      <div><b>6</b>build steps</div>
+    </div>
+    <p class="small muted" style="margin-top:12px">Try it: the outfit, face and skin you pick in <a href="#yours">Make him yours</a> are used by every Noodle on this page.</p>
+  </div>
+</div>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#today">Today</a><a href="#screens">Screens</a><a href="#takeover">Break screen</a><a href="#yours">Make him yours</a><a href="#map">Map</a><a href="#plan">Plan</a><a href="#decide">Decisions</a><a href="#tech">Technical</a><a href="takeover.html">Break screen, next round →</a><a href="updates.html">Updates →</a>
+  <button class="themebtn" type="button" id="themebtn">Theme: auto</button>
+</nav>
+
+<!-- =============================================================== TODAY -->
+<h2 id="today">Where Noodle is today</h2>
+<p>Noodle appears in nine places. Both apps share the same moods and words; only the frames differ. Sizes are his height in pixels.</p>
+<div class="today">
+  <div class="surf"><div class="oldwell" style="background:#000"><img class="old" src="old/mini-upright.svg" alt="old top bar icon" style="height:26px"></div><div><h4>Top bar, tray, pill</h4><p>Small Noodle that bends with your posture. 26 px (GNOME), 30 px pill (Windows), 15 pt (Mac menu bar).</p></div></div>
+  <div class="surf"><div class="oldwell"><img class="old" src="old/upright.svg" alt="old upright pose" style="height:72px"></div><div><h4>Menu / popover</h4><p>104 px beside the headline. Upright, leaning or slumped as the hour goes by.</p></div></div>
+  <div class="surf"><div class="oldwell"><img class="old" src="old/peek.svg" alt="old peek pose" style="height:76px"></div><div><h4>Heads-up card</h4><p>124 px, hanging down from the bar like a hook (“Psst. Down here.”).</p></div></div>
+  <div class="surf"><div class="oldwell"><img class="old" src="old/knot.svg" alt="old knot pose" style="height:72px"></div><div><h4>Big warning card</h4><p>150 px, tied in a knot, on every screen.</p></div></div>
+  <div class="surf"><div class="oldwell"><img class="old" src="old/drape.svg" alt="old drape pose" style="width:66px;margin-bottom:22px"></div><div><h4>Final notice</h4><p>104 px, draped over the top of the card. Red glow, colours drain.</p></div></div>
+  <div class="surf"><div class="oldwell"><img class="old" src="old/puddle.svg" alt="old puddle pose" style="width:62px;margin-bottom:10px"></div><div><h4>Small notes</h4><p>86 px. Eye breaks, “break done”, “skipped” (a puddle), snoozed, the first hello.</p></div></div>
+  <div class="surf"><div class="oldwell"><img class="old" src="old/tall.svg" alt="old tall pose" style="height:78px"></div><div><h4>Break screen</h4><p>Full screen. A very tall Noodle, 46% of the screen height, beside a list of five stretches.</p></div></div>
+  <div class="surf"><div class="oldwell"><img class="old" src="old/slump.svg" alt="old slump pose" style="height:72px"></div><div><h4>Today's stats</h4><p>130 px. His shape shows your longest sit: upright, slumped, knotted or a puddle.</p></div></div>
+  <div class="surf"><div class="oldwell" style="background:var(--soft)"><span style="font-size:26px;color:var(--muted)">–</span></div><div><h4>Settings, first run</h4><p>Settings has no Noodle. The first run is one small note (“Hi. I'm Noodle.”), no setup screens.</p></div></div>
+</div>
+
+<h3 style="margin-top:26px">Why the screens have to change</h3>
+<p>At the same height the new Noodle is thinner and his face is much smaller. At 104 px his head is about 20 px across and the face starts to blur; at 48 px it does not read at all. He needs either more height or a closer crop.</p>
+<div class="compare">
+  <figure><img src="old/upright.svg" alt="old Noodle at 104 px" style="height:104px"><figcaption>Today, 104 px</figcaption></figure>
+  <figure><span class="fig" data-pose="neutral" data-h="104"></span><figcaption>New, same 104 px: face too small</figcaption></figure>
+  <figure><span class="fig" data-pose="neutral" data-h="170"></span><figcaption>New, 170 px: what cards need</figcaption></figure>
+  <figure><span class="fig" data-kind="bust" data-pose="neutral" data-h="96"></span><figcaption>Head and chest, 96 px: for tight spots</figcaption></figure>
+  <figure><span class="fig" data-kind="tray" data-pose="fresh" data-h="24" data-nozoom></span><figcaption>Bare head, 24 px: the icon</figcaption></figure>
+</div>
+<p class="note">The work in progress mentioned in the brief (the Mac simulation, the menu bar item, edits to cards, indicator and noodle) is <b>already committed</b> (commit c9577db, 7 Dec). Nothing in <code>desktop/</code> or <code>extension/</code> is uncommitted. The “before” pictures below come from that code: Windows and Mac from the desktop app's simulator, GNOME from the screenshots in <code>docs/</code>.</p>
+
+<!-- =============================================================== SCREENS -->
+<h2 id="screens">The screens, before and after</h2>
+<p>All “after” pictures are built in this page from the app's own colours and fonts, and every Noodle in them is drawn live by the real character. The app stays dark, as it is today.</p>
+
+<!-- ---------- top bar -->
+<section class="screen" id="s-icon">
+  <h3>1 · Top bar, tray and menu bar icon</h3>
+  <p>Always the bare head, as decided. The face does the work the posture used to do: it goes from bright to bored to slumped as the hour passes, then worried, then panicked. The coloured pill and the minutes stay exactly as they are.</p>
+  <ul class="changes">
+    <li>The icon is drawn from the same character, so it matches whatever face he has (dot eyes or big eyes) and his skin.</li>
+    <li>No head top, hat or outfit in the icon, ever: they turn to mush at 16 px.</li>
+    <li>Posture reminder (“sit up”): the head tilts and springs back, as the little wiggle does today.</li>
+    <li>It does not move on its own except a blink now and then.</li>
+  </ul>
+  <div class="ba">
+    <div class="pane"><div class="lab">Before</div>
+      <div class="mockbg p" style="flex-direction:column;gap:14px;align-items:flex-start">
+        <div class="app" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <span style="background:#000;border-radius:8px;padding:3px 8px"><span class="ind"><img src="old/mini-upright.svg" alt="" style="height:22px">50m</span></span>
+          <span class="pill"><img src="old/mini-upright.svg" alt="" style="height:30px">50m</span>
+          <span class="pill late"><img src="old/mini-knot.svg" alt="" style="height:30px">+3m</span>
+        </div>
+        <p class="cap" style="color:#d4b3bf;margin:0">GNOME top bar, Windows pill. The tube bends: upright, leaning, slumped, knotted.</p>
+      </div>
+    </div>
+    <div class="pane"><div class="lab">After <span class="tag">GNOME · Windows · Mac</span></div>
+      <div class="traystrip app" style="color:inherit">
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind"><span class="fig" data-kind="tray" data-pose="fresh" data-h="20" data-nozoom></span>38m</span></span><span class="pill"><span class="fig" data-kind="tray" data-pose="fresh" data-h="26" data-nozoom></span>38m</span></div>Fresh</div>
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind"><span class="fig" data-kind="tray" data-pose="lean" data-h="20" data-nozoom></span>21m</span></span><span class="pill"><span class="fig" data-kind="tray" data-pose="lean" data-h="26" data-nozoom></span>21m</span></div>Halfway</div>
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind"><span class="fig" data-kind="tray" data-pose="slump" data-h="20" data-nozoom></span>6m</span></span><span class="pill"><span class="fig" data-kind="tray" data-pose="slump" data-h="26" data-nozoom></span>6m</span></div>Slumping</div>
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind warn"><span class="fig" data-kind="tray" data-pose="headsUp" data-h="20" data-nozoom></span>2m</span></span><span class="pill warn"><span class="fig" data-kind="tray" data-pose="headsUp" data-h="26" data-nozoom></span>2m</span></div>Heads-up</div>
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind due"><span class="fig" data-kind="tray" data-pose="due" data-h="20" data-nozoom></span>now</span></span><span class="pill due"><span class="fig" data-kind="tray" data-pose="due" data-h="26" data-nozoom></span>now</span></div>Due</div>
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind late"><span class="fig" data-kind="tray" data-pose="late" data-h="20" data-nozoom></span>+3m</span></span><span class="pill late"><span class="fig" data-kind="tray" data-pose="late" data-h="26" data-nozoom></span>+3m</span></div>Late</div>
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind warn"><span class="fig" data-kind="tray" data-pose="snoozed" data-h="20" data-nozoom></span>zz 4m</span></span><span class="pill warn"><span class="fig" data-kind="tray" data-pose="snoozed" data-h="26" data-nozoom></span>zz 4m</span></div>Snoozed</div>
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind held"><span class="fig" data-kind="tray" data-pose="held" data-h="20" data-nozoom></span>held</span></span><span class="pill held"><span class="fig" data-kind="tray" data-pose="held" data-h="26" data-nozoom></span>held</span></div>In a meeting</div>
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind brk"><span class="fig" data-kind="tray" data-pose="brk" data-h="20" data-nozoom></span>4:12</span></span><span class="pill brk"><span class="fig" data-kind="tray" data-pose="brk" data-h="26" data-nozoom></span>4:12</span></div>On a break</div>
+        <div class="trayc"><div class="bars"><span class="gbar"><span class="ind held"><span class="fig" data-kind="tray" data-pose="paused" data-h="20" data-nozoom></span>off</span></span><span class="pill held"><span class="fig" data-kind="tray" data-pose="paused" data-h="26" data-nozoom></span>off</span></div>Done for today</div>
+      </div>
+      <p class="cap">Top row: GNOME top bar (20 px head in a 24 px slot). Bottom row: the Windows pill (26 px). The Mac menu bar item uses the same head at 15 pt, and the Windows tray icon at 16 or 32 px.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- popover -->
+<section class="screen" id="s-pop">
+  <h3>2 · The menu (GNOME) and popover (Windows, Mac)</h3>
+  <p>Today the menu has a small Noodle, a headline, the hour bar, three numbers, a big button and six rows. It is the screen people see most, and it is crowded at the bottom. With a full-body Noodle the top can carry more of the mood, and the bottom can be calmer.</p>
+  <ul class="changes">
+    <li>Noodle stands on a small lit stage, 164 px tall, his head rising above it. His pose follows the hour, as the tube's posture did.</li>
+    <li>The headline sits on his right, bottom-aligned with his feet, so face and words read together.</li>
+    <li>“Today's stats” and “Settings” move to a footer of three buttons, with the new <b>Make him yours</b> between them. The list shrinks from six rows to two or three.</li>
+    <li>Snooze and Skip still appear only when a break is due, as today.</li>
+    <li>Height grows about 40 px. Width stays the same (428 px desktop, 386 px GNOME).</li>
+  </ul>
+  <div class="ba">
+    <div class="pane"><div class="lab">Before</div>
+      <div class="befores">
+        <div><div class="platform">Windows</div><img src="before/win-popover.webp" alt="Today's Windows popover" width="440" height="650" loading="lazy"></div>
+        <div><div class="platform">GNOME</div><img src="before/gn-popover.webp" alt="Today's GNOME menu" width="220" height="280" loading="lazy" style="width:300px"></div>
+      </div>
+    </div>
+    <div class="pane"><div class="lab">After <span class="tag rec">Recommended · Stage</span></div>
+      <div class="fit" data-w="480"><div class="fit-in"><div class="mockbg d">
+        <div class="app pop">
+          <div class="pop-head">
+            <div class="stage" style="width:116px;height:170px"><span class="fig" data-pose="fresh" data-h="166"></span></div>
+            <div class="pop-headcol"><span class="kicker">Minute 12 of 55</span><div class="pop-title">38 min till<br>you stand up</div><div class="pop-quip">Spine like a breadstick. Enjoy it.</div></div>
+          </div>
+          <div><div class="cycle"><div class="cycle-track"><div class="cycle-fill" style="width:24%"></div><div class="cycle-move"></div></div><i class="cycle-eye past" style="left:calc(24% - 5px)"></i><i class="cycle-eye" style="left:36%"></i><i class="cycle-eye" style="left:72%"></i></div>
+          <div class="cycle-labels"><span class="dim">eyes every 20 min</span><span class="dim">move, 5 min</span></div></div>
+          <div class="tiles"><div class="tile"><div class="tile-big">3 of 4</div><div class="tile-cap">move breaks</div></div><div class="tile"><div class="tile-big">2 of 8</div><div class="tile-cap">glasses <span class="chip">+1</span></div></div><div class="tile"><div class="tile-big">4 days</div><div class="tile-cap">streak</div></div></div>
+          <button class="btn go" type="button">Break now, I'm standing</button>
+          <div class="rows">
+            <div class="row"><svg class="ic"><use href="#i-phones"/></svg>Hold, I'm in a meeting<span class="sp"></span><span class="chip">30 min</span><span class="chip">60 min</span></div>
+            <div class="row"><svg class="ic"><use href="#i-moon"/></svg>Done for today<span class="sp"></span><span class="row-hint">pause till tomorrow</span></div>
+          </div>
+          <div class="foot-btns"><span class="fb"><svg class="ic"><use href="#i-chart"/></svg>Stats</span><span class="fb hi"><svg class="ic"><use href="#i-shirt"/></svg>Make him yours</span><span class="fb"><svg class="ic"><use href="#i-gear"/></svg>Settings</span></div>
+        </div>
+      </div></div></div>
+    </div>
+  </div>
+  <div class="opts">
+    <div class="pane opt"><h4>Option B · Head and chest <span class="tag">compact</span></h4>
+      <div class="fit" data-w="480"><div class="fit-in"><div class="mockbg d">
+        <div class="app pop">
+          <div class="pop-head center">
+            <div class="bust-well"><span class="fig" data-kind="bust" data-pose="neutral" data-expr="slump" data-h="96"></span></div>
+            <div class="pop-headcol" style="padding:0"><span class="kicker">Minute 47 of 55</span><div class="pop-title">8 min till<br>you stand up</div><div class="pop-quip">I am becoming a croissant.</div></div>
+          </div>
+          <div><div class="cycle"><div class="cycle-track"><div class="cycle-fill" style="width:85%"></div><div class="cycle-move"></div></div><i class="cycle-eye past" style="left:36%"></i><i class="cycle-eye past" style="left:72%"></i></div>
+          <div class="cycle-labels"><span class="dim">eyes every 20 min</span><span class="dim">move, 5 min</span></div></div>
+          <button class="btn go" type="button">Break now, I'm standing</button>
+          <div class="foot-btns"><span class="fb"><svg class="ic"><use href="#i-chart"/></svg>Stats</span><span class="fb hi"><svg class="ic"><use href="#i-shirt"/></svg>Make him yours</span><span class="fb"><svg class="ic"><use href="#i-gear"/></svg>Settings</span></div>
+        </div>
+      </div></div></div>
+      <p class="why">Same height as today. The face reads well, but the slump, the hands on hips or the raised finger are lost: the body language is most of what is new.</p>
+    </div>
+    <div class="pane opt"><h4>GNOME, recommended option <span class="tag">top bar menu</span></h4>
+      <div class="fit" data-w="450"><div class="fit-in"><div class="mockbg g" style="flex-direction:column;align-items:flex-end;padding-top:0;padding-right:10px">
+        <div style="background:#000;width:calc(100% + 30px);margin-right:-20px;height:28px;display:flex;justify-content:flex-end;align-items:center;padding-right:40px;margin-bottom:8px" class="app"><span class="ind hover"><span class="fig" data-kind="tray" data-pose="due" data-h="20" data-nozoom></span>now</span></div>
+        <div class="app pop gn">
+          <div class="pop-head">
+            <div class="stage" style="width:110px;height:166px"><span class="fig" data-pose="due" data-h="162"></span></div>
+            <div class="pop-headcol"><span class="kicker">Minute 55 · break is due</span><div class="pop-title">Stand up.<br>Now is good.</div><div class="pop-quip">Time. Up. Both of us.</div></div>
+          </div>
+          <button class="btn go" type="button">Start the break, I'm standing</button>
+          <div class="rows">
+            <div class="row"><svg class="ic"><use href="#i-alarm"/></svg>Snooze 5 min<span class="sp"></span><span class="row-hint">2 left this break</span></div>
+            <div class="row"><svg class="ic"><use href="#i-skip"/></svg>Skip this one<span class="sp"></span><span class="row-hint">goes on your record</span></div>
+          </div>
+          <div class="foot-btns"><span class="fb"><svg class="ic"><use href="#i-chart"/></svg>Stats</span><span class="fb hi"><svg class="ic"><use href="#i-shirt"/></svg>Make him yours</span><span class="fb"><svg class="ic"><use href="#i-gear"/></svg>Settings</span></div>
+        </div>
+      </div></div></div>
+      <p class="why">When a break is due, the three numbers step aside for Snooze and Skip, so the menu does not get taller. GNOME's menu is 386 px wide; the layout is the same as on Windows and Mac.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- nudge -->
+<section class="screen" id="s-nudge">
+  <h3>3 · The heads-up card (“Psst. Down here.”)</h3>
+  <p>Today Noodle hangs down from the top bar like a hook beside the card. The new Noodle cannot hang; he has feet. He stands next to the card with a finger up, which says “psst” better than any words.</p>
+  <ul class="changes">
+    <li>Full figure, 170 px, the “due” pose: finger raised, a small question mark.</li>
+    <li>The card is unchanged inside: same title, text, two buttons and the 20-second fuse.</li>
+    <li>On GNOME and Mac he stands at the right, under the top bar icon he came from. On Windows, at the right above the pill.</li>
+    <li>He hops in (a small squash and drop) instead of sliding, then just breathes.</li>
+  </ul>
+  <div class="ba">
+    <div class="pane"><div class="lab">Before</div>
+      <div class="befores">
+        <div><div class="platform">Windows</div><img src="before/win-nudge.webp" alt="Today's Windows heads-up card" width="620" height="440" loading="lazy"></div>
+        <div><div class="platform">Mac</div><img src="before/mac-nudge.webp" alt="Today's Mac heads-up card" width="640" height="400" loading="lazy"></div>
+      </div>
+    </div>
+    <div class="pane"><div class="lab">After <span class="tag rec">Recommended · Beside the card</span></div>
+      <div class="fit" data-w="600"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px">
+        <div class="app nudge-a">
+          <div class="card">
+            <span class="kicker">Minute 50 · break is due</span>
+            <div class="card-title">Psst. Down here.</div>
+            <div class="card-body">That's 50 minutes. Stand up with me for 5?</div>
+            <div class="btns"><button class="btn go" type="button">Start break, 5 min</button><button class="btn ghost" type="button">5 more minutes</button></div>
+            <div class="fuse"><i></i></div>
+            <div class="card-foot"><span class="dim">I'll let go in 20 s</span><span class="dim">2 snoozes left</span></div>
+          </div>
+          <span class="fig" data-pose="due" data-h="172"></span>
+        </div>
+      </div></div></div>
+      <p class="cap">The window is 150 px wider than the card, as today's window already is for the hanging Noodle.</p>
+    </div>
+  </div>
+  <div class="opts">
+    <div class="pane opt"><h4>Option B · Peeking over the card <span class="tag">no wider than the card</span></h4>
+      <div class="fit" data-w="460"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px">
+        <div class="app nudge-b">
+          <div class="peeker"><span class="fig" data-pose="due" data-h="210" data-ground="0"></span></div>
+          <div class="card">
+            <span class="kicker">Minute 50 · break is due</span>
+            <div class="card-title">Psst. Up here.</div>
+            <div class="card-body">That's 50 minutes. Stand up with me for 5?</div>
+            <div class="btns"><button class="btn go" type="button">Start break, 5 min</button><button class="btn ghost" type="button">5 more minutes</button></div>
+          </div>
+        </div>
+      </div></div></div>
+      <p class="why">Charming and narrow: he is behind the card and only his head and raised finger show. The catch: half the gesture is hidden, and it needs a pose made for it (hands gripping the edge) to look right. A good second choice for small screens.</p>
+    </div>
+    <div class="pane opt"><h4>Why “beside” wins</h4>
+      <p class="why" style="margin-top:0">This card has one job: to be noticed without being rude. A whole small person waving a finger at you is noticed at a glance, even from the corner of your eye, and it is friendlier than any text. The extra 150 px of width is already there today.</p>
+      <p class="why">On a Mac in full-screen apps (the simulator covers this) the card already appears on the active screen. Nothing changes there.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- nag -->
+<section class="screen" id="s-nag">
+  <h3>4 · The big warning card (one on every screen)</h3>
+  <p>Today: a Noodle tied in a knot. New: the panic pose, hands clutching his head. Same card, same words, same three buttons. He stands on the card's own floor at the left.</p>
+  <ul class="changes">
+    <li>Full figure, 196 px, panic face with sweat drops. He does a small fast tremble, not a loop.</li>
+    <li>The card gets 28 px taller so he fits standing; the text column stays 400 px.</li>
+    <li>Words that describe the old shape change: “I've tied myself in a knot about it” has no knot any more (see the words list in the technical part).</li>
+  </ul>
+  <div class="ba">
+    <div class="pane"><div class="lab">Before</div><img src="before/win-nag.webp" alt="Today's warning card on Windows" width="620" height="420" loading="lazy"></div>
+    <div class="pane"><div class="lab">After</div>
+      <div class="fit" data-w="600" data-h="300"><div class="fit-in"><div class="mockbg d" style="width:600px;height:300px;padding:0">
+        <div class="app card nag-card">
+          <span class="fig" data-pose="late" data-h="196"></span>
+          <div class="nag-col">
+            <span class="kicker hot">Ignored for 3 minutes</span>
+            <div class="card-title big">Hi. It's me. Your spine.</div>
+            <div class="card-body">You ignored the small card, so here is the big one. There are bigger ones. Do not make me fetch them.</div>
+            <div class="btns"><button class="btn go" type="button">Start break, 5 min</button><button class="btn ghost" type="button">Last 5 min</button><button class="btn bad" type="button">Skip</button></div>
+            <div class="card-foot line"><svg class="ic" style="width:16px;height:16px;color:#9c7a89"><use href="#i-screen"/></svg><span class="dim">I'm on your other screen too. Looking away won't help.</span></div>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- pressure -->
+<section class="screen" id="s-press">
+  <h3>5 · Final notice</h3>
+  <p>Today Noodle lies draped over the top of the card. The new Noodle can't drape, but he can do something better: stand <i>on</i> the card, hands on hips, looking down at you. From this level on, the voice is deadpan, and so is his face.</p>
+  <ul class="changes">
+    <li>Full figure, 170 px, “hands on hips” with a deadpan face, feet on the card's top edge.</li>
+    <li>The red glow and draining colour stay exactly as they are.</li>
+    <li>The line “One of us has to stand up, and I do not have legs.” must go: he has legs now.</li>
+    <li>A pose for this moment does not exist yet (leaning on the card with folded arms would be best). Hands on hips works now.</li>
+  </ul>
+  <div class="ba">
+    <div class="pane"><div class="lab">Before</div><img src="before/win-pressure.webp" alt="Today's final notice on Windows" width="960" height="700" loading="lazy"></div>
+    <div class="pane"><div class="lab">After</div>
+      <div class="fit" data-w="660" data-h="470"><div class="fit-in"><div class="mockbg d" style="width:660px;height:470px;padding:20px 30px;box-shadow:inset 0 0 90px rgba(255,111,97,.55)">
+        <div class="app press">
+          <span class="fig onTop" data-pose="hip" data-expr="deadpan" data-h="170"></span>
+          <div class="card">
+            <span class="kicker hot">Level 4 of 5 · 8 min overdue</span>
+            <div class="loud">FINAL NOTICE.</div>
+            <div class="card-body">Your screen has gone red at the edges. It calms down when you do. There is no snooze button left, only the floor.</div>
+            <div class="counter">Takeover in 6:38</div>
+            <div class="btns"><button class="btn go" type="button">Start break, 5 min</button><button class="btn bad" type="button">Skip, goes on your record</button></div>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- toasts -->
+<section class="screen" id="s-toast">
+  <h3>6 · Small notes</h3>
+  <p>The small notes say one thing and leave. Most of them get his <b>head and chest</b> in a rounded tile: the face reads at this size and the note stays short. The two that celebrate something (the first hello and a finished break) get the <b>whole body, moving</b>.</p>
+  <ul class="changes">
+    <li>Eye break: he shades his eyes and looks into the distance (the “look” pose).</li>
+    <li>Break done: a little hop with jazz hands. This is the reward, so it moves.</li>
+    <li>Skipped: today a melted puddle; new, a slump with an “ouch” face. A real “melt” pose is missing.</li>
+    <li>First hello: he waves, and the note gets a <b>Make him yours</b> button.</li>
+  </ul>
+  <div class="ba">
+    <div class="pane"><div class="lab">Before</div>
+      <div class="befores">
+        <img src="before/win-skip.webp" alt="Today's skipped note" width="740" height="440" loading="lazy">
+        <img src="before/gn-intro.webp" alt="Today's first hello on GNOME" width="300" height="90" loading="lazy" style="width:100%;max-width:520px">
+      </div>
+    </div>
+    <div class="pane"><div class="lab">After</div>
+      <div class="fit" data-w="500"><div class="fit-in"><div class="mockbg d" style="flex-direction:column;gap:14px;align-items:flex-end">
+        <div class="app card toast">
+          <div class="bust-sq"><span class="fig" data-kind="bust" data-pose="look" data-h="72"></span></div>
+          <div class="toast-col"><div class="card-title">Look far away.</div><div class="card-body">Something 6 metres off. A window counts.</div><div class="card-foot" style="justify-content:flex-start;gap:10px;align-items:baseline"><span class="toast-count">17 s</span><span class="dim">Keep typing if you like.</span></div></div>
+        </div>
+        <div class="app card toast full">
+          <span class="fig" data-anim="celebrate" data-h="140" data-fps="30" data-label="Noodle celebrating"></span>
+          <div class="toast-col"><div class="card-title">Break done. You look taller.</div><div class="card-body">3 of 4 today. One more and it's a full day.</div></div>
+        </div>
+        <div class="app card toast">
+          <div class="bust-sq"><span class="fig" data-kind="bust" data-pose="slump" data-expr="ouch" data-h="72"></span></div>
+          <div class="toast-col"><div class="card-title">Skipped. It is on your record.</div></div>
+        </div>
+        <div class="app card toast full">
+          <span class="fig" data-anim="wave" data-h="140" data-fps="30" data-label="Noodle waving"></span>
+          <div class="toast-col"><div class="card-title">Hi. I'm Noodle.</div><div class="card-body">I live up here and copy your spine. Every 50 minutes we stand up together.</div><div class="btns"><button class="btn go" type="button">Make him yours</button><button class="btn ghost" type="button">Later</button></div></div>
+        </div>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- takeover -->
+<section class="screen" id="takeover">
+  <h3>7 · The break screen: a guided stretch</h3>
+  <p>This is where Noodle earns his arms. Today the screen splits in two: a clock, a water button and an escape box on one side, a big tube and a list of five steps on the other. You read a list while you are meant to be stretching. The new screen shows <b>one stretch at a time</b>, big enough to follow from a step away.</p>
+  <ul class="changes">
+    <li><b>Noodle does the stretch</b>, about 60% of the screen height, moving smoothly. You copy him.</li>
+    <li><b>One instruction</b>, in the big headline type, with one line of coaching under it.</li>
+    <li><b>A timer for this step</b> and a bar that fills. Steps are five dots at the top; the whole break's time is a small pill in the corner.</li>
+    <li><b>Next up</b> shows the next stretch, so nothing surprises you.</li>
+    <li>Water, “Next stretch” and the hold-Esc escape stay, but smaller and at the edges.</li>
+    <li>When the system asks for less motion, he holds each position and the timer does the rest.</li>
+  </ul>
+  <div class="ba wide">
+    <div class="pane"><div class="lab">Before <span class="tag">GNOME, two screens (the desktop app is the same design)</span></div><img src="before/gn-takeover.webp" alt="Today's break screen on two monitors" width="1560" height="960" loading="lazy"></div>
+  </div>
+  <div class="pane" style="margin-top:16px"><div class="lab">After · Option A, “Coach” <span class="tag rec">Recommended</span></div>
+    <div class="fit" data-w="1280" data-h="800"><div class="fit-in"><div class="app take">
+      <div class="spot" style="left:70px;top:130px;width:640px;height:640px"></div>
+      <div class="floor" style="left:110px;width:560px;top:648px"></div>
+      <div class="take-top">
+        <span class="kicker mint" style="font-size:14px">Break · You started it. Respect.</span>
+        <div class="timepill">
+          <div class="ring"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(26,8,20,.8)" stroke-width="5"/><circle cx="20" cy="20" r="16" fill="none" stroke="#7ef0c4" stroke-width="5" stroke-linecap="round" stroke-dasharray="84 101" transform="rotate(-90 20 20)"/></svg></div>
+          <div><div class="tp-n">4:12</div><div class="tp-c">left of your 5 minutes</div></div>
+        </div>
+      </div>
+      <span class="fig" data-anim="reach" data-h="540" data-vb="0 -14 200 260" style="position:absolute;left:180px;top:118px" data-label="Noodle doing the overhead reach"></span>
+      <div style="position:absolute;left:700px;top:170px;width:520px;display:flex;flex-direction:column;gap:22px">
+        <div style="display:flex;flex-direction:column;gap:10px"><span class="kicker" style="font-size:14px">Step 2 of 5</span><div class="steps-dots"><i class="done"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+        <div class="step-word">Reach for the ceiling. <em>Both arms.</em></div>
+        <div class="step-sub">Up on your toes. Two slow breaths at the top. Pretend the ceiling owes you money.</div>
+        <div><div class="steptime"><b>0:18</b><span>left on this one</span></div><div class="bar"><i style="width:40%"></i></div></div>
+        <div class="nextup"><div class="bust-sq" style="width:56px;height:56px;border-radius:16px"><span class="fig" data-kind="bust" data-pose="side" data-h="56"></span></div><div><div class="dim">Next, 40 s</div><div class="nu-t">Lean left, lean right, slowly.</div></div><span style="flex:1"></span><button class="btn ghost" type="button" style="font-size:14px;padding:8px 16px">Next stretch</button></div>
+      </div>
+      <div style="position:absolute;left:56px;right:56px;bottom:34px;display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:14px"><button class="btn go" type="button" style="font-size:14px;padding:8px 16px">I drank a glass</button><div class="glasses"><i class="full"></i><i class="full"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span style="font:600 15px var(--display);color:var(--sky)">2 of 8</span></div>
+        <div class="escbox"><div class="keycap">Esc<i></i></div><div class="esc-text">Hold Esc for 3 seconds to come back early. Past halfway, it still counts.</div></div>
+      </div>
+    </div></div></div>
+    <p class="cap">1280 × 800, one screen. Noodle is drawn fresh every frame here, the way the desktop app would do it.</p>
+  </div>
+  <div class="opts">
+    <div class="pane opt"><h4>Option B · “Follow along”</h4>
+      <div class="fit" data-w="1280" data-h="800"><div class="fit-in"><div class="app take">
+        <div class="spot" style="left:640px;top:120px;width:620px;height:620px"></div>
+        <div style="position:absolute;left:80px;top:90px;width:520px;display:flex;flex-direction:column;gap:14px">
+          <span class="kicker mint" style="font-size:14px">Break · You started it. Respect.</span>
+          <div style="font:600 64px/1 var(--display);letter-spacing:-1px;color:var(--pasta)">Go. Be vertical.</div>
+          <div class="steplist" style="margin-top:14px">
+            <div class="step done"><div class="thumb"><span class="fig" data-kind="bust" data-pose="standing" data-h="46"></span></div><span class="t">Stand up. All the way up.</span><span class="dim">done</span></div>
+            <div class="step on"><div class="thumb"><span class="fig" data-kind="bust" data-pose="reach" data-h="46"></span></div><span class="t">Reach for the ceiling, both arms.</span><span class="dim">0:18</span></div>
+            <div class="step"><div class="thumb"><span class="fig" data-kind="bust" data-pose="side" data-h="46"></span></div><span class="t">Lean left, lean right, slowly.</span><span class="dim">0:40</span></div>
+            <div class="step"><div class="thumb"><span class="fig" data-kind="bust" data-pose="shoulder" data-h="46"></span></div><span class="t">Roll your shoulders back, 5 times.</span><span class="dim">0:30</span></div>
+            <div class="step"><div class="thumb"><span class="fig" data-kind="bust" data-pose="wave" data-h="46"></span></div><span class="t">Walk somewhere with a door.</span><span class="dim">rest</span></div>
+          </div>
+          <div style="display:flex;gap:20px;align-items:center;margin-top:10px"><div class="tp-n" style="font:600 52px var(--display)">4:12</div><span class="dim" style="font-size:14px">left of your 5 minutes</span></div>
+        </div>
+        <span class="fig" data-pose="reach" data-h="600" style="position:absolute;left:700px;top:130px"></span>
+      </div></div></div>
+      <p class="why">Today's screen with the real poses: every step visible, with a thumbnail. Familiar, but the list competes with Noodle for your eyes and is too small to read from a step back.</p>
+    </div>
+    <div class="pane opt"><h4>The other screens, and a forced break</h4>
+      <div class="fit" data-w="1280" data-h="800"><div class="fit-in"><div class="app take">
+        <div class="spot" style="left:330px;top:150px;width:620px;height:620px"></div>
+        <div style="position:absolute;left:0;right:0;top:80px;text-align:center"><span class="kicker hot" style="font-size:14px">Takeover · Ignored for 15 minutes</span><div class="shout" style="margin-top:10px">GET UP.</div></div>
+        <span class="fig" data-pose="standing" data-h="470" style="position:absolute;left:400px;top:290px"></span>
+        <div style="position:absolute;left:860px;top:430px;width:340px;display:flex;flex-direction:column;gap:12px"><span class="kicker" style="font-size:14px">Step 1 of 5</span><div style="font:600 40px/1.05 var(--display)">Stand up. All the way up.</div><div class="steps-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+      </div></div></div>
+      <p class="why">A forced break opens with the shout, and step one is Noodle getting up out of his chair. On a second screen he shows the same stretch, smaller, with only the step timer, so you can follow from either screen. Today the second screen gets the step list.</p>
+    </div>
+  </div>
+  <div class="note"><b>Why “Coach”:</b> during a stretch you look at a person and copy them. One big figure, one instruction and a timer is how every fitness app does it, for that reason. The five-step list is still there, as dots, and “Next up” removes the only thing the list was good for: knowing what comes next.</div>
+</section>
+
+<!-- ---------- stats -->
+<section class="screen" id="s-stats">
+  <h3>8 · Today's stats</h3>
+  <p>His pose still tells you how your day went, only now with more acting: proud with hands on hips, slumped, panicking. A small change; the charts stay.</p>
+  <div class="ba">
+    <div class="pane"><div class="lab">Before</div><img src="before/win-stats.webp" alt="Today's stats window" width="760" height="784" loading="lazy"></div>
+    <div class="pane"><div class="lab">After</div>
+      <div class="fit" data-w="720" data-h="470"><div class="fit-in"><div class="app stats">
+        <div class="stats-head">
+          <span class="fig" data-pose="slump" data-h="190"></span>
+          <div style="display:flex;flex-direction:column;gap:4px;padding-bottom:14px"><span class="kicker">Longest sitting stretch today</span><div class="huge">1 h 12 min</div><div class="dim" style="font-size:14px">9:10 to 10:22</div><div class="card-body">Croissant territory. Tomorrow, stand at the hour.</div></div>
+        </div>
+        <div class="tiles"><div class="tile"><div class="tile-big">3 of 4</div><div class="tile-cap">move breaks</div></div><div class="tile"><div class="tile-big">4 days</div><div class="tile-cap">streak, 80%+</div></div><div class="tile"><div class="tile-big">1</div><div class="tile-cap">skipped</div></div><div class="tile"><div class="tile-big">5 of 8</div><div class="tile-cap">water glasses</div></div></div>
+        <div style="font:600 17px var(--display)">This week</div>
+        <div class="week"><i style="height:100%"></i><i style="height:80%"></i><i style="height:100%"></i><i class="bad" style="height:100%"></i><i style="height:84%"></i><i style="height:86%"></i><i style="height:40%;opacity:.5"></i></div>
+      </div></div></div>
+      <p class="cap">Poses by longest sit: under 55 min proud (“fresh”), to 90 min slumped, to 120 min panicking, beyond that the missing “melt” pose.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================== MAKE HIM YOURS -->
+<h2 id="yours">Make him yours (new)</h2>
+<p>One screen to dress him: face, head top, skin, outfit and hat, with a live preview and the top bar icon at its real size. The controls below work: whatever you pick here is used by every Noodle on this page.</p>
+<ul class="changes">
+  <li><b>Desktop app:</b> the Settings window gets tabs, and “Noodle” is the first one. The popover footer and the first hello both open it.</li>
+  <li><b>GNOME:</b> a third page, “Noodle”, in the extension's preferences window (next to Settings and Stats), in GNOME's own style. The menu's footer opens it.</li>
+  <li>Changes show at once everywhere, with no Save button. “Reset to classic” goes back to the default look.</li>
+  <li>A larger wardrobe comes later; this screen is built so more outfits and hats are just more tiles.</li>
+</ul>
+
+<div class="pane" style="margin-top:12px"><div class="lab">Desktop app (Windows, Mac, Linux) · Settings, “Noodle” tab</div>
+  <div class="fit" data-w="860" data-max="1"><div class="fit-in">
+  <div class="app win">
+    <div class="win-title"><span>Noodle settings</span><span class="x"><i>–</i><i>□</i><i>✕</i></span></div>
+    <div class="tabs"><span class="on">Noodle</span><span>Rhythm</span><span>When you ignore a break</span><span>Quiet times</span><span>Other</span></div>
+    <div class="cust" data-stage-box>
+      <div>
+        <div class="cust-stage">
+          <div class="acts"><button type="button" data-stage="anim:idleLite" aria-pressed="true">Idle</button><button type="button" data-stage="anim:wave" aria-pressed="false">Wave</button><button type="button" data-stage="anim:reach" aria-pressed="false">Stretch</button><button type="button" data-stage="pose:due" aria-pressed="false">Due</button><button type="button" data-stage="pose:late" aria-pressed="false">Late</button></div>
+          <span class="fig stagefig" data-anim="idleLite" data-h="360" data-label="Your Noodle"></span>
+        </div>
+        <div class="traypeek">In the top bar: <span class="tb"><span class="fig" data-kind="tray" data-pose="fresh" data-h="16" data-nozoom></span><span class="fig" data-kind="tray" data-pose="fresh" data-h="24" data-nozoom></span></span> always the bare head</div>
+      </div>
+      <div>
+        <div class="opt-group"><h4>Face</h4><div class="choices">
+          <button class="choice" type="button" data-set="face:dots"><span class="th"><span class="fig" data-kind="head" data-over='{"face":"dots","top":"bare","hat":"none"}' data-h="58" data-nozoom></span></span>Dot eyes</button>
+          <button class="choice" type="button" data-set="face:eyes"><span class="th"><span class="fig" data-kind="head" data-over='{"face":"eyes","top":"bare","hat":"none"}' data-h="58" data-nozoom></span></span>Big eyes</button>
+        </div></div>
+        <div class="opt-group"><h4>On his head</h4><div class="choices">
+          <button class="choice" type="button" data-set="top:bare"><span class="th"><span class="fig" data-kind="head" data-over='{"top":"bare","hat":"none"}' data-h="58" data-nozoom></span></span>Bare</button>
+          <button class="choice" type="button" data-set="top:bow"><span class="th"><span class="fig" data-kind="head" data-over='{"top":"bow","hat":"none"}' data-h="58" data-nozoom></span></span>Farfalle bow</button>
+          <button class="choice" type="button" data-set="top:strands"><span class="th"><span class="fig" data-kind="head" data-over='{"top":"strands","hat":"none"}' data-h="58" data-nozoom></span></span>Noodle hair</button>
+        </div></div>
+        <div class="opt-group"><h4>Pasta <small>his skin</small></h4><div class="choices" style="gap:12px">
+          <button class="swatch" type="button" data-set="skin:egg" style="background:#ffc95c" aria-label="Classic egg"></button>
+          <button class="swatch" type="button" data-set="skin:wheat" style="background:#ddab74" aria-label="Whole wheat"></button>
+          <button class="swatch" type="button" data-set="skin:tomato" style="background:#ff8d6e" aria-label="Tomato"></button>
+          <button class="swatch" type="button" data-set="skin:spinach" style="background:#9fd872" aria-label="Spinach"></button>
+          <button class="swatch" type="button" data-set="skin:ink" style="background:#77707f" aria-label="Squid ink"></button>
+        </div></div>
+        <div class="opt-group"><h4>Outfit</h4><div class="choices">
+          <button class="choice" type="button" data-set="outfit:desk"><span class="th"><span class="fig" data-kind="bust" data-pose="neutral" data-over='{"outfit":"desk","hat":null,"skin":null}' data-h="56" data-nozoom></span></span>Desk</button>
+          <button class="choice" type="button" data-set="outfit:hoodie"><span class="th"><span class="fig" data-kind="bust" data-pose="neutral" data-over='{"outfit":"hoodie","hat":null,"skin":null}' data-h="56" data-nozoom></span></span>Hoodie</button>
+          <button class="choice" type="button" data-set="outfit:knit"><span class="th"><span class="fig" data-kind="bust" data-pose="neutral" data-over='{"outfit":"knit","hat":null,"skin":null}' data-h="56" data-nozoom></span></span>Chef</button>
+          <button class="choice" type="button" data-set="outfit:rain"><span class="th"><span class="fig" data-kind="bust" data-pose="neutral" data-over='{"outfit":"rain","hat":null,"skin":null}' data-h="56" data-nozoom></span></span>Rain</button>
+          <button class="choice" type="button" data-set="outfit:dungas"><span class="th"><span class="fig" data-kind="bust" data-pose="neutral" data-over='{"outfit":"dungas","hat":null,"skin":null}' data-h="56" data-nozoom></span></span>Weekend</button>
+          <button class="choice" type="button" data-set="outfit:plain"><span class="th"><span class="fig" data-kind="bust" data-pose="neutral" data-over='{"outfit":"plain","hat":null,"skin":null}' data-h="56" data-nozoom></span></span>Plain</button>
+        </div></div>
+        <div class="opt-group"><h4>Hat</h4><div class="choices">
+          <button class="choice" type="button" data-set="hat:none"><span class="th"><span class="fig" data-kind="head" data-over='{"hat":"none"}' data-h="58" data-nozoom></span></span>None</button>
+          <button class="choice" type="button" data-set="hat:beanie"><span class="th"><span class="fig" data-kind="head" data-over='{"hat":"beanie"}' data-h="58" data-nozoom></span></span>Beanie</button>
+          <button class="choice" type="button" data-set="hat:chef"><span class="th"><span class="fig" data-kind="head" data-over='{"hat":"chef"}' data-h="58" data-nozoom></span></span>Chef's hat</button>
+        </div></div>
+      </div>
+    </div>
+    <div class="cust-foot"><button class="btn ghost" type="button" data-reset-look>Reset to classic</button><span class="dim" data-look-name></span></div>
+  </div>
+  </div></div>
+</div>
+
+<div class="pane" style="margin-top:16px"><div class="lab">GNOME · Extension preferences, new “Noodle” page</div>
+  <div class="fit" data-w="640"><div class="fit-in">
+  <div class="adw">
+    <div class="adw-head"><div class="sw"><span class="on">Noodle</span><span>Settings</span><span>Stats</span></div><span class="x">✕</span></div>
+    <div class="adw-body">
+      <div class="adw-preview">
+        <span class="tbar"><span class="fig" data-kind="tray" data-pose="fresh" data-h="18" data-nozoom></span>38m</span>
+        <span class="fig" data-pose="neutral" data-h="190"></span>
+        <span class="fig" data-pose="wave" data-h="190"></span>
+      </div>
+      <div class="adw-group"><h5>Make him yours</h5><p>Changes show in the top bar and every card straight away.</p>
+        <div class="adw-list">
+          <div class="adw-row"><span class="l">Face</span><div class="adw-toggle"><button type="button" data-set="face:dots">Dot eyes</button><button type="button" data-set="face:eyes">Big eyes</button></div></div>
+          <div class="adw-row"><span class="l">On his head</span><div class="adw-toggle"><button type="button" data-set="top:bare">Bare</button><button type="button" data-set="top:bow">Bow</button><button type="button" data-set="top:strands">Hair</button></div></div>
+          <div class="adw-row"><span class="l">Pasta<small>His skin</small></span><div class="adw-toggle" style="gap:6px;padding:4px 6px">
+            <button type="button" class="swatch" data-set="skin:egg" style="background:#ffc95c;width:24px;height:24px;padding:0;border-radius:50%" aria-label="Classic egg"></button>
+            <button type="button" class="swatch" data-set="skin:wheat" style="background:#ddab74;width:24px;height:24px;padding:0;border-radius:50%" aria-label="Whole wheat"></button>
+            <button type="button" class="swatch" data-set="skin:tomato" style="background:#ff8d6e;width:24px;height:24px;padding:0;border-radius:50%" aria-label="Tomato"></button>
+            <button type="button" class="swatch" data-set="skin:spinach" style="background:#9fd872;width:24px;height:24px;padding:0;border-radius:50%" aria-label="Spinach"></button>
+            <button type="button" class="swatch" data-set="skin:ink" style="background:#77707f;width:24px;height:24px;padding:0;border-radius:50%" aria-label="Squid ink"></button></div></div>
+          <div class="adw-row"><span class="l">Outfit<small>Four of the six shown</small></span><div class="adw-toggle"><button type="button" data-set="outfit:desk">Desk</button><button type="button" data-set="outfit:hoodie">Hoodie</button><button type="button" data-set="outfit:knit">Chef</button><button type="button" data-set="outfit:rain">Rain</button></div></div>
+          <div class="adw-row"><span class="l">Hat</span><div class="adw-toggle"><button type="button" data-set="hat:none">None</button><button type="button" data-set="hat:beanie">Beanie</button><button type="button" data-set="hat:chef">Chef's hat</button></div></div>
+          <div class="adw-row"><span class="l">Reset to classic<small>Dot eyes, bare head, egg pasta, desk outfit</small></span><button type="button" data-reset-look style="border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:6px 14px;font:700 13px Cantarell,Inter,sans-serif;cursor:pointer">Reset</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div></div>
+  <p class="cap">GNOME's preferences run in their own window, outside the shell, so the preview here can be drawn live without slowing the desktop. Six outfits do not fit in one row of buttons; the real page would show them as a grid of small pictures, as the desktop app does.</p>
+</div>
+
+<!-- =============================================================== MAP -->
+<h2 id="map">Every moment, matched to a pose</h2>
+<p>Each moment the app knows about, what Noodle did before, and what he does now. “Missing” means no good pose exists yet; it can be made in Noodle Studio without new code. The figures follow the look you picked above.</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Moment</th><th>Before</th><th>New pose</th><th></th><th>Face</th><th>Motion</th><th>Status</th></tr></thead>
+  <tbody>
+  <tr class="mapgroup"><td colspan="7">The working hour</td></tr>
+  <tr><td>Just after a break (first 45%)</td><td>upright</td><td>fresh</td><td class="figcell"><span class="fig" data-pose="fresh" data-h="66"></span></td><td>fresh</td><td>idle: breathes, blinks</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Halfway (45 to 80%)</td><td>lean</td><td>neutral</td><td class="figcell"><span class="fig" data-pose="neutral" data-expr="bored" data-h="66"></span></td><td>bored</td><td>idle</td><td><span class="tag gap">partly: a mild lean is missing</span></td></tr>
+  <tr><td>Late in the hour (80%+)</td><td>slump</td><td>slump</td><td class="figcell"><span class="fig" data-pose="slump" data-h="66"></span></td><td>slump</td><td>idle</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Posture reminder</td><td>wiggle to upright</td><td>slump → fresh</td><td class="figcell"><span class="fig" data-pose="fresh" data-h="66"></span></td><td>fresh</td><td>quick straighten-up, about 0.5 s</td><td><span class="tag">needs the motion layer</span></td></tr>
+  <tr><td>Heads-up (2 min left)</td><td>slump</td><td>watch</td><td class="figcell"><span class="fig" data-pose="watch" data-h="66"></span></td><td>nudge</td><td>taps the watch</td><td><span class="tag ok">ready</span></td></tr>
+  <tr class="mapgroup"><td colspan="7">The ladder, when you don't stand up</td></tr>
+  <tr><td>Due (small card)</td><td>question, peek</td><td>due</td><td class="figcell"><span class="fig" data-pose="due" data-h="66"></span></td><td>nudge</td><td>hops in, then idle</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Ignored (big card)</td><td>knot</td><td>late</td><td class="figcell"><span class="fig" data-pose="late" data-h="66"></span></td><td>panic</td><td>fast tremble</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Final notice</td><td>drape</td><td>hip</td><td class="figcell"><span class="fig" data-pose="hip" data-expr="deadpan" data-h="66"></span></td><td>deadpan</td><td>still, a slow blink</td><td><span class="tag gap">missing: leaning on the card</span></td></tr>
+  <tr><td>Takeover (forced break)</td><td>tall</td><td>standing</td><td class="figcell"><span class="fig" data-pose="standing" data-h="66"></span></td><td>proud</td><td>gets up from the chair</td><td><span class="tag">needs an animation</span></td></tr>
+  <tr><td>Snoozed</td><td>slump</td><td>watch</td><td class="figcell"><span class="fig" data-pose="watch" data-expr="sulk" data-h="66"></span></td><td>sulk</td><td>idle</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>In a meeting (held)</td><td>held</td><td>held</td><td class="figcell"><span class="fig" data-pose="held" data-h="66"></span></td><td>shush</td><td>idle</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Meeting over, break owed</td><td>held</td><td>held</td><td class="figcell"><span class="fig" data-pose="held" data-expr="plead" data-h="66"></span></td><td>plead</td><td>idle</td><td><span class="tag ok">ready</span></td></tr>
+  <tr class="mapgroup"><td colspan="7">Breaks</td></tr>
+  <tr><td>On a break (menu, icon)</td><td>stretch</td><td>brk</td><td class="figcell"><span class="fig" data-pose="brk" data-h="66"></span></td><td>celebrate</td><td>idle</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Step: stand up</td><td>tall</td><td>standing</td><td class="figcell"><span class="fig" data-pose="standing" data-h="66"></span></td><td>proud</td><td>sit to stand</td><td><span class="tag">needs an animation</span></td></tr>
+  <tr><td>Step: reach for the ceiling</td><td>tall</td><td>reach</td><td class="figcell"><span class="fig" data-pose="reach" data-h="66"></span></td><td>strain</td><td>reach loop (built)</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Step: lean left and right</td><td>tall</td><td>side</td><td class="figcell"><span class="fig" data-pose="side" data-h="66"></span></td><td>relief</td><td>left, centre, right</td><td><span class="tag">needs an animation</span></td></tr>
+  <tr><td>Step: roll shoulders</td><td>tall</td><td>shoulder</td><td class="figcell"><span class="fig" data-pose="shoulder" data-h="66"></span></td><td>strain</td><td>roll loop</td><td><span class="tag">needs an animation</span></td></tr>
+  <tr><td>Step: walk somewhere</td><td>tall</td><td>wave (for now)</td><td class="figcell"><span class="fig" data-pose="wave" data-h="66"></span></td><td>fresh</td><td>walk cycle</td><td><span class="tag gap">missing: walking</span></td></tr>
+  <tr><td>Eye break</td><td>question</td><td>look</td><td class="figcell"><span class="fig" data-pose="look" data-h="66"></span></td><td>lookfar</td><td>idle, slow glance</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Typing during the break</td><td>knot, 62 px</td><td>bust of late</td><td class="figcell"><span class="fig" data-kind="bust" data-pose="late" data-expr="suspicious" data-h="48"></span></td><td>suspicious</td><td>none</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Break done</td><td>stretch</td><td>brk</td><td class="figcell"><span class="fig" data-pose="brk" data-h="66"></span></td><td>celebrate</td><td>hop, jazz hands (built)</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Break skipped</td><td>puddle</td><td>slump</td><td class="figcell"><span class="fig" data-pose="slump" data-expr="ouch" data-h="66"></span></td><td>ouch</td><td>sags</td><td><span class="tag gap">missing: melting</span></td></tr>
+  <tr><td>Break cancelled</td><td>upright</td><td>neutral</td><td class="figcell"><span class="fig" data-pose="neutral" data-expr="deadpan" data-h="66"></span></td><td>deadpan</td><td>none</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Back after being away</td><td>stretch</td><td>thumbs</td><td class="figcell"><span class="fig" data-pose="thumbs" data-h="66"></span></td><td>smug</td><td>none</td><td><span class="tag ok">ready</span></td></tr>
+  <tr class="mapgroup"><td colspan="7">Other moments</td></tr>
+  <tr><td>Done for today (paused)</td><td>puddle, held</td><td>seated</td><td class="figcell"><span class="fig" data-pose="seated" data-expr="sleepy" data-h="66"></span></td><td>sleepy</td><td>slow breathing</td><td><span class="tag gap">missing: asleep</span></td></tr>
+  <tr><td>Hold released, back on duty</td><td>upright</td><td>fresh</td><td class="figcell"><span class="fig" data-pose="fresh" data-h="66"></span></td><td>fresh</td><td>none</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Water goal reached</td><td>stretch</td><td>thumbs</td><td class="figcell"><span class="fig" data-pose="thumbs" data-h="66"></span></td><td>smug</td><td>none</td><td><span class="tag gap">missing: drinking</span></td></tr>
+  <tr><td>First hello</td><td>upright</td><td>wave</td><td class="figcell"><span class="fig" data-pose="wave" data-h="66"></span></td><td>fresh</td><td>wave (built)</td><td><span class="tag ok">ready</span></td></tr>
+  <tr><td>Stats, by longest sit</td><td>upright … puddle</td><td>fresh, slump, late</td><td class="figcell"><span class="fig" data-pose="late" data-h="66"></span></td><td>by pose</td><td>none</td><td><span class="tag gap">over 2 h: melting</span></td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Poses with no job yet</h4>
+<p><b>neck</b>, <b>neckDown</b> and <b>wrist</b> are good stretches: I suggest a second stretch set that the break rotates through, so the five steps are not the same every hour. <b>pinch</b> (“just a little”) could go on the “Last 5 min” button's hover. <b>behind</b> (hands behind his back) is a calm idle for the “Make him yours” preview. <b>reachMid</b> is used inside the reach animation.</p>
+<h4>Still missing (make in the Studio)</h4>
+<p>A mild lean, leaning on a card (final notice), melting (skipped, very long sits), asleep (done for today), drinking water, and a walk. Animations still to make: sit to stand, side lean, shoulder roll, walk, straighten up, the fast tremble. The idle, wave, reach and celebrate animations already exist in the animation proposal.</p>
+
+<!-- =============================================================== PLAN -->
+<h2 id="plan">The plan</h2>
+<p>Six steps. The new Noodle is in both apps after step 1, in still pictures and today's layouts; each later step adds one visible thing. Sizes: small is a few days, medium about one to two weeks, large several weeks.</p>
+<div class="phases">
+  <div class="phase"><span class="n">1</span><div><h3>He moves in</h3><p>The new Noodle replaces the tube everywhere, in still pictures, at today's layouts (head and chest where today's spaces are too small). The icons become the bare head.</p></div><span class="size">Medium</span>
+    <ul><li>The character code is copied into the shared core, so both apps use one copy.</li><li>Desktop app: draws him directly. GNOME: draws each picture once inside GNOME when the mood changes and keeps it on disk; no helper program yet.</li><li>A hidden “look” setting with the default look, ready for step 3.</li></ul></div>
+  <div class="phase"><span class="n">2</span><div><h3>Room for him</h3><p>The new layouts for the menu, the heads-up card, the warning cards, small notes and stats. The words that describe the old tube are rewritten.</p></div><span class="size">Medium</span>
+    <ul><li>Menu footer with Stats, Make him yours (greyed until step 3), Settings.</li><li>Each new layout checked in the desktop simulator and on GNOME.</li></ul></div>
+  <div class="phase"><span class="n">3</span><div><h3>Make him yours</h3><p>The customisation screen in both apps. Your look is saved and every picture is redrawn when it changes.</p></div><span class="size">Medium</span>
+    <ul><li>Desktop: Settings gets tabs, “Noodle” first. GNOME: a third page in the preferences window.</li><li>Opened from the menu footer and the first hello.</li></ul></div>
+  <div class="phase"><span class="n">4</span><div><h3>Guided stretches</h3><p>The new break screen with Noodle doing each stretch. The reach is ready; stand up, side lean and shoulder roll are made in the Studio.</p></div><span class="size">Large</span>
+    <ul><li>Desktop app: draws him live, 60 frames a second.</li><li>GNOME: the helper program draws the animation ahead of time; GNOME flips the pictures. Fallback if the reviewers refuse it: see the technical part.</li><li>Less-motion mode: each stretch is a held picture.</li></ul></div>
+  <div class="phase"><span class="n">5</span><div><h3>Alive everywhere</h3><p>Smooth changes between moods, breathing and blinking in cards and the menu, the hop when a break is done, the wave on the first hello, the icon's blink.</p></div><span class="size">Medium</span>
+    <ul><li>Same motion layer and same rules as the animation proposal (nothing moves when he is out of sight; calm on battery).</li></ul></div>
+  <div class="phase"><span class="n">6</span><div><h3>Clean up and ship</h3><p>The old pictures and the tool that made them are removed. Tested on a laptop and on GNOME 46 to 49, then sent for GNOME review.</p></div><span class="size">Small</span>
+    <ul><li>Missing poses (melt, asleep, drink, walk, lean on the card) can land in any step: they are Studio work, not code.</li></ul></div>
+</div>
+
+<!-- =============================================================== DECISIONS -->
+<h2 id="decide">Decisions for you</h2>
+<div class="decisions">
+  <div class="decision"><h3>Menu header: whole body on a stage, or head and chest?</h3><p><b>My pick: the whole body (Option A).</b> The menu grows about 40 px, but the posture is the joke and the reminder at once.</p></div>
+  <div class="decision"><h3>Heads-up card: beside the card, or peeking over it?</h3><p><b>My pick: beside.</b> The whole gesture reads at a glance. Peeking needs a new pose and hides half of him.</p></div>
+  <div class="decision"><h3>Break screen: “Coach” (one stretch at a time) or “Follow along” (the list stays)?</h3><p><b>My pick: Coach.</b> You copy a person, you don't read a list mid-stretch.</p></div>
+  <div class="decision"><h3>Where does “Make him yours” live?</h3><p><b>My pick: inside Settings as the first tab (desktop) and a third page in GNOME's preferences,</b> with shortcuts from the menu footer and the first hello. A separate window is one more thing to find.</p></div>
+  <div class="decision"><h3>GNOME animations: build the helper program, knowing GNOME's reviewers discourage it?</h3><p><b>My pick: yes, but only in step 4, and ask the reviewers early</b> by submitting the step 1 version first. Steps 1 to 3 need no helper. If the helper is refused, GNOME gets the calmer fallback (still poses, whole-body movement, and stretches as held positions).</p></div>
+  <div class="decision"><h3>Rewrite the lines that describe the old shape?</h3><p><b>My pick: yes, in step 2.</b> About ten lines mention a knot, a question mark, a puddle, melting or “I do not have legs”. The voice stays; only the images change.</p></div>
+  <div class="decision"><h3>Rotate stretches?</h3><p><b>My pick: yes, two sets of five</b> (the current one, and one with neck, chin tuck and wrists), alternating. The poses already exist.</p></div>
+  <div class="decision"><h3>Which app first?</h3><p><b>My pick: both in step 1, then the desktop app leads</b> each later step by a few days, because it is easier to test and does not need the GNOME helper.</p></div>
+</div>
+
+<!-- =============================================================== TECHNICAL -->
+<h2 id="tech">Technical detail</h2>
+<p class="muted">For whoever builds it. File paths are from the repository root.</p>
+
+<details><summary>Where the character is drawn today (with files)</summary><div class="in">
+<div class="tablewrap"><table>
+<thead><tr><th>Surface</th><th>GNOME</th><th>Desktop app</th><th>Size, pose</th></tr></thead>
+<tbody>
+<tr><td>Top bar / pill / tray / menu bar</td><td><code>extension/lib/indicator.js:31,55</code> <code>new Noodle(…, 'mini-upright', 26)</code>, <code>setPose('mini-'+bar.pose)</code></td><td><code>desktop/ui/js/pill.js:11,57</code> (30 px); <code>tray-icon.js:4,17</code> (32×32 canvas → RGBA, <code>src-tauri/src/tray.rs:201</code>); <code>menubar-item.js:8-10</code> (15 pt, wiggle frames <code>brain.js:205-236</code>)</td><td>mini-* by <code>core/look.js barState()</code>; upright forced during the posture wiggle (<code>core/surfaces.js:314</code>)</td></tr>
+<tr><td>Menu / popover</td><td><code>indicator.js:100,198</code></td><td><code>desktop/ui/js/popover.js:32,118</code></td><td>104 px, <code>barState().pose</code></td></tr>
+<tr><td>Heads-up (nudge)</td><td><code>extension/lib/cards.js:197</code> <code>_showNudge</code></td><td><code>desktop/ui/js/card.js:19</code></td><td>124 px, <code>peek</code> (<code>core/surfaces.js:226</code>)</td></tr>
+<tr><td>Nag</td><td><code>cards.js:222</code> <code>_showNag</code></td><td><code>desktop/ui/js/alert.js:17</code></td><td>150 px, <code>knot</code> (<code>surfaces.js:241</code>)</td></tr>
+<tr><td>Pressure</td><td><code>cards.js:295-301</code> (drawn twice, front copy clipped to 30%)</td><td><code>alert.js:29-39</code></td><td>104 px, <code>drape</code> (<code>surfaces.js:255</code>)</td></tr>
+<tr><td>Toasts (eye, ended, said, intro)</td><td><code>cards.js:328</code> <code>_showToast</code></td><td><code>card.js:33</code></td><td>86 px; question, stretch, puddle, upright, slump, held (<code>surfaces.js:63-152</code>)</td></tr>
+<tr><td>Takeover</td><td><code>extension/lib/takeover.js:137,162</code></td><td><code>desktop/ui/js/takeover.js:33,51</code></td><td>tease <code>knot</code> 62 px; <code>tall</code> at 46% of screen height (36% portrait). Poses hard-coded, not from the core.</td></tr>
+<tr><td>Stats</td><td><code>extension/prefs.js:219-221</code> (<code>Gtk.Picture</code>)</td><td><code>desktop/ui/js/stats.js:88</code></td><td>130 px; <code>statsHead()</code> <code>surfaces.js:434</code></td></tr>
+<tr><td>Settings</td><td><code>prefs.js:95-112</code></td><td><code>desktop/ui/js/settings.js</code></td><td>none; “Meet Noodle again” resets <code>intro-shown</code></td></tr>
+<tr><td>Onboarding</td><td><code>extension.js:103-118</code></td><td><code>brain.js:63-75</code></td><td>intro toast, <code>upright</code>, 14 s</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px">How it draws: GNOME sets an St CSS <code>background-image</code> to an SVG file (<code>extension/lib/noodle.js:46</code>), breathes with <code>actor.ease</code> on scale (<code>:59-74</code>) and blinks by swapping to <code>&lt;pose&gt;-blink.svg</code> (<code>:76-90</code>). The desktop app uses <code>&lt;img src=core/assets/…&gt;</code> with a CSS breathe keyframe (<code>desktop/ui/js/dom.js:44-75</code>, <code>noodle.css:43-45</code>). All 25 SVGs plus <code>manifest.json</code> are in <code>core/assets/</code>, made by <code>tools/make_assets.py</code>.</p>
+</div></details>
+
+<details><summary>Code changes, folder by folder</summary><div class="in">
+<h4>core/</h4>
+<ul>
+<li><b>Add</b> <code>core/noodle/</code>: the rig, copied from <code>design/f-character-25d/noodle/</code> without <code>build.js</code>, <code>rsvg_png.py</code>, <code>sheet/</code> and <code>user/</code> (about 290 KB of readable JS). One copy, imported by both apps. The design folder stays the place it is edited; a small sync script (or a test that fails when they differ) keeps them equal.</li>
+<li><b>Add</b> <code>core/anim/motion.js</code> and <code>core/anim/anims.js</code> from <code>design/g-animation/</code> (the motion layer and the studio-format animations), in step 4.</li>
+<li><b>Add</b> <code>core/cast.js</code>: one table from app moment to <code>{pose, expr, tray, anim, kind: 'full'|'bust'}</code> (the map above). <code>look.js barState()</code> keeps returning <code>cls</code> and <code>text</code> but its <code>pose</code> becomes a cast key; <code>surfaces.js</code> stops naming old poses (<code>peek</code>, <code>knot</code>, <code>drape</code>, <code>puddle</code>, <code>question</code>) and takes them from the cast. The takeover's hard-coded <code>knot</code> and <code>tall</code> move into the cast too.</li>
+<li><b>Change</b> <code>core/settings.js</code>: one new key, <code>look</code> (a JSON string: <code>{face, top, skin, outfit, hat}</code>, default <code>{"face":"dots","top":"bare","outfit":"desk"}</code>). One key, not five, so a bigger wardrobe later adds no new keys. A <code>normalizeLook()</code> drops unknown values.</li>
+<li><b>Change</b> <code>core/copy.js</code>: about ten lines (quip.due, quip.late, owe[1], pressure[2], ended.skipped[1], the two <code>escChosen/escForced</code> “I melt” lines, the stats verdict “puddle”, stretchHeadline “Like me.” stays).</li>
+<li><b>Change</b> <code>core/copy.js stretches</code> to carry a pose or animation per step, and add a second set.</li>
+<li><b>Remove</b> (step 6) <code>core/assets/*.svg</code> and <code>manifest.json</code>, except the app icon if anything still uses one.</li>
+</ul>
+<h4>extension/</h4>
+<ul>
+<li><b>Replace</b> <code>lib/noodle.js</code>: the actor shows a picture from a cache instead of a fixed file. API stays close: <code>new Noodle(cache, castKey, height)</code>, <code>setPose</code>, <code>wiggle</code>; breathing stays an <code>ease</code> on scale (the motion proposal's “body layer”).</li>
+<li><b>Add</b> <code>lib/pictures.js</code>: key = hash(rig version, look, pose/anim, pixel height, scale factor). Step 1: render the SVG string in the shell (about 2 ms for the rig) and write it to <code>~/.cache/noodle-break/pictures/&lt;key&gt;.svg</code>, then show it as today. The first paint of a new picture costs 10–45 ms of rasterising, once per mood change and size, acceptable for still pictures. Pre-draw the next likely moods in idle time.</li>
+<li><b>Add</b> (step 4) <code>baker.js</code>, a standalone GJS script (<code>#!@GJS@ -m</code>) started with <code>Gio.Subprocess</code> at low priority, which writes PNG frames and a manifest per animation, look and size (prototype: <code>design/g-animation/gjs/bake.js</code>). The shell flips them with a <code>Clutter.Timeline</code> and <code>St.ImageContent</code>, preloading up to a 32 MB budget, reading ahead otherwise.</li>
+<li><b>Change</b> <code>indicator.js</code>, <code>cards.js</code>, <code>takeover.js</code>, <code>stylesheet.css</code> for the new layouts; <code>prefs.js</code> gets the “Noodle” page (render with <code>Rsvg</code> into a <code>Gdk.Texture</code> for the preview; it runs in its own process, so live drawing is fine there) and draws the stats figure from the rig.</li>
+<li><b>Change</b> <code>schemas/…gschema.xml</code>: generated by <code>tools/make_gschema.js</code>, gains <code>look</code>. The extension listens for <code>changed::look</code>, clears the picture cache in memory and redraws.</li>
+</ul>
+<h4>desktop/</h4>
+<ul>
+<li><b>Replace</b> <code>ui/js/dom.js noodle()</code>: an inline SVG from <code>render()</code> instead of an <code>&lt;img&gt;</code>; breathing stays CSS until step 5, then the motion layer. Blinks come from the rig (<code>opts.blink</code>), no more <code>-blink.svg</code> files.</li>
+<li><b>Change</b> <code>tray-icon.js</code> and <code>menubar-item.js</code>: draw <code>renderTray(state, look)</code> to the same canvas → RGBA path they use today.</li>
+<li><b>Add</b> a frame cache for Linux (WebKitGTK) in step 4: keep each drawn frame as a bitmap and replay (measured 60 fps there, versus 48 live).</li>
+<li><b>Change</b> <code>settings.js</code> (tabs, “Noodle” tab), <code>popover.js</code>, <code>card.js</code>, <code>alert.js</code>, <code>takeover.js</code>, <code>stats.js</code>, <code>noodle.css</code> for the layouts. Window sizes come from <code>autoFit</code> already, so taller cards need no Rust change; <code>placement.js</code> constants (<code>CARD_SHADOW</code>, nudge offset) need retuning for the wider nudge.</li>
+<li>No build change: <code>src-tauri/build.rs</code> already copies <code>core/</code> into <code>ui/core/</code>, so <code>core/noodle/</code> comes along. The CSP is <code>null</code> (<code>tauri.conf.json:12-14</code>), so inline SVG and module imports are allowed.</li>
+<li>The look lives in <code>settings.json</code>; <code>save_settings</code> already broadcasts a <code>settings</code> event to every window, so all windows redraw together.</li>
+</ul>
+<h4>tools/</h4>
+<ul>
+<li><b>Remove</b> <code>tools/make_assets.py</code> in step 6, when nothing reads <code>core/assets/</code> any more. Until then both exist, so either app can switch on its own.</li>
+<li><b>Change</b> <code>tools/package.sh</code> and <code>install.sh</code>: copy <code>core/noodle/</code> without build files; ship <code>baker.js</code>.</li>
+<li><b>Add</b> a check that loads the rig with <code>gjs -m</code> and with Node and renders every cast entry (catches a newer-JS feature that GNOME 46's GJS lacks).</li>
+</ul>
+</div></details>
+
+<details><summary>Does the rig run in GNOME (GJS) as it is? Yes.</summary><div class="in">
+<ul>
+<li>I imported <code>design/f-character-25d/noodle/index.js</code> with <code>gjs -m</code> (GJS 1.88, the GNOME 50 version on this machine) and rendered the “reach” pose with big eyes and the bow: it loaded unchanged and returned a 56 KB SVG in 14 ms on the first call (cold). The tray head rendered too. The animation proposal's baker (<code>design/g-animation/gjs/bake.js</code>) already imports the rig the same way.</li>
+<li>The rig uses no DOM, no Node APIs and no <code>structuredClone</code> (which GJS does not have; I checked: <code>typeof structuredClone</code> is <code>undefined</code> in GJS 1.88). The newest feature it uses is <code>Array.prototype.at()</code> (ES2022), which GNOME 46's GJS (SpiderMonkey 115) supports. <b>Not tested on GNOME 46–49.</b></li>
+<li>Relative ES module imports work in extensions (<code>extension.js</code> already imports <code>./core/app.js</code>), so <code>./core/noodle/index.js</code> loads the same way, and the preferences window can import it too.</li>
+</ul>
+</div></details>
+
+<details><summary>GNOME review rules vs the helper program (read this one)</summary><div class="in">
+<p>From the current review guidelines (gjs.guide, “Review Guidelines”):</p>
+<ul>
+<li>“Use of external scripts and binaries is <b>strongly discouraged</b>.” · “Processes MUST be spawned carefully and exit cleanly.” · “Scripts MUST be written in GJS, unless absolutely necessary” and should start with <code>#!@GJS@ -m</code>.</li>
+<li>“Extensions MUST NOT include binary executables or libraries.” (the baker is a GJS script, not a binary: allowed).</li>
+<li>Privileged subprocesses must use <code>pkexec</code> (not relevant: the baker needs no privileges).</li>
+<li>“Extension code MUST be readable and reviewable JavaScript” and “must not be minified”: the rig is hand-written and readable, but it adds about 290 KB of JavaScript for a person to review. Expect a slow first review.</li>
+<li>“Extension submissions should not include files that are not necessary”: leave out <code>build.js</code>, <code>rsvg_png.py</code>, the sheet, the studio, <code>core/README.md</code> and the tools.</li>
+<li>Nothing may be created before <code>enable()</code>, and every object, signal and main-loop source must be removed in <code>disable()</code>: the baker process must be killed and its watch removed there.</li>
+</ul>
+<p class="note warn"><b>Plainly:</b> the helper is allowed by the letter of the rules but discouraged, so a reviewer may push back. The plan protects against that: steps 1 to 3 need no helper (still pictures are drawn inside GNOME once per mood change). <b>Fallbacks for step 4 if the helper is refused</b>, best first: (1) render frames with GdkPixbuf's asynchronous loader, which rasterises the SVG off GNOME's main thread (on newer GNOME versions through the system's sandboxed image loader), so no process of our own — <b>not measured</b>, it must be prototyped; (2) draw frames inside GNOME in small slices only while Noodle is hidden (before the break starts), then flip them — costs stutters while baking, 10–45 ms per frame; (3) no limb animation in GNOME: still key poses that change with a soft fade, plus the whole-body movement (breathing, hops, sway), which the proposal measured at 2–3% of a core.</p>
+<p>Also found: <code>install.sh</code> installs the Fredoka and Nunito fonts into <code>~/.local/share/fonts</code>, but an extension installed from extensions.gnome.org never runs <code>install.sh</code>, so the cards would fall back to other fonts. Worth solving before submitting, separately from Noodle.</p>
+</div></details>
+
+<details><summary>Where the look is stored and how it syncs</summary><div class="in">
+<ul>
+<li><b>GNOME:</b> a GSettings string key <code>look</code> under <code>/org/gnome/shell/extensions/noodle-break/</code>. The preferences page writes it; the extension listens and redraws. Picture cache on disk under <code>~/.cache/noodle-break/</code>, keyed by a hash of the look, so switching back to an earlier look is instant; old entries are pruned by age.</li>
+<li><b>Desktop app:</b> the same key in <code>settings.json</code> (app data folder), saved through <code>save_settings</code>, which already notifies every window.</li>
+<li><b>Between apps:</b> no sync. They run on different systems. If wanted later, a “copy my look” code (the JSON) could be pasted from one into the other.</li>
+<li>The icon ignores head top, hat and outfit (<code>renderTray</code> does this), so the look only changes the icon's face and skin.</li>
+</ul>
+</div></details>
+
+<details><summary>Packaging and performance budget</summary><div class="in">
+<ul>
+<li><b>Extension size:</b> today 132 KB of extension code plus the shared core (660 KB, of which fonts 448 KB, old pictures 108 KB). After: about +320 KB (rig and motion layer) −108 KB (old pictures) → roughly 1 MB unzipped, far below anything reviewers object to.</li>
+<li><b>Desktop app:</b> the same +210 KB net inside the app bundle; no new dependencies.</li>
+<li><b>Still picture, GNOME:</b> rig ≈ 2 ms + rasterising 10–45 ms once per mood change and size, then cached. Budget: at most one new picture per mood change, never during an animation.</li>
+<li><b>Animation, GNOME (step 4+):</b> ≤ 2% of one core while playing (measured 1.3–1.7% flipping pre-drawn pictures), ≤ 32 MB of pictures kept ready, nothing while hidden. The break screen on a sharp screen reads ahead from disk (14–23% of a core) or runs limbs at 30 fps (2%): your choice from the animation proposal.</li>
+<li><b>Desktop app:</b> ≤ 6 ms per live frame (measured 4.6–5.2 ms in Chrome's engine); on Linux, replay cached frames; cap cached frames at 64 MB.</li>
+<li><b>Tray / menu bar icon:</b> one draw per mood change (≈ 3 ms), no constant animation.</li>
+</ul>
+</div></details>
+
+<details><summary>Risks, open questions and what has never been tested</summary><div class="in">
+<ul>
+<li><b>Never run in a live GNOME session.</b> All GNOME numbers come from a private headless GNOME Shell 50.1. Step 1 should be tried in a spare user account or a virtual machine first.</li>
+<li><b>Only GNOME 50 measured.</b> GNOME 46–49 use older GJS and older ways of handing pictures to the shell; the extension claims 46–50 in <code>metadata.json</code>.</li>
+<li><b>Small sizes.</b> Faces do not read at 48 px on the full figure, and are borderline at 104 px. This proposal keeps full figures at 140 px or more and uses the head and chest below that; the menu's 166 px figure and the 66 px table figures here show the limits.</li>
+<li><b>Review time</b> for 290 KB of new readable JavaScript, and the helper question above.</li>
+<li><b>Laptops and HiDPI</b>: the break-screen animation at 200% scaling is the expensive case; untested on a laptop.</li>
+<li><b>Two copies of the rig</b> (design and core) can drift; needs the sync check.</li>
+<li><b>Missing poses</b>: six poses and six animations (listed under the map) are Studio work that the plan depends on, mostly in steps 2 and 4.</li>
+<li><b>macOS and Windows engines</b> were not measured for live drawing (Windows uses Chrome's engine, which did well here).</li>
+<li><b>Not checked in this proposal:</b> right-to-left languages, screen readers reading the new figures (each needs a short label), and the GNOME high-contrast theme.</li>
+</ul>
+</div></details>
+
+<details><summary>About the in-progress work mentioned in the brief</summary><div class="in">
+<p>The brief described uncommitted changes in <code>desktop/</code> and <code>extension/</code> (a Mac simulation, a menu bar item, edits to cards, indicator and noodle). When I read the repository, <code>git status</code> showed no changes in either folder: that work is in commit <code>c9577db</code> (“Move what Noodle shows into the core, add the macOS simulation and smooth the cards”, 7 Dec). This plan builds on it: the Mac menu bar item (<code>menubar-item.js</code>) gets the tray head in step 1, the Mac placement rules (<code>placement.js</code>) are what the wider heads-up card needs retuning in step 2, and the move of “what Noodle shows” into <code>core/surfaces.js</code> is exactly where the new cast table plugs in. The only untracked files are <code>.playwright-mcp/</code>, <code>landing/</code> and <code>design/f-character-25d/a-noodle-tops/scratch/</code>; none were touched.</p>
+</div></details>
+
+<footer>Design round h · integration. A proposal only: <code>core/</code>, <code>extension/</code>, <code>desktop/</code>, <code>tools/</code> and the rig are untouched. Figures are drawn by <code>../f-character-25d/noodle/</code>; moving ones by <code>../g-animation/motion.js</code>. Related: <a href="../g-animation/index.html">the 60 fps animation proposal</a>, <a href="../f-character-25d/noodle.html">the character sheet</a>, <a href="../f-character-25d/studio.html">Noodle Studio</a>, <a href="../d-character/index.html">all character rounds</a>.</footer>
+</main>
+<script>
+(function () {
+  var b = document.getElementById('themebtn'), order = ['auto', 'light', 'dark'];
+  function cur() { return document.documentElement.dataset.theme || 'auto'; }
+  function show() { b.textContent = 'Theme: ' + cur(); }
+  b.addEventListener('click', function () {
+    var n = order[(order.indexOf(cur()) + 1) % 3];
+    if (n === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = n;
+    try { if (n === 'auto') localStorage.removeItem('noodle-h-theme'); else localStorage.setItem('noodle-h-theme', n); } catch (e) {}
+    show();
+  });
+  show();
+})();
+</script>
+</body>
+</html>

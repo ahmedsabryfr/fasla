@@ -1,0 +1,1048 @@
+{
+  "when": "2026-12-08T19:45:41.425Z",
+  "chrome": "148.0.7778.215",
+  "headless": true,
+  "base": "http://100.94.51.7:38575/",
+  "secondsPerRun": 5,
+  "note": "Headless Chrome is not vsynced to a real display; fps is the rate requestAnimationFrame ran at here. \"frames\" are the smooth demo's animation frames; a frame either draws a new SVG (frameAt + render + innerHTML) or, when the pose is unchanged, only moves the body CSS transform. browserPerFrameMs sums devtools.timeline events on the renderer main thread (style, layout, pre-paint, paint, layerize, commit) divided by frames; raster and GPU work on other threads are not included.",
+  "live": [
+    {
+      "demo": "idle",
+      "view": "desktop",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 329,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 60.19,
+      "drawMs": {
+        "avg": 4.7,
+        "p95": 5.5
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 0.95,
+        "style": 1.6,
+        "layout": 0.33,
+        "prePaint": 0.35,
+        "paint": 0.5,
+        "layerize": 0.31,
+        "commit": 0.04,
+        "hitTest": 0,
+        "total": 4.09
+      },
+      "cdpPerFrameMs": {
+        "script": 4.75,
+        "style": 1.77,
+        "layout": 0.37,
+        "task": 8.85
+      },
+      "errors": []
+    },
+    {
+      "demo": "idleLite",
+      "view": "desktop",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 319,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 7.55,
+      "drawMs": {
+        "avg": 4.64,
+        "p95": 5.2
+      },
+      "reusedFrameMs": {
+        "avg": 0.23,
+        "count": 279
+      },
+      "browserPerFrameMs": {
+        "style": 0.28,
+        "layout": 0.08,
+        "prePaint": 0.09,
+        "paint": 0.15,
+        "layerize": 0.24,
+        "commit": 0.04,
+        "parseHTML": 0.13,
+        "hitTest": 0,
+        "total": 1.01
+      },
+      "cdpPerFrameMs": {
+        "script": 0.82,
+        "style": 0.28,
+        "layout": 0.09,
+        "task": 1.95
+      },
+      "errors": []
+    },
+    {
+      "demo": "wave",
+      "view": "desktop",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 328,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 60.19,
+      "drawMs": {
+        "avg": 5.15,
+        "p95": 6.1
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 1.06,
+        "style": 1.71,
+        "layout": 0.35,
+        "prePaint": 0.36,
+        "paint": 0.53,
+        "layerize": 0.32,
+        "commit": 0.05,
+        "hitTest": 0,
+        "total": 4.38
+      },
+      "cdpPerFrameMs": {
+        "script": 5.21,
+        "style": 1.87,
+        "layout": 0.39,
+        "task": 9.52
+      },
+      "errors": []
+    },
+    {
+      "demo": "reach",
+      "view": "desktop",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 327,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 60.19,
+      "drawMs": {
+        "avg": 4.94,
+        "p95": 6
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 1.08,
+        "style": 1.72,
+        "layout": 0.35,
+        "prePaint": 0.36,
+        "paint": 0.53,
+        "layerize": 0.34,
+        "commit": 0.05,
+        "hitTest": 0,
+        "total": 4.42
+      },
+      "cdpPerFrameMs": {
+        "script": 5,
+        "style": 1.88,
+        "layout": 0.39,
+        "task": 9.42
+      },
+      "errors": []
+    },
+    {
+      "demo": "celebrate",
+      "view": "desktop",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 328,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 60.19,
+      "drawMs": {
+        "avg": 4.96,
+        "p95": 6.1
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 1.09,
+        "style": 1.75,
+        "layout": 0.35,
+        "prePaint": 0.37,
+        "paint": 0.54,
+        "layerize": 0.32,
+        "commit": 0.05,
+        "hitTest": 0,
+        "total": 4.47
+      },
+      "cdpPerFrameMs": {
+        "script": 5.02,
+        "style": 1.92,
+        "layout": 0.39,
+        "task": 9.42
+      },
+      "errors": []
+    },
+    {
+      "demo": "idle",
+      "view": "desktop",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 137,
+      "fps": 25.99,
+      "intervalMs": {
+        "p50": 33.4,
+        "p95": 50,
+        "max": 66.6
+      },
+      "framesOver20ms": 135,
+      "newDrawingsPerSec": 26.18,
+      "drawMs": {
+        "avg": 21.31,
+        "p95": 25.3
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 5.35,
+        "style": 8.33,
+        "layout": 1.56,
+        "prePaint": 1.67,
+        "paint": 2.48,
+        "layerize": 1.49,
+        "commit": 0.18,
+        "hitTest": 0,
+        "total": 21.06
+      },
+      "cdpPerFrameMs": {
+        "script": 21.84,
+        "style": 8.78,
+        "layout": 1.67,
+        "task": 38.41
+      },
+      "errors": []
+    },
+    {
+      "demo": "idleLite",
+      "view": "desktop",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 290,
+      "fps": 54.7,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 33.3,
+        "max": 50.1
+      },
+      "framesOver20ms": 26,
+      "newDrawingsPerSec": 4.92,
+      "drawMs": {
+        "avg": 20.22,
+        "p95": 24.5
+      },
+      "reusedFrameMs": {
+        "avg": 0.88,
+        "count": 264
+      },
+      "browserPerFrameMs": {
+        "style": 1,
+        "layout": 0.27,
+        "prePaint": 0.34,
+        "paint": 0.61,
+        "layerize": 0.95,
+        "commit": 0.18,
+        "parseHTML": 0.43,
+        "hitTest": 0,
+        "total": 3.78
+      },
+      "cdpPerFrameMs": {
+        "script": 2.78,
+        "style": 1.02,
+        "layout": 0.31,
+        "task": 7.06
+      },
+      "errors": []
+    },
+    {
+      "demo": "wave",
+      "view": "desktop",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 132,
+      "fps": 25.03,
+      "intervalMs": {
+        "p50": 33.4,
+        "p95": 50.1,
+        "max": 66.7
+      },
+      "framesOver20ms": 131,
+      "newDrawingsPerSec": 25.22,
+      "drawMs": {
+        "avg": 22.53,
+        "p95": 27.3
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 4.97,
+        "style": 8,
+        "layout": 1.58,
+        "prePaint": 1.64,
+        "paint": 2.44,
+        "layerize": 1.39,
+        "commit": 0.19,
+        "hitTest": 0,
+        "total": 20.21
+      },
+      "cdpPerFrameMs": {
+        "script": 23.17,
+        "style": 8.54,
+        "layout": 1.71,
+        "task": 39.92
+      },
+      "errors": []
+    },
+    {
+      "demo": "reach",
+      "view": "desktop",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 134,
+      "fps": 25.5,
+      "intervalMs": {
+        "p50": 33.4,
+        "p95": 50.1,
+        "max": 66.7
+      },
+      "framesOver20ms": 133,
+      "newDrawingsPerSec": 25.69,
+      "drawMs": {
+        "avg": 21.8,
+        "p95": 29.3
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 5.01,
+        "style": 8.01,
+        "layout": 1.6,
+        "prePaint": 1.62,
+        "paint": 2.53,
+        "layerize": 1.55,
+        "commit": 0.19,
+        "hitTest": 0.01,
+        "total": 20.51
+      },
+      "cdpPerFrameMs": {
+        "script": 22.43,
+        "style": 8.58,
+        "layout": 1.73,
+        "task": 39.45
+      },
+      "errors": []
+    },
+    {
+      "demo": "celebrate",
+      "view": "desktop",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 138,
+      "fps": 26.1,
+      "intervalMs": {
+        "p50": 33.4,
+        "p95": 50,
+        "max": 66.6
+      },
+      "framesOver20ms": 137,
+      "newDrawingsPerSec": 26.29,
+      "drawMs": {
+        "avg": 21.06,
+        "p95": 24.6
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 4.83,
+        "style": 8.04,
+        "layout": 1.62,
+        "prePaint": 1.56,
+        "paint": 2.54,
+        "layerize": 1.35,
+        "commit": 0.22,
+        "hitTest": 0,
+        "total": 20.15
+      },
+      "cdpPerFrameMs": {
+        "script": 21.42,
+        "style": 8.55,
+        "layout": 1.79,
+        "task": 38.21
+      },
+      "errors": []
+    },
+    {
+      "demo": "idle",
+      "view": "phone390",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 327,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 60.19,
+      "drawMs": {
+        "avg": 5,
+        "p95": 6.5
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 1.05,
+        "style": 1.71,
+        "layout": 0.35,
+        "prePaint": 0.37,
+        "paint": 0.54,
+        "layerize": 0.33,
+        "commit": 0.05,
+        "hitTest": 0,
+        "total": 4.39
+      },
+      "cdpPerFrameMs": {
+        "script": 5.06,
+        "style": 1.87,
+        "layout": 0.38,
+        "task": 9.4
+      },
+      "errors": []
+    },
+    {
+      "demo": "idleLite",
+      "view": "phone390",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 318,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 7.38,
+      "drawMs": {
+        "avg": 4.59,
+        "p95": 5
+      },
+      "reusedFrameMs": {
+        "avg": 0.21,
+        "count": 279
+      },
+      "browserPerFrameMs": {
+        "style": 0.28,
+        "layout": 0.08,
+        "prePaint": 0.09,
+        "paint": 0.15,
+        "layerize": 0.24,
+        "commit": 0.04,
+        "parseHTML": 0.13,
+        "hitTest": 0,
+        "total": 1.01
+      },
+      "cdpPerFrameMs": {
+        "script": 0.79,
+        "style": 0.28,
+        "layout": 0.09,
+        "task": 1.91
+      },
+      "errors": []
+    },
+    {
+      "demo": "wave",
+      "view": "phone390",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 329,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 60.19,
+      "drawMs": {
+        "avg": 5.41,
+        "p95": 7.1
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 1.09,
+        "style": 1.79,
+        "layout": 0.36,
+        "prePaint": 0.38,
+        "paint": 0.55,
+        "layerize": 0.33,
+        "commit": 0.05,
+        "hitTest": 0,
+        "total": 4.55
+      },
+      "cdpPerFrameMs": {
+        "script": 5.48,
+        "style": 1.98,
+        "layout": 0.41,
+        "task": 10.01
+      },
+      "errors": []
+    },
+    {
+      "demo": "reach",
+      "view": "phone390",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 329,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 60.18,
+      "drawMs": {
+        "avg": 5,
+        "p95": 6.3
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 1.09,
+        "style": 1.75,
+        "layout": 0.35,
+        "prePaint": 0.37,
+        "paint": 0.54,
+        "layerize": 0.34,
+        "commit": 0.05,
+        "hitTest": 0,
+        "total": 4.47
+      },
+      "cdpPerFrameMs": {
+        "script": 5.05,
+        "style": 1.92,
+        "layout": 0.39,
+        "task": 9.49
+      },
+      "errors": []
+    },
+    {
+      "demo": "celebrate",
+      "view": "phone390",
+      "cpuThrottle": 1,
+      "seconds": 5,
+      "frames": 327,
+      "fps": 60,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8
+      },
+      "framesOver20ms": 0,
+      "newDrawingsPerSec": 60.19,
+      "drawMs": {
+        "avg": 4.94,
+        "p95": 5.8
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 1.07,
+        "style": 1.72,
+        "layout": 0.35,
+        "prePaint": 0.36,
+        "paint": 0.53,
+        "layerize": 0.31,
+        "commit": 0.05,
+        "hitTest": 0,
+        "total": 4.38
+      },
+      "cdpPerFrameMs": {
+        "script": 5,
+        "style": 1.87,
+        "layout": 0.39,
+        "task": 9.31
+      },
+      "errors": []
+    },
+    {
+      "demo": "idle",
+      "view": "phone390",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 135,
+      "fps": 25.52,
+      "intervalMs": {
+        "p50": 33.4,
+        "p95": 50.1,
+        "max": 66.7
+      },
+      "framesOver20ms": 132,
+      "newDrawingsPerSec": 25.72,
+      "drawMs": {
+        "avg": 21.69,
+        "p95": 27
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 4.9,
+        "style": 8.15,
+        "layout": 1.56,
+        "prePaint": 1.62,
+        "paint": 2.43,
+        "layerize": 1.43,
+        "commit": 0.16,
+        "hitTest": 0,
+        "total": 20.24
+      },
+      "cdpPerFrameMs": {
+        "script": 22.12,
+        "style": 8.67,
+        "layout": 1.72,
+        "task": 39.09
+      },
+      "errors": []
+    },
+    {
+      "demo": "idleLite",
+      "view": "phone390",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 289,
+      "fps": 54.69,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 33.3,
+        "max": 50.1
+      },
+      "framesOver20ms": 25,
+      "newDrawingsPerSec": 4.75,
+      "drawMs": {
+        "avg": 20.52,
+        "p95": 22.2
+      },
+      "reusedFrameMs": {
+        "avg": 0.86,
+        "count": 264
+      },
+      "browserPerFrameMs": {
+        "style": 0.99,
+        "layout": 0.28,
+        "prePaint": 0.35,
+        "paint": 0.64,
+        "layerize": 0.98,
+        "commit": 0.18,
+        "parseHTML": 0.42,
+        "hitTest": 0.01,
+        "total": 3.85
+      },
+      "cdpPerFrameMs": {
+        "script": 2.72,
+        "style": 1.01,
+        "layout": 0.32,
+        "task": 7.13
+      },
+      "errors": []
+    },
+    {
+      "demo": "wave",
+      "view": "phone390",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 128,
+      "fps": 24.35,
+      "intervalMs": {
+        "p50": 33.4,
+        "p95": 50.1,
+        "max": 66.7
+      },
+      "framesOver20ms": 127,
+      "newDrawingsPerSec": 24.54,
+      "drawMs": {
+        "avg": 23.04,
+        "p95": 28.8
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 5.02,
+        "style": 8.46,
+        "layout": 1.64,
+        "prePaint": 1.63,
+        "paint": 2.58,
+        "layerize": 1.37,
+        "commit": 0.27,
+        "hitTest": 0.01,
+        "total": 20.97
+      },
+      "cdpPerFrameMs": {
+        "script": 23.63,
+        "style": 9.03,
+        "layout": 1.79,
+        "task": 41.27
+      },
+      "errors": []
+    },
+    {
+      "demo": "reach",
+      "view": "phone390",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 131,
+      "fps": 24.92,
+      "intervalMs": {
+        "p50": 33.4,
+        "p95": 50.1,
+        "max": 66.7
+      },
+      "framesOver20ms": 130,
+      "newDrawingsPerSec": 25.11,
+      "drawMs": {
+        "avg": 22.07,
+        "p95": 26.3
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 5.04,
+        "style": 8.42,
+        "layout": 1.63,
+        "prePaint": 1.68,
+        "paint": 2.58,
+        "layerize": 1.54,
+        "commit": 0.23,
+        "hitTest": 0.01,
+        "total": 21.14
+      },
+      "cdpPerFrameMs": {
+        "script": 22.52,
+        "style": 8.94,
+        "layout": 1.78,
+        "task": 40.16
+      },
+      "errors": []
+    },
+    {
+      "demo": "celebrate",
+      "view": "phone390",
+      "cpuThrottle": 4,
+      "seconds": 5,
+      "frames": 130,
+      "fps": 24.73,
+      "intervalMs": {
+        "p50": 33.4,
+        "p95": 50.1,
+        "max": 66.6
+      },
+      "framesOver20ms": 129,
+      "newDrawingsPerSec": 24.92,
+      "drawMs": {
+        "avg": 22.16,
+        "p95": 30.8
+      },
+      "reusedFrameMs": {
+        "avg": 0,
+        "count": 0
+      },
+      "browserPerFrameMs": {
+        "parseHTML": 4.89,
+        "style": 8.58,
+        "layout": 1.65,
+        "prePaint": 1.64,
+        "paint": 2.58,
+        "layerize": 1.51,
+        "commit": 0.22,
+        "hitTest": 0,
+        "total": 21.07
+      },
+      "cdpPerFrameMs": {
+        "script": 22.69,
+        "style": 9.04,
+        "layout": 1.78,
+        "task": 40.45
+      },
+      "errors": []
+    }
+  ],
+  "prerender": [
+    {
+      "demo": "wave",
+      "view": "desktop",
+      "cpuThrottle": 1,
+      "frames": 229,
+      "loopMs": 3810,
+      "svgMB": 11.85,
+      "prerenderMs": {
+        "rig": 568,
+        "blobs": 115,
+        "decode": 1191,
+        "bitmaps": 103,
+        "total": 1977
+      },
+      "bitmapMB": 43.74,
+      "imgSwap": {
+        "fps": 56.35,
+        "p95IntervalMs": 16.8,
+        "swapMsAvg": 0.096
+      },
+      "canvasDraw": {
+        "fps": 60,
+        "p95IntervalMs": 16.7,
+        "swapMsAvg": 0.038
+      },
+      "dpr": 1
+    },
+    {
+      "demo": "reach",
+      "view": "desktop",
+      "cpuThrottle": 1,
+      "frames": 381,
+      "loopMs": 6350,
+      "svgMB": 19.37,
+      "prerenderMs": {
+        "rig": 962,
+        "blobs": 183,
+        "decode": 2041,
+        "bitmaps": 173,
+        "total": 3359
+      },
+      "bitmapMB": 72.77,
+      "imgSwap": {
+        "fps": 49.06,
+        "p95IntervalMs": 33.3,
+        "swapMsAvg": 0.098
+      },
+      "canvasDraw": {
+        "fps": 59.67,
+        "p95IntervalMs": 16.8,
+        "swapMsAvg": 0.027
+      },
+      "dpr": 1
+    },
+    {
+      "demo": "wave",
+      "view": "desktop",
+      "cpuThrottle": 4,
+      "frames": 229,
+      "loopMs": 3810,
+      "svgMB": 11.85,
+      "prerenderMs": {
+        "rig": 2490,
+        "blobs": 387,
+        "decode": 5330,
+        "bitmaps": 467,
+        "total": 8675
+      },
+      "bitmapMB": 43.74,
+      "imgSwap": {
+        "fps": 39.12,
+        "p95IntervalMs": 116.7,
+        "swapMsAvg": 0.288
+      },
+      "canvasDraw": {
+        "fps": 58.67,
+        "p95IntervalMs": 16.8,
+        "swapMsAvg": 0.088
+      },
+      "dpr": 1
+    },
+    {
+      "demo": "reach",
+      "view": "desktop",
+      "cpuThrottle": 4,
+      "frames": 381,
+      "loopMs": 6350,
+      "svgMB": 19.37,
+      "prerenderMs": {
+        "rig": 4099,
+        "blobs": 664,
+        "decode": 8667,
+        "bitmaps": 735,
+        "total": 14164
+      },
+      "bitmapMB": 72.77,
+      "imgSwap": {
+        "fps": 8.2,
+        "p95IntervalMs": 133.4,
+        "swapMsAvg": 0.454
+      },
+      "canvasDraw": {
+        "fps": 45.09,
+        "p95IntervalMs": 99.9,
+        "swapMsAvg": 0.069
+      },
+      "dpr": 1
+    },
+    {
+      "demo": "wave",
+      "view": "phone390",
+      "cpuThrottle": 1,
+      "frames": 229,
+      "loopMs": 3810,
+      "svgMB": 11.85,
+      "prerenderMs": {
+        "rig": 531,
+        "blobs": 98,
+        "decode": 1174,
+        "bitmaps": 170,
+        "total": 1972
+      },
+      "bitmapMB": 393.65,
+      "imgSwap": {
+        "fps": 56.69,
+        "p95IntervalMs": 16.8,
+        "swapMsAvg": 0.086
+      },
+      "canvasDraw": {
+        "fps": 60,
+        "p95IntervalMs": 16.8,
+        "swapMsAvg": 0.032
+      },
+      "dpr": 3
+    },
+    {
+      "demo": "reach",
+      "view": "phone390",
+      "cpuThrottle": 1,
+      "frames": 381,
+      "loopMs": 6350,
+      "svgMB": 19.37,
+      "prerenderMs": {
+        "rig": 837,
+        "blobs": 166,
+        "decode": 2080,
+        "bitmaps": 184,
+        "total": 3267
+      },
+      "bitmapMB": 654.94,
+      "imgSwap": {
+        "fps": 46.67,
+        "p95IntervalMs": 99.9,
+        "swapMsAvg": 0.128
+      },
+      "canvasDraw": {
+        "fps": 60,
+        "p95IntervalMs": 16.8,
+        "swapMsAvg": 0.028
+      },
+      "dpr": 3
+    },
+    {
+      "demo": "wave",
+      "view": "phone390",
+      "cpuThrottle": 4,
+      "frames": 229,
+      "loopMs": 3810,
+      "svgMB": 11.85,
+      "prerenderMs": {
+        "rig": 2461,
+        "blobs": 350,
+        "decode": 5271,
+        "bitmaps": 454,
+        "total": 8536
+      },
+      "bitmapMB": 393.65,
+      "imgSwap": {
+        "fps": 36.13,
+        "p95IntervalMs": 116.6,
+        "swapMsAvg": 0.26
+      },
+      "canvasDraw": {
+        "fps": 59,
+        "p95IntervalMs": 16.7,
+        "swapMsAvg": 0.098
+      },
+      "dpr": 3
+    },
+    {
+      "demo": "reach",
+      "view": "phone390",
+      "cpuThrottle": 4,
+      "frames": 381,
+      "loopMs": 6350,
+      "svgMB": 19.37,
+      "prerenderMs": {
+        "rig": 3879,
+        "blobs": 628,
+        "decode": 8590,
+        "bitmaps": 810,
+        "total": 13907
+      },
+      "bitmapMB": 654.94,
+      "imgSwap": {
+        "fps": 8.2,
+        "p95IntervalMs": 133.3,
+        "swapMsAvg": 0.45
+      },
+      "canvasDraw": {
+        "fps": 49.06,
+        "p95IntervalMs": 16.8,
+        "swapMsAvg": 0.079
+      },
+      "dpr": 3
+    }
+  ]
+}

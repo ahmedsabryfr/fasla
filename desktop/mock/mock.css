@@ -1,11 +1,13 @@
 /* The mock desktop: fake monitors, a fake taskbar and tray, and iframes standing in for windows. */
 * { box-sizing: border-box; }
 body { margin: 0; background: #0b0a0c; color: #ddd; font: 13px system-ui, sans-serif; }
-#controls { position: sticky; top: 0; z-index: 1000; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 12px; height: 100px; background: #1b1b1f; border-bottom: 1px solid #333; }
+#controls { position: sticky; top: 0; z-index: 1000; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 12px; min-height: 100px; background: #1b1b1f; border-bottom: 1px solid #333; }
 #controls .group { display: flex; align-items: center; gap: 6px; }
 #controls button { padding: 3px 8px; }
 #controls input[type="number"] { width: 56px; }
 #clock { font: 600 14px ui-monospace, monospace; min-width: 150px; }
+#os a { padding: 3px 10px; border-radius: 6px; background: #2c2c33; color: #ccc; text-decoration: none; }
+#os a.on { background: #ffc95c; color: #2a1408; font-weight: 600; }
 .status { width: 100%; font: 12px ui-monospace, monospace; color: #9a9; white-space: nowrap; overflow: hidden; }
 
 #desk { position: relative; }

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1600x15000">
+<meta name="viewport" content="width=1600">
+<title>Noodle: shoulders and arms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<style>
+/* Character tokens, as in a-noodle.html and a-noodle-poses.html. Character colours are not tokens: the rig bakes them into the SVG. */
+:root {
+  --c-pasta: #ffc95c; --c-pasta-deep: #ef9a3c; --c-outline: #4a1a14; --c-mint: #7ef0c4; --c-tomato: #ff6f61; --c-plum: #c792ea;
+  --c-stage: #2e1829; --c-stage-ink: #fff2e0; --c-stage-muted: #d4b3bf; --c-topbar: #0d090c; --c-paper: #fbf7ef;
+}
+:root[data-theme="dark"] { --c-paper: #262522; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { margin: 0; background: var(--c-canvas); color: var(--c-ink); font-family: "Nunito", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { width: 1600px; padding: 48px 56px 64px; }
+.kicker { font-family: "Fredoka", sans-serif; font-weight: 500; font-size: 12.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--c-muted); }
+.mono, code { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: .92em; }
+.sheet-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 28px; }
+.sheet-head h1 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 44px; line-height: 1; letter-spacing: -.6px; margin-top: 8px; }
+.sheet-head p { max-width: 720px; font-size: 16px; line-height: 1.5; color: var(--c-muted); font-weight: 600; margin-top: 10px; }
+.bet { max-width: 540px; padding: 16px 20px; border-radius: var(--radius-card, 14px); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); font-size: 14.5px; line-height: 1.5; font-weight: 600; }
+.bet b { display: block; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-accent); margin-bottom: 4px; }
+section { margin-top: 48px; }
+section > h2 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; margin-bottom: 4px; }
+section > .sub { font-size: 14px; color: var(--c-muted); font-weight: 600; margin-bottom: 14px; max-width: 1100px; line-height: 1.45; }
+h3.group { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 16px; margin: 22px 0 10px; }
+.stage { background: radial-gradient(700px 420px at 80% 10%, rgba(255,150,90,.16), transparent 60%), linear-gradient(160deg, #3a1a30, #261322 60%, #1d0f1a); color: var(--c-stage-ink); border-radius: 22px; position: relative; overflow: hidden; }
+.paper { background: var(--c-paper); border-radius: 22px; box-shadow: inset 0 0 0 1px var(--c-line); position: relative; overflow: hidden; }
+.note { background: var(--c-surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--c-line); padding: 16px 18px; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--c-ink); }
+.note h3 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.note ul { padding-left: 18px; color: var(--c-muted); }
+.note li + li { margin-top: 3px; }
+.note p { color: var(--c-muted); }
+.note p + p { margin-top: 8px; }
+.tag { position: absolute; top: 10px; left: 12px; font-family: "Fredoka", sans-serif; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-stage-muted); z-index: 1; }
+.paper .tag { color: var(--c-muted); }
+.cap { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+.cap span { display: block; font-weight: 600; color: var(--c-muted); font-size: 12.5px; line-height: 1.4; }
+.cap.c { text-align: center; }
+.fig { display: flex; align-items: flex-end; justify-content: center; }
+.fig svg { display: block; width: auto; max-width: 100%; }
+.err { align-self: center; margin: auto; padding: 10px 14px; border-radius: 10px; background: rgba(255,111,97,.16); color: var(--c-tomato); font: 600 12px/1.4 ui-monospace, "JetBrains Mono", monospace; max-width: 90%; }
+
+
+.tag { background: rgba(13,9,12,.62); padding: 2px 7px; border-radius: 6px; top: 7px; left: 7px; font-size: 10px; }
+.paper .tag { background: none; }
+.rowlbl { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); display: flex; flex-direction: column; justify-content: center; line-height: 1.25; }
+.rowlbl small { font-family: "Nunito", sans-serif; text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 600; margin-top: 4px; }
+.head { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13.5px; text-align: center; padding-bottom: 2px; }
+/* a: the three options */
+.opts { display: grid; grid-template-columns: 112px repeat(8, minmax(0, 1fr)); gap: 8px; }
+.opts .stage { height: 236px; padding-bottom: 6px; }
+.opts svg { height: 224px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+/* b: close-ups */
+.close { display: grid; grid-template-columns: 150px repeat(4, minmax(0, 1fr)); gap: 10px; }
+.close .stage { height: 262px; }
+.close .stage svg { width: 100%; height: 100%; display: block; }
+/* c: silhouettes */
+.sil { display: grid; grid-template-columns: 112px repeat(9, minmax(0, 1fr)); gap: 8px; }
+.sil .paper { height: 200px; padding-bottom: 6px; }
+.sil svg { height: 188px; }
+/* d: full set */
+.full { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.full .stage { height: 232px; padding-bottom: 6px; }
+.full svg { height: 220px; }
+.full .cap, .opts .cap { font-size: 11.5px; text-align: center; margin-top: 3px; font-weight: 600; color: var(--c-muted); }
+.verdict { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; align-items: start; margin-bottom: 18px; }
+/* e: construction */
+.build { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.build .stage { height: 290px; } .build .stage svg { width: 100%; height: 100%; display: block; }
+.build .cap { font-size: 13px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; margin-top: 14px; }
+/* librsvg */
+.rsvg { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.rsvg .stage { height: 220px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.rsvg img { height: 206px; width: auto; max-width: 100%; display: block; }
+.rsvg .cap { font-size: 11.5px; margin-top: 5px; word-break: break-all; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-weight: 600; }
+th { text-align: left; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); padding: 5px 6px; border-bottom: 1px solid var(--c-line); }
+td { padding: 4px 6px; border-bottom: 1px solid var(--c-line); color: var(--c-muted); }
+td:first-child { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; color: var(--c-ink); }
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.summary .note b { display: block; font-family: "Fredoka", sans-serif; font-size: 26px; font-weight: 600; color: var(--c-ink); }
+</style>
+</head>
+<body data-errors="0">
+
+<div class="sheet-head">
+  <div>
+    <div class="kicker">Round two · 2.5D · Noodle</div>
+    <h1>Shoulders and arms</h1>
+    <p>The arm used to be a tube parked behind the body with a sleeve lump pasted on top. Here it grows out of a shoulder, tapers to the wrist, and the sleeve belongs to the garment. Three versions of the upper body, same rig, same poses.</p>
+  </div>
+  <div class="bet"><b>What to pick</b>Section 1 puts the three body options side by side. I recommend the middle one, Soft shoulders. Section 4 shows every pose and outfit in it.</div>
+</div>
+
+<section>
+  <h2>1. The three body options</h2>
+  <p class="sub">Each row is one option. The poses are the ones that test a shoulder. Arms taper in all three and the sleeve work is the same, only the upper body differs.</p>
+  <div class="three">
+    <div class="note"><h3>Pure tube</h3><p>The torso outline is today's tube, untouched. The arm now leaves from the top corner of the tube and its root is shaded as one form with the body, so the outline no longer runs between them.</p></div>
+    <div class="note"><h3>Soft shoulders</h3><p>The tube narrows a little under the head and widens into a rounded shoulder line about 3 px a side wider than today. Below the armpit it is the same noodle.</p></div>
+    <div class="note"><h3>Free</h3><p>Wider shoulders again, a thicker upper arm and a chest that is 13% wider than the waist. He reads as a small person in a noodle suit more than as a noodle.</p></div>
+  </div>
+  <div id="opts"></div>
+</section>
+
+<section>
+  <h2>2. The join, close up</h2>
+  <p class="sub">Left column is the current rig (a-noodle-hands). The first five rows re-create the five crops from the complaint. <code>hip</code> and <code>behind</code> are new poses, so they have no current version.</p>
+  <div class="close" id="close"></div>
+</section>
+
+<section>
+  <h2>3. Silhouettes</h2>
+  <p class="sub">Bare, filled black. The thing to look for is the notch under the arm and whether the shoulder reads as a corner, a slope or a bump.</p>
+  <div class="sil" id="sil"></div>
+</section>
+
+<section>
+  <h2>4. Recommendation: Soft shoulders</h2>
+  <div class="verdict">
+    <div class="note"><h3>Why the middle one</h3>
+      <p>Pure tube fixes the join and nothing else. The arm no longer looks stuck on, but with both arms down he is a cylinder with two hoses, and a raised arm has nowhere to come from except the corner of the head. It is the safe choice if the tube outline must not move.</p>
+      <p>Soft shoulders gives the arm a place to start. The slope from neck to shoulder is short, 3 px of extra width a side, and it is enough for a tee or a knit to hang like a garment. He still reads as a noodle at 48 px because the body below the armpit did not change.</p>
+      <p>Free looks best in a hoodie or raincoat and worst bare. The chest makes him a different character, closer to the desk mate. I would not take it without redoing the head-to-body proportion as well.</p></div>
+    <div class="note"><h3>Strong</h3><ul>
+      <li>Arms out, reach up, side bend, wave. The shoulder rises with the arm and the root shades into the chest.</li>
+      <li>Knit stripes run from the body onto the sleeve at the same spacing.</li>
+      <li>Hoodie and raincoat. The raglan line from collar to armpit suits a round body.</li>
+      <li>Dungarees over the tee. The straps now sit on a shoulder.</li>
+    </ul></div>
+    <div class="note"><h3>Still awkward</h3><ul>
+      <li>A hanging tee sleeve merges with the side of the body. The hem line stops at the body edge and the sleeve has no fold of its own.</li>
+      <li>On the shaded side of a tee the sleeve root shows as a lighter patch with a firm edge.</li>
+      <li>Hands behind the back in a knit or tee. The sleeves merge with the body into a bell, like a poncho.</li>
+      <li>An arm across the chest passes in front of the body without pulling the shoulder forward.</li>
+      <li>No armpit shadow and no cast shadow from a hanging arm onto the flank.</li>
+      <li>The crew collar is a thin line. The roll neck sits like a band.</li>
+      <li>The far shoulder in a 3/4 turn only shrinks a little. It does not tuck behind the chest.</li>
+    </ul></div>
+  </div>
+  <div id="full"></div>
+</section>
+
+<section>
+  <h2>5. How the shoulder and sleeve are built</h2>
+  <p class="sub">Same pose, one layer added per tile. Mint lines are the rig's own construction. The red stub is the part of the arm that continues inside the body.</p>
+  <div class="build" id="build"></div>
+  <div class="two">
+    <div class="note"><h3>Shoulder</h3><ul>
+      <li>The joint sits on a shoulder line across the spine. Each body option sets how high and how wide. A pose can still nudge it with <code>shoulders: {t, w, tilt}</code>.</li>
+      <li>The rig reads how far the upper arm is raised and lifts the joint up and in by a few px. A pose opts out with <code>lift: false</code> on the arm.</li>
+      <li>The arm is a tapered tube, 14 to 16.5 px at the root and about 9.6 at the wrist, drawn as nested bands like the torso.</li>
+      <li>An arm that leaves the flank carries on 12 px inside the body. Inside a disc round the joint the rig redraws body and arm together, band by band, lighter band on top. The body outline under the arm disappears and the shading runs through.</li>
+      <li>Mirroring flips the pose data first and builds the shoulder after, so the light stays top-left.</li>
+    </ul></div>
+    <div class="note"><h3>Sleeve</h3><ul>
+      <li>The garment body follows the body edge plus an ease. The sleeve is the arm tube plus the same ease, and both go through the same union, so collar, shoulder and sleeve share one outline.</li>
+      <li>Set-in garments (tee, knit) get the body edge drawn thin inside the sleeve as the armhole seam. Raglan garments (hoodie, raincoat) get a line from collar to armpit instead.</li>
+      <li>Stripes on the body stop at the body edge and sleeve stripes start there at the same spacing and width. For a hanging arm the first sleeve stripe lines up with a body stripe.</li>
+      <li>The garment top is a dome under the head, not a flat cut.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>6. librsvg and size</h2>
+  <p class="sub">Every file in <code>a-noodle-shoulders/svg/</code> drawn by librsvg through GdkPixbuf, the loader GNOME Shell uses. The images below are those PNGs, not the browser.</p>
+  <div class="summary" id="rsvgSummary"></div>
+  <div class="rsvg" id="rsvg"></div>
+  <div class="two" id="cost"></div>
+</section>
+
+<script>
+const V = Date.now();
+const D = 'a-noodle-shoulders/', DO = 'a-noodle-hands/';
+let ERRORS = 0;
+const bump = () => { ERRORS++; document.body.dataset.errors = ERRORS; };
+window.addEventListener('error', bump);
+const load = s => new Promise(res => { const e = document.createElement('script'); e.src = s + '?v=' + V; e.onload = res; e.onerror = () => { bump(); res(); }; document.head.appendChild(e); });
+(async () => {
+  // the current rig first, kept aside as OldRig; then this round's rig takes window.NoodleRig
+  for (const s of ['hands.js', 'rig.js', 'poses/states.js', 'poses/stretch.js', 'poses/grips.js', 'poses/extras.js']) await load(DO + s);
+  window.OldRig = window.NoodleRig; window.NoodleRig = undefined;
+  for (const s of ['hands.js', 'rig.js', 'poses/states.js', 'poses/stretch.js', 'poses/grips.js', 'poses/extras.js', 'poses/shoulders.js', 'silhouette.js']) await load(D + s);
+  try { await main(); } catch (e) { bump(); console.error(e); }
+  document.body.dataset.done = '1';
+})();
+
+async function main() {
+const R = window.NoodleRig, OLD = window.OldRig, REC = 'soft';
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+const errTile = (what, e) => { bump(); console.error(what, e); return `<div class="err">${esc(what)}: ${esc(e.message || e)}</div>`; };
+let N = 0;
+function fig(pose, outfit, opts = {}, rig = R) { try { return rig.render(pose, outfit, {idp: `f${N++}_`, ...opts}); } catch (e) { return errTile(`${pose} ${opts.body || ''} ${outfit}`, e); } }
+const stage = (inner, tag, cls = 'stage') => `<div class="${cls} fig">${tag ? `<div class="tag">${tag}</div>` : ''}${inner}</div>`;
+const plain = (inner, tag) => `<div class="stage">${tag ? `<div class="tag">${tag}</div>` : ''}${inner}</div>`;
+const MODES = ['tube', 'soft', 'free'], MNAME = {tube: 'Pure tube', soft: 'Soft shoulders', free: 'Free'};
+const ONAME = {plain: 'Bare', desk: 'Tee', hoodie: 'Hoodie', knit: 'Striped knit', rain: 'Raincoat', dungas: 'Dungarees'};
+const PNAME = {neutral: 'neutral', reachMid: 'both arms out', reach: 'reach up', side: 'side bend', shoulder: 'shoulder across the chest', hip: 'hand on hip', wave: 'wave', slump: 'slump', behind: 'hands behind the back'};
+const TEST = ['neutral', 'reachMid', 'reach', 'side', 'shoulder', 'hip', 'wave', 'slump'];
+
+// ---------------------------------------------------------------- 1. the three options
+let a = '';
+for (const o of ['plain', 'desk', 'knit', 'dungas']) {
+  a += `<h3 class="group">${ONAME[o]}</h3><div class="opts"><div></div>${TEST.map(p => `<div class="head">${PNAME[p]}</div>`).join('')}`;
+  for (const m of MODES) a += `<div class="rowlbl">${MNAME[m]}</div>` + TEST.map(p => stage(fig(p, o, {body: m}))).join('');
+  a += '</div>';
+}
+document.getElementById('opts').innerHTML = a;
+
+// ---------------------------------------------------------------- 2. close-ups
+const CL = [['side', 'knit', '46 62 108 82', 'Crop 1', 'striped knit, side bend'], ['neck', 'knit', '48 56 104 79', 'Crop 2', 'striped knit, neck tilt'],
+  ['fresh', 'desk', '50 42 100 76', 'Crop 3', 'tee, arms down'], ['wave', 'desk', '52 40 100 76', 'Crop 4', 'tee, one arm up'], ['reachMid', 'dungas', '46 44 108 82', 'Crop 5', 'dungarees, arms out'],
+  ['neutral', 'plain', '50 44 100 76', 'Bare', 'arms hanging'], ['reach', 'plain', '48 14 104 79', 'Bare', 'reach up'], ['shoulder', 'hoodie', '48 44 104 79', 'Hoodie', 'arm across the chest'],
+  ['slump', 'rain', '48 50 104 79', 'Raincoat', 'slump'], ['hip', 'desk', '44 48 108 82', 'Tee', 'hand on hip'], ['behind', 'knit', '48 46 104 79', 'Striped knit', 'hands behind the back']];
+let b = `<div></div><div class="head">Current</div>${MODES.map(m => `<div class="head">${MNAME[m]}</div>`).join('')}`;
+for (const [p, o, vb, t, s] of CL) {
+  b += `<div class="rowlbl">${t}<small>${s}</small></div>`;
+  b += OLD.POSES[p] ? plain(fig(p, o, {viewBox: vb, noGround: true}, OLD)) : `<div class="note" style="display:flex;align-items:center;justify-content:center;color:var(--c-muted)">new pose</div>`;
+  b += MODES.map(m => plain(fig(p, o, {body: m, viewBox: vb, noGround: true}))).join('');
+}
+document.getElementById('close').innerHTML = b;
+
+// ---------------------------------------------------------------- 3. silhouettes
+const SIL = [...TEST, 'behind'];
+let c = `<div></div>${SIL.map(p => `<div class="head">${PNAME[p]}</div>`).join('')}`;
+const silOf = (p, opts, rig) => { const s = fig(p, 'plain', {noGround: true, ...opts}, rig); return s.startsWith('<svg') ? window.noodleSilhouette(s) : s; };
+c += `<div class="rowlbl">Current</div>` + SIL.map(p => OLD.POSES[p] ? stage(silOf(p, {}, OLD), '', 'paper') : '<div></div>').join('');
+for (const m of MODES) c += `<div class="rowlbl">${MNAME[m]}</div>` + SIL.map(p => stage(silOf(p, {body: m}, R), '', 'paper')).join('');
+document.getElementById('sil').innerHTML = c;
+
+// ---------------------------------------------------------------- 4. full set in the recommended option
+let d = '';
+for (const o of Object.keys(R.OUTFITS)) d += `<h3 class="group">${ONAME[o] || o}</h3><div class="full">${Object.keys(R.POSES).map(p => `<div>${stage(fig(p, o, {body: REC}))}<div class="cap">${p}</div></div>`).join('')}<div>${stage(fig('side', o, {body: REC, side: 'R'}))}<div class="cap">side, mirrored</div></div></div>`;
+document.getElementById('full').innerHTML = d;
+
+// ---------------------------------------------------------------- 5. construction
+const BV = '44 40 112 96';
+const B = [[OLD, 'reachMid', 'plain', {}, 'Before', 'A uniform tube behind the torso. The body outline cuts across the root.'],
+  [R, 'reachMid', 'plain', {body: REC, noUnion: true, debug: true}, '1. Joint and taper', 'Joints on the shoulder line, lifted because the arms are raised. The arm tapers and still sits behind the body.'],
+  [R, 'reachMid', 'plain', {body: REC, debug: true}, '2. Union', 'Inside each dashed disc body and arm are drawn together band by band. The outline between them is gone.'],
+  [R, 'reachMid', 'desk', {body: REC}, '3. Set-in sleeve', 'The tee body and sleeve go through the same union. The thin line is the armhole seam.'],
+  [R, 'reachMid', 'knit', {body: REC}, '4. Pattern', 'Sleeve stripes pick up at the body edge with the body spacing.']];
+document.getElementById('build').innerHTML = B.map(([rig, p, o, opts, t, s]) => `<div>${plain(fig(p, o, {viewBox: BV, noGround: true, ...opts}, rig))}<div class="cap">${t}<span>${s}</span></div></div>`).join('');
+
+// ---------------------------------------------------------------- 6. librsvg and size
+try {
+  const [sz, rep, cost] = await Promise.all(['svg/sizes.json', 'rsvg/report.json', 'svg/cost.json'].map(u => fetch(D + u + '?v=' + V).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })));
+  const names = Object.keys(sz).sort(), errs = names.filter(n => !rep.files[n] || rep.files[n].error);
+  const ms = names.map(n => rep.files[n] && rep.files[n].ms).filter(Boolean), mean = x => x.reduce((p, q) => p + q, 0) / x.length;
+  const rng = (x, k = 0) => x.length ? `${Math.min(...x).toFixed(k)} to ${Math.max(...x).toFixed(k)}` : '?';
+  const pct = m => (mean(cost.filter(r => r.old).map(r => (r[m] - r.old) / r.old)) * 100).toFixed(0);
+  const kb = m => (mean(cost.filter(r => r.old).map(r => r[m])) / 1024).toFixed(1);
+  document.getElementById('rsvgSummary').innerHTML =
+    `<div class="note"><b>${names.length - errs.length} / ${names.length}</b>files drawn by librsvg ${esc(rep.librsvg)}, ${errs.length ? `<span style="color:var(--c-tomato)">${errs.length} failed: ${esc(errs.join(', '))}</span>` : 'no load errors'}</div>` +
+    `<div class="note"><b>${rng(names.map(n => sz[n] / 1024))} KB</b>per figure file, ${rng(ms)} ms each at 420 px high</div>` +
+    `<div class="note"><b>+${pct('tube')}% / +${pct('soft')}% / +${pct('free')}%</b>bytes against the current rig for tube, soft and free. Means ${kb('tube')}, ${kb('soft')}, ${kb('free')} KB against ${kb('old')} KB over the test poses that exist in both.</div>` +
+    `<div class="note"><b>Static</b>No script, filter, CSS, animation, blend mode, image or external reference in any file. The extra bytes are the union, which draws the arm root a second time.</div>`;
+  const pick = ['tube-reachMid-L-plain', 'soft-reachMid-L-plain', 'free-reachMid-L-plain', 'soft-side-L-knit', 'soft-side-R-knit', 'soft-wave-L-desk', 'soft-hip-L-dungas', 'soft-shoulder-L-hoodie'];
+  document.getElementById('rsvg').innerHTML = pick.map(n => `<div>${stage(`<img src="${D}rsvg/${n}.png?v=${V}" alt="${n} through librsvg">`)}<div class="cap">${n}.png</div></div>`).join('');
+  const rows = cost.map(r => `<tr><td>${r.pose}</td><td>${ONAME[r.outfit]}</td><td>${r.old ? (r.old / 1024).toFixed(1) : 'new pose'}</td>${MODES.map(m => `<td>${(r[m] / 1024).toFixed(1)}</td>`).join('')}</tr>`);
+  const head = '<tr><th>pose</th><th>outfit</th><th>current KB</th><th>tube</th><th>soft</th><th>free</th></tr>', half = Math.ceil(rows.length / 2);
+  document.getElementById('cost').innerHTML = [0, 1].map(k => `<div class="note"><table>${head}${rows.slice(k * half, (k + 1) * half).join('')}</table></div>`).join('');
+} catch (e) { document.getElementById('rsvgSummary').innerHTML = errTile('librsvg report', e); }
+}
+</script>
+<script src="zoom.js" defer></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 // Every window loads index.html?w=<role>. This picks the code for the role.
-import {role} from './bridge.js';
+import {os, role} from './bridge.js';
+import {applyMotion} from './motion.js';
 
 const ROLES = {
     brain: './brain.js',
@@ -14,7 +15,9 @@ const ROLES = {
 };
 
 document.documentElement.dataset.role = role;
+document.documentElement.dataset.os = os;
+applyMotion();
 if (ROLES[role])
     import(ROLES[role]);
 else
-    console.error(`Noodle: no window called ${role}`);
+    console.error(`Fasla: no window called ${role}`);

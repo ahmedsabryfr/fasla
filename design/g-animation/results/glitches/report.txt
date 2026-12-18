@@ -1,0 +1,650 @@
+Noodle animation glitch report (60 fps; raster sampled at 240 fps). Raster pop: a step that changes > 2.5x the local median of changed pixels and > 90 px more than it (1.5x scale; blinks listed apart). Joint pop: > 3x local median and > 1.6 px.
+
+animation   | looks | worst raster jump (x median, px, ms, look) | raster pops | joint/len/bend pops | face snaps | switches | loop seam (frame L vs 0; wrap px)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+idle        | 5     | 9.7x 243px @5112.5 knitSmall               | 8           | 0                   | 20         | 0        | exact; wrap 0px
+idleLite    | 5     | 7.2x 180px @575 knitSmall                  | 8           | 0                   | 20         | 0        | exact; wrap 0px
+wave        | 5     | 8.1x 285px @787.5 knitSmall                | 8           | 35                  | 0          | 60       | exact; wrap 10px
+reach       | 5     | 12.4x 309px @1650 eyes                     | 16          | 0                   | 0          | 134      | exact; wrap 11px
+celebrate   | 5     | 12.7x 356px @395.8 knitSmall               | 4           | 190                 | 0          | 92       | exact; wrap 0px
+standUp     | 5     | 12.1x 303px @1670.8 knitSmall              | 9           | 0                   | 0          | 60       | exact; wrap 12px
+sideLean    | 5     | 13x 326px @6900 knitSmall                  | 33          | 40                  | 0          | 198      | exact; wrap 28px
+crossArm    | 5     | 46.9x 1735px @362.5 dotsHair               | 81          | 6                   | 0          | 343      | exact; wrap 3px
+neckTilt    | 5     | 8.6x 216px @4483.3 knitSmall               | 40          | 0                   | 0          | 54       | exact; wrap 3px
+lookFar     | 5     | 6.4x 160px @2150 knitSmall                 | 4           | 0                   | 0          | 0        | exact; wrap 3px
+sitIdle     | 5     | 6.1x 152px @504.2 knitSmall                | 7           | 0                   | 0          | 0        | exact; wrap 0px
+shush       | 5     | none (max/median 7.4x, 186px)              | 0           | 0                   | 0          | 0        | exact; wrap 5px
+tapWatch    | 5     | none (max/median 15.2x, 379px)             | 0           | 0                   | 0          | 0        | exact; wrap 0px
+hips        | 5     | 7.7x 193px @508.3 knitSmall                | 4           | 0                   | 0          | 0        | exact; wrap 0px
+panic       | 5     | 8.8x 229px @145.8 knitSmall                | 12          | 0                   | 0          | 0        | exact; wrap 151px
+
+== idle
+  [dots] face snap dots.lookx @3300 hold k1: 0.00 -> 0.76
+  [dots] face snap dots.lookx @4367 move k1: 0.92 -> 0.22
+  [dots] face snap eyes.lookx @3300 hold k1: 0.00 -> 0.76
+  [dots] face snap eyes.lookx @4367 move k1: 0.92 -> 0.22
+  [eyes] raster (blink) @2233.3->2237.5 move k0: 192px (7.7x median 25) box [85,45,117,65]
+  [eyes] raster (blink) @5195.8->5200 move k1: 194px (7.8x median 25) box [86,45,119,65]
+  [eyes] raster (blink) @5300->5304.2 move k1: 206px (7.1x median 29) box [64,55,119,152]
+  [eyes] raster (blink) @5408.3->5412.5 move k1: 183px (7.3x median 25) box [75,45,119,150]
+  [dotsHair] raster @3300->3304.2 hold k1: 181px (4.9x median 37) box [85,45,117,65]
+  [dotsHair] raster @3304.2->3308.3 hold k1: 145px (3.9x median 37) box [86,45,117,65]
+  [eyesBow] raster (blink) @2112.5->2116.7 move k0: 281px (4x median 71) box [85,48,117,64]
+  [eyesBow] raster (blink) @2116.7->2120.8 move k0: 293px (4.1x median 71) box [62,50,129,153]
+  [eyesBow] raster (blink) @2120.8->2125 move k0: 286px (4x median 71) box [64,30,117,105]
+  [eyesBow] raster (blink) @2233.3->2237.5 move k0: 168px (6.7x median 25) box [85,45,117,65]
+  [eyesBow] raster (blink) @5083.3->5087.5 move k1: 291px (3.8x median 77) box [86,51,119,63]
+  [eyesBow] raster (blink) @5195.8->5200 move k1: 173px (6.9x median 25) box [86,45,119,65]
+  [eyesBow] raster (blink) @5300->5304.2 move k1: 184px (7.4x median 25) box [64,55,119,152]
+  [eyesBow] raster (blink) @5408.3->5412.5 move k1: 168px (6.7x median 25) box [75,45,119,149]
+  [knitSmall] raster @575->579.2 hold k0: 180px (7.2x median 25) box [83,77,121,96]
+  [knitSmall] raster @1404.2->1408.3 move k0: 241px (9.6x median 25) box [85,1,145,130]
+  [knitSmall] raster @1850->1854.2 move k0: 174px (7x median 25) box [83,78,119,97]
+  [knitSmall] raster @3670.8->3675 hold k1: 176px (7x median 25) box [82,77,119,97]
+  [knitSmall] raster @4604.2->4608.3 move k1: 163px (6.5x median 25) box [57,79,119,142]
+  [knitSmall] raster @5112.5->5116.7 move k1: 243px (9.7x median 25) box [123,79,146,130]
+== idleLite
+  [dots] raster @3304.2->3308.3 hold k0: 168px (6x median 28) box [89,43,119,65]
+  [dots] raster @3308.3->3312.5 hold k0: 130px (4.1x median 32) box [89,43,119,63]
+  [dots] raster @3312.5->3316.7 hold k0: 145px (4.1x median 35) box [89,41,120,65]
+  [dots] face snap dots.lookx @3300 hold k0: 0.00 -> 0.76
+  [dots] face snap dots.lookx @4367 hold k0: 0.92 -> 0.22
+  [dots] face snap eyes.lookx @3300 hold k0: 0.00 -> 0.76
+  [dots] face snap eyes.lookx @4367 hold k0: 0.92 -> 0.22
+  [eyes] raster (blink) @1050->1054.2 hold k0: 178px (6.8x median 26) box [87,54,119,61]
+  [eyes] raster (blink) @1154.2->1158.3 hold k0: 176px (4.5x median 39) box [87,43,119,63]
+  [eyes] raster (blink) @1366.7->1370.8 hold k0: 185px (7.4x median 25) box [87,43,119,64]
+  [eyes] raster (blink) @5016.7->5020.8 hold k0: 180px (7.2x median 25) box [87,45,119,65]
+  [dotsHair] raster @3304.2->3308.3 hold k0: 146px (5.8x median 25) box [89,44,119,65]
+  [dotsHair] raster @3312.5->3316.7 hold k0: 124px (4.1x median 30) box [89,44,120,65]
+  [eyesBow] raster (blink) @1050->1054.2 hold k0: 157px (6.3x median 25) box [87,54,119,61]
+  [eyesBow] raster (blink) @1154.2->1158.3 hold k0: 156px (4.5x median 35) box [87,43,119,63]
+  [eyesBow] raster (blink) @1366.7->1370.8 hold k0: 171px (6.8x median 25) box [87,43,119,64]
+  [eyesBow] raster (blink) @5016.7->5020.8 hold k0: 157px (6.3x median 25) box [87,45,119,65]
+  [knitSmall] raster @575->579.2 hold k0: 180px (7.2x median 25) box [83,77,121,96]
+  [knitSmall] raster @2079.2->2083.3 hold k0: 172px (6.9x median 25) box [83,78,120,97]
+  [knitSmall] raster @3375->3379.2 hold k0: 180px (7.2x median 25) box [83,77,121,96]
+  [knitSmall] raster (blink) @4879.2->4883.3 hold k0: 172px (6.9x median 25) box [83,78,120,97]
+== wave
+  [dots] angle pop bendR @1117 move k1: 9.78 (7.8x)
+  [dots] angle pop bendR @1133 move k1: 147.54 (121x)
+  [dots] angle pop bendR @3533 move k8: 11.21 (5x)
+  [dots] angle pop bendR @3550 move k8: 130.68 (57.9x)
+  [dots] angle pop bendR @3567 move k8: 28.58 (12.7x)
+  [dots] bend flip bendR @1133 move k1: 32 -> -116 deg
+  [dots] bend flip bendR @3550 move k8: -141 -> 88 deg
+  [dots] switch groundR @1017 move k1: true -> false
+  [dots] switch viewR @1033 move k1: back (turn -79) -> palm (turn -88)
+  [dots] switch flipR @1033 move k1: -1 -> 1
+  [dots] switch dots.marks @1067 move k1: [] -> ["sparkle"]
+  [dots] switch handR @1083 move k1: relax -> wave
+  [dots] switch groundR @1200 move k1: false -> true
+  [dots] switch groundR @3367 move k8: true -> false
+  [dots] switch handR @3483 move k8: wave -> relax
+  [dots] switch viewR @3500 move k8: palm (turn -82) -> back (turn -88)
+  [dots] switch flipR @3500 move k8: 1 -> -1
+  [dots] switch dots.marks @3500 move k8: ["sparkle"] -> []
+  [dots] switch groundR @3617 move k8: false -> true
+  [eyes] raster @820.8->825 move k0: 217px (3.6x median 60) box [59,40,139,194]
+  [eyes] switch eyes.marks @1067 move k1: [] -> ["sparkle","twinkle"]
+  [eyes] switch eyes.marks @3500 move k8: ["sparkle","twinkle"] -> []
+  [eyesBow] raster @820.8->825 move k0: 184px (3.3x median 55) box [59,29,139,194]
+  [eyesBow] raster @1458.3->1462.5 move k2: 145px (2.7x median 54) box [136,31,179,69]
+  [knitSmall] raster @8.3->12.5 hold k0: 199px (8x median 25) box [127,135,145,181]
+  [knitSmall] raster @787.5->791.7 move k0: 285px (8.1x median 35) box [59,5,145,149]
+  [knitSmall] raster @833.3->837.5 move k0: 289px (4.1x median 70) box [63,2,146,159]
+  [knitSmall] raster @937.5->941.7 move k0: 222px (4.3x median 52) box [57,7,151,203]
+  [knitSmall] raster @3300->3304.2 move k8: 119px (4.8x median 25) box [72,51,160,87]
+== reach
+  [dots] raster @5637.5->5641.7 move k3: 150px (5.6x median 27) box [0,66,196,101]
+  [dots] switch handL @1083 move k0: relax -> open
+  [dots] switch viewL @1083 move k0: back (turn -85) -> palm (turn -90)
+  [dots] switch flipL @1083 move k0: 1 -> -1
+  [dots] switch handR @1083 move k0: relax -> open
+  [dots] switch viewR @1083 move k0: back (turn -85) -> palm (turn -90)
+  [dots] switch flipR @1083 move k0: -1 -> 1
+  [dots] switch groundR @1083 move k0: true -> false
+  [dots] switch props @1833 move k1: [] -> ["spark","spark"]
+  [dots] switch dots.marks @1833 move k1: [] -> ["bead"]
+  [dots] switch handL @1850 move k1: open -> jazz
+  [dots] switch handR @1850 move k1: open -> jazz
+  [dots] switch groundL @1850 move k1: false -> true
+  [dots] switch groundR @1850 move k1: false -> true
+  [dots] switch props @4967 move k2: ["spark","spark"] -> []
+  [dots] switch handL @4983 move k2: jazz -> open
+  [dots] switch handR @4983 move k2: jazz -> open
+  [dots] switch groundL @4983 move k2: true -> false
+  [dots] switch groundR @4983 move k2: true -> false
+  [dots] switch dots.marks @5000 move k2: ["bead"] -> []
+  [dots] switch handL @5883 move k3: open -> relax
+  [dots] switch viewL @5883 move k3: palm (turn -80) -> back (turn -90)
+  [dots] switch flipL @5883 move k3: -1 -> 1
+  [dots] switch handR @5883 move k3: open -> relax
+  [dots] switch viewR @5883 move k3: palm (turn -80) -> back (turn -90)
+  [dots] switch flipR @5883 move k3: 1 -> -1
+  [dots] switch groundR @5883 move k3: false -> true
+  [eyes] raster @1650->1654.2 move k1: 309px (12.4x median 25) box [1,51,198,249]
+  [eyes] raster @5295.8->5300 move k2: 163px (6.5x median 25) box [87,61,135,113]
+  [eyes] raster @5637.5->5641.7 move k3: 150px (5.6x median 27) box [0,66,196,101]
+  [eyes] raster @5670.8->5675 move k3: 279px (3.1x median 91) box [0,51,199,109]
+  [eyes] switch eyes.marks @1833 move k1: [] -> ["sweat"]
+  [eyes] switch eyes.shutKind @1850 move k1: "happy" -> "squeeze"
+  [eyes] switch eyes.shutKind @4983 move k2: "squeeze" -> "happy"
+  [eyes] switch eyes.marks @5000 move k2: ["sweat"] -> []
+  [dotsHair] raster @5637.5->5641.7 move k3: 157px (4.8x median 33) box [0,66,196,172]
+  [eyesBow] raster @1650->1654.2 move k1: 270px (10.8x median 25) box [1,29,198,249]
+  [eyesBow] raster @5295.8->5300 move k2: 150px (6x median 25) box [87,61,135,113]
+  [eyesBow] raster @5637.5->5641.7 move k3: 149px (5.3x median 28) box [0,66,196,101]
+  [eyesBow] raster @5670.8->5675 move k3: 266px (3x median 90) box [0,61,199,109]
+  [knitSmall] raster @650->654.2 hold k0: 164px (6.6x median 25) box [83,77,121,96]
+  [knitSmall] raster @1416.7->1420.8 move k0: 132px (5.3x median 25) box [5,56,151,95]
+  [knitSmall] raster @1420.8->1425 move k0: 133px (5.3x median 25) box [5,56,142,95]
+  [knitSmall] raster @2287.5->2291.7 move k1: 118px (4.4x median 27) box [31,0,170,255]
+  [knitSmall] raster @5266.7->5270.8 move k2: 186px (7.4x median 25) box [1,64,199,102]
+  [knitSmall] raster @5637.5->5641.7 move k3: 198px (6.6x median 30) box [0,63,175,111]
+== celebrate
+  [dots] limb length pop len1L @667 move k1: 2.06 (7.8x)
+  [dots] limb length pop len2L @667 move k1: 1.53 (4.6x)
+  [dots] limb length pop len2L @1067 hold k2: 2.22 (5.5x)
+  [dots] angle pop bendL @733 move k1: 9.51 (11x)
+  [dots] angle pop bendL @750 move k1: 21.45 (26.8x)
+  [dots] angle pop bendL @767 move k1: 16.82 (21x)
+  [dots] angle pop bendL @783 move k1: 5.63 (7x)
+  [dots] angle pop bendL @2650 move k2: 53.83 (21.9x)
+  [dots] angle pop bendL @2667 move k2: 42.4 (24.1x)
+  [dots] angle pop rotR @2233 hold k2: 4.58 (5.7x)
+  [dots] limb length pop len1R @667 move k1: 1.61 (3.8x)
+  [dots] limb length pop len2R @1067 hold k2: 2.32 (5.4x)
+  [dots] angle pop bendR @750 move k1: 28.3 (11.9x)
+  [dots] angle pop bendR @767 move k1: 24.28 (11.1x)
+  [dots] angle pop bendR @783 move k1: 9.93 (9.7x)
+  [dots] angle pop bendR @2650 move k2: 87.41 (35.6x)
+  [dots] angle pop bendR @2667 move k2: 35.04 (14.1x)
+  [dots] limb length pop lenTL @650 move k1: 1.42 (7.1x)
+  [dots] limb length pop lenSR @633 hold k1: 3.78 (18.9x)
+  [dots] limb length pop lenSR @650 move k1: 4.86 (24.3x)
+  [dots] bend flip bendR @2650 move k2: -69 -> 18 deg
+  [dots] switch dots.marks @417 move k0: [] -> ["sparkle"]
+  [dots] switch viewL @650 move k1: back (turn -68) -> palm (turn -86)
+  [dots] switch flipL @650 move k1: 1 -> -1
+  [dots] switch viewR @650 move k1: back (turn -68) -> palm (turn -86)
+  [dots] switch flipR @650 move k1: -1 -> 1
+  [dots] switch groundR @650 move k1: true -> false
+  [dots] switch handL @683 move k1: relax -> jazz
+  [dots] switch handR @683 move k1: relax -> jazz
+  [dots] switch props @683 move k1: [] -> ["spark","spark","spark"]
+  [dots] switch props @2583 move k2: ["spark","spark","spark"] -> []
+  [dots] switch handL @2600 move k2: jazz -> relax
+  [dots] switch viewL @2600 move k2: palm (turn -85) -> back (turn -85)
+  [dots] switch flipL @2600 move k2: -1 -> 1
+  [dots] switch handR @2600 move k2: jazz -> relax
+  [dots] switch viewR @2600 move k2: palm (turn -85) -> back (turn -85)
+  [dots] switch flipR @2600 move k2: 1 -> -1
+  [dots] switch groundR @2600 move k2: false -> true
+  [dots] switch dots.marks @2600 move k2: ["sparkle"] -> []
+  [dots] body pop body.ty @683 move k1: 5.06 (6.6x)
+  [dots] body pop body.ty @950 hold k2: 3.4 (7.8x)
+  [dots] body pop body.ty @967 hold k2: 4.58 (10.5x)
+  [dots] body pop body.ty @983 hold k2: 5.94 (13.7x)
+  [dots] body pop body.ty @1000 hold k2: 6.65 (7.3x)
+  [dots] body pop body.sx @650 move k1: 2.22 (7.4x)
+  [dots] body pop body.sx @667 move k1: 7.7 (25.7x)
+  [dots] body pop body.sx @683 move k1: 11.12 (19.2x)
+  [dots] body pop body.sx @800 move k1: 2.72 (7.6x)
+  [dots] body pop body.sx @967 hold k2: 5.88 (9.5x)
+  [dots] body pop body.sx @983 hold k2: 8.24 (8.4x)
+  [dots] body pop body.sy @650 move k1: 4.04 (13.5x)
+  [dots] body pop body.sy @667 move k1: 14.04 (46.8x)
+  [dots] body pop body.sy @683 move k1: 20.26 (19.1x)
+  [dots] body pop body.sy @800 move k1: 5 (7.4x)
+  [dots] body pop body.sy @967 hold k2: 10.72 (9.6x)
+  [dots] body pop body.sy @983 hold k2: 15.02 (8.6x)
+  [eyes] raster @2408.3->2412.5 move k2: 118px (4.7x median 25) box [65,45,149,246]
+  [eyes] switch eyes.marks @417 move k0: [] -> ["sparkle","twinkle"]
+  [eyes] switch eyes.marks @683 move k1: ["sparkle","twinkle"] -> ["twinkle"]
+  [eyes] switch eyes.marks @2600 move k2: ["twinkle"] -> []
+  [knitSmall] raster @395.8->400 move k0: 356px (12.7x median 28) box [57,28,145,229]
+  [knitSmall] raster @2925->2929.2 hold k3: 309px (3.2x median 97) box [58,166,144,221]
+  [knitSmall] raster @2941.7->2945.8 hold k3: 250px (2.9x median 87) box [59,51,145,217]
+== standUp
+  [dots] switch handR @1333 move k0: rest -> fist
+  [dots] switch flipR @1333 move k0: 1 -> -1
+  [dots] switch handL @1333 move k0: rest -> relax
+  [dots] switch dots.marks @1333 move k0: [] -> ["tear"]
+  [dots] switch groundR @1367 move k0: false -> true
+  [dots] switch groundL @1667 move k0: false -> true
+  [dots] switch groundL @4517 move k1: true -> false
+  [dots] switch groundR @4817 move k1: true -> false
+  [dots] switch handL @4833 move k1: relax -> rest
+  [dots] switch handR @4833 move k1: fist -> rest
+  [dots] switch flipR @4850 move k1: -1 -> 1
+  [dots] switch dots.marks @4850 move k1: ["tear"] -> []
+  [eyes] raster @1616.7->1620.8 move k0: 226px (4.3x median 53) box [65,50,178,248]
+  [eyes] raster (blink) @2275->2279.2 hold k1: 197px (7.9x median 25) box [121,59,153,67]
+  [eyes] raster (blink) @2379.2->2383.3 hold k1: 164px (6.6x median 25) box [122,49,153,70]
+  [eyes] raster (blink) @4237.5->4241.7 hold k1: 165px (2.8x median 59) box [122,49,153,68]
+  [eyes] raster (blink) @4258.3->4262.5 hold k1: 245px (4.2x median 59) box [122,53,153,68]
+  [eyes] raster (blink) @4262.5->4266.7 hold k1: 257px (4.4x median 59) box [122,55,153,67]
+  [eyes] raster (blink) @4266.7->4270.8 hold k1: 175px (5.1x median 34) box [121,58,153,66]
+  [eyes] raster (blink) @4375->4379.2 hold k1: 163px (6.5x median 25) box [122,49,153,69]
+  [eyes] raster @4579.2->4583.3 move k1: 193px (3x median 64) box [67,50,151,248]
+  [eyes] switch eyes.marks @1333 move k0: [] -> ["sparkle","tear","well"]
+  [eyes] switch eyes.marks @4850 move k1: ["sparkle","tear","well"] -> []
+  [dotsHair] raster @345.8->350 hold k0: 120px (4.8x median 25) box [50,117,99,175]
+  [dotsHair] raster @770.8->775 hold k0: 120px (4.8x median 25) box [50,117,99,175]
+  [eyesBow] raster @1616.7->1620.8 move k0: 204px (3.8x median 54) box [65,35,178,248]
+  [eyesBow] raster (blink) @2275->2279.2 hold k1: 168px (6.7x median 25) box [121,59,153,66]
+  [eyesBow] raster (blink) @2379.2->2383.3 hold k1: 142px (5.7x median 25) box [122,49,153,70]
+  [eyesBow] raster (blink) @4237.5->4241.7 hold k1: 142px (2.9x median 49) box [122,49,153,67]
+  [eyesBow] raster (blink) @4254.2->4258.3 hold k1: 199px (4.1x median 49) box [123,51,153,68]
+  [eyesBow] raster (blink) @4258.3->4262.5 hold k1: 224px (4.6x median 49) box [122,53,153,68]
+  [eyesBow] raster (blink) @4262.5->4266.7 hold k1: 223px (4.6x median 49) box [122,56,153,67]
+  [eyesBow] raster (blink) @4266.7->4270.8 hold k1: 147px (5.9x median 25) box [121,58,153,66]
+  [eyesBow] raster (blink) @4375->4379.2 hold k1: 147px (5.9x median 25) box [122,49,153,69]
+  [eyesBow] raster @4579.2->4583.3 move k1: 166px (2.8x median 59) box [67,51,151,248]
+  [knitSmall] raster @537.5->541.7 hold k0: 152px (6.1x median 25) box [57,113,93,132]
+  [knitSmall] raster @1670.8->1675 move k0: 303px (12.1x median 25) box [66,7,181,171]
+  [knitSmall] raster @4529.2->4533.3 move k1: 296px (11.8x median 25) box [95,75,176,175]
+== sideLean
+  [dots] raster @1320.8->1325 move k1: 135px (3.1x median 44) box [13,5,81,127]
+  [dots] raster @3308.3->3312.5 move k2: 2100px (3.5x median 596) box [45,1,118,178]
+  [dots] raster @4308.3->4312.5 move k4: 123px (4.9x median 25) box [73,236,107,256]
+  [dots] raster @5316.7->5320.8 move k5: 166px (2.8x median 59) box [87,3,187,154]
+  [dots] raster (blink) @7308.3->7312.5 move k6: 2271px (3.5x median 642) box [83,1,154,178]
+  [dots] raster @7987.5->7991.7 move k7: 148px (4.1x median 36) box [62,68,107,256]
+  [dots] limb length pop len1L @4833 move k5: 1.63 (4.9x)
+  [dots] angle pop bendL @7650 move k7: 56.81 (7.1x)
+  [dots] angle pop bendL @7667 move k7: 56.12 (7x)
+  [dots] angle pop bendR @3650 move k3: 53.49 (6.5x)
+  [dots] angle pop bendR @3667 move k3: 47.33 (5.7x)
+  [dots] bend flip bendL @4717 move k4: -169 -> 164 deg
+  [dots] bend flip bendR @717 move k0: 166 -> -169 deg
+  [dots] bend flip bendR @3650 move k3: -139 -> 167 deg
+  [dots] switch handR @667 move k0: relax -> open
+  [dots] switch viewR @667 move k0: back (turn -90) -> palm (turn -81)
+  [dots] switch flipR @667 move k0: -1 -> 1
+  [dots] switch dots.marks @967 move k1: [] -> ["puff"]
+  [dots] switch handL @983 move k1: relax -> fist
+  [dots] switch groundR @983 move k1: true -> false
+  [dots] switch order @983 move k1: armL armR legL legR headBack torso head -> armL armR legL legR headBack torso handL head
+  [dots] switch handL @3300 move k2: fist -> relax
+  [dots] switch groundR @3300 move k2: false -> true
+  [dots] switch order @3300 move k2: armL armR legL legR headBack torso handL head -> armL armR legL legR headBack torso head
+  [dots] switch dots.marks @3317 move k2: ["puff"] -> []
+  [dots] switch handR @3617 move k3: open -> relax
+  [dots] switch viewR @3617 move k3: palm (turn -81) -> back (turn -90)
+  [dots] switch flipR @3617 move k3: 1 -> -1
+  [dots] switch order @4617 move k4: armL armR legL legR headBack torso head -> armR armL legL legR headBack torso head
+  [dots] switch groundR @4633 move k4: true -> false
+  [dots] switch handL @4667 move k4: relax -> open
+  [dots] switch viewL @4667 move k4: back (turn -90) -> palm (turn -81)
+  [dots] switch flipL @4667 move k4: 1 -> -1
+  [dots] switch mirrored @4667 move k4: false -> true
+  [dots] switch order @4667 move k4: armR armL legL legR headBack torso head -> armR armL legR legL headBack torso head
+  [dots] switch groundL @4683 move k4: false -> true
+  [dots] switch dots.marks @4967 move k5: [] -> ["puff"]
+  [dots] switch handR @4983 move k5: relax -> fist
+  [dots] switch groundL @4983 move k5: true -> false
+  [dots] switch order @4983 move k5: armR armL legR legL headBack torso head -> armR armL legR legL headBack torso handR head
+  [dots] switch handR @7300 move k6: fist -> relax
+  [dots] switch groundL @7300 move k6: false -> true
+  [dots] switch order @7300 move k6: armR armL legR legL headBack torso handR head -> armR armL legR legL headBack torso head
+  [dots] switch dots.marks @7317 move k6: ["puff"] -> []
+  [dots] switch groundL @7600 move k7: true -> false
+  [dots] switch handL @7617 move k7: open -> relax
+  [dots] switch viewL @7617 move k7: palm (turn -81) -> back (turn -90)
+  [dots] switch flipL @7617 move k7: -1 -> 1
+  [dots] switch mirrored @7617 move k7: true -> false
+  [dots] switch order @7617 move k7: armR armL legR legL headBack torso head -> armR armL legL legR headBack torso head
+  [dots] switch groundR @7650 move k7: false -> true
+  [dots] switch order @7667 move k7: armR armL legL legR headBack torso head -> armL armR legL legR headBack torso head
+  [eyes] raster @375->379.2 move k0: 193px (7.7x median 25) box [75,43,138,180]
+  [eyes] raster @3308.3->3312.5 move k2: 2086px (3.6x median 586) box [45,1,118,178]
+  [eyes] raster @4308.3->4312.5 move k4: 123px (4.9x median 25) box [73,236,107,256]
+  [eyes] raster @4375->4379.2 move k4: 235px (9.4x median 25) box [61,35,128,187]
+  [eyes] raster @5316.7->5320.8 move k5: 167px (3x median 55) box [87,3,187,154]
+  [eyes] raster (blink) @7308.3->7312.5 move k6: 2251px (3.5x median 642) box [83,1,155,178]
+  [eyes] raster @7987.5->7991.7 move k7: 147px (4.2x median 35) box [62,81,107,256]
+  [eyes] switch eyes.marks @967 move k1: [] -> ["puff"]
+  [eyes] switch eyes.shutKind @983 move k1: "happy" -> "calm"
+  [eyes] switch eyes.shutKind @3300 move k2: "calm" -> "happy"
+  [eyes] switch eyes.marks @3317 move k2: ["puff"] -> []
+  [eyes] switch eyes.marks @4967 move k5: [] -> ["puff"]
+  [eyes] switch eyes.shutKind @4983 move k5: "happy" -> "calm"
+  [eyes] switch eyes.shutKind @7300 move k6: "calm" -> "happy"
+  [eyes] switch eyes.marks @7317 move k6: ["puff"] -> []
+  [dotsHair] raster @3308.3->3312.5 move k2: 1787px (2.8x median 647) box [35,1,121,177]
+  [dotsHair] raster @4308.3->4312.5 move k4: 135px (5.4x median 25) box [73,236,107,256]
+  [dotsHair] raster @5316.7->5320.8 move k5: 187px (3.3x median 57) box [80,3,187,154]
+  [dotsHair] raster (blink) @7308.3->7312.5 move k6: 2167px (3.2x median 668) box [69,1,164,177]
+  [dotsHair] raster @7987.5->7991.7 move k7: 163px (4x median 41) box [62,51,107,256]
+  [eyesBow] raster @375->379.2 move k0: 172px (6.9x median 25) box [75,43,138,180]
+  [eyesBow] raster @3308.3->3312.5 move k2: 2271px (3.7x median 609) box [45,1,118,178]
+  [eyesBow] raster @4308.3->4312.5 move k4: 129px (5.2x median 25) box [73,236,107,256]
+  [eyesBow] raster @4375->4379.2 move k4: 219px (8.8x median 25) box [61,22,128,187]
+  [eyesBow] raster (blink) @4666.7->4670.8 move k4: 1677px (4.4x median 381) box [61,23,135,253]
+  [eyesBow] raster @5316.7->5320.8 move k5: 163px (3.1x median 53) box [87,3,187,154]
+  [eyesBow] raster (blink) @7308.3->7312.5 move k6: 2201px (3.6x median 607) box [83,1,155,178]
+  [eyesBow] raster @7629.2->7633.3 move k7: 1955px (2.7x median 725) box [55,22,139,253]
+  [eyesBow] raster @7987.5->7991.7 move k7: 152px (4.1x median 37) box [62,81,107,256]
+  [knitSmall] raster @1395.8->1400 move k1: 295px (11.8x median 25) box [60,31,101,143]
+  [knitSmall] raster @1616.7->1620.8 hold k2: 156px (6.2x median 25) box [13,1,99,115]
+  [knitSmall] raster @2658.3->2662.5 hold k2: 263px (10.5x median 25) box [72,31,101,73]
+  [knitSmall] raster @3308.3->3312.5 move k2: 2171px (3.2x median 677) box [32,0,119,183]
+  [knitSmall] raster @4308.3->4312.5 move k4: 124px (5x median 25) box [73,99,118,256]
+  [knitSmall] raster (blink) @4666.7->4670.8 move k4: 1372px (3.2x median 434) box [57,6,143,253]
+  [knitSmall] raster @5316.7->5320.8 move k5: 175px (2.8x median 62) box [84,0,193,153]
+  [knitSmall] raster @6162.5->6166.7 hold k6: 183px (7.3x median 25) box [88,82,133,115]
+  [knitSmall] raster @6675->6679.2 hold k6: 301px (12x median 25) box [89,31,131,99]
+  [knitSmall] raster @6800->6804.2 hold k6: 174px (7x median 25) box [85,83,130,115]
+  [knitSmall] raster @6900->6904.2 move k6: 326px (13x median 25) box [82,31,131,122]
+  [knitSmall] raster (blink) @7308.3->7312.5 move k6: 2386px (3.1x median 762) box [79,0,171,184]
+  [knitSmall] raster @7987.5->7991.7 move k7: 157px (5.6x median 28) box [60,81,107,256]
+== crossArm
+  [dots] raster @362.5->366.7 move k0: 1005px (29.6x median 34) box [59,80,141,193]
+  [dots] raster @1154.2->1158.3 move k0: 232px (8.9x median 26) box [3,89,87,152]
+  [dots] raster @3033.3->3037.5 move k1: 206px (8.2x median 25) box [3,91,81,152]
+  [dots] raster @3833.3->3837.5 move k1: 982px (26.5x median 37) box [63,81,141,195]
+  [dots] raster @4212.5->4216.7 move k2: 130px (5.2x median 25) box [60,51,107,256]
+  [dots] raster @4262.5->4266.7 move k2: 1035px (17.5x median 59) box [60,79,135,229]
+  [dots] raster @5016.7->5020.8 move k2: 209px (2.5x median 82) box [103,89,197,119]
+  [dots] raster @5083.3->5087.5 move k2: 147px (5.9x median 25) box [99,90,198,256]
+  [dots] raster @6900->6904.2 move k3: 128px (5.1x median 25) box [73,75,139,147]
+  [dots] raster @6912.5->6916.7 move k3: 147px (5.9x median 25) box [99,92,195,256]
+  [dots] raster @6937.5->6941.7 move k3: 139px (2.9x median 48) box [102,90,197,148]
+  [dots] raster @7733.3->7737.5 move k3: 1032px (18.4x median 56) box [60,80,142,229]
+  [dots] raster @7783.3->7787.5 move k3: 128px (5.1x median 25) box [60,177,107,256]
+  [dots] switch order @300 move k0: armL armR legL legR headBack torso head -> armL armR handL legL legR headBack torso head
+  [dots] switch kindL @350 move k0: side -> front
+  [dots] switch kindR @350 move k0: side -> front
+  [dots] switch order @350 move k0: armL armR handL legL legR headBack torso head -> legL legR headBack torso armL armR handL head
+  [dots] switch joinR @533 move k0: true -> false
+  [dots] switch dots.marks @717 move k0: [] -> ["bead"]
+  [dots] switch props @733 move k0: [] -> ["arc"]
+  [dots] switch handL @750 move k0: relax -> grip
+  [dots] switch handR @750 move k0: relax -> flat
+  [dots] switch flipR @750 move k0: -1 -> 1
+  [dots] switch groundR @750 move k0: true -> false
+  [dots] switch order @750 move k0: legL legR headBack torso armL armR handL head -> legL legR headBack torso armL armR head handL
+  [dots] switch order @767 move k0: legL legR headBack torso armL armR head handL -> legL legR headBack torso armL head armR handL
+  [dots] switch order @817 move k0: legL legR headBack torso armL head armR handL -> legL legR headBack torso head armL armR handL
+  [dots] switch gripL @1183 move k0:  -> arm
+  [dots] switch order @1183 move k0: legL legR headBack torso head armL armR handL -> legL legR headBack torso head armL underL armR handL
+  [dots] switch gripL @3000 move k1: arm -> 
+  [dots] switch order @3000 move k1: legL legR headBack torso head armL underL armR handL -> legL legR headBack torso head armL armR handL
+  [dots] switch order @3367 move k1: legL legR headBack torso head armL armR handL -> legL legR headBack torso armL head armR handL
+  [dots] switch props @3383 move k1: ["arc"] -> []
+  [dots] switch order @3417 move k1: legL legR headBack torso armL head armR handL -> legL legR headBack torso armL armR head handL
+  [dots] switch order @3433 move k1: legL legR headBack torso armL armR head handL -> legL legR headBack torso armL armR handL head
+  [dots] switch handR @3450 move k1: flat -> relax
+  [dots] switch flipR @3450 move k1: 1 -> -1
+  [dots] switch handL @3450 move k1: grip -> relax
+  [dots] switch groundR @3450 move k1: false -> true
+  [dots] switch dots.marks @3467 move k1: ["bead"] -> []
+  [dots] switch joinR @3650 move k1: false -> true
+  [dots] switch kindR @3833 move k1: front -> side
+  [dots] switch kindL @3833 move k1: front -> side
+  [dots] switch order @3833 move k1: legL legR headBack torso armL armR handL head -> armL armR handL legL legR headBack torso head
+  [dots] switch order @3883 move k1: armL armR handL legL legR headBack torso head -> armL armR legL legR headBack torso head
+  [dots] switch order @4200 move k2: armL armR legL legR headBack torso head -> armL armR handR legL legR headBack torso head
+  [dots] switch kindL @4250 move k2: side -> front
+  [dots] switch kindR @4250 move k2: side -> front
+  [dots] switch order @4250 move k2: armL armR handR legL legR headBack torso head -> legL legR headBack torso armR armL handR head
+  [dots] switch joinL @4450 move k2: true -> false
+  [dots] switch groundR @4617 move k2: true -> false
+  [dots] switch dots.marks @4617 move k2: [] -> ["bead"]
+  [dots] switch props @4633 move k2: [] -> ["arc"]
+  [dots] switch handL @4650 move k2: relax -> flat
+  [dots] switch flipL @4650 move k2: 1 -> -1
+  [dots] switch handR @4650 move k2: relax -> grip
+  [dots] switch mirrored @4650 move k2: false -> true
+  [dots] switch order @4650 move k2: legL legR headBack torso armR armL handR head -> legR legL headBack torso armR armL head handR
+  [dots] switch order @4667 move k2: legR legL headBack torso armR armL head handR -> legR legL headBack torso armR head armL handR
+  [dots] switch order @4717 move k2: legR legL headBack torso armR head armL handR -> legR legL headBack torso head armR armL handR
+  [dots] switch gripR @5083 move k2:  -> arm
+  [dots] switch order @5083 move k2: legR legL headBack torso head armR armL handR -> legR legL headBack torso head armR underR armL handR
+  [dots] switch gripR @6900 move k3: arm -> 
+  [dots] switch order @6900 move k3: legR legL headBack torso head armR underR armL handR -> legR legL headBack torso head armR armL handR
+  [dots] switch order @7267 move k3: legR legL headBack torso head armR armL handR -> legR legL headBack torso armR head armL handR
+  [dots] switch props @7283 move k3: ["arc"] -> []
+  [dots] switch order @7317 move k3: legR legL headBack torso armR head armL handR -> legR legL headBack torso armR armL head handR
+  [dots] switch order @7333 move k3: legR legL headBack torso armR armL head handR -> legR legL headBack torso armR armL handR head
+  [dots] switch handL @7350 move k3: flat -> relax
+  [dots] switch flipL @7350 move k3: -1 -> 1
+  [dots] switch handR @7350 move k3: grip -> relax
+  [dots] switch mirrored @7350 move k3: true -> false
+  [dots] switch order @7350 move k3: legR legL headBack torso armR armL handR head -> legL legR headBack torso armR armL handR head
+  [dots] switch groundR @7367 move k3: false -> true
+  [dots] switch dots.marks @7367 move k3: ["bead"] -> []
+  [dots] switch joinL @7533 move k3: false -> true
+  [dots] switch kindL @7733 move k3: front -> side
+  [dots] switch kindR @7733 move k3: front -> side
+  [dots] switch order @7733 move k3: legL legR headBack torso armR armL handR head -> armL armR handR legL legR headBack torso head
+  [dots] switch order @7783 move k3: armL armR handR legL legR headBack torso head -> armL armR legL legR headBack torso head
+  [eyes] raster @354.2->358.3 move k0: 189px (5.3x median 36) box [62,43,136,193]
+  [eyes] raster @362.5->366.7 move k0: 1005px (14.2x median 71) box [59,80,141,193]
+  [eyes] raster @1154.2->1158.3 move k0: 232px (8.9x median 26) box [3,89,87,152]
+  [eyes] raster @3033.3->3037.5 move k1: 206px (8.2x median 25) box [3,91,81,152]
+  [eyes] raster @3833.3->3837.5 move k1: 982px (11x median 89) box [63,81,141,195]
+  [eyes] raster @3841.7->3845.8 move k1: 196px (5.3x median 37) box [69,43,140,196]
+  [eyes] raster @4212.5->4216.7 move k2: 128px (5.1x median 25) box [60,164,107,256]
+  [eyes] raster @4254.2->4258.3 move k2: 209px (4.4x median 48) box [61,44,129,196]
+  [eyes] raster @4262.5->4266.7 move k2: 1035px (9.9x median 105) box [60,79,135,229]
+  [eyes] raster @5016.7->5020.8 move k2: 209px (2.5x median 82) box [103,89,197,119]
+  [eyes] raster @5083.3->5087.5 move k2: 147px (5.9x median 25) box [99,90,198,256]
+  [eyes] raster @6900->6904.2 move k3: 127px (5.1x median 25) box [95,90,139,147]
+  [eyes] raster @6912.5->6916.7 move k3: 147px (5.9x median 25) box [99,92,195,256]
+  [eyes] raster @6937.5->6941.7 move k3: 139px (2.9x median 48) box [102,90,197,148]
+  [eyes] raster @7733.3->7737.5 move k3: 1032px (14.1x median 73) box [60,80,142,229]
+  [eyes] raster @7741.7->7745.8 move k3: 210px (4.3x median 49) box [61,44,135,194]
+  [eyes] raster @7783.3->7787.5 move k3: 128px (5.1x median 25) box [60,177,107,256]
+  [eyes] switch eyes.marks @717 move k0: [] -> ["sweat","vein"]
+  [eyes] switch eyes.shutKind @750 move k0: "happy" -> "squeeze"
+  [eyes] switch eyes.shutKind @3450 move k1: "squeeze" -> "happy"
+  [eyes] switch eyes.marks @3467 move k1: ["sweat","vein"] -> []
+  [eyes] switch eyes.marks @4617 move k2: [] -> ["sweat","vein"]
+  [eyes] switch eyes.shutKind @4650 move k2: "happy" -> "squeeze"
+  [eyes] switch eyes.shutKind @7350 move k3: "squeeze" -> "happy"
+  [eyes] switch eyes.marks @7367 move k3: ["sweat","vein"] -> []
+  [dotsHair] raster @362.5->366.7 move k0: 1735px (46.9x median 37) box [59,69,141,193]
+  [dotsHair] raster @1095.8->1100 move k0: 639px (2.9x median 223) box [5,89,97,157]
+  [dotsHair] raster @1141.7->1145.8 move k0: 282px (3.8x median 74) box [5,87,88,157]
+  [dotsHair] raster @1337.5->1341.7 hold k1: 145px (5.8x median 25) box [83,134,115,152]
+  [dotsHair] raster @2575->2579.2 hold k1: 145px (5.8x median 25) box [83,134,115,152]
+  [dotsHair] raster @3050->3054.2 move k1: 256px (7.3x median 35) box [3,90,97,157]
+  [dotsHair] raster @3833.3->3837.5 move k1: 1705px (34.1x median 50) box [60,70,141,193]
+  [dotsHair] raster @4212.5->4216.7 move k2: 148px (5.9x median 25) box [55,8,114,256]
+  [dotsHair] raster @4262.5->4266.7 move k2: 1694px (23.9x median 71) box [55,71,135,196]
+  [dotsHair] raster @5083.3->5087.5 move k2: 167px (6.7x median 25) box [99,90,198,256]
+  [dotsHair] raster @5175->5179.2 hold k3: 151px (6x median 25) box [85,133,120,153]
+  [dotsHair] raster @6537.5->6541.7 hold k3: 151px (6x median 25) box [85,133,120,153]
+  [dotsHair] raster @6912.5->6916.7 move k3: 167px (6.7x median 25) box [99,92,195,256]
+  [dotsHair] raster @7733.3->7737.5 move k3: 1704px (26.2x median 65) box [55,71,142,191]
+  [dotsHair] raster @7783.3->7787.5 move k3: 143px (5.7x median 25) box [60,97,107,256]
+  [eyesBow] raster @354.2->358.3 move k0: 178px (5.2x median 34) box [62,43,136,193]
+  [eyesBow] raster @362.5->366.7 move k0: 1031px (14.9x median 69) box [59,75,141,193]
+  [eyesBow] raster @1154.2->1158.3 move k0: 207px (8x median 26) box [3,89,87,152]
+  [eyesBow] raster @3033.3->3037.5 move k1: 189px (7.6x median 25) box [3,91,81,152]
+  [eyesBow] raster @3833.3->3837.5 move k1: 999px (11.5x median 87) box [63,76,141,195]
+  [eyesBow] raster @3841.7->3845.8 move k1: 185px (5.3x median 35) box [69,43,140,196]
+  [eyesBow] raster @4212.5->4216.7 move k2: 136px (5.4x median 25) box [60,29,107,256]
+  [eyesBow] raster @4254.2->4258.3 move k2: 196px (4.1x median 48) box [61,44,129,196]
+  [eyesBow] raster @4262.5->4266.7 move k2: 1078px (10.3x median 105) box [60,79,135,229]
+  [eyesBow] raster @4650->4654.2 move k2: 1901px (4.2x median 449) box [67,23,151,253]
+  [eyesBow] raster @5016.7->5020.8 move k2: 205px (2.6x median 80) box [103,89,197,119]
+  [eyesBow] raster @5083.3->5087.5 move k2: 151px (6x median 25) box [75,31,198,256]
+  [eyesBow] raster @6912.5->6916.7 move k3: 150px (6x median 25) box [99,92,195,256]
+  [eyesBow] raster @7350->7354.2 move k3: 1890px (4.2x median 450) box [67,23,151,252]
+  [eyesBow] raster @7733.3->7737.5 move k3: 1070px (14.9x median 72) box [60,76,142,229]
+  [eyesBow] raster @7741.7->7745.8 move k3: 190px (3.7x median 51) box [61,44,135,194]
+  [eyesBow] raster @7783.3->7787.5 move k3: 134px (5.4x median 25) box [60,177,107,256]
+  [knitSmall] raster @362.5->366.7 move k0: 1304px (32.6x median 40) box [59,77,143,198]
+  [knitSmall] raster @1150->1154.2 move k0: 185px (5.6x median 33) box [0,75,127,119]
+  [knitSmall] raster @1195.8->1200 move k0: 941px (37.6x median 25) box [61,8,119,152]
+  [knitSmall] raster @3000->3004.2 move k1: 939px (37.6x median 25) box [59,84,107,155]
+  [knitSmall] raster @3045.8->3050 move k1: 158px (3.6x median 44) box [2,86,89,109]
+  [knitSmall] raster @3833.3->3837.5 move k1: 1287px (42.9x median 30) box [60,81,143,199]
+  [knitSmall] raster @4212.5->4216.7 move k2: 126px (5x median 25) box [59,1,109,256]
+  [knitSmall] raster @4262.5->4266.7 move k2: 1430px (28x median 51) box [57,76,127,200]
+  [knitSmall] raster @4650->4654.2 move k2: 1821px (3.1x median 593) box [67,5,156,253]
+  [knitSmall] raster @5016.7->5020.8 move k2: 222px (2.6x median 85) box [72,86,199,122]
+  [knitSmall] raster @5050->5054.2 move k2: 146px (4.4x median 33) box [145,87,197,109]
+  [knitSmall] raster @5054.2->5058.3 move k2: 132px (5.3x median 25) box [102,86,199,145]
+  [knitSmall] raster @5083.3->5087.5 move k2: 143px (5.7x median 25) box [99,87,193,256]
+  [knitSmall] raster @5095.8->5100 move k2: 1044px (41.8x median 25) box [77,79,142,153]
+  [knitSmall] raster @6900->6904.2 move k3: 1070px (42.8x median 25) box [73,9,142,153]
+  [knitSmall] raster @6912.5->6916.7 move k3: 147px (5.9x median 25) box [86,88,194,256]
+  [knitSmall] raster @7350->7354.2 move k3: 1829px (3.1x median 592) box [67,22,156,252]
+  [knitSmall] raster @7733.3->7737.5 move k3: 1437px (22.8x median 63) box [57,77,143,200]
+  [knitSmall] raster @7783.3->7787.5 move k3: 122px (4.9x median 25) box [61,135,111,256]
+  [knitSmall] joint pop wrL @1183 move k0: 2.56 (10.2x)
+  [knitSmall] joint pop wrL @3000 move k1: 2.48 (9.9x)
+  [knitSmall] joint pop wrR @5083 move k2: 2.61 (10.4x)
+  [knitSmall] joint pop wrR @6900 move k3: 2.69 (10.8x)
+  [knitSmall] limb length pop len2R @5083 move k2: 2.05 (8.6x)
+  [knitSmall] limb length pop len2R @6900 move k3: 2.28 (9.4x)
+== neckTilt
+  [dots] raster @2150->2154.2 move k0: 1731px (5.2x median 334) box [71,49,159,226]
+  [dots] raster @4783.3->4787.5 move k1: 155px (3x median 52) box [68,55,149,231]
+  [dots] raster @4800->4804.2 move k1: 190px (4.1x median 46) box [67,72,151,232]
+  [dots] raster @4950->4954.2 move k1: 1540px (4.4x median 351) box [70,86,157,202]
+  [dots] switch order @1500 move k0: armL armR legL legR headBack torso head handL -> armR armL legL legR headBack torso head handL
+  [dots] switch handL @2150 move k0: cup -> relax
+  [dots] switch handR @2150 move k0: flat -> relax
+  [dots] switch groundL @2150 move k0: true -> false
+  [dots] switch order @2150 move k0: armR armL legL legR headBack torso head handL -> armR armL legL legR headBack torso head
+  [dots] switch handL @4950 move k1: relax -> cup
+  [dots] switch handR @4950 move k1: relax -> flat
+  [dots] switch groundL @4950 move k1: false -> true
+  [dots] switch order @4950 move k1: armR armL legL legR headBack torso head -> armR armL legL legR headBack torso head handL
+  [dots] switch order @5583 move k1: armR armL legL legR headBack torso head handL -> armL armR legL legR headBack torso head handL
+  [eyes] raster @2150->2154.2 move k0: 1740px (5.4x median 320) box [71,55,159,226]
+  [eyes] raster @4766.7->4770.8 move k1: 145px (3x median 49) box [68,51,149,203]
+  [eyes] raster @4800->4804.2 move k1: 182px (3.7x median 49) box [67,51,151,232]
+  [eyes] raster @4950->4954.2 move k1: 1590px (4.6x median 342) box [70,51,157,202]
+  [eyes] switch eyes.marks @2167 move k0: ["puff"] -> []
+  [eyes] switch eyes.marks @4917 move k1: [] -> ["puff"]
+  [dotsHair] raster @2150->2154.2 move k0: 1722px (4.4x median 392) box [63,28,159,198]
+  [dotsHair] raster @2645.8->2650 move k0: 128px (5.1x median 25) box [69,54,145,160]
+  [dotsHair] raster @4829.2->4833.3 move k1: 267px (2.9x median 91) box [60,30,152,205]
+  [dotsHair] raster @4950->4954.2 move k1: 1274px (3.2x median 400) box [60,29,157,202]
+  [eyesBow] raster @2150->2154.2 move k0: 2085px (7.3x median 284) box [71,35,159,198]
+  [eyesBow] raster @4800->4804.2 move k1: 172px (2.7x median 64) box [67,41,151,205]
+  [eyesBow] raster @4829.2->4833.3 move k1: 238px (2.5x median 95) box [67,41,152,205]
+  [eyesBow] raster @4950->4954.2 move k1: 2120px (7x median 301) box [70,36,157,202]
+  [knitSmall] raster @383.3->387.5 hold k0: 151px (6x median 25) box [50,51,90,127]
+  [knitSmall] raster @387.5->391.7 hold k0: 156px (6.2x median 25) box [50,51,77,97]
+  [knitSmall] raster @395.8->400 hold k0: 153px (6.1x median 25) box [50,51,77,97]
+  [knitSmall] raster @400->404.2 hold k0: 153px (6.1x median 25) box [50,51,77,97]
+  [knitSmall] raster @404.2->408.3 hold k0: 153px (6.1x median 25) box [50,51,77,97]
+  [knitSmall] raster @525->529.2 hold k0: 151px (6x median 25) box [84,86,119,109]
+  [knitSmall] raster @783.3->787.5 hold k0: 155px (6.2x median 25) box [50,51,77,97]
+  [knitSmall] raster @787.5->791.7 hold k0: 158px (6.3x median 25) box [50,51,77,97]
+  [knitSmall] raster @791.7->795.8 hold k0: 155px (6.2x median 25) box [50,51,90,127]
+  [knitSmall] raster @1616.7->1620.8 move k0: 156px (6.2x median 25) box [83,37,171,163]
+  [knitSmall] raster @1741.7->1745.8 move k0: 274px (3.1x median 89) box [51,29,135,140]
+  [knitSmall] raster @2150->2154.2 move k0: 2463px (5.2x median 475) box [61,21,167,226]
+  [knitSmall] raster @2400->2404.2 move k0: 339px (3.7x median 92) box [63,23,151,238]
+  [knitSmall] raster @2450->2454.2 move k0: 261px (2.9x median 89) box [64,25,148,209]
+  [knitSmall] raster @2508.3->2512.5 move k0: 195px (2.7x median 71) box [65,25,145,209]
+  [knitSmall] raster @2612.5->2616.7 move k0: 190px (7x median 27) box [66,85,137,165]
+  [knitSmall] raster @3391.7->3395.8 hold k1: 165px (6.6x median 25) box [81,25,117,123]
+  [knitSmall] raster @4420.8->4425 move k1: 160px (6.4x median 25) box [70,97,138,165]
+  [knitSmall] raster @4483.3->4487.5 move k1: 216px (8.6x median 25) box [67,28,137,169]
+  [knitSmall] raster @4545.8->4550 move k1: 200px (7.7x median 26) box [68,23,135,167]
+  [knitSmall] raster @4587.5->4591.7 move k1: 140px (3.6x median 39) box [66,24,136,207]
+  [knitSmall] raster @4695.8->4700 move k1: 254px (3x median 84) box [64,27,147,238]
+  [knitSmall] raster @4950->4954.2 move k1: 1845px (4.1x median 445) box [66,21,163,210]
+  [knitSmall] raster @5458.3->5462.5 move k1: 290px (3.9x median 75) box [51,29,173,185]
+== lookFar
+  [eyes] raster (blink) @441.7->445.8 hold k0: 143px (4.8x median 30) box [110,53,138,66]
+  [eyes] raster (blink) @445.8->450 hold k0: 197px (6.6x median 30) box [107,53,138,66]
+  [eyes] raster (blink) @450->454.2 hold k0: 222px (7.4x median 30) box [107,53,137,65]
+  [eyes] raster (blink) @454.2->458.3 hold k0: 125px (4.2x median 30) box [107,55,137,65]
+  [eyesBow] raster (blink) @441.7->445.8 hold k0: 127px (4.5x median 28) box [110,53,137,64]
+  [eyesBow] raster (blink) @445.8->450 hold k0: 170px (6.1x median 28) box [107,53,137,64]
+  [eyesBow] raster (blink) @450->454.2 hold k0: 200px (7.1x median 28) box [107,53,137,63]
+  [knitSmall] raster @383.3->387.5 hold k0: 141px (5.6x median 25) box [91,80,128,101]
+  [knitSmall] raster @2150->2154.2 hold k0: 160px (6.4x median 25) box [58,61,127,102]
+  [knitSmall] raster @2983.3->2987.5 hold k0: 141px (5.6x median 25) box [91,80,128,101]
+  [knitSmall] raster @4750->4754.2 hold k0: 160px (6.4x median 25) box [58,61,127,102]
+== sitIdle
+  [eyes] raster (blink) @1475->1479.2 hold k0: 198px (7.9x median 25) box [81,88,113,101]
+  [eyes] raster (blink) @1479.2->1483.3 hold k0: 139px (5.6x median 25) box [81,89,113,99]
+  [eyes] raster (blink) @1483.3->1487.5 hold k0: 155px (6.2x median 25) box [81,89,113,99]
+  [eyes] raster (blink) @1487.5->1491.7 hold k0: 145px (5.8x median 25) box [81,91,113,99]
+  [eyes] raster (blink) @3133.3->3137.5 hold k0: 200px (8x median 25) box [81,87,113,100]
+  [eyes] raster (blink) @3137.5->3141.7 hold k0: 146px (5.8x median 25) box [81,88,113,98]
+  [eyes] raster (blink) @3141.7->3145.8 hold k0: 153px (6.1x median 25) box [81,89,113,98]
+  [eyes] raster (blink) @3145.8->3150 hold k0: 141px (5.6x median 25) box [81,91,113,97]
+  [eyes] raster (blink) @3250->3254.2 hold k0: 165px (3.1x median 53) box [81,87,113,100]
+  [dotsHair] raster @329.2->333.3 hold k0: 120px (4.8x median 25) box [64,115,113,173]
+  [dotsHair] raster @729.2->733.3 hold k0: 120px (4.8x median 25) box [64,115,113,173]
+  [dotsHair] raster @2829.2->2833.3 hold k0: 120px (4.8x median 25) box [64,115,113,173]
+  [dotsHair] raster (blink) @3229.2->3233.3 hold k0: 122px (4.9x median 25) box [64,91,113,173]
+  [eyesBow] raster (blink) @1475->1479.2 hold k0: 170px (6.8x median 25) box [81,88,110,101]
+  [eyesBow] raster (blink) @1479.2->1483.3 hold k0: 120px (4.8x median 25) box [81,89,113,98]
+  [eyesBow] raster (blink) @1483.3->1487.5 hold k0: 130px (5.2x median 25) box [81,90,113,98]
+  [eyesBow] raster (blink) @1487.5->1491.7 hold k0: 121px (4.8x median 25) box [81,91,113,99]
+  [eyesBow] raster (blink) @1591.7->1595.8 hold k0: 142px (3.1x median 46) box [81,89,113,101]
+  [eyesBow] raster (blink) @3133.3->3137.5 hold k0: 173px (6.9x median 25) box [81,87,113,100]
+  [eyesBow] raster (blink) @3137.5->3141.7 hold k0: 119px (4.8x median 25) box [81,88,113,97]
+  [eyesBow] raster (blink) @3141.7->3145.8 hold k0: 126px (5x median 25) box [81,89,113,98]
+  [eyesBow] raster (blink) @3145.8->3150 hold k0: 117px (4.7x median 25) box [81,91,112,97]
+  [eyesBow] raster (blink) @3250->3254.2 hold k0: 137px (3.3x median 41) box [82,87,109,100]
+  [knitSmall] raster @504.2->508.3 hold k0: 152px (6.1x median 25) box [71,111,107,130]
+  [knitSmall] raster @1854.2->1858.3 hold k0: 148px (5.9x median 25) box [71,112,107,131]
+  [knitSmall] raster @3004.2->3008.3 hold k0: 152px (6.1x median 25) box [71,111,107,130]
+  [knitSmall] raster @4354.2->4358.3 hold k0: 148px (5.9x median 25) box [71,112,107,131]
+== shush
+  [eyesBow] raster (blink) @470.8->475 hold k0: 158px (4.6x median 34) box [80,45,110,61]
+  [eyesBow] raster (blink) @475->479.2 hold k0: 166px (4.9x median 34) box [79,47,111,62]
+  [eyesBow] raster (blink) @479.2->483.3 hold k0: 152px (4.5x median 34) box [79,49,111,58]
+  [eyesBow] raster (blink) @483.3->487.5 hold k0: 131px (3.9x median 34) box [79,51,111,60]
+== tapWatch
+  [eyes] raster (blink) @1691.7->1695.8 hold k0: 195px (5.3x median 37) box [87,55,119,65]
+  [eyes] raster (blink) @1800->1804.2 hold k0: 186px (7.4x median 25) box [87,45,119,67]
+  [eyes] raster (blink) @3941.7->3945.8 hold k0: 186px (2.6x median 71) box [87,45,119,67]
+  [eyes] raster (blink) @3958.3->3962.5 hold k0: 297px (4.2x median 71) box [88,47,119,67]
+  [eyes] raster (blink) @3962.5->3966.7 hold k0: 358px (5x median 71) box [87,49,119,66]
+  [eyes] raster (blink) @3966.7->3970.8 hold k0: 373px (5.3x median 71) box [87,52,119,65]
+  [eyes] raster (blink) @3970.8->3975 hold k0: 246px (6x median 41) box [87,54,119,65]
+  [eyes] raster (blink) @4079.2->4083.3 hold k0: 183px (7.3x median 25) box [81,44,119,67]
+  [eyesBow] raster (blink) @1683.3->1687.5 hold k0: 351px (4.1x median 85) box [87,50,119,66]
+  [eyesBow] raster (blink) @1687.5->1691.7 hold k0: 336px (4x median 85) box [87,53,119,65]
+  [eyesBow] raster (blink) @1691.7->1695.8 hold k0: 175px (7x median 25) box [87,55,119,65]
+  [eyesBow] raster (blink) @1800->1804.2 hold k0: 172px (6.9x median 25) box [87,45,119,63]
+  [eyesBow] raster (blink) @3941.7->3945.8 hold k0: 172px (2.7x median 63) box [87,45,119,63]
+  [eyesBow] raster (blink) @3958.3->3962.5 hold k0: 286px (4.5x median 63) box [88,47,119,67]
+  [eyesBow] raster (blink) @3962.5->3966.7 hold k0: 344px (5.5x median 63) box [87,49,119,66]
+  [eyesBow] raster (blink) @3966.7->3970.8 hold k0: 352px (5.6x median 63) box [87,52,119,65]
+  [eyesBow] raster (blink) @3970.8->3975 hold k0: 229px (9.2x median 25) box [87,54,119,65]
+  [eyesBow] raster (blink) @4079.2->4083.3 hold k0: 173px (6.9x median 25) box [87,44,119,66]
+== hips
+  [eyes] raster (blink) @4345.8->4350 hold k0: 212px (5.7x median 37) box [80,51,115,67]
+  [eyes] raster (blink) @4350->4354.2 hold k0: 165px (4.5x median 37) box [80,51,115,65]
+  [eyes] raster (blink) @4354.2->4358.3 hold k0: 187px (5.1x median 37) box [80,53,115,65]
+  [eyes] raster (blink) @4358.3->4362.5 hold k0: 203px (5.5x median 37) box [80,54,115,65]
+  [eyes] raster (blink) @4362.5->4366.7 hold k0: 146px (3.9x median 37) box [80,55,114,64]
+  [eyesBow] raster (blink) @4345.8->4350 hold k0: 188px (5.9x median 32) box [80,51,115,67]
+  [eyesBow] raster (blink) @4350->4354.2 hold k0: 152px (4.8x median 32) box [80,51,115,65]
+  [eyesBow] raster (blink) @4354.2->4358.3 hold k0: 172px (5.4x median 32) box [80,53,115,63]
+  [eyesBow] raster (blink) @4358.3->4362.5 hold k0: 191px (6x median 32) box [80,54,115,65]
+  [eyesBow] raster (blink) @4362.5->4366.7 hold k0: 127px (4x median 32) box [80,55,114,64]
+  [knitSmall] raster @508.3->512.5 hold k0: 193px (7.7x median 25) box [80,77,117,97]
+  [knitSmall] raster @1979.2->1983.3 hold k0: 169px (6.8x median 25) box [80,78,117,97]
+  [knitSmall] raster @3108.3->3112.5 hold k0: 193px (7.7x median 25) box [80,77,117,97]
+  [knitSmall] raster @4579.2->4583.3 hold k0: 169px (6.8x median 25) box [80,78,117,97]
+== panic
+  [knitSmall] raster @41.7->45.8 hold k0: 215px (5.5x median 39) box [78,23,158,124]
+  [knitSmall] raster @145.8->150 hold k0: 229px (8.8x median 26) box [65,25,170,143]
+  [knitSmall] raster @241.7->245.8 hold k0: 215px (5.5x median 39) box [78,23,158,124]
+  [knitSmall] raster @345.8->350 hold k0: 229px (8.8x median 26) box [65,25,170,143]
+  [knitSmall] raster @441.7->445.8 hold k0: 215px (5.5x median 39) box [78,23,158,124]
+  [knitSmall] raster @545.8->550 hold k0: 229px (8.8x median 26) box [65,25,170,143]
+  [knitSmall] raster @641.7->645.8 hold k0: 215px (5.5x median 39) box [78,23,158,124]
+  [knitSmall] raster @745.8->750 hold k0: 229px (8.8x median 26) box [65,25,170,143]
+  [knitSmall] raster @841.7->845.8 hold k0: 215px (5.5x median 39) box [78,23,158,124]
+  [knitSmall] raster @945.8->950 hold k0: 229px (8.8x median 26) box [65,25,170,143]
+  [knitSmall] raster @1041.7->1045.8 hold k0: 215px (5.5x median 39) box [78,23,158,124]
+  [knitSmall] raster @1145.8->1150 hold k0: 229px (8.8x median 26) box [65,25,170,143]

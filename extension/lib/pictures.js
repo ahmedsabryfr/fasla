@@ -1,0 +1,144 @@
+// Noodle's pictures for the shell: the rig in core/noodle/ draws an SVG (core/cast.js), written once to
+// ~/.cache/fasla/pictures/<hash of the SVG>.svg and shown from there as today's pictures were.
+// Drawing is a few milliseconds and happens once per moment, size and look; the shell then rasterises the file
+// when it is first shown. A name made from the content means a file on disk is never stale.
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+import {drawFigure, drawTray, figure, figureKey, lookKey, normalizeLook, ratioOf, trayKey} from '../core/cast.js';
+
+const MAX_AGE_DAYS = 30;
+
+export class Pictures {
+    constructor(look) {
+        this._dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'fasla', 'pictures']);
+        GLib.mkdir_with_parents(this._dir, 0o755);
+        this._paths = new Map();   // figureKey / trayKey -> file
+        this._live = new Set();    // Noodles on screen, redrawn when the look changes
+        this._warm = [];           // pictures to draw when the shell is idle
+        this._idleId = 0;
+        this.setLook(look);
+        this._pruneId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 60, () => {
+            this._pruneId = 0;
+            this._prune();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // raw: the `look` setting. True when it changed; every Noodle on screen is redrawn.
+    setLook(raw) {
+        const id = lookKey(raw);
+        if (id === this._lookId)
+            return false;
+        this._lookId = id;
+        this.look = normalizeLook(raw);
+        this._paths.clear();
+        for (const n of this._live)
+            n.redraw();
+        return true;
+    }
+
+    track(n) {
+        this._live.add(n);
+    }
+
+    untrack(n) {
+        this._live.delete(n);
+    }
+
+    _file(key, draw) {
+        let path = this._paths.get(key);
+        if (path)
+            return path;
+        const svg = draw();
+        const name = `${GLib.compute_checksum_for_string(GLib.ChecksumType.SHA1, svg, -1)}.svg`;
+        path = GLib.build_filenamev([this._dir, name]);
+        if (!GLib.file_test(path, GLib.FileTest.EXISTS)) {
+            try {
+                GLib.file_set_contents(path, svg);
+            } catch (e) {
+                console.warn(`Fasla: could not save a picture: ${e.message}`);
+            }
+        }
+        this._paths.set(key, path);
+        return path;
+    }
+
+    // A moment (a core/cast.js key) at a height: {path, ratio, frame}. opts: frame, blink.
+    figure(key, height, opts = {}) {
+        const path = this._file(figureKey(key, this.look, height, opts), () => drawFigure(key, this.look, height, opts).svg);
+        return {path, ratio: ratioOf(key, this.look, height, opts), frame: figure(key, height, opts).frame};
+    }
+
+    // The bare head for the top bar.
+    tray(key) {
+        return this._file(trayKey(key, this.look), () => drawTray(key, this.look));
+    }
+
+    has(key, height, opts = {}) {
+        return this._paths.has(figureKey(key, this.look, height, opts));
+    }
+
+    // Draw these ahead, one per idle moment, so showing them later costs no drawing: [[key, height, opts], ...].
+    warm(list) {
+        this._warm.push(...list);
+        if (this._idleId)
+            return;
+        this._idleId = GLib.idle_add(GLib.PRIORITY_LOW, () => {
+            const job = this._warm.shift();
+            if (job) {
+                const [key, height, opts = {}] = job;
+                if (!this.has(key, height, opts))
+                    this.figure(key, height, opts);
+            }
+            if (this._warm.length)
+                return GLib.SOURCE_CONTINUE;
+            this._idleId = 0;
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // Pictures nobody has used for a month go (a look tried once and dropped).
+    _prune() {
+        try {
+            const dir = GLib.Dir.open(this._dir, 0);
+            const old = GLib.get_real_time() / 1e6 - MAX_AGE_DAYS * 86400;
+            for (let f = dir.read_name(); f; f = dir.read_name()) {
+                const path = GLib.build_filenamev([this._dir, f]);
+                if (f.endsWith('.svg') && !this._inUse(path) && this._mtime(path) < old)
+                    GLib.unlink(path);
+            }
+            dir.close();
+        } catch (e) {
+            console.warn(`Fasla: could not tidy the picture cache: ${e.message}`);
+        }
+    }
+
+    _inUse(path) {
+        for (const p of this._paths.values()) {
+            if (p === path)
+                return true;
+        }
+        return false;
+    }
+
+    _mtime(path) {
+        try {
+            const info = Gio.File.new_for_path(path).query_info('time::modified', Gio.FileQueryInfoFlags.NONE, null);
+            return info.get_attribute_uint64('time::modified');
+        } catch {
+            return Infinity;
+        }
+    }
+
+    destroy() {
+        if (this._idleId)
+            GLib.source_remove(this._idleId);
+        if (this._pruneId)
+            GLib.source_remove(this._pruneId);
+        this._idleId = this._pruneId = 0;
+        this._warm = [];
+        this._live.clear();
+        this._paths.clear();
+    }
+}

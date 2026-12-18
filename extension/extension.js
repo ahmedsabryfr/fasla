@@ -1,4 +1,4 @@
-// Noodle: a break reminder that lives in the top bar.
+// Fasla: a break reminder that lives in the top bar, with Noodle in it.
 // This file only wires things together. The rhythm is in core/engine.js.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -8,19 +8,20 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {App} from './core/app.js';
-import * as Copy from './core/copy.js';
+import {engineConfig, settingsFor} from './core/settings.js';
+import {Surfaces, TIMES} from './core/surfaces.js';
+import {RELEASES_URL, Updates, offerFromText, releaseUrl} from './core/updates.js';
 import {Cards} from './lib/cards.js';
 import {Indicator} from './lib/indicator.js';
+import {Pictures} from './lib/pictures.js';
 import {Sensors} from './lib/sensors.js';
 import {FileStorage} from './lib/storage.js';
 import {Takeover} from './lib/takeover.js';
+import {UpdateCheck} from './lib/updates.js';
 
-const INTRO_DELAY_SEC = 3;  // let the bar settle before he says hello
-const INTRO_SEC = 14;
-
-const DBUS_PATH = '/org/gnome/Shell/Extensions/Noodle';
+const DBUS_PATH = '/org/gnome/Shell/Extensions/Fasla';
 const DBUS_XML = `<node>
-  <interface name="org.gnome.Shell.Extensions.Noodle">
+  <interface name="org.gnome.Shell.Extensions.Fasla">
     <method name="Status"><arg type="s" direction="out"/></method>
     <method name="BreakNow"/>
     <method name="Snooze"/>
@@ -31,78 +32,80 @@ const DBUS_XML = `<node>
   </interface>
 </node>`;
 
-// settings key -> engine config name
-const KEYS = {
-    'move-every-min': 'moveEveryMin', 'move-min': 'moveMin', 'eye-enabled': 'eyeEnabled', 'eye-every-min': 'eyeEveryMin',
-    'eye-sec': 'eyeSec', 'posture-enabled': 'postureEnabled', 'heads-up-min': 'headsUpMin', 'nag-after-min': 'nagAfterMin',
-    'pressure-after-min': 'pressureAfterMin', 'takeover-enabled': 'takeoverEnabled', 'takeover-after-min': 'takeoverAfterMin',
-    'snooze-min': 'snoozeMin', 'max-snoozes': 'maxSnoozes',
-};
-
 export default class NoodleExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
-        this._assets = `${this.path}/core/assets`;
+        // Noodle's pictures, drawn by the rig in core/noodle/ for the look the user picked
+        this._pictures = new Pictures(this._settings.get_string('look'));
         this._warp = 0;
         this._idleOverride = null;
 
         this._sensors = new Sensors(this._settings);
+        this._storage = new FileStorage();
         this._app = new App({
-            storage: new FileStorage(),
+            storage: this._storage,
             sense: () => ({quietReasons: this._sensors.reasons(), idleMs: this._idleOverride ?? this._sensors.idleMs}),
             clock: () => Date.now() + this._warp,
             config: this._cfg(),
             waterGoal: this._settings.get_int('water-goal'),
         });
+        // What every surface shows is decided in core/surfaces.js. GNOME greys the windows itself.
+        // A newer version: he only says so and shows where to get it (update: 'notice').
+        this._model = new Surfaces({home: 'bar', grey: 'always', update: 'notice'});
+        this._model.settings = this._values();
+        // What is known about newer versions (core/updates.js), kept in updates.json next to the log.
+        // The version that runs is metadata.json's version-name; without one, nothing is ever checked.
+        this._updates = new Updates(this.metadata['version-name']);
+        const savedUpdates = this._storage.read('updates');
+        this._updates.load(savedUpdates, this._now());
+        this._savedUpdates = JSON.stringify(savedUpdates);
+        this._model.updates = this._updates;
+        this._updateCheck = new UpdateCheck();
         this._settingsId = this._settings.connect('changed', () => {
             this._app.setConfig(this._cfg());
             this._app.waterGoal = this._settings.get_int('water-goal');
+            this._model.settings = this._values();
+            // a new look: every Noodle on screen is redrawn by Pictures
+            this._pictures.setLook(this._settings.get_string('look'));
         });
 
         const app = this._app;
-        // Each action that changes the plan gets a one-liner back, so a click never goes unanswered.
+        // The buttons on every surface. The model runs the action and answers it with a one-liner.
+        const act = name => arg => {
+            this._model.act(app, name, arg);
+            this._render();
+        };
         const actions = {
-            startBreak: () => app.startBreak(),
-            snooze: () => {
-                const before = app.view().snoozesLeft;
-                app.snooze();
-                if (app.view().snoozesLeft < before)
-                    this._said('slump', Copy.said.snoozed(app.engine.cfg.snoozeMin));
-            },
-            skip: () => app.skip(),
-            hold: minutes => {
-                app.hold(minutes);
-                if (app.view().holdLeftMs > 0)
-                    this._said('held', Copy.said.held(minutes));
-            },
-            releaseHold: () => {
-                app.releaseHold();
-                this._said('upright', Copy.said.released);
-            },
-            pause: () => {
-                app.pause();
-                if (app.view().paused)
-                    this._said('puddle', Copy.said.paused, Copy.said.pausedBody);
-            },
-            resume: () => {
-                app.resume();
-                this._said('upright', Copy.said.resumed);
-            },
-            leaveBreak: () => app.leaveBreak(),
-            water: () => {
-                const before = app.day().water;
-                app.water();
-                const day = app.day();
-                if (before < day.waterGoal && day.water >= day.waterGoal && app.view().mode === 'work')
-                    this._cards?.toast('stretch', Copy.said.waterGoal(day.water), null, 5, this._indicator);
+            startBreak: act('startBreak'),
+            snooze: act('snooze'),
+            skip: act('skip'),
+            hold: act('hold'),
+            releaseHold: act('releaseHold'),
+            pause: act('pause'),
+            resume: act('resume'),
+            leaveBreak: act('leaveBreak'),
+            water: act('water'),
+            key: () => {
+                this._model.key(app);
+                this._render();
             },
             sound: name => this._sound(name),
             openStats: () => this._openPrefs('stats'),
             openSettings: () => this._openPrefs('settings'),
+            // the update card and its popover row. "See the release" opens the release page, nothing more.
+            updateShow: act('updateShow'),
+            updateLater: act('updateLater'),
+            updateSkip: act('updateSkip'),
+            updateNow: () => {
+                const version = this._updates.waiting()?.version;
+                if (this._model.act(app, 'updateNow') && version)
+                    this._openRelease(version);
+                this._render();
+            },
         };
         this._actions = actions;
-        this._cards = new Cards(this._assets, actions);
-        this._indicator = new Indicator(this._assets, actions);
+        this._cards = new Cards(this._pictures, actions);
+        this._indicator = new Indicator(this._pictures, actions);
         // The shell can tear the panel down before disable() runs (at shutdown). A tick after
         // that must not touch the dead indicator, so forget it the moment it goes.
         this._indicator.connect('destroy', () => {
@@ -119,13 +122,20 @@ export default class NoodleExtension extends Extension {
         app.start();
         this._tickId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
             this._app.tick();
+            this._lookForUpdate();
             return GLib.SOURCE_CONTINUE;
         });
+
+        // The pictures the menu and the cards are most likely to need, drawn while the shell is idle.
+        this._pictures.warm([
+            ['fresh', 104], ['lean', 104], ['slump', 104], ['headsUp', 104], ['due', 104],
+            ['due', 160], ['late', 150], ['eye', 86], ['done', 86],
+        ]);
 
         // First run: he says hello once, pointing at himself.
         this._introId = 0;
         if (!this._settings.get_boolean('intro-shown')) {
-            this._introId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTRO_DELAY_SEC, () => {
+            this._introId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, TIMES.introDelaySec, () => {
                 this._introId = 0;
                 this._intro();
                 return GLib.SOURCE_REMOVE;
@@ -134,16 +144,10 @@ export default class NoodleExtension extends Extension {
     }
 
     _intro() {
-        if (this._app.view().mode !== 'work')
+        if (!this._model.intro(this._app))
             return;
         this._settings.set_boolean('intro-shown', true);
-        this._cards.toast('upright', Copy.intro.title, Copy.fill(Copy.intro.body, this._app.engine.cfg), INTRO_SEC, this._indicator);
-    }
-
-    // A short line after an action. Off with the feedback-toasts setting.
-    _said(pose, title, body = null) {
-        if (this._settings.get_boolean('feedback-toasts'))
-            this._cards?.toast(pose, title, body, 4, this._indicator);
+        this._render();
     }
 
     disable() {
@@ -157,6 +161,11 @@ export default class NoodleExtension extends Extension {
         this._introId = 0;
         this._dbus.unexport();
         this._dbus = null;
+        // a check on its way is cancelled, and its answer never arrives
+        this._updateCheck.destroy();
+        this._updateCheck = null;
+        this._updates = null;
+        this._storage = null;
         this._settings.disconnect(this._settingsId);
         this._takeover?.destroy();
         this._takeover = null;
@@ -168,75 +177,96 @@ export default class NoodleExtension extends Extension {
         this._indicator = null;
         this._sensors.destroy();
         this._sensors = null;
+        this._pictures.destroy();
+        this._pictures = null;
         this._app = null;
+        this._model = null;
         this._settings = null;
     }
 
     // ---- plumbing
 
+    // The engine's config, through the settings-to-engine map in core/settings.js.
     _cfg() {
-        const c = {};
-        for (const [key, name] of Object.entries(KEYS)) {
+        return engineConfig(key => {
             const v = this._settings.get_value(key);
-            c[name] = v.get_type_string() === 'b' ? v.get_boolean() : v.get_int32();
-        }
-        return c;
+            return v.get_type_string() === 'b' ? v.get_boolean() : v.get_int32();
+        });
     }
 
+    // The App's clock, test warp included.
+    _now() {
+        return Date.now() + this._warp;
+    }
+
+    // ---- updates: a notice only. Once a day one small file is read from GitHub; nothing is downloaded or run.
+
+    _lookForUpdate() {
+        if (!this._updates.checkDue(this._now(), this._settings.get_boolean('update-check')))
+            return;
+        // no network: not a failed check, just not now
+        if (this._updateCheck.busy || !this._updateCheck.online)
+            return;
+        this._updateCheck.fetch(text => {
+            // any failure is silent: he is a break reminder, not a network monitor
+            if (text === null)
+                this._updates.checkFailed(this._now());
+            else
+                this._updates.checked(this._now(), offerFromText(text, this._updates.running));
+            this._render();
+        });
+    }
+
+    // The release page of that version on GitHub, in the browser. The link is built from the checked
+    // version number, never taken from the manifest.
+    _openRelease(version) {
+        const url = releaseUrl(version);
+        if (!url?.startsWith(RELEASES_URL))
+            return;
+        try {
+            Gio.AppInfo.launch_default_for_uri(url, global.create_app_launch_context(0, -1));
+        } catch (e) {
+            console.error(`Fasla: could not open the release page: ${e.message}`);
+        }
+    }
+
+    // Every setting as a plain object, for the model.
+    _values() {
+        const out = {};
+        for (const {key} of settingsFor('gnome'))
+            out[key] = this._settings.get_value(key).recursiveUnpack();
+        return out;
+    }
+
+    // Draws the picture core/surfaces.js makes for now, on every surface.
     _render() {
         if (!this._indicator)
             return;
-        const v = this._app.view();
-        const day = this._app.day();
-        this._indicator.update(v, day);
-        this._cards.sync(v, day, this._indicator);
-        this._takeover?.update(v, day);
+        const p = this._model.picture(this._app, {screens: Main.layoutManager.monitors.length});
+        for (const name of p.sounds)
+            this._sound(name);
+        // what the update check remembers, saved when it changes (a check, Not now, Skip)
+        const doc = JSON.stringify(this._updates.doc());
+        if (doc !== this._savedUpdates) {
+            this._savedUpdates = doc;
+            this._storage.write('updates', this._updates.doc());
+        }
+        this._indicator.update(p);
+        this._cards.draw(p, this._indicator);
+        if (p.takeover && this._takeover?.id !== p.takeover.id) {
+            this._takeover?.destroy();
+            this._takeover = new Takeover(this._pictures, this._actions, p.takeover);
+        } else if (!p.takeover) {
+            this._closeTakeover();
+        }
+        this._takeover?.update(p.takeover);
     }
 
     _onApp(name, data) {
-        switch (name) {
-        case 'update':
+        if (name === 'update')
             this._render();
-            break;
-        case 'eye':
-            this._cards?.eye(data.seconds, this._indicator);
-            this._indicator?.eye(data.seconds, this._app.view().now);
-            break;
-        case 'posture':
-            this._indicator?.wiggle();
-            break;
-        case 'break-start': {
-            this._cards.hide();
-            this._cards.clearToast(); // an eye break toast has no business on top of the break
-            const ctx = {...data, cfg: this._app.engine.cfg};
-            this._takeover?.destroy();
-            this._takeover = new Takeover(this._assets, this._actions, ctx, this._app.view(), this._app.day());
-            if (data.forced)
-                this._sound('dialog-warning'); // 'complete' is saved for the end of the break
-            break;
-        }
-        case 'fold':
-            this._closeTakeover();
-            break;
-        case 'break-end': {
-            const seed = this._app.view().now / 1000;
-            this._closeTakeover();
-            this._cards.hide();
-            this._cards.nextRound();
-            if (data.result === 'taken') {
-                this._cards.toast('stretch', Copy.pick(Copy.ended.taken, seed), null, 5, this._indicator);
-                this._sound('complete'); // you are standing somewhere else: tell your ears it is over
-            } else if (data.result === 'skipped') {
-                this._cards.toast('puddle', Copy.pick(Copy.ended.skipped, seed), null, 5, this._indicator);
-            } else if (data.result === 'cancelled') {
-                this._cards.toast('upright', Copy.pick(Copy.ended.cancelled, seed), null, 4, this._indicator);
-            }
-            break;
-        }
-        case 'welcome-back':
-            this._cards?.toast('stretch', Copy.ended.away[0], null, 5, this._indicator);
-            break;
-        }
+        else
+            this._model.event(name, data, this._app);
     }
 
     // Fades the break screen out. Kept until it is gone so disable() can still destroy it.
@@ -251,7 +281,7 @@ export default class NoodleExtension extends Extension {
 
     _sound(name) {
         if (this._settings.get_boolean('sounds'))
-            global.display.get_sound_player().play_from_theme(name, 'Noodle', null);
+            global.display.get_sound_player().play_from_theme(name, 'Fasla', null);
     }
 
     _openPrefs(page) {
@@ -267,7 +297,7 @@ export default class NoodleExtension extends Extension {
             this.openPreferences();
     }
 
-    // ---- D-Bus: `gdbus call --session -d org.gnome.Shell -o /org/gnome/Shell/Extensions/Noodle -m org.gnome.Shell.Extensions.Noodle.Status`
+    // ---- D-Bus: `gdbus call --session -d org.gnome.Shell -o /org/gnome/Shell/Extensions/Fasla -m org.gnome.Shell.Extensions.Fasla.Status`
 
     Status() {
         return JSON.stringify(this._app.status());
@@ -321,7 +351,7 @@ export default class NoodleExtension extends Extension {
         case 'reset': {
             this._takeover?.destroy();
             this._takeover = null;
-            this._cards.hide();
+            this._model.reset();
             this._app.reset();
             break;
         }
@@ -332,10 +362,20 @@ export default class NoodleExtension extends Extension {
             this._indicator.menu[args[0] === 'close' ? 'close' : 'open']();
             break;
         case 'eye':
-            this._cards.eye(this._app.engine.cfg.eyeSec, this._indicator);
+            this._model.event('eye', {seconds: this._app.engine.cfg.eyeSec}, this._app);
+            this._render();
             break;
+        case 'drawn': {
+            // what the model says and what the cards show, as JSON in a file, for tests/acceptance.sh
+            const p = this._model.picture(this._app, {screens: Main.layoutManager.monitors.length});
+            this._render();
+            const json = JSON.stringify({card: p.card, alert: p.alert, bar: p.bar, texts: this._cards.texts(), bartext: this._indicator._text.text});
+            GLib.file_set_contents(args.join(' '), json);
+            break;
+        }
         case 'untoast':
-            this._cards.clearToast();
+            this._model.clearToast();
+            this._render();
             break;
         case 'intro':
             this._intro();
@@ -352,8 +392,20 @@ export default class NoodleExtension extends Extension {
         case 'prefs':
             this._openPrefs(args[0] ?? 'settings');
             break;
+        case 'update':
+            // `update 0.9.0 some notes`: as if a check had found that version (a | starts a new note). `update check`: look now.
+            if (args[0] === 'check') {
+                this._updates.lastCheck = 0;
+                this._updates.startedAt = 0;
+                this._lookForUpdate();
+            } else {
+                this._updates.checked(this._now(), {version: args[0], notes: args.slice(1).join(' ').replaceAll('|', '\n')});
+                this._render();
+            }
+            break;
         case 'posture':
-            this._indicator.wiggle();
+            this._model.event('posture', {}, this._app);
+            this._render();
             break;
         case 'leave':
             this._actions.leaveBreak();
@@ -368,7 +420,7 @@ export default class NoodleExtension extends Extension {
                 try {
                     o.screenshot_finish(res);
                 } catch (e) {
-                    console.error(`Noodle: screenshot failed: ${e.message}`);
+                    console.error(`Fasla: screenshot failed: ${e.message}`);
                 }
                 stream.close(null);
             });

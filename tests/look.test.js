@@ -32,12 +32,14 @@ test('time formats', () => {
 
 test('Noodle slumps as the cycle goes on', () => {
     const r = rig({eyeEnabled: false, postureEnabled: false});
-    const poses = [];
+    const poses = [], casts = [];
     for (const m of [1, 25, 15, 10]) {
         r.run(m);
         poses.push(barState(r.app.view()).pose);
+        casts.push(barState(r.app.view()).cast);
     }
     eq(poses, ['upright', 'lean', 'slump', 'question']);
+    eq(casts, ['fresh', 'lean', 'slump', 'due']);
 });
 
 test('the ladder shows in the pose and the text', () => {
@@ -46,7 +48,7 @@ test('the ladder shows in the pose and the text', () => {
     eq(barState(r.app.view()).text, 'now');
     r.run(4);
     const s = barState(r.app.view());
-    eq([s.pose, s.cls], ['knot', 'late']);
+    eq([s.pose, s.cast, s.cls], ['knot', 'late', 'late']);
     eq(headline(r.app.view()).title, 'Stand up. Now is good.');
 });
 

@@ -1,0 +1,55 @@
+# Builds the macOS app (universal: Apple silicon and Intel, ad-hoc signed, not notarised) and keeps
+# the .dmg and a zipped .app as build artifacts.
+name: macOS build
+
+on:
+  push:
+    branches: [main, master]
+    paths: [core/**, desktop/**, .github/workflows/macos.yml]
+  pull_request:
+    paths: [core/**, desktop/**, .github/workflows/macos.yml]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install the Tauri CLI
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
+      # build.rs copies ../core into ui/core before the web files are embedded
+      - name: Build the app and the disk image
+        run: npx tauri build --target universal-apple-darwin --bundles app,dmg
+
+      # a .app is a folder; ditto keeps its symlinks and permissions in the zip
+      - name: Zip the app
+        run: ditto -c -k --keepParent src-tauri/target/universal-apple-darwin/release/bundle/macos/Fasla.app Fasla-macos.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fasla-macos
+          path: |
+            desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            desktop/Fasla-macos.zip
+          if-no-files-found: error

@@ -29,7 +29,9 @@ pub fn start(app: AppHandle) {
                 continue;
             }
             let s = platform::sense();
-            let _ = app.emit("tick", json!({"reasons": s.reasons, "idleMs": s.idle_ms}));
+            // screens: the nag mentions the other monitors when there are some
+            let screens = app.available_monitors().map(|m| m.len()).unwrap_or(1);
+            let _ = app.emit("tick", json!({"reasons": s.reasons, "idleMs": s.idle_ms, "screens": screens}));
         }
     });
 }

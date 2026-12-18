@@ -3,7 +3,7 @@
 set -euo pipefail
 T="$1"; shift
 export DBUS_SESSION_BUS_ADDRESS="$(cat "$T/bus")"
-call() { gdbus call --session -d org.gnome.Shell -o /org/gnome/Shell/Extensions/Noodle -m "org.gnome.Shell.Extensions.Noodle.$1" "${@:2}"; }
+call() { gdbus call --session -d org.gnome.Shell -o /org/gnome/Shell/Extensions/Fasla -m "org.gnome.Shell.Extensions.Fasla.$1" "${@:2}"; }
 case "$1" in
   status) call Status | sed "s/^('//; s/',)\$//" ;;
   break)  call BreakNow ;;

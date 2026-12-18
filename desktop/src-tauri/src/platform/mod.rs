@@ -1,13 +1,18 @@
-// Everything that talks to the OS directly. Windows has the real thing; other systems get stubs
-// so the crate still builds there (Linux keeps the GNOME extension).
+// Everything that talks to the OS directly. Windows and macOS have the real thing; other systems
+// get stubs so the crate still builds there (Linux keeps the GNOME extension).
 #[cfg(windows)]
 mod win;
 #[cfg(windows)]
 pub use win::*;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+mod mac;
+#[cfg(target_os = "macos")]
+pub use mac::*;
+
+#[cfg(not(any(windows, target_os = "macos")))]
 mod other;
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub use other::*;
 
 // What the sensors see right now. Reasons use the core's names: mic, camera, share, video, dnd.

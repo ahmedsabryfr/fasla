@@ -1,5 +1,12 @@
-# Pushing a tag like v0.2.0 makes a GitHub release with the GNOME package,
-# then adds the Windows installer to it.
+# Pushing a tag like v0.2.0 makes a GitHub release:
+#   1. gnome    checks the tag against the version in the files, runs the core tests,
+#               and opens a draft release with the GNOME package
+#   2. windows  adds the installer and its signature        (in parallel with macos)
+#   3. macos    adds the .dmg, the update archive and its signature
+#   4. publish  adds latest.json, the file both apps read to find a new version,
+#               and publishes the draft
+# If any job fails the release stays a draft, and nobody is told about an update.
+# Needs two repository secrets: TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD.
 name: Release
 
 on:
@@ -9,30 +16,75 @@ on:
 permissions:
   contents: write
 
+# one run per tag: a second run would open a second draft
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.ref_name }}
+
 jobs:
   gnome:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
+      - name: The tag matches the version in the files
+        run: tools/set-version.sh --check "$TAG"
+
+      # Installed apps look for latest.json at one fixed address. A release made anywhere else
+      # (before the repository was renamed, or in a fork) would never reach them.
+      - name: The apps look for updates in this repository
+        run: |
+          want="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json"
+          grep -qF "\"$want\"" desktop/src-tauri/tauri.conf.json \
+            || { echo "::error::desktop/src-tauri/tauri.conf.json does not look for updates at $want"; exit 1; }
+          grep -qF "'$want'" core/updates.js \
+            || { echo "::error::core/updates.js does not look for updates at $want"; exit 1; }
+
+      - name: The signing key is set
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::The TAURI_SIGNING_PRIVATE_KEY secret is missing, so updates cannot be signed."
+            exit 1
+          fi
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+
       - name: Install gjs and the schema compiler
-        run: sudo apt-get update && sudo apt-get install -y gjs libglib2.0-bin
+        run: sudo apt-get update && sudo apt-get install -y gjs libglib2.0-bin gir1.2-rsvg-2.0
 
       - name: Core tests
         run: |
-          for t in engine stats app look; do
+          for t in engine stats app look settings surfaces updates cast palette placement poses; do
             gjs -m "tests/$t.test.js"
           done
 
       - name: Package
-        run: tools/package.sh "$GITHUB_REF_NAME"
+        run: tools/package.sh "$TAG"
 
-      - name: Create the release
-        run: gh release create "$GITHUB_REF_NAME" dist/noodle-gnome.tar.gz --title "Noodle $GITHUB_REF_NAME" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # A draft is hidden from the public and from releases/latest until the last job publishes it.
+      - name: Open a draft release
+        run: |
+          state="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)"
+          if [ "$state" = false ]; then
+            echo "::error::$TAG is already published. Release a new version instead."
+            exit 1
+          fi
+          if [ "$state" = true ]; then
+            # a re-run after a failure: keep the draft, replace the package
+            gh release upload "$TAG" dist/fasla-gnome.tar.gz --clobber
+            exit 0
+          fi
+          if [ -f "docs/releases/$TAG.md" ]; then
+            notes=(--notes-file "docs/releases/$TAG.md")
+          else
+            notes=(--generate-notes)
+          fi
+          gh release create "$TAG" dist/fasla-gnome.tar.gz --draft --verify-tag --title "Fasla $TAG" "${notes[@]}"
 
-  # Separate job, so a Windows build failure does not block the GNOME release.
   windows:
     needs: gnome
     runs-on: windows-latest
@@ -59,11 +111,93 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
-      - name: Build the installer
-        run: npx tauri build --bundles nsis
-
-      - name: Add the installer to the release
-        shell: bash
-        run: gh release upload "$GITHUB_REF_NAME" src-tauri/target/release/bundle/nsis/*.exe
+      # tauri-release.conf.json turns on the signature file next to the installer
+      - name: Build and sign the installer
+        run: npx tauri build --bundles nsis --config ../tools/tauri-release.conf.json
         env:
-          GH_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      - name: Add the installer and its signature to the release
+        shell: bash
+        run: |
+          cd src-tauri/target/release/bundle/nsis
+          ls -l
+          gh release upload "$TAG" ./*-setup.exe ./*-setup.exe.sig --clobber
+
+  macos:
+    needs: gnome
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install the Tauri CLI
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
+      # one app for Apple silicon and Intel; the .app.tar.gz is what the updater downloads
+      - name: Build and sign the app, the disk image and the update archive
+        run: npx tauri build --target universal-apple-darwin --bundles app,dmg --config ../tools/tauri-release.conf.json
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      - name: Add the disk image, the update archive and its signature to the release
+        run: |
+          cd src-tauri/target/universal-apple-darwin/release/bundle
+          ls -l dmg macos
+          gh release upload "$TAG" dmg/*.dmg macos/*.app.tar.gz macos/*.app.tar.gz.sig --clobber
+
+  # Runs only when all three jobs above succeeded.
+  publish:
+    needs: [gnome, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Fetch the signatures from the draft
+        run: gh release download "$TAG" --pattern '*.sig' --dir sigs
+
+      # the download links point at the repository the release is in
+      - name: Build latest.json
+        run: |
+          tools/make-latest-json.sh "$TAG" sigs > latest.json
+          cat latest.json
+        env:
+          FASLA_REPO: ${{ github.repository }}
+
+      # every file latest.json points at must be in the release under exactly that name
+      - name: Check that the release has the files latest.json names
+        run: |
+          gh release view "$TAG" --json assets --jq '.assets[].name' > assets.txt
+          cat assets.txt
+          for url in $(jq -r '.platforms[].url' latest.json | sort -u); do
+            name="${url##*/}"
+            grep -qxF "$name" assets.txt || { echo "::error::$name is not in the release"; exit 1; }
+          done
+          grep -qxF fasla-gnome.tar.gz assets.txt
+          grep -q '\.dmg$' assets.txt
+
+      - name: Add latest.json
+        run: gh release upload "$TAG" latest.json --clobber
+
+      - name: Publish the release
+        run: gh release edit "$TAG" --draft=false --latest

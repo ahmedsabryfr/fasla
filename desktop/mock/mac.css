@@ -1,0 +1,111 @@
+/* The macOS mock desktop: wallpaper, menu bar, Dock, app windows and a fullscreen Space. */
+.mac { --sf: -apple-system, "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", system-ui, sans-serif; font-family: var(--sf); }
+.mac .monitor.mac-display {
+  background:
+    radial-gradient(120% 80% at 15% 110%, #f0835a 0%, rgba(240, 131, 90, 0) 55%),
+    radial-gradient(90% 70% at 90% 100%, #c2417a 0%, rgba(194, 65, 122, 0) 60%),
+    radial-gradient(80% 60% at 70% 10%, #3a5bd9 0%, rgba(58, 91, 217, 0) 70%),
+    linear-gradient(170deg, #1d2a6b, #46246e 55%, #7a2d5f);
+}
+.mac .monitor .name { top: auto; bottom: 8px; left: 12px; color: rgba(255, 255, 255, .55); z-index: 1; }
+.mac .monitor.fs .name { color: rgba(255, 255, 255, .4); }
+
+/* ---------- menu bar ---------- */
+.menubar {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--bar); z-index: 7; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px 0 14px; color: #fff; font: 500 13.5px var(--sf); background: rgba(28, 18, 40, .42); backdrop-filter: blur(24px) saturate(1.6);
+  transition: transform .25s ease;
+}
+.monitor:not(.active) .menubar > span { opacity: .62; }
+.mb-left, .mb-right { display: flex; align-items: center; height: 100%; }
+.mb-left { gap: 18px; }
+.mb-left .apple svg { width: 16px; height: 16px; display: block; margin-top: -2px; }
+.mb-left .app-name { font-weight: 700; }
+.menus { display: flex; gap: 18px; }
+.mb-right { gap: 2px; }
+.mb-item { display: flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 5px; }
+.mb-item svg { height: 14px; width: auto; display: block; }
+.mb-item:hover, .mb-item.open { background: rgba(255, 255, 255, .2); }
+.noodle-item { cursor: default; padding: 0 5px; }
+.noodle-item canvas { display: block; height: 18px; }
+.mb-clock { padding: 0 6px 0 9px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.menubar .notch { position: absolute; left: 50%; top: 0; width: 190px; height: 100%; margin-left: -95px; background: #000; border-radius: 0 0 12px 12px; }
+/* the notch only on a built-in display that has one */
+.monitor:not(.notched) .notch { display: none; }
+/* in a fullscreen Space the menu bar hides, and slides down when the pointer touches the top */
+.monitor.fs .menubar { transform: translateY(-100%); background: rgba(28, 18, 40, .92); }
+.monitor .hot { position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 8; }
+.monitor.fs .hot:hover + .menubar, .monitor.fs .menubar:hover { transform: none; }
+
+/* ---------- Dock ---------- */
+.dock {
+  position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 7px;
+  height: 64px; padding: 0 9px; border-radius: 20px; background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: blur(30px) saturate(1.5); box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+}
+.dock .tile { position: relative; width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.dock .tile.running::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 9px; background: rgba(255, 255, 255, .85); }
+.dock .sep { width: 1px; height: 44px; background: rgba(255, 255, 255, .35); margin: 0 3px; }
+.dock .finder { background: linear-gradient(90deg, #39a8f6 50%, #e7f3fd 50%); }
+.dock .safari { background: radial-gradient(circle, #fff 0 3px, transparent 4px), conic-gradient(from 45deg, #ff3b30 0 25%, #fff 0 50%, #ff3b30 0 75%, #fff 0) center / 6px 30px no-repeat, radial-gradient(circle, #33a7ff 55%, #0d6fe0 70%, #f4f6f8 71%); }
+.dock .notes { background: linear-gradient(#ffd84d 0 28%, #fff 28%), #fff; background: linear-gradient(#ffd84d 0 28%, transparent 28%), repeating-linear-gradient(#fff 0 8px, #ddd 8px 9px); }
+.dock .photos { background: conic-gradient(#ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55, #ff9500); }
+.dock .keynote { background: linear-gradient(160deg, #3f8cff, #1d5fd1); }
+.dock .keynote::before { content: ""; position: absolute; left: 13px; right: 13px; top: 12px; height: 16px; border-radius: 3px; background: #fff; box-shadow: 0 18px 0 -6px #fff; }
+.dock .terminal { background: #1d1d1f; border: 1px solid #555; }
+.dock .terminal::before { content: ">_"; position: absolute; left: 8px; top: 6px; color: #e6e6e6; font: 700 14px ui-monospace, monospace; }
+.dock .settings { background: radial-gradient(circle, #8e8e93 0 9px, transparent 10px), repeating-conic-gradient(#5b5b60 0 10deg, #a1a1a6 10deg 20deg); }
+.dock .trash { background: linear-gradient(#e9eaee, #b9bcc4); border-radius: 10px 10px 14px 14px; transform: scale(.86); }
+
+/* ---------- app windows ---------- */
+.mac-app { position: absolute; z-index: 1; border-radius: 12px; overflow: hidden; background: #fbfaf7; color: #222; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 22px 60px rgba(0, 0, 0, .45); font: 13px var(--sf); }
+.mac-app.front { z-index: 2; }
+.mac-app .tb { height: 38px; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: #eeebe6; border-bottom: 1px solid #d8d4cd; color: #444; }
+.lights { display: inline-flex; gap: 8px; }
+.lights i, .lights button { width: 12px; height: 12px; border-radius: 99px; background: #febc2e; display: block; padding: 0; border: 0; }
+.lights > :first-child { background: #ff5f57; }
+.lights > :last-child { background: #28c840; }
+.notes-body { display: flex; height: calc(100% - 38px); }
+.notes .side { width: 150px; background: #efece7; padding: 10px; display: flex; flex-direction: column; gap: 4px; color: #333; }
+.notes .side .h { font-size: 11px; font-weight: 700; color: #999; }
+.notes .side p { padding: 4px 8px; border-radius: 6px; margin: 0; }
+.notes .side .on, .notes .list .on { background: #ffd84d; }
+.notes .list { width: 210px; border-right: 1px solid #e4e0da; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.notes .list p { margin: 0; padding: 8px 10px; border-radius: 8px; display: flex; flex-direction: column; gap: 2px; }
+.notes .list span { color: #666; font-size: 12px; }
+.notes .note { flex: 1; padding: 22px 28px; font-size: 15px; line-height: 1.5; }
+.notes .note h2 { margin: 0 0 12px; font-size: 24px; }
+.notes .tag { margin: 6px 0; padding: 6px 12px; border-radius: 8px; color: #fff; font-weight: 600; width: max-content; }
+.tag.t1 { background: #ff5f57; } .tag.t2 { background: #ff9f0a; } .tag.t3 { background: #30d158; } .tag.t4 { background: #0a84ff; }
+.photos .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; height: calc(100% - 38px); }
+.photos .grid i { display: block; border-radius: 4px; }
+.safari .url { flex: 1; text-align: center; background: #fff; border-radius: 7px; padding: 5px; margin-right: 60px; color: #555; }
+.safari .page { padding: 0 0 20px; height: calc(100% - 38px); overflow: hidden; }
+.safari .hero { padding: 48px 48px 40px; color: #fff; background: linear-gradient(120deg, #ff6f61, #ffb347 45%, #4dd0a7); }
+.safari .hero h1 { margin: 0; font-size: 44px; letter-spacing: -1px; }
+.safari .hero p { margin: 6px 0 0; font-size: 20px; opacity: .9; }
+.safari .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 24px 48px 8px; }
+.safari .pc { height: 130px; border-radius: 14px; background: var(--c); color: #fff; font: 700 18px var(--sf); padding: 14px; display: flex; align-items: flex-end; }
+.safari .txt { padding: 8px 48px; font-size: 17px; color: #444; }
+
+/* ---------- another app's fullscreen Space ---------- */
+.fs-app { display: none; position: absolute; inset: 0; z-index: 3; background: #0d0d10; align-items: center; justify-content: center; }
+.monitor.fs .fs-app { display: flex; }
+.monitor.fs .mac-app, .monitor.fs .dock { display: none; }
+.fs-app .slide { width: 88%; height: 84%; border-radius: 4px; background: linear-gradient(150deg, #fff7ec, #ffe3c7); color: #1d1d1f; padding: 5% 6%; display: flex; flex-direction: column; font-family: var(--sf); }
+.fs-app h1 { margin: 0; font-size: 56px; letter-spacing: -1.5px; }
+.fs-app .bars { flex: 1; display: flex; align-items: flex-end; gap: 6%; padding: 4% 10% 2%; }
+.fs-app .bars i { flex: 1; display: block; border-radius: 10px 10px 0 0; background: var(--c); }
+.fs-app p { margin: 0; font-size: 20px; color: #666; }
+
+/* ---------- Noodle's windows framed as Mac windows, and the item's menu ---------- */
+.mac .frame { border: 0; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 26px 70px rgba(0, 0, 0, .55); }
+.mac .frame .bar.mac-bar { position: relative; height: 30px; justify-content: center; padding: 0; background: #2a1726; color: #e8d9e0; font: 600 13px var(--sf); }
+.mac .frame .bar.mac-bar .lights { position: absolute; left: 12px; top: 9px; }
+.mac .frame .bar.mac-bar button { width: 12px; height: 12px; background: #ff5f57; }
+.mac .frame .bar.mac-bar button:hover { background: #ff5f57; filter: brightness(.85); }
+#tray-menu.mac-menu { background: rgba(40, 32, 44, .86); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, .16); border-radius: 9px; padding: 5px; min-width: 210px; box-shadow: 0 12px 40px rgba(0, 0, 0, .45); font: 13.5px var(--sf); }
+#tray-menu.mac-menu button { padding: 4px 10px; border-radius: 5px; font: inherit; }
+#tray-menu.mac-menu button:hover { background: #2f6fea; }
+#tray-menu.mac-menu [data-item="settings"], #tray-menu.mac-menu [data-item="quit"] { margin-top: 5px; position: relative; }
+#tray-menu.mac-menu [data-item="settings"]::before, #tray-menu.mac-menu [data-item="quit"]::before { content: ""; position: absolute; left: 8px; right: 8px; top: -3px; border-top: 1px solid rgba(255, 255, 255, .14); }

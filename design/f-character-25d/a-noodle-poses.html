@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1600x14400">
+<meta name="viewport" content="width=1600">
+<title>Noodle: poses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<style>
+/* Character tokens, as in a-noodle.html. Character colours are not tokens: the rig bakes them into the SVG. */
+:root {
+  --c-pasta: #ffc95c; --c-pasta-deep: #ef9a3c; --c-outline: #4a1a14; --c-mint: #7ef0c4; --c-tomato: #ff6f61; --c-plum: #c792ea;
+  --c-stage: #2e1829; --c-stage-ink: #fff2e0; --c-stage-muted: #d4b3bf; --c-topbar: #0d090c; --c-paper: #fbf7ef;
+}
+:root[data-theme="dark"] { --c-paper: #262522; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { margin: 0; background: var(--c-canvas); color: var(--c-ink); font-family: "Nunito", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { width: 1600px; padding: 48px 56px 64px; }
+.kicker { font-family: "Fredoka", sans-serif; font-weight: 500; font-size: 12.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--c-muted); }
+.mono, code { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: .92em; }
+.sheet-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 28px; }
+.sheet-head h1 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 44px; line-height: 1; letter-spacing: -.6px; margin-top: 8px; }
+.sheet-head p { max-width: 720px; font-size: 16px; line-height: 1.5; color: var(--c-muted); font-weight: 600; margin-top: 10px; }
+.bet { max-width: 540px; padding: 16px 20px; border-radius: var(--radius-card, 14px); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); font-size: 14.5px; line-height: 1.5; font-weight: 600; }
+.bet b { display: block; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-accent); margin-bottom: 4px; }
+section { margin-top: 48px; }
+section > h2 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; margin-bottom: 4px; }
+section > .sub { font-size: 14px; color: var(--c-muted); font-weight: 600; margin-bottom: 14px; max-width: 1100px; line-height: 1.45; }
+h3.group { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 16px; margin: 22px 0 10px; }
+.stage { background: radial-gradient(700px 420px at 80% 10%, rgba(255,150,90,.16), transparent 60%), linear-gradient(160deg, #3a1a30, #261322 60%, #1d0f1a); color: var(--c-stage-ink); border-radius: 22px; position: relative; overflow: hidden; }
+.paper { background: var(--c-paper); border-radius: 22px; box-shadow: inset 0 0 0 1px var(--c-line); position: relative; overflow: hidden; }
+.note { background: var(--c-surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--c-line); padding: 16px 18px; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--c-ink); }
+.note h3 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.note ul { padding-left: 18px; color: var(--c-muted); }
+.note li + li { margin-top: 3px; }
+.note p { color: var(--c-muted); }
+.note p + p { margin-top: 8px; }
+.tag { position: absolute; top: 10px; left: 12px; font-family: "Fredoka", sans-serif; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-stage-muted); z-index: 1; }
+.paper .tag { color: var(--c-muted); }
+.cap { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+.cap span { display: block; font-weight: 600; color: var(--c-muted); font-size: 12.5px; line-height: 1.4; }
+.cap.c { text-align: center; }
+.fig { display: flex; align-items: flex-end; justify-content: center; }
+.fig svg { display: block; width: auto; max-width: 100%; }
+.err { align-self: center; margin: auto; padding: 10px 14px; border-radius: 10px; background: rgba(255,111,97,.16); color: var(--c-tomato); font: 600 12px/1.4 ui-monospace, "JetBrains Mono", monospace; max-width: 90%; }
+
+/* large figures: 420 px */
+.big { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+.big .wide { grid-column: 1 / -1; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.quad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.big .stage, .big .paper, .states .stage { height: 440px; padding-bottom: 8px; }
+.big svg, .states svg { height: 420px; }
+.states { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; }
+
+/* silhouettes */
+.sil { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+.sil .paper { height: 214px; padding-bottom: 6px; }
+.sil svg { height: 200px; }
+.sil .cap { font-size: 12px; text-align: center; margin-top: 5px; }
+
+/* before / after */
+.ba { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; }
+.ba .stage { height: 270px; padding-bottom: 6px; }
+.ba svg { height: 256px; }
+
+/* grips */
+.grips { display: grid; grid-template-columns: 96px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.grips .rowlbl, .ol .rowlbl { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); display: flex; align-items: center; }
+.grips .stage { height: 360px; }
+.grips .stage svg { width: 100%; height: 100%; max-width: none; display: block; }
+.grips .cap { margin-top: 0; font-size: 12.5px; }
+.grips .tag, .ba .tag { background: rgba(13,9,12,.62); padding: 3px 7px; border-radius: 6px; top: 8px; left: 8px; }
+
+/* outfits across poses */
+.ol { display: grid; grid-template-columns: 120px repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ol .head { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 14px; text-align: center; padding-bottom: 2px; }
+.ol .stage { height: 214px; padding-bottom: 6px; }
+.ol svg { height: 200px; }
+
+/* motion */
+.motion { display: grid; grid-template-columns: 420px 1fr; gap: 14px; }
+.loop { height: 460px; position: relative; }
+.loop svg { position: absolute; left: 50%; bottom: 10px; height: 420px; width: auto; transform: translateX(-50%); opacity: 0; animation: fr 3s infinite step-end; }
+@keyframes fr { 0% { opacity: 1; } 20% { opacity: 0; } 100% { opacity: 0; } }
+.frames { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.frames .stage { height: 300px; padding-bottom: 8px; }
+.frames svg { height: 284px; }
+.frames .cap { font-size: 12.5px; margin-top: 6px; }
+
+/* librsvg */
+.rsvg { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.rsvg .stage { height: 220px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.rsvg img { height: 206px; width: auto; max-width: 100%; display: block; }
+.rsvg .cap { font-size: 11.5px; margin-top: 5px; word-break: break-all; }
+.tables { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px; align-items: start; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-weight: 600; }
+th { text-align: left; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--c-muted); padding: 5px 6px; border-bottom: 1px solid var(--c-line); }
+td { padding: 4px 6px; border-bottom: 1px solid var(--c-line); color: var(--c-muted); }
+td:first-child { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; color: var(--c-ink); }
+td.bad { color: var(--c-tomato); }
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.summary .note b { display: block; font-family: "Fredoka", sans-serif; font-size: 26px; font-weight: 600; color: var(--c-ink); }
+
+/* what changed */
+.changed { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.pnotes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pnote { padding: 12px 14px; }
+.pnote h3 { font-size: 14px; margin-bottom: 4px; }
+.pnote p.placeholder { font-style: italic; opacity: .75; }
+</style>
+</head>
+<body data-errors="0">
+
+<header class="sheet-head">
+  <div>
+    <div class="kicker">Character round 2 · A · 2.5D · poses</div>
+    <h1>Noodle: poses</h1>
+    <p>The same Noodle as <a href="a-noodle.html">a-noodle</a>, with every stretch and app state posed again. The character, the shading and the outfits stay as they were. This round changes the stances, the spine and the hands. Each pose gets its own weight shift, one clear line of action from the planted foot to the head, and grips you can copy from the picture.</p>
+  </div>
+  <div class="bet"><b>The bar</b>Show any pose as a solid black shape and a stranger should still be able to say what he is doing. Planted feet sit flat on the ground line, and the stretches match what a physio would show. Two gloves that touch are kept apart by a line and a change of value. It all works in six outfits and mirrored, and comes out as static SVG that librsvg draws.</div>
+</header>
+
+<section>
+  <h2>Stretches</h2>
+  <div class="sub">Each stretch is authored once on the left and mirrored by the rig with <code>side:'R'</code>. The light stays top left, so on the right-hand versions the shade is still on the right of every tube. Figures are 420 px tall.</div>
+  <div class="big" id="stretches"></div>
+</section>
+
+<section>
+  <h2>App states</h2>
+  <div class="sub">The moods the top bar and the cards switch between, in the desk default. The blink is neutral with <code>blink:true</code>, swapped in for 130 ms. Only the eyes change.</div>
+  <div class="states" id="states"></div>
+</section>
+
+<section>
+  <h2>Silhouettes</h2>
+  <div class="sub">Every pose as one solid black shape: the rendered SVG with every fill and stroke set to black, gradients and opacities dropped and masks kept (<code>a-noodle-poses/silhouette.js</code>). The arms doing the action should have clear space between them and the body.</div>
+  <div class="sil" id="sil"></div>
+</section>
+
+<section>
+  <h2>Before and after</h2>
+  <div class="sub">Left of each pair: the pose as <a href="a-noodle.html">a-noodle</a> draws it now, made by its own rig (<code>a-noodle/rig.js</code>, read only) in <code>a-noodle-poses/build.js</code>. Right: this round, same outfit. Built <span id="baDate">?</span>.</div>
+  <div class="ba" id="ba"></div>
+</section>
+
+<section>
+  <h2>Grip close-ups</h2>
+  <div class="sub">The two hard ones, cropped to a square around both hands. The crop is worked out from where the hands are in the pose data, so it follows the pose when the pose changes. The target: separate fingers cross over the held hand or arm, the thumb sits on the far side, and an outline and a change of value keep the two gloves apart.</div>
+  <h3 class="group">Wrist: palm out like "stop", the other hand hooking the fingertips back</h3>
+  <div class="grips" id="gripWrist"></div>
+  <h3 class="group">Shoulder: arm straight across, the other hand wrapped over it above the elbow</h3>
+  <div class="grips" id="gripShoulder"></div>
+</section>
+
+<section>
+  <h2>Outfits across poses</h2>
+  <div class="sub">Every stretch and state in five outfits. Garments are width profiles along the body and limbs, so a pose that works in the fitted tee also has to work in the baggy hoodie, the striped knit, the A-line raincoat and the dungarees.</div>
+  <div class="ol" id="outfitGrid"></div>
+</section>
+
+<section>
+  <h2>The frame loop</h2>
+  <div class="sub">Five files swapped every 600 ms, the only motion GNOME needs from us: arms out, arms up, bend left, arms up, bend right. The right bend is the left one mirrored. The feet should stay put from frame to frame so he doesn't jump around. The animation lives in this page. The frame files are static.</div>
+  <div class="motion">
+    <div class="stage loop" id="loop"></div>
+    <div class="frames" id="frames"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Through librsvg</h2>
+  <div class="sub">PNGs that librsvg drew from the generated files in <code>a-noodle-poses/svg/</code>, loaded the way St loads them (GdkPixbuf at a size, which hands SVG to librsvg): 520 px tall for figures, 48 px for tray icons. Run <code>node build.js</code> and then <code>python3 rsvg_check.py</code>. The table lists every file.</div>
+  <div class="summary" id="rsvgSummary"></div>
+  <div class="rsvg" id="rsvg"></div>
+  <div class="tables" id="sizes"></div>
+</section>
+
+<section>
+  <h2>What changed</h2>
+  <div class="sub">What the rig can now do that it couldn't in a-noodle, and a note for each pose.</div>
+  <div class="changed">
+    <div class="note">
+      <h3>Rig additions</h3>
+      <ul>
+        <li><b>Pelvis tilt.</b> The hips tilt on their own. The free leg's hip drops and the shoulders tilt the other way, which gives contrapposto.</li>
+        <li><b>Knees.</b> Each leg has a real knee joint, so a free knee goes soft, a sit bends to 90 degrees and a back leg bends in a stride.</li>
+        <li><b>Foot pitch.</b> A foot can tilt, so a heel lifts, a toe goes up on a heel strike, and a planted foot sits flat on the ground line.</li>
+        <li><b>S spine.</b> The spine can take four joints, so it can curve one way at the chest and the other at the hips.</li>
+        <li><b>bodyW squash and stretch.</b> The body gets wider and lower when squashed (late) and slimmer and taller when stretched (reach).</li>
+        <li><b>Shoulders.</b> Tops have a shoulder line instead of a tube top, and the shoulders can tilt against the pelvis.</li>
+        <li><b>Sleeves.</b> Short sleeves follow the arm instead of flaring out like small wings.</li>
+        <li><b>Tinted shadows.</b> A cast shadow is the part underneath redrawn in its own darker colours (mint on mint, stripes on stripes), not a grey plum smudge on a light top.</li>
+        <li><b>Wrap grip.</b> A gripping arm names what it holds (<code>grip</code>: the other hand, or a point along the other arm) and the rig places the hand there, drawing its fingers in front of what it holds and its palm behind, so the fingers cross the held arm or hand with the thumb on the far side.</li>
+      </ul>
+    </div>
+    <div class="pnotes" id="poseNotes"></div>
+  </div>
+</section>
+
+<script>
+// Load the rig and the pose files fresh on every visit (other agents are editing them), then fill the sheet.
+const V = Date.now();
+const SRC = ['a-noodle-poses/rig.js', 'a-noodle-poses/poses/states.js', 'a-noodle-poses/poses/stretch.js', 'a-noodle-poses/poses/grips.js',
+  'a-noodle-poses/silhouette.js', 'a-noodle-poses/before-data.js'];
+let ERRORS = 0;
+const bump = () => { ERRORS++; document.body.dataset.errors = ERRORS; };
+window.addEventListener('error', bump);
+(async () => {
+  for (const s of SRC) await new Promise(res => { const e = document.createElement('script'); e.src = s + '?v=' + V; e.onload = res; e.onerror = () => { bump(); res(); }; document.head.appendChild(e); });
+  try { await main(); } catch (e) { bump(); console.error(e); }
+  document.body.dataset.done = '1';
+})();
+
+async function main() {
+const R = window.NoodleRig, BEFORE = window.NOODLE_BEFORE || {poses: {}, grips: {}}, SIL = window.noodleSilhouette;
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+const errTile = (what, e) => { bump(); console.error(what, e); return `<div class="err">${esc(what)}: ${esc(e.message || e)}</div>`; };
+// one figure as an SVG string; a render that throws (pose data mid-edit) becomes a red tile instead of breaking the page
+function fig(pose, outfit, opts = {}) {
+  try { return R.render(pose, outfit, opts); } catch (e) { return errTile(`${pose} ${opts.side || 'L'} ${outfit}`, e); }
+}
+const stage = (inner, tag, cls = 'stage') => `<div class="${cls} fig">${tag ? `<div class="tag">${tag}</div>` : ''}${inner}</div>`;
+const OUTFIT = k => (R.OUTFITS[k] && R.OUTFITS[k].name) || k;
+
+// captions: the stretch cue and a line in his voice
+const CAP = {
+  neck: ['Neck tilt', 'Ear to shoulder, the hand resting over the far side of the head, the other arm pushing the floor away. I have one neck and I intend to keep it.'],
+  neckDown: ['Chin down', 'The middle frame of a neck roll: chin to chest, shoulders soft.'],
+  shoulder: ['Shoulder, arm across', 'Straight arm across the chest, the other hand wrapped over it above the elbow. Hug yourself sideways. I\'m watching.'],
+  wrist: ['Wrist', 'Arm out, palm forward like "stop", the other hand pulls the fingers back. They typed all day. Return the favour.'],
+  reach: ['Reach up', 'Arms long by the ears, up on the toes. Pretend the ceiling owes you money.'],
+  reachMid: ['Reach, halfway', 'Arms out at shoulder height on the way up, feet flat. The first frame of the loop.'],
+  side: ['Side bend', 'One long C from the feet to the fingertips, hips pushed the other way. I was built for this one.'],
+  look: ['Look away', 'Turned to the window, the hand shading the eyes without covering them. Six metres off. A second monitor does not count.'],
+  standing: ['Stand up, step two', 'Up and stepping away from the chair, arms swinging.'],
+  seated: ['Stand up, step one', 'You, sitting. You\'re already very good at that part.'],
+  neutral: ['Neutral', 'Weight on one leg, the other knee soft. Just hanging around.'],
+  blink: ['Blink', 'Neutral with <code>blink:true</code>. Only the eyes change.'],
+  fresh: ['Fresh', 'Fists on hips, chest out. Spine like a breadstick. Enjoy it.'],
+  slump: ['Slump', 'One heavy C, arms dangling. I am becoming a croissant.'],
+  due: ['Due', 'One finger up, leaning back, a heel up. Time. Up. Both of us.'],
+  late: ['Late', 'Squashed, hands on the head, knees knocked. I\'m sweating. Noodles shouldn\'t sweat.'],
+  held: ['Held', 'Shush finger at the lips, headphones on. Whispering. I\'ll collect later.'],
+  brk: ['On break', 'Cheer with one leg kicked back. This is the good part.'],
+};
+const capHtml = (k, extra = '') => `<div class="cap">${CAP[k] ? CAP[k][0] : k}${extra} <span>${CAP[k] ? CAP[k][1] : ''}</span></div>`;
+const STRETCH = ['neck', 'shoulder', 'wrist', 'reach', 'side', 'look'];
+const SHEET = {neck: 'knit', neckDown: 'hoodie', shoulder: 'hoodie', wrist: 'desk', reach: 'dungas', reachMid: 'dungas', side: 'rain', look: 'plain', standing: 'desk', seated: 'desk',
+  neutral: 'desk', fresh: 'desk', slump: 'desk', due: 'desk', late: 'desk', held: 'desk', brk: 'desk'};
+const STATES = ['neutral', 'fresh', 'slump', 'due', 'late', 'held', 'brk'];
+const ALL = ['neck', 'neckDown', 'shoulder', 'wrist', 'reach', 'reachMid', 'side', 'look', 'seated', 'standing', ...STATES];
+
+// ---------------------------------------------------------------- stretches, 420 px, L and R
+let h = STRETCH.map(p => `<div><div class="pair">${stage(fig(p, SHEET[p]), 'left')}${stage(fig(p, SHEET[p], {side: 'R'}), 'right')}</div>${capHtml(p, `, ${OUTFIT(SHEET[p])}`)}</div>`).join('');
+h += `<div class="wide"><div class="quad">${stage(fig('seated', 'desk'), 'seated · left')}${stage(fig('standing', 'desk'), 'standing · left')}${stage(fig('seated', 'desk', {side: 'R'}), 'seated · right')}${stage(fig('standing', 'desk', {side: 'R'}), 'standing · right')}</div>` +
+  `<div class="cap">Stand up: <code>seated</code> and <code>standing</code>, left and right, desk default <span>Step one: you, sitting, thighs on the seat, knees at 90 degrees, feet flat. Step two: up and walking away from the chair, mid-stride, arms swinging the opposite way to the legs.</span></div></div>`;
+h += ['neckDown', 'reachMid'].map(p => `<div><div class="pair">${stage(fig(p, SHEET[p]), 'left')}${stage(fig(p, SHEET[p], {side: 'R'}), 'right')}</div>${capHtml(p, `, ${OUTFIT(SHEET[p])}`)}</div>`).join('');
+document.getElementById('stretches').innerHTML = h;
+
+// ---------------------------------------------------------------- app states, 420 px, blink beside neutral
+document.getElementById('states').innerHTML = ['neutral', 'blink', ...STATES.slice(1)].map(p =>
+  `<div>${stage(p === 'blink' ? fig('neutral', 'desk', {blink: true}) : fig(p, 'desk'))}${capHtml(p)}</div>`).join('');
+
+// ---------------------------------------------------------------- silhouettes
+const silOf = (p, o, opts = {}) => { try { return SIL(R.render(p, o, {...opts, noGround: true})); } catch (e) { return errTile(`silhouette ${p}`, e); } };
+document.getElementById('sil').innerHTML = ALL.map(p => `<div>${stage(silOf(p, SHEET[p]), '', 'paper')}<div class="cap">${CAP[p][0]}</div></div>`).join('') +
+  ['wrist', 'shoulder', 'side'].map(p => `<div>${stage(silOf(p, SHEET[p], {side: 'R'}), '', 'paper')}<div class="cap">${CAP[p][0]}, right</div></div>`).join('');
+
+// ---------------------------------------------------------------- before / after
+document.getElementById('baDate').textContent = BEFORE.generated ? new Date(BEFORE.generated).toLocaleString() : 'never (run node build.js)';
+document.getElementById('ba').innerHTML = ALL.map(p => {
+  const b = BEFORE.poses[p];
+  const left = b ? b.svg : `<div class="err">no before render for ${p}; run node build.js</div>`;
+  return `<div><div class="pair">${stage(left, 'before')}${stage(fig(p, b ? b.outfit : SHEET[p]), 'after')}</div><div class="cap c">${CAP[p][0]} · ${OUTFIT(b ? b.outfit : SHEET[p])}</div></div>`;
+}).join('');
+
+// ---------------------------------------------------------------- grip close-ups (same crop rule as build.js)
+// A gripping arm may carry no hand point of its own (h [0,0] plus a grip target): then frame what it holds,
+// the other hand ({grip:{hand}}) or the held arm from shoulder to hand ({grip:{arm}}).
+function gripBox(pose, side) {
+  const pts = [];
+  for (const a of pose.arms) {
+    if (!a.grip && a.h && (a.h[0] || a.h[1])) { pts.push(a.h); continue; }
+    const g = a.grip || {}, held = pose.arms.find(b => b.side === (g.hand || g.arm) && b !== a);
+    if (held && g.arm) pts.push(held.e, held.s || pose.spine[0]);
+    else if (held) pts.push(held.h);
+  }
+  const hs = pts.map(h => side === 'R' ? [200 - h[0], h[1]] : h);
+  const xs = hs.map(q => q[0]), ys = hs.map(q => q[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const s = Math.max(112, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 40;
+  return [cx - s / 2, cy - s / 2, s, s].map(v => Math.round(v * 10) / 10).join(' ');
+}
+const GRIP_COLS = [['desk', 'L'], ['hoodie', 'L'], ['knit', 'L'], ['desk', 'R']];
+for (const [g, id] of [['wrist', 'gripWrist'], ['shoulder', 'gripShoulder']]) {
+  let s = '<div class="rowlbl">After</div>' + GRIP_COLS.map(([o, side]) => {
+    let svg; try { svg = R.render(g, o, {side, viewBox: gripBox(R.POSES[g], side), noGround: true}); } catch (e) { svg = errTile(`${g} grip`, e); }
+    return stage(svg, `${OUTFIT(o)}${side === 'R' ? ' · right' : ''}`);
+  }).join('');
+  s += '<div class="rowlbl">Before</div>' + GRIP_COLS.map(([o, side]) => {
+    const b = BEFORE.grips[`${g}-${side}-${o}`];
+    return stage(b ? b.svg : `<div class="err">no before crop; run node build.js</div>`, `a-noodle · ${OUTFIT(o)}${side === 'R' ? ' · right' : ''}`);
+  }).join('');
+  document.getElementById(id).innerHTML = s;
+}
+
+// ---------------------------------------------------------------- outfits across poses
+const OL = ['desk', 'hoodie', 'knit', 'rain', 'dungas'];
+const OL_POSES = ['neck', 'shoulder', 'wrist', 'reach', 'side', 'look', 'seated', 'standing', ...STATES];
+document.getElementById('outfitGrid').innerHTML = '<div></div>' + OL.map(o => `<div class="head">${OUTFIT(o)}</div>`).join('') +
+  OL_POSES.map(p => `<div class="rowlbl">${CAP[p][0]}</div>` + OL.map(o => stage(fig(p, o))).join('')).join('');
+
+// ---------------------------------------------------------------- the frame loop
+const LOOP = [['reachMid', 'L', 'arms out'], ['reach', 'L', 'arms up'], ['side', 'L', 'bend left'], ['reach', 'L', 'arms up'], ['side', 'R', 'bend right (mirrored)']];
+document.getElementById('loop').innerHTML = LOOP.map(([p, side], i) => fig(p, 'hoodie', {side}).replace('<svg ', `<svg style="animation-delay:${-(3 - i * .6).toFixed(1)}s" `)).join('');
+document.getElementById('frames').innerHTML = LOOP.map(([p, side, t], i) => `<div>${stage(fig(p, 'hoodie', {side}))}<div class="cap">Frame ${i + 1} · ${t} <span><code>${p}</code>${side === 'R' ? ', side R' : ''}</span></div></div>`).join('');
+
+// ---------------------------------------------------------------- what changed: one note per pose (art direction verdicts)
+const NOTES = {
+  neck: ['Right', 'Was a flat hand on the crown with the arm in a tall hoop and a straight post of a body. Now the trunk stays upright (about 4°) and only the neck tilts, about 33°. The hand goes over the head to the far side, and the other arm pushes down and out with the wrist flexed, which is the cue for the upper-trapezius stretch. The hips shift away and the free heel lifts.'],
+  neckDown: ['Acceptable', 'An in-between frame. The chin drops over a slight hunch, the shoulders lower, the feet are apart and he is turned a little so the drop reads. On its own it is a closed column in silhouette.'],
+  shoulder: ['Right', 'The stretched arm goes straight across the chest at shoulder height with the shoulder kept down, and the head turns away. The helping hand now wraps the upper arm just above the elbow: four fingers cross the arm, their rounded tips curl under it, and the palm and cuff are hidden behind. Before, it read as a fist resting on the forearm.'],
+  wrist: ['Acceptable', 'Near profile. The stretched arm is straight out at shoulder height with the hand bent back and palm forward (the "stop" hand). The pulling hand comes from the palm side, its four curled fingers hook the fingertips, and its arm makes a shallow V below. That is the real flexor stretch, and the two gloves are separated by line and a value step instead of one lump. Still short: in silhouette the pulling hand merges with the upright of the L.'],
+  reach: ['Right', 'Was a cheer with bent elbows. Now the arms are straight at about 24°, which clears the head (worked out, not guessed). The hands are flat with the fingers together and tipped in, he is up on his toes, and the body is stretched to bodyW .9.'],
+  reachMid: ['Acceptable', 'Loop frame: arms out a little above the shoulders, feet flat, and the same ankle positions as reach and side so the loop does not jump.'],
+  side: ['Right', 'One C runs from the planted foot through the hip, which pushes out, and on up to the fingertips. The reaching arm passes behind the ear instead of across the face. The other fist is on the hip with an open elbow triangle, and the feet are wider than the hips.'],
+  look: ['Right', 'He turns toward the window with his weight on the front foot and the back heel up. The visor hand shades his brows without covering his eyes, and the eyes look far off.'],
+  standing: ['Right', 'Was a cheer next to the chair. Now he steps away from it mid-stride: the front heel strikes, the back foot is on its toes, the arms swing in opposition and he leans forward a little.'],
+  seated: ['Acceptable', 'A real sit: thighs level, knees at 90°, feet flat, and the hands resting apart, one on the thigh and one on the knee, with no glove lump. Long hems (coat, hoodie) still fall straight instead of draping over the lap.'],
+  neutral: ['Right', 'Contrapposto: his weight is on one leg, the pelvis tilts 8° against the shoulders, the spine is an S, the free knee is soft, and the hands hang near the thighs.'],
+  fresh: ['Right', 'Stretched up, chest arched, chin up, feet wide. The fists sit on the hips with clear elbow triangles.'],
+  slump: ['Acceptable', 'Was a 90° bow. Now it is a standing desk slouch: the pelvis tucks under, the upper back rounds, the head juts forward at shoulder height, the arms dangle, the knees are soft and the face is tired rather than angry. Long coats still make the back a little domed.'],
+  due: ['Right', 'He leans back with a finger up beside his face, clear of the head in silhouette. The other fist is on the hip and the free heel is raised.'],
+  late: ['Right', 'Squashed (bodyW 1.18) with knock knees and toes turned in. The hands clutch the top of the head with the elbows wide, and the worried eyes and brows stay visible. In the first pass of this round the hands covered the eyes.'],
+  held: ['Acceptable', 'Hip slung out, the shush finger upright in front of the lips, the other hand behind the hip. In silhouette the finger is lost inside the head outline, but the raised forearm still reads.'],
+  brk: ['Right', 'The cheer, polished: stretched and arched, palms open, a straight support leg under the body and the kicked leg higher.'],
+};
+document.getElementById('poseNotes').innerHTML = ALL.map(p => { const n = NOTES[p] || ['', 'No note.'];
+  return `<div class="note pnote"><h3>${CAP[p][0]} <code style="font-weight:500;color:var(--c-muted)">${p}</code> <span style="font-weight:600;font-size:.8em;opacity:.8">· ${n[0]}</span></h3><p id="note-${p}">${n[1]}</p></div>`; }).join('');
+
+// ---------------------------------------------------------------- librsvg report and sizes
+try {
+  const [sz, rep] = await Promise.all(['a-noodle-poses/svg/sizes.json', 'a-noodle-poses/rsvg/report.json'].map(u => fetch(u + '?v=' + V).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })));
+  const names = Object.keys(sz).sort();
+  const errs = names.filter(n => !rep.files[n] || rep.files[n].error);
+  const figs = names.filter(n => !n.startsWith('tray')).map(n => rep.files[n] && rep.files[n].ms).filter(Boolean);
+  const trays = names.filter(n => n.startsWith('tray')).map(n => rep.files[n] && rep.files[n].ms).filter(Boolean);
+  const kb = names.map(n => sz[n] / 1024);
+  const rng = (a, d = 0) => a.length ? `${Math.min(...a).toFixed(d)} to ${Math.max(...a).toFixed(d)}` : '?';
+  document.getElementById('rsvgSummary').innerHTML =
+    `<div class="note"><b>${names.length - errs.length} / ${names.length}</b>files drawn by librsvg ${esc(rep.librsvg)}, ${errs.length ? `<span style="color:var(--c-tomato)">${errs.length} failed: ${esc(errs.join(', '))}</span>` : 'no load errors'}</div>` +
+    `<div class="note"><b>${rng(kb.filter((_, i) => !names[i].startsWith('tray')))} KB</b>per figure file; tray icons ${rng(names.filter(n => n.startsWith('tray')).map(n => sz[n] / 1024), 1)} KB</div>` +
+    `<div class="note"><b>${rng(figs)} ms</b>per full figure at 520 px, tray icons ${rng(trays)} ms at 48 px</div>` +
+    `<div class="note"><b>Static</b>no script, filter, CSS, animation or external references in any file (grep over <code>svg/</code> in <code>build.js</code>)</div>`;
+  const pick = ['wrist-L-desk', 'shoulder-L-hoodie', 'neck-L-knit', 'side-L-rain', 'reach-L-dungas', 'look-L-plain', 'seated-L-desk', 'late-L-desk'];
+  document.getElementById('rsvg').innerHTML = pick.map(n => `<div>${stage(`<img src="a-noodle-poses/rsvg/${n}.png?v=${V}" alt="${n} through librsvg">`)}<div class="cap">${n}.png</div></div>`).join('');
+  const rows = names.map(n => { const r = rep.files[n] || {error: 'not rendered'}; return `<tr><td>${n.replace(/\.svg$/, '')}</td><td>${(sz[n] / 1024).toFixed(1)}</td>${r.error ? `<td class="bad" colspan="2">${esc(r.error)}</td>` : `<td>${r.ms}</td><td>${r.px ? r.px.join('×') : ''}</td>`}</tr>`; });
+  const per = Math.ceil(rows.length / 4), head = '<tr><th>file</th><th>KB</th><th>ms</th><th>px</th></tr>';
+  document.getElementById('sizes').innerHTML = [0, 1, 2, 3].map(k => `<div class="note"><table>${head}${rows.slice(k * per, (k + 1) * per).join('')}</table></div>`).join('');
+} catch (e) { document.getElementById('rsvgSummary').innerHTML = errTile('librsvg report', e); }
+}
+</script>
+<script src="zoom.js" defer></script>
+</body>
+</html>

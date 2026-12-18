@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Writes Noodle's poses to core/assets as standalone SVG files."""
-import os, re, sys
+"""Writes Noodle's poses to core/assets as standalone SVG files, and manifest.json: each pose's
+width / height and which poses blink. Both platforms read the manifest. Optional argument: another
+folder to write to (to compare with what is committed)."""
+import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import noodle as N
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'core', 'assets')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'core', 'assets')
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -68,4 +70,23 @@ for name, p in N.MINI.items():
     over = N.sweat(30, 4, .8, 25) if name == 'knot' else ''
     save('mini-' + name, N.noodle(p.pop('d'), p.pop('head'), R=10.5, W=10, vb=('-4 -8 44 56' if name == 'knot' else '4 -8 36 56'), head_over=head_over, over=over, shine=False, **p))
 N.face = _face
+
+
+def manifest():
+    """Read back what was written: the viewBox gives the ratio, a -blink file makes a pose blink."""
+    names = sorted(f[:-4] for f in os.listdir(OUT) if f.endswith('.svg'))
+    ratio = {}
+    for n in names:
+        if n.endswith('-blink'):
+            continue
+        with open(os.path.join(OUT, n + '.svg')) as f:
+            _x, _y, w, h = (float(v) for v in re.search(r'viewBox="([^"]+)"', f.read()).group(1).split())
+        ratio[n] = round(w / h, 6)
+    blinks = [n[:-6] for n in names if n.endswith('-blink')]
+    with open(os.path.join(OUT, 'manifest.json'), 'w') as f:
+        json.dump({'ratio': ratio, 'blinks': blinks}, f, indent=1)
+        f.write('\n')
+
+
+manifest()
 print('wrote', len(os.listdir(OUT)), 'files to', os.path.normpath(OUT))

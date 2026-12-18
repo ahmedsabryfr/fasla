@@ -31,10 +31,25 @@ expect() {
   fi
 }
 
+# drawn "<what>" "<js expression over d>": d is the model's card, alert and bar, and texts, every word on the cards
+drawn() {
+  "$here/tests/ctl.sh" "$T" drawn "$T/drawn.json" >/dev/null
+  if node -e "let d=JSON.parse(require('fs').readFileSync('$T/drawn.json','utf8')); process.exit(($2)?0:1)"; then
+    echo "  ok   $1"
+  else
+    echo "  FAIL $1    [$2]"; fails=$((fails+1))
+    cut -c1-900 "$T/drawn.json"; echo
+  fi
+}
+# the card and alert the model asks for are what is drawn, word for word
+same='[d.card,d.alert].filter(Boolean).every(c=>[c.title,c.kicker,c.body,c.letGo,c.count,c.counter,...(c.buttons||[]).map(b=>b.label)].filter(Boolean).every(t=>d.texts.includes(t))) && d.bartext===d.bar.text'
+
 c overview hide; c idle 4000
 
 echo "0 first run: he says hello"
-c intro; shot 00-intro 1.5; c untoast
+c intro; shot 00-intro 1.5
+drawn "intro drawn as the model says" "d.card.title==='Hi. I\\'m Noodle.' && d.card.body.startsWith('I live up here') && $same"
+c untoast
 
 echo "1 calm, minute 31"
 c warp 1860 60; c untoast
@@ -43,7 +58,9 @@ expect "seeded day is read" "s.day.taken===3 && s.day.skipped===1 && s.day.water
 c menu open; shot 01-popover-calm 1.2; c menu close
 
 echo "2 eye break toast"
-c eye; shot 02-eye-toast; c untoast
+c eye; shot 02-eye-toast
+drawn "eye toast drawn as the model says" "d.card.kind==='toast' && /^\\d+ s\$/.test(d.card.count) && $same"
+c untoast
 
 echo "3 heads-up"
 c warp 1050
@@ -54,16 +71,19 @@ echo "4 nudge"
 c warp 100
 expect "nudge when due" "s.level===2 && s.canSnooze && s.snoozesLeft===2"
 shot 04-nudge
+drawn "nudge drawn as the model says" "d.card.kind==='nudge' && d.card.kicker==='MINUTE 50 · BREAK IS DUE' && $same"
 
 echo "5 nag on both monitors"
 c warp 185
 expect "nag after 3 minutes" "s.level===3"
 shot 05-nag
+drawn "nag drawn as the model says" "d.alert.kind==='nag' && d.alert.kicker==='IGNORED FOR 3 MINUTES' && $same"
 
 echo "6 pressure"
 c warp 300
 expect "pressure after 8 minutes, no snooze" "s.level===4 && !s.canSnooze && s.takeoverInMs>0"
 shot 06-pressure 7.5
+drawn "pressure drawn as the model says" "d.alert.kind==='pressure' && /colour is leaving/.test(d.alert.body) && $same"
 
 echo "7 takeover"
 c warp 430
@@ -89,7 +109,9 @@ shot 10-owe-nudge
 echo "11 snooze"
 c snooze
 expect "snoozed, one left" "s.level===1 && s.snoozesLeft===1 && s.snoozedUntil>0"
-shot 11a-snooze-toast; c untoast
+shot 11a-snooze-toast
+drawn "snooze answered as the model says" "d.card.title==='Snoozed for 5 minutes. I wrote it down.' && $same"
+c untoast
 c menu open; shot 11-snoozed 1.2; c menu close
 
 echo "12 a break you choose, and finishing it"
@@ -112,7 +134,9 @@ shot 16-hold-toast; c untoast
 c menu open; shot 17-popover-holding 1.2; c menu close
 c pause
 expect "paused" "s.paused===true && s.level===0 && !s.canPause"
-shot 18-paused-toast; c untoast
+shot 18-paused-toast
+drawn "pause answered as the model says" "d.card.pose==='puddle' && d.bar.text==='off' && $same"
+c untoast
 c warp 3600 60
 expect "a paused hour fires nothing" "s.paused===true && s.level===0 && s.day.skipped===2"
 c menu open; shot 19-popover-paused 1.2; c menu close
@@ -122,10 +146,10 @@ shot 20-resumed-toast; c untoast
 
 echo "15 settings and stats window"
 ( export DBUS_SESSION_BUS_ADDRESS="$(cat "$T/bus")" WAYLAND_DISPLAY="$(cat "$T/display")" XDG_CONFIG_HOME="$T/config" XDG_DATA_HOME="$T/data" XDG_CACHE_HOME="$T/cache"
-  gsettings --schemadir "$T/data/gnome-shell/extensions/noodle@break-reminder/schemas" set org.gnome.shell.extensions.noodle-break prefs-page settings
+  gsettings --schemadir "$T/data/gnome-shell/extensions/fasla@break-reminder/schemas" set org.gnome.shell.extensions.fasla prefs-page settings
   # with no gnome-session (a container), the bus has to be told where the display is before it starts the prefs app
   dbus-update-activation-environment WAYLAND_DISPLAY >/dev/null 2>&1 || true
-  gnome-extensions prefs noodle@break-reminder >/dev/null 2>&1 )
+  gnome-extensions prefs fasla@break-reminder >/dev/null 2>&1 )
 shot 14-settings-window 4
 # the open window follows the page the top bar asks for
 c prefs stats

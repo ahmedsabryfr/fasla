@@ -1,4 +1,4 @@
-// Noodle without a screen: the engine, the log and the day's numbers behind one object.
+// Fasla without a screen: the engine, the log and the day's numbers behind one object.
 // A platform gives it storage, sensors and a clock, calls tick() once a second, and draws what it reports.
 // Nothing here knows which desktop it runs on. The contract is in core/README.md.
 import {Engine} from './engine.js';

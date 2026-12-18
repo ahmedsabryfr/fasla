@@ -22,18 +22,18 @@ pub fn watch_session(on_lock: impl Fn(bool) + Send + Sync + 'static) {
 
 unsafe fn listen() {
     let Ok(module) = GetModuleHandleW(None) else { return };
-    let class = w!("NoodleSessionWatch");
+    let class = w!("FaslaSessionWatch");
     let wc = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: module.into(), lpszClassName: class, ..Default::default() };
     RegisterClassW(&wc);
     // a plain top-level window that is never shown (message-only windows may not get this message)
     let Ok(hwnd) = CreateWindowExW(
-        WINDOW_EX_STYLE(0), class, w!("Noodle"), WINDOW_STYLE(0),
+        WINDOW_EX_STYLE(0), class, w!("Fasla"), WINDOW_STYLE(0),
         0, 0, 0, 0, None, None, Some(module.into()), None,
     ) else {
         return;
     };
     if WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION).is_err() {
-        eprintln!("Noodle: cannot watch for screen lock");
+        eprintln!("Fasla: cannot watch for screen lock");
         return;
     }
     let mut msg = MSG::default();

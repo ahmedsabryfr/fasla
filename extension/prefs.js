@@ -7,17 +7,17 @@ import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 import PangoCairo from 'gi://PangoCairo';
+import Rsvg from 'gi://Rsvg?version=2.0';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {dayKey, fmtDuration, lastDays, streak, summarize} from './core/stats.js';
+import {drawFigure, stage} from './core/cast.js';
+import {stats as S, updates as U} from './core/copy.js';
+import {rowsFor} from './core/settings.js';
+import {statsHead} from './core/surfaces.js';
+import {dayKey, lastDays, streak, summarize} from './core/stats.js';
 import {Store} from './core/store.js';
 import {FileStorage} from './lib/storage.js';
-
-// Lines for the empty states. They belong in core/copy.js eventually.
-const FIRST_DAY = "Day one. I'm counting from now, so sit like you mean it.";
-const QUIET_TODAY = 'Nothing on the clock yet today. Fresh noodle.';
-const EMPTY_WEEK = "No week to show yet. Take a few breaks and I'll draw you a chart.";
 
 const CSS = `
 .noodle-stats { background: linear-gradient(160deg, #3a1a30, #1d0f1a); border-radius: 22px; padding: 26px; color: #fff2e0; font-family: Nunito, "Ubuntu Sans", sans-serif; }
@@ -47,19 +47,6 @@ const C = {
 
 // Live refresh: the log changes under us, and the open stretch grows while the window sits there.
 const REFRESH_SEC = 60;
-
-function verdict(ms) {
-    const m = ms / 60000;
-    if (m < 1)
-        return 'Nothing on record yet. A clean sheet.';
-    if (m <= 55)
-        return 'Under an hour. Your spine sends its regards.';
-    if (m <= 90)
-        return 'A bit long. I leaned the whole time.';
-    if (m <= 120)
-        return "That one hurt. Don't beat it.";
-    return 'I was a puddle by the end of that. Please.';
-}
 
 function clock(ts) {
     const d = new Date(ts);
@@ -109,77 +96,52 @@ export default class NoodlePrefs extends ExtensionPreferences {
 
     _settingsPage(settings) {
         const page = new Adw.PreferencesPage({title: 'Settings', icon_name: 'emblem-system-symbolic', name: 'settings'});
-        const group = (title, description = null) => {
-            const g = new Adw.PreferencesGroup({title, description});
-            page.add(g);
-            return g;
-        };
-        const spin = (g, key, title, subtitle = null) => {
-            const k = settings.settings_schema.get_key(key);
-            const [lo, hi] = k.get_range().deepUnpack()[1].deepUnpack();
-            const row = new Adw.SpinRow({
-                title, subtitle,
-                adjustment: new Gtk.Adjustment({lower: lo, upper: hi, step_increment: 1, page_increment: 5}),
-            });
-            settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
-            g.add(row);
-            return row;
-        };
-        const toggle = (g, key, title, subtitle = null) => {
-            const row = new Adw.SwitchRow({title, subtitle});
-            settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
-            g.add(row);
-            return row;
-        };
-        // a row that only makes sense while its switch is on
-        const dependsOn = (sw, ...rows) => {
-            for (const r of rows)
-                sw.bind_property('active', r, 'sensitive', GObject.BindingFlags.SYNC_CREATE);
-        };
-
-        const rhythm = group('Rhythm', 'One cycle is the work time plus the move break.');
-        spin(rhythm, 'move-every-min', 'Work before a move break', 'Minutes');
-        spin(rhythm, 'move-min', 'Length of the move break', 'Minutes');
-        const eye = toggle(rhythm, 'eye-enabled', 'Eye breaks', 'A small card that never blocks anything');
-        dependsOn(eye,
-            spin(rhythm, 'eye-every-min', 'Time between eye breaks', 'Minutes'),
-            spin(rhythm, 'eye-sec', 'Length of an eye break', 'Seconds'));
-        toggle(rhythm, 'posture-enabled', 'Posture wiggle', 'Noodle shimmies in the bar halfway between eye breaks');
-
-        const ladder = group('When you ignore a break', 'Minutes are counted from the first nudge. Starting the break at any point ends the ladder.');
-        spin(ladder, 'heads-up-min', 'Warning in the bar', 'Minutes before the break is due');
-        spin(ladder, 'nag-after-min', 'Bigger card on every screen', 'Minutes ignored');
-        spin(ladder, 'pressure-after-min', 'Screen loses its colour', 'Minutes ignored');
-        const take = toggle(ladder, 'takeover-enabled', 'Take over the screens', 'The break starts by itself and covers every monitor');
-        dependsOn(take, spin(ladder, 'takeover-after-min', 'Takeover', 'Minutes ignored'));
-        spin(ladder, 'max-snoozes', 'Snoozes per break');
-        spin(ladder, 'snooze-min', 'Length of a snooze', 'Minutes');
-
-        const quiet = group('Stay quiet while', 'The break is held, not cancelled. You get it a minute after the reason ends.');
-        toggle(quiet, 'pause-on-mic', 'The microphone is live');
-        toggle(quiet, 'pause-on-camera', 'The camera is on');
-        toggle(quiet, 'pause-on-share', 'The screen is shared or recorded');
-        toggle(quiet, 'pause-on-video', 'A fullscreen video is playing', 'A fullscreen editor does not count');
-        toggle(quiet, 'pause-on-dnd', 'Do Not Disturb is on');
-
-        const other = group('Other');
-        spin(other, 'water-goal', 'Glasses of water per day');
-        toggle(other, 'sounds', 'Sounds', 'With the nag, the takeover, and when a break ends');
-        toggle(other, 'feedback-toasts', 'Little confirmations', 'A short line from Noodle after you snooze, hold or pause');
-
-        // A plain ActionRow, not Adw.ButtonRow, because ButtonRow has no subtitle to explain the timing.
-        const intro = new Adw.ActionRow({
-            title: 'Meet Noodle again',
-            subtitle: 'He introduces himself the next time the extension starts',
-        });
-        const hello = new Gtk.Button({label: 'Ask him', valign: Gtk.Align.CENTER});
-        hello.connect('clicked', () => settings.set_boolean('intro-shown', false));
-        // greyed out while the introduction is already queued
-        settings.bind('intro-shown', hello, 'sensitive', Gio.SettingsBindFlags.GET);
-        intro.add_suffix(hello);
-        intro.set_activatable_widget(hello);
-        other.add(intro);
+        const made = {};
+        // The rows, their order and their words come from core/settings.js.
+        for (const g of rowsFor('gnome')) {
+            const group = new Adw.PreferencesGroup({title: g.title, description: g.description});
+            page.add(group);
+            for (const r of g.rows) {
+                const row = r.kind === 'intro' ? this._introRow(settings, r) : r.kind === 'spin' ? this._spin(settings, r) : this._switch(settings, r);
+                group.add(row);
+                made[r.key] = row;
+                // a row that only makes sense while its switch is on
+                if (r.dependsOn)
+                    made[r.dependsOn].bind_property('active', row, 'sensitive', GObject.BindingFlags.SYNC_CREATE);
+            }
+            // the version that is running, for whoever reports a problem
+            const version = this.metadata['version-name'];
+            if (g.id === 'updates' && version)
+                group.add(new Adw.ActionRow({title: U.have(version)}));
+        }
         return page;
+    }
+
+    _spin(settings, r) {
+        const row = new Adw.SpinRow({
+            title: r.title, subtitle: r.sub,
+            adjustment: new Gtk.Adjustment({lower: r.min, upper: r.max, step_increment: 1, page_increment: 5}),
+        });
+        settings.bind(r.key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+        return row;
+    }
+
+    _switch(settings, r) {
+        const row = new Adw.SwitchRow({title: r.title, subtitle: r.sub});
+        settings.bind(r.key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
+        return row;
+    }
+
+    // "Meet Noodle again". A plain ActionRow, not Adw.ButtonRow, because ButtonRow has no subtitle to explain the timing.
+    _introRow(settings, r) {
+        const row = new Adw.ActionRow({title: r.title, subtitle: r.sub});
+        const hello = new Gtk.Button({label: r.button, valign: Gtk.Align.CENTER});
+        hello.connect('clicked', () => settings.set_boolean(r.key, false));
+        // greyed out while the introduction is already queued
+        settings.bind(r.key, hello, 'sensitive', Gio.SettingsBindFlags.GET);
+        row.add_suffix(hello);
+        row.set_activatable_widget(hello);
+        return row;
     }
 
     // ---- stats
@@ -220,13 +182,14 @@ export default class NoodlePrefs extends ExtensionPreferences {
             monitor = Gio.File.new_for_path(storage._path('log')).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, null);
             monitor.connect('changed', soon);
         } catch (e) {
-            console.warn(`Noodle: no live stats, could not watch the log: ${e.message}`);
+            console.warn(`Fasla: no live stats, could not watch the log: ${e.message}`);
         }
         const tick = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, REFRESH_SEC, () => {
             refresh();
             return GLib.SOURCE_CONTINUE;
         });
         const goalId = settings.connect('changed::water-goal', soon);
+        const lookId = settings.connect('changed::look', soon);
 
         window.connect('close-request', () => {
             monitor?.cancel();
@@ -235,9 +198,22 @@ export default class NoodlePrefs extends ExtensionPreferences {
                 GLib.source_remove(pending);
             pending = 0;
             settings.disconnect(goalId);
+            settings.disconnect(lookId);
             return false;
         });
         return page;
+    }
+
+    // Noodle for a moment of core/cast.js on one of its STAGES, drawn by the rig and painted by librsvg at the
+    // window's own scale: centred in the stage's slot, feet on its floor.
+    _figure(key, on, look) {
+        const s = stage(on, look);
+        const fig = drawFigure(key, look, s.height, {frame: s.frame});
+        const handle = Rsvg.Handle.new_from_data(new TextEncoder().encode(fig.svg));
+        const fw = Math.round(s.height * fig.ratio);
+        const area = new Gtk.DrawingArea({content_width: s.width, content_height: s.height, valign: Gtk.Align.END});
+        area.set_draw_func((_a, cr, w, h) => handle.render_document(cr, new Rsvg.Rectangle({x: Math.round((w - fw) / 2), y: 0, width: fw, height: h})));
+        return area;
     }
 
     _fillStats(root, store, settings) {
@@ -256,64 +232,54 @@ export default class NoodlePrefs extends ExtensionPreferences {
 
         const lbl = (text, cls, props = {}) => new Gtk.Label({label: text, css_classes: [cls], xalign: 0, wrap: true, ...props});
 
-        // headline
-        const head = new Gtk.Box({spacing: 20});
-        const pose = sum.longestSitMs > 120 * 60000 ? 'puddle' : sum.longestSitMs > 90 * 60000 ? 'knot' : sum.longestSitMs > 55 * 60000 ? 'slump' : 'upright';
-        const pic = Gtk.Picture.new_for_filename(`${this.path}/core/assets/${pose}.svg`);
-        pic.set_size_request(pose === 'puddle' ? 190 : 110, 130);
-        pic.can_shrink = true;
-        head.append(pic);
-        const hcol = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 2, valign: Gtk.Align.CENTER, hexpand: true});
-        hcol.append(lbl('LONGEST SITTING STRETCH TODAY', 'noodle-kicker'));
-        hcol.append(lbl(fmtDuration(sum.longestSitMs), 'noodle-huge'));
+        // headline and tiles, as core/surfaces.js has them
         const sits = sitsOf(today, open);
-        if (sum.longestSitMs >= 60000) {
-            const long = sits.reduce((a, s) => s.end - s.start > a.end - a.start ? s : a);
-            hcol.append(lbl(long.open ? `${clock(long.start)} to now, still going` : `${clock(long.start)} to ${clock(long.end)}`, 'noodle-when'));
-            hcol.append(lbl(verdict(sum.longestSitMs), 'noodle-quip'));
-        } else {
-            hcol.append(lbl(firstDay ? FIRST_DAY : QUIET_TODAY, 'noodle-quip'));
-        }
+        const top = statsHead({sum, sits, firstDay, streak: run, waterGoal: goal, clock});
+        const head = new Gtk.Box({spacing: 22});
+        // he stands beside the longest sit, his feet level with its last line
+        head.append(this._figure(top.cast, 'stats', settings.get_string('look')));
+        const hcol = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 4, valign: Gtk.Align.END, hexpand: true, margin_bottom: 14});
+        hcol.append(lbl(top.kicker, 'noodle-kicker'));
+        hcol.append(lbl(top.big, 'noodle-huge'));
+        if (top.when)
+            hcol.append(lbl(top.when, 'noodle-when'));
+        hcol.append(lbl(top.quip, 'noodle-quip'));
         head.append(hcol);
         root.append(head);
 
         // tiles: one short line per caption so the four line up
         const tiles = new Gtk.Box({spacing: 10, homogeneous: true});
-        const tile = (big, cap) => {
+        for (const {big, cap} of top.tiles) {
             const t = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 2, css_classes: ['noodle-tile']});
             t.append(lbl(big, 'noodle-tile-big', {wrap: false, ellipsize: Pango.EllipsizeMode.END}));
             t.append(lbl(cap, 'noodle-tile-cap', {wrap: false, ellipsize: Pango.EllipsizeMode.END}));
             tiles.append(t);
-        };
-        tile(sum.total ? `${sum.taken} of ${sum.total}` : 'none yet', sum.pct === null ? 'move breaks' : `breaks · ${Math.round(sum.pct * 100)}%`);
-        tile(run === 1 ? '1 day' : `${run} days`, 'streak, 80%+');
-        tile(`${sum.skipped}`, 'skipped');
-        tile(`${sum.water} of ${goal}`, 'water glasses');
+        }
         root.append(tiles);
 
         // today
-        root.append(lbl('Today', 'noodle-section'));
+        root.append(lbl(S.today, 'noodle-section'));
         const timeline = new Gtk.DrawingArea({content_height: 96, hexpand: true});
         timeline.set_draw_func((_a, cr, w, h) => this._drawTimeline(cr, w, h, today, open, now));
         root.append(timeline);
         root.append(this._legend());
 
         // the week
-        root.append(lbl('This week', 'noodle-section'));
+        root.append(lbl(S.week, 'noodle-section'));
         if (days.every(d => d.total === 0)) {
-            root.append(lbl(EMPTY_WEEK, 'noodle-empty'));
+            root.append(lbl(S.emptyWeek, 'noodle-empty'));
             return;
         }
         const week = new Gtk.DrawingArea({content_height: 170, hexpand: true});
         week.set_draw_func((_a, cr, w, h) => this._drawWeek(cr, w, h, days));
         root.append(week);
-        root.append(lbl('Bars show the share of move breaks you took. The line is the 80% a day needs to keep the streak.', 'noodle-legend'));
+        root.append(lbl(S.weekNote, 'noodle-legend'));
     }
 
     // dots and short words, the same colours as the timeline
     _legend() {
         const box = new Gtk.Box({spacing: 16, halign: Gtk.Align.START});
-        for (const [cls, word] of [['sit', 'sitting'], ['taken', 'taken'], ['snoozed', 'after a snooze'], ['skipped', 'skipped'], ['eye', 'eye break']]) {
+        for (const [cls, word] of S.legend) {
             const item = new Gtk.Box({spacing: 6});
             item.append(new Gtk.Box({css_classes: ['noodle-dot', cls], valign: Gtk.Align.CENTER}));
             item.append(new Gtk.Label({label: word, css_classes: ['noodle-legend']}));
@@ -438,7 +404,6 @@ export default class NoodlePrefs extends ExtensionPreferences {
 
     _drawWeek(cr, w, h, days) {
         const n = days.length, gap = 14, bw = (w - gap * (n - 1)) / n, top = 8, bh = h - 58;
-        const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         days.forEach((d, i) => {
             const x = i * (bw + gap);
             this._roundRect(cr, x, top, bw, bh, 18);
@@ -455,8 +420,8 @@ export default class NoodlePrefs extends ExtensionPreferences {
                 cr.restore();
             }
             const today = i === n - 1;
-            this._text(cr, today ? 'Today' : names[d.date.getDay()], x + bw / 2, top + bh + 8, {align: 'center', size: 10, color: today ? C.cream : C.dim, weight: 700});
-            this._text(cr, d.total ? `${d.taken} of ${d.total}` : today ? 'not yet' : 'no data', x + bw / 2, top + bh + 26, {align: 'center', size: 8.5});
+            this._text(cr, today ? S.todayName : S.dayNames[d.date.getDay()], x + bw / 2, top + bh + 8, {align: 'center', size: 10, color: today ? C.cream : C.dim, weight: 700});
+            this._text(cr, d.total ? `${d.taken} of ${d.total}` : today ? S.notYet : S.noData, x + bw / 2, top + bh + 26, {align: 'center', size: 8.5});
         });
         const y = top + bh * 0.2;
         cr.setSourceRGBA(...C.cream, 0.5);

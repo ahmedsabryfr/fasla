@@ -13,6 +13,10 @@
     {
       "id": "p3",
       "title": "Spare"
+    },
+    {
+      "id": "p4",
+      "title": "3 · Character round"
     }
   ],
   "frames": [
@@ -319,6 +323,139 @@
       "label": "Feature map",
       "by": "claude",
       "at": "2026-12-03T07:53:06Z"
+    },
+    {
+      "id": "f25",
+      "page": "p4",
+      "x": 0,
+      "y": 0,
+      "file": "d-character/00-brief.html",
+      "w": 1600,
+      "h": 2880,
+      "label": "Character brief",
+      "by": "claude",
+      "at": "2026-12-06T06:43:21Z"
+    },
+    {
+      "id": "f26",
+      "page": "p4",
+      "x": 1670,
+      "y": 0,
+      "file": "d-character/01-hose.html",
+      "w": 1600,
+      "h": 4000,
+      "label": "A · Noodle, now with arms",
+      "screen": "character",
+      "by": "claude",
+      "at": "2026-12-06T06:52:16Z"
+    },
+    {
+      "id": "f27",
+      "page": "p4",
+      "x": 1670,
+      "y": 4200,
+      "file": "d-character/02-person.html",
+      "w": 390,
+      "h": 800,
+      "label": "B · A desk mate",
+      "screen": "character",
+      "from": "f26",
+      "by": "claude",
+      "at": "2026-12-06T06:53:41Z"
+    },
+    {
+      "id": "f28",
+      "page": "p4",
+      "x": 5010,
+      "y": 0,
+      "file": "d-character/03-bean.html",
+      "w": 1600,
+      "h": 4000,
+      "label": "C · Pocket Noodle",
+      "screen": "character",
+      "by": "claude",
+      "at": "2026-12-06T06:55:33Z"
+    },
+    {
+      "id": "f29",
+      "page": "p4",
+      "x": 6680,
+      "y": 0,
+      "file": "d-character/04-line.html",
+      "w": 1600,
+      "h": 4000,
+      "label": "D · One line",
+      "screen": "character",
+      "by": "claude",
+      "at": "2026-12-06T06:58:19Z"
+    },
+    {
+      "id": "f30",
+      "page": "p4",
+      "x": 3340,
+      "y": 0,
+      "file": "d-character/02-person.html",
+      "w": 1600,
+      "h": 4000,
+      "label": "B · A desk mate",
+      "by": "claude",
+      "at": "2026-12-06T06:58:48Z"
+    },
+    {
+      "id": "f31",
+      "page": "p4",
+      "x": 1670,
+      "y": 5200,
+      "file": "d-character/03-bean.html",
+      "w": 390,
+      "h": 800,
+      "label": "C · Pocket Noodle",
+      "screen": "character",
+      "from": "f26",
+      "by": "claude",
+      "at": "2026-12-06T06:59:04Z"
+    },
+    {
+      "id": "f32",
+      "page": "p4",
+      "x": 1670,
+      "y": 6200,
+      "file": "d-character/04-line.html",
+      "w": 1600,
+      "h": 4000,
+      "label": "D · One line",
+      "screen": "character",
+      "from": "f26",
+      "by": "claude",
+      "at": "2026-12-06T06:59:39Z"
+    },
+    {
+      "id": "f33",
+      "page": "p4",
+      "x": 1670,
+      "y": 10400,
+      "file": "d-character/02-person.html",
+      "w": 1600,
+      "h": 4000,
+      "label": "B · A desk mate",
+      "screen": "character",
+      "from": "f26",
+      "by": "claude",
+      "at": "2026-12-06T06:59:48Z"
+    },
+    {
+      "id": "f34",
+      "page": "p4",
+      "x": 1670,
+      "y": 14600,
+      "file": "d-character/03-bean.html",
+      "w": 1600,
+      "h": 4000,
+      "label": "C · Pocket Noodle",
+      "screen": "character",
+      "from": "f26",
+      "by": "claude",
+      "at": "2026-12-06T06:59:48Z"
     }
   ],
   "arrows": [
@@ -403,6 +540,20 @@
         "f23",
         "f19",
         "f22"
+      ],
+      "by": "claude"
+    },
+    {
+      "id": "vg7",
+      "page": "p4",
+      "title": "A · Noodle, now with arms",
+      "frames": [
+        "f26",
+        "f27",
+        "f31",
+        "f32",
+        "f33",
+        "f34"
       ],
       "by": "claude"
     }

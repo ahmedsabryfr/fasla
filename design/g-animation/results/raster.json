@@ -1,0 +1,255 @@
+{
+  "machine": {
+    "cpu": "AMD Ryzen 7 3700X 8-Core Processor",
+    "gjs": 18800,
+    "librsvg": "2.61.3",
+    "gdkpixbuf": "2.44.5",
+    "rss_kb_end": 767152,
+    "date": "2026-12-08T19:36:49.141Z",
+    "loadavg_at_end": "2.52 2.72 3.39"
+  },
+  "frames": 60,
+  "rig": {
+    "pose_ms": {
+      "n": 60,
+      "avg": 0.406,
+      "p50": 0.356,
+      "p95": 0.655,
+      "max": 2.378
+    },
+    "svg_ms": {
+      "n": 60,
+      "avg": 2.093,
+      "p50": 1.865,
+      "p95": 3.786,
+      "max": 4.469
+    },
+    "svg_bytes_avg": 50700,
+    "svg_small_bytes_avg": 48886
+  },
+  "sizes": [
+    {
+      "label": "menu/card small 48",
+      "w": 37,
+      "h": 48,
+      "lod": "small",
+      "pixbuf_ms": {
+        "n": 60,
+        "avg": 12.14,
+        "p50": 12.006,
+        "p95": 14.13,
+        "max": 16.065
+      },
+      "rsvg_cairo_ms": {
+        "n": 60,
+        "avg": 10.735,
+        "p50": 10.516,
+        "p95": 12.279,
+        "max": 14.401
+      },
+      "png_encode_ms": {
+        "n": 60,
+        "avg": 1.021,
+        "p50": 0.715,
+        "p95": 1.174,
+        "max": 15.799
+      },
+      "png_decode_ms": {
+        "n": 60,
+        "avg": 1.688,
+        "p50": 1.164,
+        "p95": 4.716,
+        "max": 14.908
+      },
+      "live_frame_ms_avg": 13.23,
+      "raw_kb_per_frame": 6.9,
+      "raw_mb_per_60fps_second": 0.41,
+      "png_kb_avg": 2.3,
+      "png_mb_per_60fps_second": 0.14,
+      "svg_kb_avg": 47.7,
+      "svg_mb_per_60fps_second": 2.8
+    },
+    {
+      "label": "card 104",
+      "w": 79,
+      "h": 104,
+      "lod": "small",
+      "pixbuf_ms": {
+        "n": 60,
+        "avg": 13.402,
+        "p50": 13.291,
+        "p95": 14.682,
+        "max": 15.361
+      },
+      "rsvg_cairo_ms": {
+        "n": 60,
+        "avg": 12.002,
+        "p50": 11.941,
+        "p95": 12.661,
+        "max": 13.437
+      },
+      "png_encode_ms": {
+        "n": 60,
+        "avg": 1.143,
+        "p50": 1.124,
+        "p95": 1.308,
+        "max": 1.377
+      },
+      "png_decode_ms": {
+        "n": 60,
+        "avg": 1.44,
+        "p50": 1.296,
+        "p95": 3.171,
+        "max": 3.236
+      },
+      "live_frame_ms_avg": 14.5,
+      "raw_kb_per_frame": 32.1,
+      "raw_mb_per_60fps_second": 1.88,
+      "png_kb_avg": 7.4,
+      "png_mb_per_60fps_second": 0.43,
+      "svg_kb_avg": 47.7,
+      "svg_mb_per_60fps_second": 2.8
+    },
+    {
+      "label": "card 104 @2x",
+      "w": 159,
+      "h": 208,
+      "lod": "full",
+      "pixbuf_ms": {
+        "n": 60,
+        "avg": 17.001,
+        "p50": 16.89,
+        "p95": 17.996,
+        "max": 18.937
+      },
+      "rsvg_cairo_ms": {
+        "n": 60,
+        "avg": 15.3,
+        "p50": 15.225,
+        "p95": 16.461,
+        "max": 17.169
+      },
+      "png_encode_ms": {
+        "n": 60,
+        "avg": 2.696,
+        "p50": 2.737,
+        "p95": 3.179,
+        "max": 3.278
+      },
+      "png_decode_ms": {
+        "n": 60,
+        "avg": 1.746,
+        "p50": 1.521,
+        "p95": 3.501,
+        "max": 3.717
+      },
+      "live_frame_ms_avg": 17.8,
+      "raw_kb_per_frame": 129.2,
+      "raw_mb_per_60fps_second": 7.57,
+      "png_kb_avg": 19.4,
+      "png_mb_per_60fps_second": 1.14,
+      "svg_kb_avg": 49.5,
+      "svg_mb_per_60fps_second": 2.9
+    },
+    {
+      "label": "takeover 400",
+      "w": 305,
+      "h": 400,
+      "lod": "full",
+      "pixbuf_ms": {
+        "n": 60,
+        "avg": 23.33,
+        "p50": 23.482,
+        "p95": 25.198,
+        "max": 25.299
+      },
+      "rsvg_cairo_ms": {
+        "n": 60,
+        "avg": 21.027,
+        "p50": 21.099,
+        "p95": 22.342,
+        "max": 23.273
+      },
+      "png_encode_ms": {
+        "n": 60,
+        "avg": 6.45,
+        "p50": 6.432,
+        "p95": 7.141,
+        "max": 7.199
+      },
+      "png_decode_ms": {
+        "n": 60,
+        "avg": 2.4,
+        "p50": 2.115,
+        "p95": 4.794,
+        "max": 5.22
+      },
+      "live_frame_ms_avg": 23.53,
+      "raw_kb_per_frame": 476.6,
+      "raw_mb_per_60fps_second": 27.92,
+      "png_kb_avg": 44.7,
+      "png_mb_per_60fps_second": 2.62,
+      "svg_kb_avg": 49.5,
+      "svg_mb_per_60fps_second": 2.9
+    },
+    {
+      "label": "takeover 400 @2x",
+      "w": 611,
+      "h": 800,
+      "lod": "full",
+      "pixbuf_ms": {
+        "n": 60,
+        "avg": 45.112,
+        "p50": 44.94,
+        "p95": 50.454,
+        "max": 57.107
+      },
+      "rsvg_cairo_ms": {
+        "n": 60,
+        "avg": 43.232,
+        "p50": 43.042,
+        "p95": 45.391,
+        "max": 48.143
+      },
+      "png_encode_ms": {
+        "n": 60,
+        "avg": 17.539,
+        "p50": 17.739,
+        "p95": 18.856,
+        "max": 25.077
+      },
+      "png_decode_ms": {
+        "n": 60,
+        "avg": 4.146,
+        "p50": 3.906,
+        "p95": 5.894,
+        "max": 8.962
+      },
+      "live_frame_ms_avg": 45.73,
+      "raw_kb_per_frame": 1909.4,
+      "raw_mb_per_60fps_second": 111.88,
+      "png_kb_avg": 100.3,
+      "png_mb_per_60fps_second": 5.87,
+      "svg_kb_avg": 49.5,
+      "svg_mb_per_60fps_second": 2.9
+    }
+  ],
+  "tray": {
+    "svg_bytes": 2777,
+    "svg_ms": {
+      "n": 60,
+      "avg": 0.196,
+      "p50": 0.183,
+      "p95": 0.285,
+      "max": 0.368
+    },
+    "pixbuf_24_ms": {
+      "n": 60,
+      "avg": 2.654,
+      "p50": 1.896,
+      "p95": 2.419,
+      "max": 45.712
+    },
+    "raw_kb_per_frame": 2.25
+  }
+}

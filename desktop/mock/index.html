@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Noodle · mock desktop</title>
+<title>Fasla · mock desktop</title>
 <link rel="stylesheet" href="mock.css">
+<link rel="stylesheet" href="mac.css">
 <script type="module" src="mock.js"></script>
 </head>
 <body>
 <header id="controls">
+  <div class="group" id="os"><b>Desktop</b><a data-os="windows">Windows</a><a data-os="mac">macOS</a></div>
   <div class="group">
     <b>Clock</b>
     <span id="clock">--:--</span>
@@ -33,6 +35,12 @@
     <button id="unlock" disabled>unlock</button>
     <button id="seed">seed a week</button>
     <button id="reset">reset all</button>
+  </div>
+  <div class="group">
+    <b>Update</b>
+    <button id="update-offer">offer 9.9.9</button>
+    <button id="update-show">show card</button>
+    <label><input type="checkbox" id="update-fails"> install fails</label>
   </div>
   <div class="group status" id="status"></div>
 </header>

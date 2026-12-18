@@ -38,5 +38,5 @@ export function serve(port = 5178) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const port = Number(process.argv[2] ?? 5178);
     await serve(port);
-    console.log(`Noodle mock desktop: http://localhost:${port}/mock/`);
+    console.log(`Fasla mock desktop: http://localhost:${port}/mock/`);
 }

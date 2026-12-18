@@ -1,0 +1,17 @@
+{
+  "what": "share of each baked picture covered by the character (alpha bounding box), bench animation, 60 fps",
+  "sizes": [
+    {
+      "h": 104,
+      "w": 79,
+      "frames": 126,
+      "avg_bbox_fraction": 0.628
+    },
+    {
+      "h": 400,
+      "w": 305,
+      "frames": 126,
+      "avg_bbox_fraction": 0.594
+    }
+  ]
+}

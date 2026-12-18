@@ -1,8 +1,8 @@
-# Noodle for Windows
+# Fasla for Windows and macOS
 
-A Tauri 2 app around `core/`. The GNOME extension stays the Linux version; this folder is the Windows one (macOS later). The timer is the core, unchanged: this app only senses, stores, and opens windows.
+A Tauri 2 app around `core/`. The GNOME extension stays the Linux version; this folder is the Windows and the macOS one. The timer is the core, unchanged: this app only senses, stores, and opens windows.
 
-**Status: written and type-checked, never run on Windows.** See "What has not been verified" below.
+**Status: written and type-checked, never run on Windows or on a Mac.** See "What has not been verified" below.
 
 ## How it fits together
 
@@ -12,29 +12,35 @@ desktop/
     index.html        every window loads this; js/main.js picks the role
     noodle.css
     js/bridge.js      the only file that talks to Tauri (or to the mock)
-    js/brain.js       hidden window that runs core/ (App, Engine, Store)
+    js/brain.js       hidden window that runs core/ (App, Surfaces) and answers place requests
     js/pill.js  popover.js  card.js  alert.js  glow.js  takeover.js  settings.js  stats.js
-    js/settings-schema.js   the GNOME settings names, defaults and ranges
+                      each draws its part of the picture core/surfaces.js makes; no words of their own
+    js/settings-schema.js   core/settings.js for this OS (rows, normalize, engineConfig)
+    js/motion.js      core/motion.js as CSS variables and Web Animations
+    js/placement.js   where every window goes, Windows and macOS (pure; the brain runs it)
     core/             copied from ../core at build time (git-ignored)
   src-tauri/          the native side, Rust
     build.rs          copies ../../core into ui/core, then runs tauri-build
     src/main.rs       plugins, commands, start-up
-    src/shell.rs      every window and where it goes
+    src/shell.rs      every window; measures the monitors and moves windows where the brain says
     src/files.rs      settings, log, state, pill position as JSON
     src/tray.rs       tray icon and menu
     src/ticker.rs     one tick a second with what the sensors see
-    src/platform/     win/ (Win32 and WinRT) and other.rs (stubs)
+    src/platform/     win/ (Win32 and WinRT), mac/ (AppKit, CoreAudio, CoreMediaIO, IOKit) and other.rs (stubs)
+    tauri.macos.conf.json  Info.plist   the macOS bundle: app and dmg, macOS 12+, no Dock icon
   mock/               a fake desktop that plays the native side in a browser
+    mock.js           the shared part: commands, events, clock, sensors
+    win.js  mac.js    each desktop and what it measures for placement.js
   scripts/serve.mjs   static server for the mock
-  scripts/check-mock.mjs   the repeatable UI checks
+  scripts/check-mock.mjs  check-mock-mac.mjs   the repeatable UI checks (check-kit.mjs is shared)
   scripts/make-icon.mjs    the app icon source
 ```
 
-**The brain.** A hidden webview runs the core as ES modules, exactly as the GNOME extension does in gjs. Rust sends it `tick` (`{reasons, idleMs}`) every second, plus `lock`, `unlock` and `quit`. The brain sends one `state` event to every window and asks Rust for the windows it wants with the `surfaces` command. Windows send their buttons back to the brain as `action` events. So there is one copy of the timer, and the Rust side holds no Noodle logic.
+**The brain.** A hidden webview runs the core as ES modules, exactly as the GNOME extension does in gjs. Rust sends it `tick` (`{reasons, idleMs, screens}`) every second, plus `lock`, `unlock`, `quit` and `place`. The brain sends one `state` event to every window and asks Rust for the windows it wants with the `surfaces` command. Windows send their buttons back to the brain as `action` events. So there is one copy of the timer, and the Rust side holds no Noodle logic.
 
 **Screen lock** works as it does on GNOME, where locking disables the extension: lock stops the App and saves it, and unlock starts a fresh one, which counts a lock of 5 minutes or more as a break.
 
-**Windows size themselves.** Each page measures itself and calls `fit`; Rust converts that to physical pixels for the monitor and places the window.
+**Windows size themselves.** Each page measures itself and calls `fit`. Rust (or the mock) sends the brain `place {label, size, g}`, where `g` is the monitors (with work areas and scale), the pill's rectangle and where it was dragged, and what the alert shows. The brain answers with `put {label, rect}` from `js/placement.js`, and Rust sizes, moves and then shows the window. The brain calls `place_all` once it listens, for requests sent before that. The macOS rules (and the window levels and Spaces) are code and comments in the same file.
 
 | Window | What | Where |
 | --- | --- | --- |
@@ -50,11 +56,17 @@ The tray icon is the backup route: the pose as icon, minutes left as tooltip, an
 
 ### Commands (Rust, and the same names in `mock/mock.js`)
 
-`load`, `write_doc {name, data}`, `save_settings {settings}`, `surfaces {want}`, `fit {w, h}`, `toggle_popover`, `hide_popover`, `open_window {name}`, `drag_pill`, `set_tray {tooltip, icon}`, `sound {name}`.
+`load`, `write_doc {name, data}`, `save_settings {settings}`, `surfaces {want}`, `fit {w, h}`, `put {label, rect}`, `place_all`, `toggle_popover`, `hide_popover`, `open_window {name}`, `drag_pill`, `set_tray {tooltip, icon, title}`, `sound {name}`, `update_check`, `update_install`.
+
+### Updates
+
+`src/updates.rs` uses Tauri's updater plugin from Rust only; no window may call the plugin itself (the capability stays `core:default`). The brain decides when with `core/updates.js`: a minute after start and then once a day it calls `update_check`, which answers `{version, notes}` or null; a failure is silent. The card, the popover row and the pill's dot come from the picture. "Update now" calls `update_install`: it checks again, downloads (sending `update-progress {done, total}`), verifies the signature and installs. On Windows the plugin then starts the NSIS installer (passive, with `/R`, so the installer starts the new version) and exits the app; on macOS it swaps the `.app` and `update_install` restarts the app. An error comes back to the brain, which shows one card and carries on. What is remembered (last check, skipped version, the offer) is `updates.json` next to the other documents; `load` also returns the running `version`. The endpoint, public key and install mode are `plugins.updater` in `tauri.conf.json`. In the mock, the "Update" controls offer a pretend 9.9.9 and can make the install fail.
 
 ### Sensors
 
 Each one has its own `pause-on-*` setting.
+
+Windows:
 
 | Reason | How |
 | --- | --- |
@@ -67,9 +79,29 @@ Each one has its own `pause-on-*` setting.
 
 The whole-screen grey is `MagSetFullscreenColorEffect`, opt-in (`grayscale`, off by default).
 
+macOS (`src/platform/mac/`). None of these asks for a permission, so the user sees no prompt for them:
+
+| Reason | How | Limits |
+| --- | --- | --- |
+| idle | `CGEventSourceSecondsSinceLastEventType`, HID state, any input | needs no Input Monitoring permission |
+| mic | macOS 14+: CoreAudio's process list, any process but ours with `kAudioProcessPropertyIsRunningInput`. Before 14: any input device with `kAudioDevicePropertyDeviceIsRunningSomewhere` | before 14 the flag is per device, so music on a headset that has a mic (AirPods) also reads as the mic. Something that listens all the time (a dictation or voice-control helper) reads as the mic |
+| camera | CoreMediaIO, any device with `kCMIODevicePropertyDeviceIsRunningSomewhere` | virtual cameras (OBS) count once something opens them |
+| video | IOKit `IOPMCopyAssertionsByProcess`: any process but ours holding `PreventUserIdleDisplaySleep` | players, browsers playing a video, Keynote and video calls hold it; so do keep-awake tools (`caffeinate -d`, Amphetamine), which then read as video too |
+| share | best effort: the `screensharingd` process is running (Apple's Screen Sharing and Remote Management start it for a session) | Zoom, Meet, Teams and other apps are not seen: macOS says who is capturing the screen only with the Screen Recording permission, which we do not ask for. The daemon may stay a little after a session ends |
+| dnd | best effort: `~/Library/DoNotDisturb/DB/Assertions.json` has a record, i.e. a Focus was turned on by hand | a Focus from a schedule, an app or a place is not seen; the file is undocumented and may move; if macOS refuses the read, Focus reads as off. The public API (`INFocusStatusCenter`) needs a permission prompt and an entitlement |
+| lock | the `com.apple.screenIsLocked` and `screenIsUnlocked` distributed notifications, plus NSWorkspace sleep, wake and user switch. Waking counts as unlocked only if `CGSessionCopyCurrentDictionary` says the lock screen is not up | |
+
+No grey on macOS (`set_grayscale` does nothing); the glow page draws a dark wash instead. `sound` plays the system sounds Glass (`complete`) and Funk (`dialog-warning`).
+
+Windows on macOS (`src/platform/mac/window.rs`, `desk.rs`): every Fasla window but settings and stats joins all Spaces and may sit beside a fullscreen app (`canJoinAllSpaces | fullScreenAuxiliary | stationary | ignoresCycle`). Levels: glow 25, popover, card and alert 101, takeover 1000 (over the menu bar and the Dock). Cards and the nag show with `orderFrontRegardless`, so the user's app keeps focus, and take the first click (`acceptFirstMouse`). They are Tauri's ordinary NSWindows, not non-activating panels, so a click on a card or the nag makes Fasla the active app; when the card, the nag, the popover or the break goes and no settings or stats window is open, Fasla calls `deactivate` and focus goes back to the app before it. The brain's webview opts out of WebKit's background throttling (macOS 14+), and the app opts out of App Nap.
+
+`place` sends what `mock/mac.js` measures, in points: every `NSScreen` with its visible frame, its menu bar height (what the visible frame leaves at the top, else the notch's safe area or the status bar's thickness), `fs` when another app's window covers the whole display at the normal level (from `CGWindowListCopyWindowInfo`, which gives owner, level and bounds without the Screen Recording permission), the active display (the frontmost app's front window, else the pointer), the display whose item was clicked (the pointer at the last left click on the item), and the item on every display (from the status item's window frame, at the same distance from the right edge on each display). `put` then sizes and moves in points.
+
+The menu bar item is the tray icon: `set_tray` gets the chip at 2x, shown 18 pt high and not as a template, `title` becomes the item's accessibility label (the words are already in the picture, so it is not shown as text), and the tooltip stays the tooltip. The 14 wiggle frames are 14 `set_tray` calls.
+
 ### Files
 
-`%APPDATA%\app.noodle.breakreminder\`: `settings.json`, `log.json`, `state.json` (same shapes as on GNOME), and `place.json` (the pill position). Writes go to a `.tmp` file, then a rename.
+`%APPDATA%\app.fasla.breakreminder\` on Windows, `~/Library/Application Support/app.fasla.breakreminder/` on macOS: `settings.json`, `log.json`, `state.json` (same shapes as on GNOME), and on Windows `place.json` (the pill position). Writes go to a `.tmp` file, then a rename.
 
 ## Build on Windows
 
@@ -82,45 +114,129 @@ npx tauri dev      :: run it, with logs in the terminal
 npx tauri build    :: installer in src-tauri\target\release\bundle\nsis\
 ```
 
-The installer is per-user NSIS and unsigned, so SmartScreen will warn. `.github/workflows/windows.yml` builds the same installer on `windows-latest` and keeps it as the `noodle-windows-installer` artifact.
+The installer is per-user NSIS and unsigned, so SmartScreen will warn: "More info", then "Run anyway". `.github/workflows/windows.yml` builds the same installer on `windows-latest` and keeps it as the `fasla-windows-installer` artifact.
+
+## Releases and updates
+
+The version is set in one go by `tools/set-version.sh X.Y.Z` (`tauri.conf.json`, `Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json` and the extension's `metadata.json`). The steps for a release are in the main [README](../README.md#releases).
+
+The updater reads `plugins.updater` in `tauri.conf.json`: the public key, and one address, `releases/latest/download/latest.json` on GitHub. An ordinary build makes no update files and needs no key. Only the release workflow adds `--config ../tools/tauri-release.conf.json`, which turns on `bundle.createUpdaterArtifacts`; that build needs the private key in `TAURI_SIGNING_PRIVATE_KEY` (the key or a path to it) and its password in `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. It writes a `.sig` next to the Windows installer, and `Fasla.app.tar.gz` with its `.sig` on macOS. `tools/make-latest-json.sh` turns the signatures into `latest.json`.
+
+## Build on macOS
+
+You need macOS 12 or later, the Xcode Command Line Tools (`xcode-select --install`), Rust (`rustup`) and Node 20+.
+
+```sh
+cd desktop
+npm ci
+npx tauri dev      # run it, with logs in the terminal
+npx tauri build    # Fasla.app and a .dmg in src-tauri/target/release/bundle/{macos,dmg}/
+# both kinds of Mac in one app:
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+npx tauri build --target universal-apple-darwin
+```
+
+`tauri.macos.conf.json` adds the `app` and `dmg` bundles, macOS 12 as the minimum, and ad-hoc signing (`signingIdentity: "-"`); `Info.plist` adds `LSUIElement`, so there is no Dock icon and no app menu (the app also sets the accessory activation policy, which covers `tauri dev`). Not for the App Store, not notarised. A Mac that downloaded the app will refuse to open it the first time: Control-click it and choose Open (macOS 15: System Settings, Privacy & Security, Open Anyway), or `xattr -dr com.apple.quarantine /Applications/Fasla.app`. Move it to Applications before the first run, so the login item points at the right place.
+
+Start at login uses the autostart plugin's LaunchAgent (`~/Library/LaunchAgents/Fasla.plist`). macOS 13+ shows a "Background Items Added" notice the first time; that is a notice, not a question.
+
+`.github/workflows/macos.yml` builds the universal app on `macos-latest` and keeps the `.dmg` and a zipped `.app` as the `fasla-macos` artifact.
+
+### Permission prompts
+
+None are expected. No sensor needs a permission (see the table), the app does not record audio, video or the screen, and it reads window owners and bounds but never window titles. If a prompt does appear on a real Mac, that is a finding: note which one and when.
+
+### First run on a real Mac: what to check
+
+1. It starts with no Dock icon, and the chip shows in the menu bar at the right height (18 pt, sharp, colours kept on a light and a dark menu bar), with VoiceOver reading its words.
+2. Left click opens the popover under the item, centred, top at the menu bar's edge, on the display you clicked; clicking elsewhere hides it and gives focus back. Right click opens the menu.
+3. With the clock moved to the eye break or the nudge: the card hangs under the item on the active display, does not take focus from the app you type in, and the nudge's buttons work with one click.
+4. The nag sits top right under the menu bar on every display; the pressure wash and red edge cover each whole display, menu bar included, and clicks pass through to the app below.
+5. The takeover covers every display, the menu bar and the Dock; the active display gets the message, Esc held 3 s leaves, and focus goes back to your app afterwards.
+6. Put an app in full screen (green button) on one display: cards, the nag, the wash and the takeover still show over it.
+7. Notch Macs: the popover and the cards start below the taller menu bar.
+8. Sensors, one by one with their settings on: idle (hands off), mic (a voice memo; on macOS 13 and older try music on AirPods too), camera (Photo Booth), video (a full-screen YouTube video, then `caffeinate -d`), dnd (turn on Do Not Disturb by hand, then by schedule), share (Screen Sharing from another Mac).
+9. Lock the screen (Ctrl-Cmd-Q) for 5+ minutes, unlock: it counts as a break. Sleep and wake with and without a password.
+10. Leave it in the background for an hour with every window hidden: the minutes in the menu bar keep counting down on time.
+11. Turn start at login on, log out and in.
 
 ## Mock mode (any OS, no Rust)
 
 ```sh
 cd desktop
 npm ci                          # Playwright and the Tauri CLI
-node scripts/serve.mjs          # then open http://127.0.0.1:5178/mock/
+node scripts/serve.mjs          # then open one of:
+#   http://127.0.0.1:5178/mock/            Windows
+#   http://127.0.0.1:5178/mock/?os=mac     macOS
 ```
 
-The mock desktop has two fake monitors (`?monitors=1` for one), a taskbar with the tray, and controls to move the clock (`+20 s` ... `to due`), toggle each sensor, set idle time, lock and unlock, and seed a week of history. Each Noodle window is an iframe running the real UI code; `mock/mock.js` stands in for Rust.
+The "Desktop" switch at the top left of the control strip flips between the two and keeps the other options. Both have two fake monitors (`?monitors=1` for one) and controls to move the clock (`+20 s` ... `to due`), toggle each sensor, set idle time, lock and unlock, and seed a week of history. Each Noodle window is an iframe running the real UI code; `mock/mock.js` stands in for Rust, with `mock/win.js` or `mock/mac.js` for the desktop itself.
+
+The Windows mock has a taskbar with the tray. The macOS mock has a menu bar on each display (Apple menu and app menus left; Noodle, battery, Wi-Fi, Spotlight, Control Centre and the clock right), a Dock on the built-in display, Notes, Photos and Safari windows, and a "macOS" control group: `notch` (also `?notch=0`) and "app full screen on 1/2" (also `?fullscreen=2`), which puts that display into Keynote's fullscreen Space with no menu bar or Dock. Clicking a display makes it the active one; clicking a window brings its app forward.
+
+### The platform value
+
+`ui/js/bridge.js` exports `os`, `'windows'` or `'mac'`. It comes from `window.__NOODLE__.os` (the macOS build of `shell.rs` injects `'mac'` next to `w` and `label`) or the mock's `?os=mac`; a build that says nothing is the Windows one, so the Windows Rust injects nothing. `main.js` puts it on `<html data-os>` for the CSS. What follows it:
+
+- the brain draws the macOS menu bar item instead of the tray icon (`ui/js/menubar-item.js`) and never asks for grey;
+- the glow page adds a dark wash;
+- cards and the nag drop down from above, with less top margin;
+- settings hide the grey switch and use macOS words (menu bar, display, Focus, log in).
+
+### macOS: decided, and the placement rules
+
+The full rules, levels and Spaces included, are written once at the top of `mock/mac.js` and in `ui/js/placement.js`; `src/platform/mac/` and the macOS branches of `shell.rs` and `tray.rs` follow them. In short:
+
+- **No pill.** The menu bar item is the tray icon with a wider picture: Noodle's pose and the text (`50m`, `now`, `+4m`, `held`, `eyes 12`, `3:10`) drawn as one chip, 18 pt high at 2x, not a template image, so it reads on light and dark menu bars. `set_tray` also gets `title` (the text, for VoiceOver) and, during the posture wiggle, 14 frames marked `frame: 'wiggle'`. Left click: popover. Right click: the tray menu.
+- **Popover**: under the clicked item, centred on it, top at the menu bar's bottom edge.
+- **Eye toast and nudge**: on the active display, hanging under the item, top at the menu bar. The toast's right edge lines up with the item's; the nudge puts Noodle, who stands at its right, under the item (placement gets the card's kind as `g.card`). In a fullscreen Space: the display's top right corner.
+- **Nag**: top right under the menu bar, every display. **Pressure**: dark wash plus red edge over each whole display (menu bar included), clicks pass through, card centred. No grey on macOS.
+- **Takeover**: every whole display, over the menu bar and the Dock; the active display gets the message and Esc. Hold Esc 3 s, typing is teased.
+- Every window joins all Spaces and may sit beside a fullscreen app, so the cards and the takeover show over another app's fullscreen Space.
+- Sensors: the same five reasons. `share` stays best effort, `dnd` means a Focus is on.
+- Not for the App Store for now.
 
 ### The checks
 
 ```sh
 cd desktop
 npx playwright install chromium   # once
-node scripts/check-mock.mjs       # add --headed to watch
+node scripts/check-mock.mjs       # Windows; add --headed to watch, --verbose for Playwright's call log
+node scripts/check-mock-mac.mjs   # macOS
 ```
+
+The macOS script walks the menu bar item on every display, the popover under the item on either display, macOS settings words, the eye toast and nudge under the item, the nag under the menu bar, the wash and glow (and clicks passing through them to Safari), no grey, the takeover over the menu bar and the Dock, teasing and Esc, a display in a fullscreen Space (nudge, nag, wash and takeover all reach it), a chosen break, a mic hold, a lock, the posture wiggle, and one display with and without the notch. Its screenshots are `mac-*.png`.
 
 The check compares the settings schema with the GNOME gschema, then walks every surface on two monitors and on one: pill, tray, popover, settings, stats, eye toast, nudge, nag, pressure glow and grey, takeover, teasing, Esc hold, a taken break, a mic hold, a 6-minute lock, pill drag and posture wiggle. It fails on any console error or warning, and writes screenshots to `desktop/.check-out/`.
 
-The core's own tests run with gjs from the repo root: `gjs -m tests/engine.test.js` (and `stats`, `app`, `look`).
+Both checks also compare drawn text with the picture `core/surfaces.js` makes (`agrees` in `check-kit.mjs`).
 
-### Type-checking the Rust off Windows
+The core's own tests run with gjs from the repo root: `gjs -m tests/engine.test.js` (and `stats`, `app`, `look`, `settings`, `surfaces`, `palette`, `poses`, `placement`).
+
+### Type-checking the Rust off Windows and off a Mac
 
 ```sh
-rustup target add x86_64-pc-windows-msvc
+rustup target add x86_64-pc-windows-msvc aarch64-apple-darwin x86_64-apple-darwin
 cd desktop/src-tauri
 cargo check --target x86_64-pc-windows-msvc
+CC_aarch64_apple_darwin=fake-cc AR_aarch64_apple_darwin=fake-ar cargo check --target aarch64-apple-darwin
+CC_x86_64_apple_darwin=fake-cc AR_x86_64_apple_darwin=fake-ar cargo check --target x86_64-apple-darwin
 ```
 
 tauri-build compiles a Windows resource file and needs `llvm-rc` for that on Linux. For a check only (nothing is linked), a stand-in `llvm-rc` on `PATH` that writes an empty file to the path after `/fo` is enough. With LLVM installed, the real one works.
 
+For the Apple targets, `objc2-exception-helper` compiles one Objective-C file with the target's C compiler, which needs the macOS SDK. Again nothing is linked, so stand-ins do: a `fake-cc` that writes an empty file to the path after `-o`, and a `fake-ar` that writes `!<arch>` and a newline to the `.a` it is given.
+
+A plain Linux `cargo check` needs the GTK and WebKitGTK development packages (`libwebkit2gtk-4.1-dev` and friends). Without them, `PKG_CONFIG` pointing at a stand-in that answers `99.0` to `--modversion` and nothing to anything else gets a check through.
+
 ## What has not been verified
 
-Nothing here has run on Windows. `cargo check` passes for `x86_64-pc-windows-msvc`, so the code type-checks against Tauri 2.13 and windows 0.62, but its behaviour is untested. The parts most likely to need work:
+Nothing here has run on Windows or on a Mac. `cargo check` passes for `x86_64-pc-windows-msvc`, `aarch64-apple-darwin` and `x86_64-apple-darwin` (and Linux), so the code type-checks against Tauri 2.13, windows 0.62 and objc2 0.6 with objc2-app-kit 0.3, but its behaviour is untested. Nothing was linked for macOS either, so a missing framework would only show at the first real build.
+
+On Windows, the parts most likely to need work:
 
 - transparent, undecorated, always-on-top windows sizing and placing correctly at mixed DPI;
+- placement going through the brain (`place` event, `put` command): no visible jump between a window's creation and its first `put`;
 - `show()` not stealing focus for windows built with `focused(false)`, and alerts staying above the glow;
 - click-through (`set_ignore_cursor_events`) for the toast and the glow;
 - the takeover getting keyboard focus (Windows may refuse foreground to a background app);
@@ -128,3 +244,14 @@ Nothing here has run on Windows. `cargo check` passes for `x86_64-pc-windows-msv
 - the pill drag (`start_dragging` called after the pointer has moved);
 - every sensor, above all mic/camera, quiet time vs Focus Assist, and the share guess;
 - grey from the magnifier, and the autostart registry entry.
+
+On macOS, most likely first:
+
+- the menu bar item's picture: its size (Tauri's tray scales icons to at most 22 pt, so the chip is handed to tray-icon at scale 2 to get 18 pt) and the item's frame, which the popover and cards hang from;
+- a click on a card or the nag making Fasla active (they are NSWindows, not non-activating panels) and `deactivate` handing focus back afterwards;
+- windows showing over another app's fullscreen Space (collection behaviour on Tauri's windows of an accessory app), and the `fs` guess from window bounds;
+- the takeover getting key focus at the screen saver level, and covering the menu bar and the Dock;
+- the hidden brain's timers on macOS 12 and 13, where WebKit's throttling cannot be turned off;
+- every sensor, above all dnd (the Focus file) and share, which are guesses; mic before macOS 14;
+- no Edit menu in an accessory app, so Cmd-C and Cmd-V may not work in the settings window;
+- the `.dmg` step on CI, and the LaunchAgent path when the app is not in Applications.

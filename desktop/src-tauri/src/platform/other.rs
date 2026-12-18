@@ -1,4 +1,4 @@
-// Not Windows: nothing is sensed, the session never locks, there is no grey and no sound.
+// Neither Windows nor macOS: nothing is sensed, the session never locks, there is no grey and no sound.
 use super::Sensed;
 use tauri::WebviewWindow;
 

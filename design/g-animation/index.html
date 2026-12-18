@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smooth Noodle</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="How Noodle can move at 60 frames a second in the GNOME extension and the desktop app, with measured costs and live demos.">
+<style>
+  :root {
+    --bg: #faf6ee; --ink: #2b2622; --muted: #6f665d; --card: #fff; --line: #e6ddcf; --accent: #c4552a; --accent-soft: #fbe6da;
+    --good: #23824f; --good-soft: #e1f3e8; --warn: #9a6206; --warn-soft: #fbf0d9; --bad: #b8382a; --bad-soft: #fbe3df;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1d1a17; --ink: #f3ece1; --muted: #a89e92; --card: #27231f; --line: #3a342e; --accent: #f08a55; --accent-soft: #3a2a20;
+      --good: #6fcf97; --good-soft: #1f3327; --warn: #e9b24f; --warn-soft: #362c18; --bad: #ff8a7a; --bad-soft: #3b2420;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1d1a17; --ink: #f3ece1; --muted: #a89e92; --card: #27231f; --line: #3a342e; --accent: #f08a55; --accent-soft: #3a2a20;
+    --good: #6fcf97; --good-soft: #1f3327; --warn: #e9b24f; --warn-soft: #362c18; --bad: #ff8a7a; --bad-soft: #3b2420;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 16px 72px; }
+  a { color: var(--accent); }
+  .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 6px 0 10px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 52px 0 6px; }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  p { margin: 0 0 12px; }
+  .lead { font-size: 18px; color: var(--muted); max-width: 720px; }
+  .sub { color: var(--muted); max-width: 760px; }
+  .answer { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 14px; padding: 20px 22px; margin: 26px 0 8px; }
+  .answer h2 { margin: 0 0 10px; font-size: 20px; }
+  .answer ol { margin: 0; padding-left: 22px; }
+  .answer li { margin: 6px 0; }
+  .answer .bottom { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 18px 0 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat b { display: block; font-size: 24px; line-height: 1.15; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  .demos { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 14px; max-width: 680px; }
+  .swipe { display: none; color: var(--muted); font-size: 13px; margin: 10px 0 -8px; }
+  @media (max-width: 760px) { .swipe { display: block; } }
+  .tablewrap { overflow-x: auto; margin: 14px 0 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 11px; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--card); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  table.opts { min-width: 760px; } .ler { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; } table.opts td:first-child { width: 22%; } table.opts td:last-child { width: 26%; }
+  table.web td.n { white-space: normal; } table.web { min-width: 680px; }
+  .opt { font-weight: 700; }
+  .opt small { display: block; font-weight: 400; color: var(--muted); }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .good { background: var(--good-soft); color: var(--good); }
+  .warn { background: var(--warn-soft); color: var(--warn); }
+  .bad { background: var(--bad-soft); color: var(--bad); }
+  tr.pick td { background: var(--accent-soft); }
+  .note { color: var(--muted); font-size: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p, .card ul { margin: 0; color: var(--muted); font-size: 15px; }
+  .card ul { padding-left: 18px; }
+  .card li + li { margin-top: 4px; }
+  .phase .tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; margin: 10px 0; }
+  details > summary { cursor: pointer; font-weight: 700; padding: 13px 0; }
+  details[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  details .body { padding-bottom: 14px; font-size: 15px; }
+  details ul { padding-left: 20px; }
+  code { font: 13.5px/1.4 ui-monospace, "JetBrains Mono", Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; overflow-wrap: anywhere; }
+  pre { font: 13px/1.45 ui-monospace, "JetBrains Mono", Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+  .decide li { margin: 8px 0; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 560px) { body { font-size: 15.5px; } h2 { font-size: 21px; } th, td { padding: 8px 9px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Noodle · Animation proposal</div>
+  <h1>Smooth Noodle: 60 frames a second, everywhere</h1>
+  <p class="lead">You asked for animation that is really smooth, not three pictures swapped on a timer. This page says how to get there in both apps, what it costs, and shows it running.</p>
+
+  <section class="answer" aria-labelledby="ans">
+    <h2 id="ans">The short answer</h2>
+    <ol>
+      <li><b>One source for both apps.</b> Animations are made in Noodle Studio as key poses. A shared motion layer adds what makes them feel alive: easing, arms that trail and settle, a wind-up before big moves, squash on landing, breathing and blinks.</li>
+      <li><b>Desktop app: draw him live.</b> The app draws a fresh Noodle every frame. It runs at 60 fps on a normal computer. On Linux the app's web engine manages only about 48–49 fps when every frame is new, so there it also keeps each drawing as a picture the first time it draws it, and replays those at 60 fps.</li>
+      <li><b>GNOME top bar extension: flip-book plus a gentle push.</b> GNOME can't draw Noodle fast enough itself: trying it used a whole processor core. Instead a small helper program, running beside GNOME, draws each animation once into pictures at the exact size and look. GNOME then flips those pictures at 60 fps for about 2% of one core, the same as today's breathing. Breathing, bobbing, hops and squash are done by moving and stretching the picture, which costs nothing and means a held pose is just one picture.</li>
+      <li><b>The big break screen is the expensive case.</b> On a sharp (HiDPI) screen one full-size picture takes 1.9 MB of graphics memory, so a whole stretch loop doesn't fit in memory. There, the pictures are read from disk a few frames ahead instead. That still gives 60 fps, but costs about 14 to 23% of one core while the stretch plays. The cheaper choice is 30 pictures a second for the arms and legs, with the whole-body motion still at 60. <a href="#decide">That choice is yours.</a></li>
+    </ol>
+    <p class="bottom"><b>So: 60 fps is reachable at every size in both apps.</b> The only compromise is on the full-screen break, where you pick between a little more processor use and 30 fps limbs.</p>
+    <div class="stats">
+      <div class="stat"><b>60 fps · 1.3–1.7%</b><span>GNOME flipping pre-drawn pictures, at every size (share of one core)</span></div>
+      <div class="stat"><b>92–101%</b><span>GNOME drawing Noodle live each frame: a whole core, and only 46 fps when large. Ruled out.</span></div>
+      <div class="stat"><b>4.6–5.2 ms</b><span>to draw one live frame in the desktop app (Chrome engine), of the 16.7 ms a frame allows</span></div>
+    </div>
+  </section>
+
+  <h2 id="demos">See the difference</h2>
+  <p class="sub">Each demo plays the same animation twice. <b>Smooth</b> is the new way: a new drawing every frame, with the motion layer. <b>Old way</b> is what the apps can do today: only the key poses, each swapped in whole. Use the switch to see either one alone. The readout shows frames per second and how long each drawing took. Only the demo most in view plays; the others wait, and all of them pause when you scroll away. If your system asks for reduced motion, they show a still pose and a button to play anyway.</p>
+  <div class="demos">
+    <div data-demo="idle" data-mode="both"></div>
+    <div data-demo="wave" data-mode="both"></div>
+    <div data-demo="reach" data-mode="both"></div>
+    <div data-demo="celebrate" data-mode="both"></div>
+  </div>
+  <p class="note">These demos are also the desktop app's answer: they are the code the app would run. The GNOME extension would show the same motion from pictures drawn ahead of time. The <a href="demo-test.html">test page</a> has more variants, including other head tops and the cheap "idle lite".</p>
+
+  <h2 id="gnome">GNOME: the options, measured</h2>
+  <p class="sub">GNOME can only show pictures. It can't run a web page. So the question is how to get 60 new pictures a second onto the screen without slowing down the whole desktop: GNOME draws every window, so anything slow in the extension makes every window stutter. Each option ran inside a real GNOME Shell 50.1, started privately with no screen so it couldn't touch your desktop (details in the appendix). Three runs each; the middle value is shown.</p>
+  <p class="swipe" aria-hidden="true">Tables scroll sideways →</p>
+  <div class="tablewrap">
+    <table class="opts">
+      <thead><tr><th>Option</th><th>Smoothness</th><th>Processor while playing</th><th>Memory and disk</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="opt">Draw live every frame<small>GNOME runs the character code and draws each frame itself</small></td>
+          <td>60 fps at card size, <b>46 fps</b> large</td>
+          <td><span class="pill bad">92–101% of a core</span><br>14.5–21.2 ms a frame</td>
+          <td>Tiny</td>
+          <td><span class="pill bad">Ruled out</span><br>It uses the whole frame time, so the desktop would stutter.<small class="ler">Looks: perfect · Effort: low · Risk: high</small></td>
+        </tr>
+        <tr>
+          <td class="opt">Studio's export today<small>one picture file (SVG) per frame, swapped</small></td>
+          <td>50–55 fps first time, 57–59 after</td>
+          <td><span class="pill bad">38–40% first time</span><br>6–9% after, with 20–28 late frames in 3 s</td>
+          <td>Disk: 2.8–2.9 MB per second of animation</td>
+          <td><span class="pill bad">Not smooth</span><br>GNOME redraws the files as it goes.<small class="ler">Looks: perfect · Effort: done · Risk: high</small></td>
+        </tr>
+        <tr class="pick">
+          <td class="opt">Pre-drawn pictures, kept ready<small>a helper program draws them once; GNOME flips them</small></td>
+          <td><b>60 fps</b> at every size</td>
+          <td><span class="pill good">1.3–1.7%</span></td>
+          <td>Per picture: 32 KB at card size, 129 KB on a sharp screen, 477 KB on the break screen, 1.9 MB break screen on a sharp screen. Disk: 7–100 KB.</td>
+          <td><span class="pill good">Recommended</span><br>For cards, menus and the tray.<small class="ler">Looks: perfect · Effort: medium · Risk: low</small></td>
+        </tr>
+        <tr class="pick">
+          <td class="opt">Pre-drawn pictures, read ahead<small>read from disk a few frames early, in the background</small></td>
+          <td><b>60 fps</b> at every size</td>
+          <td><span class="pill warn">10–23%</span><br>0.15–2.0 ms of GNOME's own time a frame</td>
+          <td>A few pictures in memory; same disk</td>
+          <td><span class="pill good">Recommended</span><br>For long animations on the big break screen.<small class="ler">Looks: perfect · Effort: medium · Risk: medium (processor use)</small></td>
+        </tr>
+        <tr class="pick">
+          <td class="opt">Pictures at 30, body at 60<small>arms and legs change every other frame; breathing, bobbing and hops stay at 60</small></td>
+          <td>60 fps on screen; limbs at 30</td>
+          <td><span class="pill good">2%</span></td>
+          <td>Half of the above</td>
+          <td><span class="pill warn">Your choice</span><br>For the break screen.<small class="ler">Looks: very good, fast arm moves a touch less fluid · Effort: medium · Risk: low</small></td>
+        </tr>
+        <tr>
+          <td class="opt">Move the picture only<small>today's breathing: stretch, lift, tilt one picture</small></td>
+          <td>60 fps</td>
+          <td><span class="pill good">2.3–3.3%</span></td>
+          <td>One picture</td>
+          <td><span class="pill good">Keep</span><br>As the body layer on top of everything.<small class="ler">Looks: can't move arms or face · Effort: done · Risk: none</small></td>
+        </tr>
+        <tr>
+          <td class="opt">Cut him into parts<small>head, body, arms as separate pieces moved by GNOME</small></td>
+          <td>60 fps</td>
+          <td>Not built. Moving pieces costs about what moving one picture does (2.3–3.3%)</td>
+          <td>Small</td>
+          <td><span class="pill bad">No</span><br>His bendy hose arms can't be cut into stiff pieces.<small class="ler">Looks: worse · Effort: high (rebuild the character) · Risk: high</small></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Measured on this computer (AMD Ryzen 7 3700X, NVIDIA GTX 1660 Super) with an animation where every limb moves. The processor figure is the share of one core used by GNOME as a whole while the animation plays; with nothing moving it was 1%. Sizes: card 79 × 104 pixels; "sharp screen" means the same at 200% scaling (159 × 208); break screen 305 × 400 and 611 × 800.</p>
+
+  <h3>What each animation costs as pictures</h3>
+  <p class="sub">A held pose is one picture, because breathing and bobbing move the picture instead of redrawing it. Memory is what GNOME keeps ready while the animation plays, and it is freed when he's out of sight. Prep is the helper program's one-time work, done in the background when his look or size changes.</p>
+  <p class="swipe" aria-hidden="true">Tables scroll sideways →</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Animation</th><th>Pictures per loop</th><th>Card<br>memory · disk · prep</th><th>Card, sharp screen</th><th>Break screen</th><th>Break screen, sharp</th></tr></thead>
+      <tbody>
+        <tr><td class="opt">Idle lite<small>held pose, breathing, blinks, a glance</small></td><td class="n">36–37</td><td class="n">1.1 MB · 231 KB · 1.2 s</td><td class="n">4.7 MB · 635 KB · 1.4 s</td><td class="n">17 MB · 1.4 MB · 1.8 s</td><td class="n">69 MB · 3.2 MB · 3.2 s</td></tr>
+        <tr><td class="opt">Idle<small>with a weight shift that moves the arms</small></td><td class="n">239</td><td class="n">7.5 MB · 1.5 MB · 3.9 s</td><td class="n">30 MB · 4.0 MB · 5.1 s</td><td class="n">111 MB · 9.2 MB · 7.5 s</td><td class="n">446 MB · 21 MB · 16.1 s</td></tr>
+        <tr><td class="opt">Wave</td><td class="n">211</td><td class="n">6.6 MB · 1.5 MB · 3.6 s</td><td class="n">27 MB · 3.9 MB · 4.6 s</td><td class="n">98 MB · 9.0 MB · 6.8 s</td><td class="n">393 MB · 20 MB · 14.6 s</td></tr>
+        <tr><td class="opt">Overhead reach (a stretch)</td><td class="n">260</td><td class="n">8.2 MB · 1.8 MB · 4.4 s</td><td class="n">33 MB · 4.7 MB · 5.6 s</td><td class="n">121 MB · 10.9 MB · 8.1 s</td><td class="n">485 MB · 24 MB · 17.5 s</td></tr>
+        <tr><td class="opt">Celebrate</td><td class="n">179</td><td class="n">5.6 MB · 1.3 MB · 2.8 s</td><td class="n">23 MB · 3.5 MB · 3.8 s</td><td class="n">83 MB · 8.0 MB · 5.6 s</td><td class="n">334 MB · 18 MB · 12.1 s</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">That is why the break screen reads pictures ahead instead of keeping them all: 485 MB for one stretch is far too much. Cropping the empty space around him would save about 40% (measured: he fills 59–63% of each picture, <a href="results/trim.json">results/trim.json</a>), and is part of phase 2. The tray icon is tiny: 2.25 KB a picture, about 3 ms to draw one.</p>
+
+  <h2 id="desktop">Desktop app: measured</h2>
+  <p class="sub">The desktop app shows Noodle in a web page. On Windows that page runs on Chrome's engine, on macOS on Safari's, and on Linux on WebKitGTK. We measured Chrome and WebKitGTK here; macOS and Windows hardware weren't available.</p>
+  <p class="swipe" aria-hidden="true">Tables scroll sideways →</p>
+  <div class="tablewrap">
+    <table class="web">
+      <thead><tr><th>Way</th><th>Engine</th><th>Smoothness</th><th>Work per frame</th><th>Memory · wait</th></tr></thead>
+      <tbody>
+        <tr class="pick"><td class="opt">Draw live every frame</td><td>Chrome</td><td class="n"><b>60 fps</b> (also at phone width)</td><td class="n">4.6–5.4 ms to draw + 4.1–4.6 ms for the page</td><td class="n">tiny · none</td></tr>
+        <tr><td class="opt">Draw live, slow computer<small>processor slowed 4×</small></td><td>Chrome</td><td class="n"><b>24–26 fps</b>; idle lite 55 fps</td><td class="n">20–23 ms to draw</td><td class="n">tiny · none</td></tr>
+        <tr><td class="opt">Draw live every frame</td><td>WebKitGTK 2.52 (Linux)</td><td class="n"><b>46–52 fps</b> (median 48–49); idle lite 60–62 fps</td><td class="n">6.5–7.3 ms</td><td class="n">tiny · none</td></tr>
+        <tr class="pick"><td class="opt">Keep each drawing as a picture, replay</td><td>WebKitGTK 2.52 (Linux)</td><td class="n"><b>60 fps</b></td><td class="n">0.20–0.28 ms</td><td class="n">41–51 MB · 5.6–6.7 s to prepare all at once</td></tr>
+        <tr><td class="opt">Keep each drawing as a picture, replay</td><td>Chrome</td><td class="n">60 fps; 45–59 fps slowed 4×</td><td class="n">0.03–0.09 ms</td><td class="n">44–73 MB · 2.0–3.4 s (8.5–14.2 s slowed)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">So the desktop app draws live and keeps each new drawing as it goes. The first pass of a loop runs live; every pass after that replays pictures at 60 fps, with no wait up front. It frees the pictures when the animation stops. Pictures here are 260 pixels tall at normal sharpness; a sharp phone screen (3×) would need 9 times the memory, so the desktop app should cap the size it keeps.</p>
+
+  <h2 id="smooth">What makes it look smooth, not just fast</h2>
+  <p class="sub">60 fps of stiff motion still looks robotic. The motion layer adds the classic animation principles on top of the studio's key poses. All of it is in the demos above.</p>
+  <div class="cards">
+    <div class="card"><h3>Easing</h3><p>Moves start and stop softly. Some overshoot a little and settle, like a real arm.</p></div>
+    <div class="card"><h3>Overlap and follow-through</h3><p>The hose arms lag the body: the elbow follows the shoulder, the hand follows the elbow, then each settles with a small wobble. The head trails the neck the same way.</p></div>
+    <div class="card"><h3>Anticipation</h3><p>A small wind-up before big moves: a dip before the wave, a crouch before the hop.</p></div>
+    <div class="card"><h3>Squash and stretch</h3><p>He squashes before a hop, stretches on the way up and squashes on landing. His shadow stays on the ground and shrinks as he rises.</p></div>
+    <div class="card"><h3>Breathing and blinks</h3><p>Slow breathing, quicker in than out. Blinks about 1/7 of a second long at uneven times, sometimes double. Small glances.</p></div>
+    <div class="card"><h3>Secondary motion</h3><p>The noodle hair and the bow droop a little as he moves. It's subtle, because the character today only lets them react to his mood. Real bounce on the hair needs a small addition to the character (phase 3). The default bare head has nothing to bounce.</p></div>
+  </div>
+
+  <h2 id="plan">What ships first</h2>
+  <div class="cards">
+    <div class="card phase"><span class="tag">Phase 1 · first</span><h3>Alive at rest, smooth changes</h3><ul>
+      <li>Idle in menus and cards: breathing, blinks, a glance ("idle lite", 1.1 MB at card size).</li>
+      <li>Smooth changes between moods (fresh, due, late…) instead of a cut: about half a second each.</li>
+      <li>The tray icon: blinks, and changes face smoothly when the mood changes. No constant motion in the top bar.</li>
+      <li>Celebrate when a break is done.</li>
+      <li>The desktop app gets all of this live.</li>
+    </ul></div>
+    <div class="card phase"><span class="tag">Phase 2</span><h3>Guided stretches</h3><ul>
+      <li>Each stretch as a guided loop on the break screen (the reach is the first), read ahead from disk.</li>
+      <li>Crop the empty space around each picture (about 40% less memory).</li>
+      <li>The studio shows how many pictures and how much memory an animation will need.</li>
+      <li>The wave for the first run.</li>
+    </ul></div>
+    <div class="card phase"><span class="tag">Phase 3</span><h3>Polish</h3><ul>
+      <li>Bounce on the noodle hair and the bow.</li>
+      <li>Fixes for the few spots where a hand or the face changes too fast (listed in the appendix).</li>
+      <li>Tests on a laptop and on GNOME 46 to 49.</li>
+    </ul></div>
+  </div>
+
+  <h2 id="calm">Calm mode and battery</h2>
+  <div class="cards">
+    <div class="card"><h3>When you ask for less motion</h3><p>If you turn off animations in GNOME, or ask for reduced motion on your system, Noodle stops looping. Mood changes become a quick fade. Stretches show each key pose, held, with the step count, so the guidance still works.</p></div>
+    <div class="card"><h3>Only when you can see him</h3><p>Nothing plays while the menu is closed, the card is hidden or the screen is locked. Pictures are freed when he's out of sight.</p></div>
+    <div class="card"><h3>On battery</h3><p>On battery or in power saver, idle loops stop and he just blinks. The helper program draws only at low priority, and only when his look or size changes.</p></div>
+  </div>
+
+  <h2 id="decide">Decisions for you</h2>
+  <ol class="decide">
+    <li><b>Break screen on sharp screens:</b> arms and legs at 60 fps, using about 14–23% of one core while a stretch plays, or at 30 fps for about 2%? Everything else stays at 60 either way. Our suggestion: 60 when plugged in, 30 on battery.</li>
+    <li><b>Idle in cards:</b> "idle lite" (a held pose that breathes and blinks, 1.1 MB) or the full idle with a weight shift (7.5 MB at card size, 30 MB on a sharp screen)? Our suggestion: lite in cards, full idle only on the break screen.</li>
+    <li><b>The top bar icon:</b> should it ever move on its own, beyond blinking and changing face? Our suggestion: no, to stay calm and save battery.</li>
+    <li><b>Hair and bow bounce:</b> worth a small addition to the character in phase 3?</li>
+  </ol>
+
+  <h2 id="risks">What we could not check yet</h2>
+  <ul>
+    <li><b>Your real desktop.</b> We never ran anything inside your GNOME session. All GNOME numbers come from a private GNOME Shell with no screen. The real session also draws your windows, so expect a little more work. To confirm: install the test extension in a spare user account or a virtual machine, open the menu, and compare the numbers.</li>
+    <li><b>Laptops.</b> This is a fast desktop with a separate graphics card. A laptop with built-in graphics will be slower at loading pictures and has less graphics memory. The same test should run on one before phase 2.</li>
+    <li><b>GNOME 46 to 49.</b> Only GNOME 50 is installed here. The way pictures are handed to GNOME changed between versions, so the extension needs a test run on each.</li>
+    <li><b>Screens faster than 60 Hz.</b> On a 120 or 144 Hz screen, the body motion runs at the screen's rate but the pictures stay at 60. That should look fine, but it hasn't been seen.</li>
+    <li><b>macOS and Windows.</b> The desktop app's engines there weren't measured. Windows uses Chrome's engine, which did well here.</li>
+  </ul>
+
+  <h2 id="appendix">Appendix: technical detail</h2>
+
+  <details>
+    <summary>The pipeline, end to end</summary>
+    <div class="body">
+      <ol>
+        <li><b>Source:</b> the studio's animation JSON (<code>{name, loop, keys: [{pose, hold, move, ease, at}]}</code>) plus an optional <code>motion</code> block (breathe, blink, gaze, follow, springs, tracks). See <a href="anims.js">anims.js</a>.</li>
+        <li><b>Motion layer:</b> <a href="motion.js">motion.js</a>, pure ES2022 with no DOM or module state, runs in browsers and in <code>gjs -m</code>. <code>frameAt(anim, ms, {bodyOnly}) → {pose, opts, body, shadow}</code>. <code>pose</code> feeds the rig's <code>render()</code>. <code>body = {sx, sy, tx, ty, rot}</code> is a whole-figure transform about the feet (pivot [100, 240]). <code>shadow</code> is the ground shadow, drawn separately. Deterministic, and loops have no seam (frame(L) = frame(0)). Pose numbers are rounded to 1/1000, so holds are bit-identical once the springs settle.</li>
+        <li><b>Desktop app:</b> <a href="player.js">player.js</a> renders <code>render(pose, look, {...opts, noGround: true})</code> each frame, applies <code>body</code> as a transform and draws the shadow in a fixed layer. Add: a cache keyed by the SVG string, holding an <code>ImageBitmap</code> drawn to a canvas, freed when the animation stops.</li>
+        <li><b>GNOME:</b> a baker subprocess (<code>gjs</code>, low priority) runs <code>frameAt(..., {bodyOnly: true})</code> → <code>render(..., {noGround: true})</code> → librsvg onto cairo → PNG, merges identical drawings, and writes a manifest to <code>~/.cache/noodle/frames/&lt;anim&gt;-&lt;look hash&gt;-&lt;px&gt;/</code>. The extension loads the PNGs into <code>St.ImageContent</code>. If the total fits a budget (suggested 32 MB) it uploads them all; otherwise it decodes 6 frames ahead with <code>GdkPixbuf.Pixbuf.new_from_stream_async</code>, which decodes on a worker thread. It swaps the content from a <code>Clutter.Timeline</code> on the stage's frame clock and applies <code>body</code> with <code>actor.set_scale / translation / rotation_angle_z</code>, pivot at the feet. The shadow is its own actor. Prototype: <a href="gjs/bake.js">gjs/bake.js</a>.</li>
+        <li><b>Prototype trap:</b> pick the frame with <code>Math.round(msec × fps / 1000)</code>, not <code>floor</code>. With <code>floor</code>, timing jitter repeats a frame every other tick and playback measured 40 fps instead of 60.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details>
+    <summary>How the studio's export changes</summary>
+    <div class="body">
+      <ul>
+        <li>The deliverable becomes the animation JSON (keys plus the <code>motion</code> block), not frames. The baker and the desktop app make the frames on the user's machine, for the user's look and size, because the look is customisable and no pre-made set could cover every combination.</li>
+        <li>The studio gains a motion panel (breathe, blink, follow-through strength, tracks for lift/bob/squash/sway) and the extra easings (sine, cubic, back, spring).</li>
+        <li>The studio shows the cost: pictures per loop and memory at each app size, from the same merge-identical-frames rule the baker uses.</li>
+        <li>The SVG frame export stays as a preview only. Measured in the shell, swapping SVG files is the worst frame option: 38–40% CPU on the first pass, 20–28 late frames per 3 s after.</li>
+        <li>The FPS choice (8 to 24) goes away; playback follows the display.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Raw rendering costs in GJS (outside the shell)</summary>
+    <div class="body">
+      <p>From <a href="gjs/bench-raster.js">gjs/bench-raster.js</a> → <a href="results/raster.json">results/raster.json</a>, 60 frames of a moving test animation, librsvg 2.61.3, GJS 1.88.</p>
+      <p class="swipe" aria-hidden="true">Tables scroll sideways →</p>
+  <div class="tablewrap"><table>
+        <thead><tr><th>Size (px)</th><th>librsvg → cairo</th><th>via GdkPixbuf</th><th>Live frame total</th><th>Raw picture</th><th>PNG</th></tr></thead>
+        <tbody>
+          <tr><td class="n">37 × 48</td><td class="n">10.7 ms</td><td class="n">12.1 ms</td><td class="n">13.2 ms</td><td class="n">6.9 KB</td><td class="n">2.3 KB</td></tr>
+          <tr><td class="n">79 × 104</td><td class="n">12.0 ms</td><td class="n">13.4 ms</td><td class="n">14.5 ms</td><td class="n">32.1 KB</td><td class="n">7.4 KB</td></tr>
+          <tr><td class="n">159 × 208</td><td class="n">15.3 ms</td><td class="n">17.0 ms</td><td class="n">17.8 ms</td><td class="n">129.2 KB</td><td class="n">19.4 KB</td></tr>
+          <tr><td class="n">305 × 400</td><td class="n">21.0 ms</td><td class="n">23.3 ms</td><td class="n">23.5 ms</td><td class="n">476.6 KB</td><td class="n">44.7 KB</td></tr>
+          <tr><td class="n">611 × 800</td><td class="n">43.2 ms</td><td class="n">45.1 ms</td><td class="n">45.7 ms</td><td class="n">1909.4 KB</td><td class="n">100.3 KB</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rig per frame: in-between pose 0.41 ms, SVG string 2.09 ms (about 50 KB). Tray head: 2,777-byte SVG, 0.20 ms, 2.65 ms to rasterise at 24 px. Even at 48 px librsvg needs over 10 ms per picture: the cost is mostly fixed, from the drawing's complexity (a typical pose has 84 paths, 286 <code>&lt;use&gt;</code> references and 23 clip paths), not its size. So live drawing can't fit a frame at any size.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Shell measurements, in full</summary>
+    <div class="body">
+      <p><a href="gjs/run-headless.sh">gjs/run-headless.sh</a> starts <code>gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800</code> under <code>dbus-run-session</code>. It gets its own HOME, XDG dirs and runtime dir, <code>GSETTINGS_BACKEND=memory</code>, and a private session mode with no components that enables only <a href="gjs/shell-bench/extension.js">gjs/shell-bench/extension.js</a>. The extension is linked into the temp dir and never installed. Rendering used the NVIDIA GPU through a GBM render node. Each test plays for 3 s; "slow" frames are intervals over 25 ms. Runs: <a href="results/shell-headless-run1.json">1</a>, <a href="results/shell-headless-run2.json">2</a>, <a href="results/shell-headless-run3.json">3</a>; medians in <a href="results/shell-summary.json">results/shell-summary.json</a>.</p>
+      <p class="swipe" aria-hidden="true">Tables scroll sideways →</p>
+  <div class="tablewrap"><table>
+        <thead><tr><th>Test (fps · CPU % of one core)</th><th>79×104</th><th>159×208</th><th>305×400</th><th>611×800</th></tr></thead>
+        <tbody>
+          <tr><td>Textures preloaded, swapped at 60</td><td class="n">60 · 1.3</td><td class="n">60 · 1.3</td><td class="n">60 · 1.7</td><td class="n">60 · 1.7</td></tr>
+          <tr><td>Same, first pass</td><td class="n">60 · 1.9</td><td class="n">60 · 2.4</td><td class="n">60 · 2.4</td><td class="n">60 · 2.4</td></tr>
+          <tr><td>PNG decoded on main thread per frame</td><td class="n">60 · 6.7</td><td class="n">60 · 7.3</td><td class="n">59.8 · 12.3</td><td class="n">59.8 · 22.7</td></tr>
+          <tr><td>PNG decoded ahead on a worker thread</td><td class="n">59.3 · 10.7</td><td class="n">60 · 10.3</td><td class="n">60 · 14</td><td class="n">60 · 23.3</td></tr>
+          <tr><td>… main-thread ms per frame (upload)</td><td class="n">0.15</td><td class="n">0.29</td><td class="n">0.85</td><td class="n">2.02</td></tr>
+          <tr><td>Pictures at 30 + transform at 60</td><td class="n">60 · 2</td><td class="n">60 · 2</td><td class="n">60 · 2</td><td class="n">60 · 2</td></tr>
+          <tr><td>Transform only</td><td class="n">60 · 2.3</td><td class="n">60 · 2.3</td><td class="n">59.6 · 3.3</td><td class="n">59.6 · 3</td></tr>
+          <tr><td>CSS background PNG, first pass</td><td class="n">60 · 10.5</td><td class="n">60 · 11.9</td><td class="n">60 · 13.8</td><td class="n">60 · 20.4</td></tr>
+          <tr><td>CSS background PNG, cached</td><td class="n">60 · 2.7</td><td class="n">60 · 2.7</td><td class="n">60 · 2.7</td><td class="n">60 · 3.7</td></tr>
+          <tr><td>CSS background SVG, first pass</td><td class="n">55.3 · 39.8</td><td class="n">50.9 · 37.6</td><td class="n">51.5 · 38.1</td><td class="n">49.9 · 39.5</td></tr>
+          <tr><td>CSS background SVG, again (slow frames)</td><td class="n">57.7 · 6.3 (20)</td><td class="n">56.6 · 7.3 (28)</td><td class="n">58 · 7 (23)</td><td class="n">59.4 · 8.7 (22)</td></tr>
+          <tr><td>Upload one picture (ms)</td><td class="n">0.13</td><td class="n">0.29</td><td class="n">0.82</td><td class="n">2.58</td></tr>
+          <tr><td>Decode one PNG in the shell (ms)</td><td class="n">0.67</td><td class="n">0.98</td><td class="n">1.27</td><td class="n">3.27</td></tr>
+        </tbody>
+      </table></div>
+      <p>Live drawing in an <code>St.DrawingArea</code> (rig + librsvg per frame): 79×104 at 59.9 fps using 92.3% of a core (14.5 ms a frame); 305×400 at 46.1 fps using 101.1% (21.2 ms a frame). Idle shell: 1% CPU, no paints. Available in Shell 50: <code>St.DrawingArea</code>, <code>St.ImageContent</code>, <code>Clutter.ShaderEffect</code>, <code>Clutter.OffscreenEffect</code>; <code>Clutter.Canvas</code> and <code>Clutter.Image</code> are gone. A shader effect can warp a picture (a wobble or breath), but it can't pose limbs, so it isn't a path for this. Shell memory (RSS) hardly moved with textures on this NVIDIA driver, because they live in graphics memory; the memory figures above are pixel sizes (width × height × 4).</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Desktop app measurements, in full</summary>
+    <div class="body">
+      <ul>
+        <li>Chrome 148 headless, <a href="tools/measure-browser.mjs">tools/measure-browser.mjs</a> → <a href="results/browser.json">results/browser.json</a>. Headless Chrome isn't synced to a display; fps is the rate its frame callback ran at. Live idle, wave, reach and celebrate all held 60 fps with draw 4.64–5.15 ms (p95 up to 6.1 ms) and 4.1–4.5 ms of browser style, layout and paint, of which style is about 1.7 ms and parsing the SVG about 1.1 ms. At 4× CPU slowdown they ran at 24–26 fps; idle lite (body-only frames) ran at 54.7 fps.</li>
+        <li>WebKitGTK 2.52.6 (Tauri's Linux engine), <a href="gjs/webkit-fps.js">gjs/webkit-fps.js</a> via <a href="gjs/run-webkit.sh">gjs/run-webkit.sh</a>, running in a private headless shell as its display. Samples once per second, from the third second on: live idle 46–49.8 fps, median 48.05 (<a href="results/webkit-idle.json">idle</a>); wave 48.7–51.6 fps, median 49.35 (<a href="results/webkit-wave.json">wave</a>); 6.52–7.34 ms a frame. Idle lite body-only: 60.2–62.2 fps (<a href="results/webkit-idleLite-bodyOnly.json">file</a>). Cached bitmaps on a canvas (<a href="tools/cached-probe.html">tools/cached-probe.html</a>): wave 211 pictures, 41.4 MB, 5.6 s to prepare, 63 fps reported once prepared, 0.24–0.28 ms a frame (<a href="results/webkit-cached-wave.json">file</a>); reach 259 pictures (the GNOME baker found 260 for the same loop), 50.9 MB, 6.7 s, 63–64 fps once prepared, 0.20–0.28 ms a frame (<a href="results/webkit-cached-reach.json">file</a>). The reading above 60 comes from the one-second counting window.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Known motion glitches and limits</summary>
+    <div class="body">
+      <ul>
+        <li>In the reach, the face changes to the squeezed "strain" expression in about one frame mid-move. That comes from the rig's expression blend.</li>
+        <li>In two or three places (the wave raise, the hop launch, the reach) a hand flips from back to palm within a frame or two. The edge-on roll and the speed hide it, but you can see it frame by frame.</li>
+        <li>The hop launch is deliberately fast: about 20 px per frame for 2–3 frames.</li>
+        <li>Hair and bow only react through the face's curl value. They have no physics.</li>
+        <li>Nothing in the rig (<code>f-character-25d/noodle/</code>) was changed. Every new piece lives in this folder.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Run the tests yourself</summary>
+    <div class="body">
+<pre>cd design/g-animation/gjs
+gjs -m bench-raster.js              # rasterising costs  -> ../results/raster.json
+./bake-all.sh                       # bake every demo at every size -> ../results/bake-anims.json
+./run-headless.sh 104,208,400,800   # private headless shell bench -> ../results/shell-headless.json
+gjs -m aggregate.js                 # medians of shell-headless-run*.json -> ../results/shell-summary.json
+./run-webkit.sh "http://HOST/g-animation/demo-test.html?only=wave&amp;mode=smooth" 8 ../results/webkit-wave.json
+node ../tools/measure-browser.mjs   # headless Chrome -> ../results/browser.json</pre>
+      <p>The per-animation table comes from <a href="results/bake-anims.json">results/bake-anims.json</a> (<code>unique_frames</code>, <code>raw_texture_mb</code>, <code>disk_kb</code>, <code>bake_cpu_ms</code>).</p>
+    </div>
+  </details>
+
+  <footer>Design round g · animation. Prototypes only: the apps (<code>extension/</code>, <code>desktop/</code>, <code>core/</code>) are untouched. <a href="../d-character/index.html">Back to the character round</a>.</footer>
+</main>
+<script type="module">
+  import {mountAll, makeGroup} from './player.js';
+  // one demo plays at a time (the one most in view), so they don't share the frame budget
+  mountAll(document, {group: makeGroup()});
+</script>
+</body>
+</html>

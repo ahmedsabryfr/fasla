@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noodle motion demos</title>
+<style>
+  :root{--bg:#f6f3f1;--ink:#1d1a1c;--muted:#6b6468;--card:#fff;--line:#e3dde0;--accent:#d9573f;color-scheme:light dark}
+  @media (prefers-color-scheme:dark){:root{--bg:#151214;--ink:#f2ecef;--muted:#a79ea3;--card:#1f1b1e;--line:#3a3337;--accent:#ff8a6e}}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:22px;margin:0 0 4px}
+  p.lede{color:var(--muted);margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Noodle motion demos</h1>
+  <p class="lede">Test page for design/g-animation: every demo, side by side with the old way.</p>
+  <div class="grid">
+    <div data-demo="idle" data-mode="both"></div>
+    <div data-demo="idleLite" data-mode="smooth" data-body-only="1"></div>
+    <div data-demo="wave" data-mode="both"></div>
+    <div data-demo="reach" data-mode="both"></div>
+    <div data-demo="celebrate" data-mode="both"></div>
+    <div data-demo="celebrate" data-mode="smooth" data-look='{"top":"strands","face":"eyes"}'></div>
+    <div data-demo="wave" data-mode="smooth" data-look='{"top":"bow"}'></div>
+  </div>
+</main>
+<script type="module">
+  import {mountAll, mountDemo} from './player.js';
+  // ?only=wave&mode=smooth mounts a single demo (the measuring script uses it)
+  const q = new URLSearchParams(location.search);
+  if (q.get('trace')) window.__noodleTrace = [];
+  if (q.get('only')) {
+    const grid = document.querySelector('.grid'); grid.textContent = '';
+    const el = document.createElement('div'); grid.appendChild(el);
+    window.__controllers = [mountDemo(el, q.get('only'), {mode: q.get('mode') || 'smooth', bodyOnly: !!q.get('bodyOnly')})];
+  } else window.__controllers = mountAll(document);
+</script>
+</body>
+</html>

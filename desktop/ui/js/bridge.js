@@ -11,6 +11,9 @@ const injected = window.__NOODLE__ ?? {};
 export const param = name => injected[name] ?? params.get(name);
 export const role = param('w') ?? 'brain';
 export const label = param('label') ?? role;
+// Which desktop this is: 'windows' or 'mac'. The native side injects it (a build that says nothing
+// is the Windows one); the mock passes ?os=mac. Windows-only or Mac-only bits ask this, nothing else.
+export const os = param('os') === 'mac' ? 'mac' : 'windows';
 
 function tauriPort(t) {
     return {
@@ -22,7 +25,7 @@ function tauriPort(t) {
 }
 
 function alonePort() {
-    console.info(`Noodle ${label}: no native side, nothing will happen`);
+    console.info(`Fasla ${label}: no native side, nothing will happen`);
     return {
         invoke: async () => null,
         emit: () => {},

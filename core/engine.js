@@ -1,22 +1,12 @@
 // The break rhythm as a state machine. No GNOME imports, so it runs under plain gjs for tests.
 // All times are milliseconds. The caller passes "now" in, the engine never reads a clock.
+import {engineDefaults} from './settings.js';
 
 export const Level = {CALM: 0, HEADSUP: 1, NUDGE: 2, NAG: 3, PRESSURE: 4, TAKEOVER: 5};
 
+// The ones a user can change come from core/settings.js; the rest are fixed here.
 export const DEFAULTS = {
-    eyeEnabled: true,
-    eyeEveryMin: 20,
-    eyeSec: 20,
-    postureEnabled: true,
-    moveEveryMin: 50,
-    moveMin: 5,
-    headsUpMin: 2,
-    nagAfterMin: 3,
-    pressureAfterMin: 8,
-    takeoverEnabled: true,
-    takeoverAfterMin: 15,
-    snoozeMin: 5,
-    maxSnoozes: 2,
+    ...engineDefaults(),
     typingGapSec: 3,
     typingWaitSec: 30,
     awayBreakMin: 5,

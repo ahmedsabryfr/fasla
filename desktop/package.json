@@ -1,12 +1,14 @@
 {
-  "name": "noodle-desktop",
+  "name": "fasla-desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.3",
   "type": "module",
-  "description": "Noodle for Windows (and later macOS): a Tauri 2 app around core/.",
+  "description": "Fasla for Windows and macOS: a Tauri 2 app around core/.",
+  "license": "MIT",
   "scripts": {
     "mock": "node scripts/serve.mjs",
     "check": "node scripts/check-mock.mjs",
+    "check:mac": "node scripts/check-mock-mac.mjs",
     "tauri": "tauri",
     "build": "tauri build",
     "dev": "tauri dev"

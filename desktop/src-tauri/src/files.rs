@@ -1,5 +1,5 @@
 // The documents on disk: settings, log and state as JSON in the per-user app data folder
-// (%APPDATA%\app.noodle.breakreminder). The brain owns their content; this only reads and writes.
+// (%APPDATA%\app.fasla.breakreminder). The brain owns their content; this only reads and writes.
 use serde_json::{json, Value};
 use std::{fs, path::PathBuf};
 use tauri::{AppHandle, Emitter, Manager};
@@ -35,13 +35,16 @@ pub async fn load(app: AppHandle) -> Value {
         "settings": read(&app, "settings"),
         "log": read(&app, "log"),
         "state": read(&app, "state"),
+        // what core/updates.js remembers between checks, and the version that is running
+        "updates": read(&app, "updates"),
+        "version": app.package_info().version.to_string(),
     })
 }
 
 #[tauri::command]
 pub async fn write_doc(app: AppHandle, name: String, data: Value) -> Result<(), String> {
     match name.as_str() {
-        "log" | "state" => write(&app, &name, &data),
+        "log" | "state" | "updates" => write(&app, &name, &data),
         _ => Err(format!("no document called {name}")),
     }
 }
@@ -61,7 +64,7 @@ pub fn apply_autostart(app: &AppHandle, settings: &Value) {
     if launcher.is_enabled().unwrap_or(false) != want {
         let done = if want { launcher.enable() } else { launcher.disable() };
         if let Err(e) = done {
-            eprintln!("Noodle: autostart: {e}");
+            eprintln!("Fasla: autostart: {e}");
         }
     }
 }

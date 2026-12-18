@@ -1,0 +1,67 @@
+/* d-character: the layout every character sheet uses, so the variants compare like for like.
+   Link order in each sheet: ../theme.css, theme.css, shared.css. Page size 1600 wide (draftboard:size 1600x2000 or taller). */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { margin: 0; background: var(--c-canvas); color: var(--c-ink); font-family: "Nunito", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { width: 1600px; padding: 48px 56px 64px; }
+
+.display { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; letter-spacing: -.2px; }
+.kicker { font-family: "Fredoka", sans-serif; font-weight: 500; font-size: 12.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--c-muted); }
+.mono { font-family: ui-monospace, "JetBrains Mono", monospace; }
+
+/* ---------- head of the sheet ---------- */
+.sheet-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 28px; }
+.sheet-head h1 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 44px; line-height: 1; letter-spacing: -.6px; margin-top: 8px; }
+.sheet-head p { max-width: 640px; font-size: 16px; line-height: 1.5; color: var(--c-muted); font-weight: 600; margin-top: 10px; }
+.bet { max-width: 520px; padding: 16px 20px; border-radius: var(--radius-card, 14px); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); font-size: 14.5px; line-height: 1.5; font-weight: 600; }
+.bet b { display: block; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-accent); margin-bottom: 4px; }
+
+/* ---------- sections ---------- */
+section { margin-top: 36px; }
+section > h2 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; margin-bottom: 4px; }
+section > .sub { font-size: 14px; color: var(--c-muted); font-weight: 600; margin-bottom: 14px; }
+
+/* a dark plum stage: the app's real background */
+.stage { background: radial-gradient(700px 420px at 80% 10%, rgba(255,150,90,.16), transparent 60%), linear-gradient(160deg, #3a1a30, #261322 60%, #1d0f1a); color: var(--c-stage-ink); border-radius: 22px; position: relative; overflow: hidden; }
+/* a light stage, to prove the figure holds on both */
+.paper { background: var(--c-paper); border-radius: 22px; box-shadow: inset 0 0 0 1px var(--c-line); position: relative; overflow: hidden; }
+
+/* hero: neutral pose large, next to the identity notes */
+.hero { display: grid; grid-template-columns: 560px 1fr; gap: 24px; }
+.hero .stage { height: 640px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 28px; }
+.hero .stage svg { height: 580px; width: auto; }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+.note { background: var(--c-surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--c-line); padding: 16px 18px; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--c-ink); }
+.note h3 { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.note ul { padding-left: 18px; color: var(--c-muted); }
+.note.wide { grid-column: 1 / -1; }
+
+/* a row of posed figures, each in a cell with a caption */
+.poses { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 14px; }
+.pose { display: flex; flex-direction: column; }
+.pose .stage, .pose .paper { height: 300px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; }
+.pose svg { height: 270px; width: auto; }
+.pose .cap { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+.pose .cap span { display: block; font-weight: 600; color: var(--c-muted); font-size: 12.5px; }
+
+/* outfits: same body, same pose, different clothes */
+.outfits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.outfits .stage, .outfits .paper { height: 420px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px; }
+.outfits svg { height: 380px; width: auto; }
+
+/* the tray: real size in a GNOME top bar, and magnified */
+.tray-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.topbar { height: 32px; background: var(--c-topbar); border-radius: 10px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 12px; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 14.5px; color: #f2ecee; }
+.topbar .ind { display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px 0 6px; border-radius: 99px; }
+.topbar .ind svg { height: 26px; width: auto; display: block; }
+.topbar .ind.due { background: #3a1a0c; color: var(--c-pasta); box-shadow: inset 0 0 0 2px var(--c-pasta); }
+.topbar .ind.late { background: var(--c-tomato); color: #2e0703; }
+.topbar .ind.held { color: #c9f8e6; background: rgba(126,240,196,.12); }
+.topbar .ind.brk { background: var(--c-mint); color: #08321f; }
+.zoom { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; padding: 18px; }
+.zoom figure { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--c-stage-muted); }
+.zoom figure svg { height: 104px; width: auto; image-rendering: pixelated; }
+
+/* motion helpers for the sheet only (the app does its own) */
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .98); } }
+.breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }

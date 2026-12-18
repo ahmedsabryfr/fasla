@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The break screen, next round</title>
+<meta name="description" content="Noodle's break takeover, redesigned: what each screen shows with one, two or three monitors, three directions for the break screen and a recommended one in every state, and Stand & watch, a see-through break that leaves your screen on.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%23ffc95c%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="takeover.css">
+<script>try { const t = localStorage.getItem('noodle-h-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<script type="module" src="takeover.js"></script>
+<script src="../f-character-25d/zoom.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" data-nozoom>
+  <defs>
+    <symbol id="i-skip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 10 8-10 8V4zM19 5v14"/></symbol>
+    <symbol id="i-phones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s-6.5 7.1-6.5 11.8a6.5 6.5 0 0 0 13 0C18.5 9.8 12 2.7 12 2.7z"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  </defs>
+</svg>
+<main>
+
+<!-- =============================================================== HERO -->
+<div class="hero solo">
+  <div>
+    <div class="eyebrow">Noodle · Proposal · The break screen, next round</div>
+    <h1>A break you can follow from across the room</h1>
+    <p class="lead">Three things you asked for. What each screen shows when you have one, two or three monitors. A much better break screen. And a new kind of break that leaves your screen on, so you can stand up and keep watching. Every mock below is live and every Noodle is the real character. Nothing in the apps has been changed.</p>
+  </div>
+</div>
+
+<div class="pane" style="margin-top:18px"><div class="lab">The recommendation on a laptop and a monitor <span class="tag rec">Live</span></div>
+  <div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="hero-mock"></div></div>
+  <p class="cap">The break is on the screen you were using. The laptop shows a small Noodle doing the same stretch, in step. The break runs six times faster here so you can see it move through the stretches.</p>
+</div>
+
+<div class="rec4">
+  <div class="box rec"><h3><span class="n">1</span>One screen or several</h3>
+    <p>The break goes on <b>the screen you were working on</b>, not always the "main" one. Every other screen goes dark with a small Noodle doing the same stretch, so looking away does not help and you can follow from anywhere. Plug a screen in or pull one out during a break and Noodle follows within a second. Nothing restarts.</p></div>
+  <div class="box rec"><h3><span class="n">2</span>The break screen: "Stage"</h3>
+    <p>Three things on screen: Noodle doing the stretch, what to do in big type, and a ring under his feet that fills. Your work stays faintly visible behind a soft veil. Buttons hide until you move the mouse. A short warning comes first, and a small celebration at the end hands your screen back gently.</p></div>
+  <div class="box rec"><h3><span class="n">3</span>Stand &amp; watch</h3>
+    <p>A see-through break. Noodle stands in a corner doing the stretch and nothing is blocked, so the talk or video keeps playing. It is offered when a video is playing and on any break you start yourself. Noodle cannot see you stand, so he watches the keyboard instead, and it shows in your stats as a standing break, not a full one.</p></div>
+  <div class="box"><h3><span class="n">!</span>What can be built</h3>
+    <p>All of it works on GNOME and on Windows. Two limits on Windows: games in "exclusive" full screen cannot be covered, so Noodle waits for them, and the frosted look needs testing. The Mac app has no native window code yet, and showing over another app's full-screen space is the biggest risk. Details are in the technical part at the end.</p></div>
+</div>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#screens">1 · Screens</a><a href="#takeover">2 · Break screen</a><a href="#watch">3 · Stand &amp; watch</a><a href="#settings">Settings</a><a href="#decide">Decisions</a><a href="#tech">Technical</a>
+  <button class="themebtn" type="button" id="themebtn">Theme: auto</button>
+</nav>
+
+<!-- =============================================================== PART 1 -->
+<h2 id="screens">1 · One screen, or several</h2>
+<p>A break should feel the same whether you have a laptop or three monitors. These are the rules, then every case as a whole desk.</p>
+
+<div class="rules">
+  <div class="rule"><b>The break goes where you are.</b><span class="muted">The screen with the window you were typing in gets the full break. If no window has focus, the screen with the mouse. Last resort: the main screen.</span></div>
+  <div class="rule"><b>Other screens get a companion.</b><span class="muted">Your work there blurs behind the same plum veil. A smaller Noodle does the same stretch at the same moment, with the step and its time. No buttons.</span></div>
+  <div class="rule"><b>Size by height, not pixels.</b><span class="muted">Everything is measured against the screen's height in the system's own points, so a sharp 4K screen and an old one look alike. Each screen draws at its own sharpness.</span></div>
+  <div class="rule"><b>Turned screens stack.</b><span class="muted">On a portrait screen, Noodle stands above the words instead of beside them, and the type shrinks to fit the width.</span></div>
+  <div class="rule"><b>Screens come and go.</b><span class="muted">A new screen gets a companion within a second. If the main screen goes away, the main break moves to the screen you are on now. The clock keeps running.</span></div>
+  <div class="rule"><b>Click a companion to move the break.</b><span class="muted">If Noodle guessed the wrong screen, one click on a companion makes it the main one.</span></div>
+</div>
+
+<div class="desk-grid">
+  <div class="pane"><div class="lab">One screen · a laptop alone</div>
+    <div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="desk-one"></div></div>
+    <p class="desk-cap">The whole break on the only screen. Today this case gets a split layout (the message on the left, Noodle and the list on the right). Stage needs no split.</p></div>
+  <div class="pane"><div class="lab">Laptop and one monitor</div>
+    <div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="desk-lap"></div></div>
+    <p class="desk-cap">You were typing on the monitor, so the break is there. The laptop is the companion. If you had been on the laptop, they would swap. Today the "primary" screen always gets the break, which on many laptops is the laptop.</p></div>
+  <div class="pane"><div class="lab">Three screens, one turned on its side</div>
+    <div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="desk-three"></div></div>
+    <p class="desk-cap">One main, two companions. The turned screen stacks Noodle over the words.</p></div>
+  <div class="pane"><div class="lab">The main break on a turned screen</div>
+    <div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="desk-portrait"></div></div>
+    <p class="desk-cap">If the turned screen is the one you were using, it gets the main break, in a column.</p></div>
+  <div class="pane span"><div class="lab">Different sharpness · a 4K screen next to an ordinary one</div>
+    <div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="desk-dpi"></div></div>
+    <p class="desk-cap">The 4K screen runs at 150%, so the system treats it as 2560 × 1440 points. Sizing by screen height in points makes both show Noodle at the same share of the screen. Today the desktop app already sizes Noodle by window height (46%), so this mostly holds. The risk is placing windows on mixed screens on Windows (see the technical part).</p></div>
+</div>
+
+<h3 class="sub-h">Plug in or unplug during a break</h3>
+<div class="pane" id="hotplug">
+  <div class="ctrls"><span class="lbl">Try it</span><button class="tbtn" type="button" data-hp="ext">Unplug the monitor</button><button class="tbtn" type="button" data-hp="lid">Close the lid</button><button class="tbtn" type="button" data-hp="reset">Start again</button></div>
+  <div class="fit" data-w="1200" data-h="520"><div class="fit-in hp-desk"></div></div>
+  <p class="desk-cap hp-cap"></p>
+</div>
+
+<h3 class="sub-h">What the other screens show: four ways</h3>
+<div class="opts4">
+  <div class="pane"><h4>Mirror</h4><div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="opt-mirror"></div></div><p class="why">The full break everywhere, buttons and all. Loud, and the controls appear twice.</p></div>
+  <div class="pane"><h4>Companion <span class="tag rec">My pick</span></h4><div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="opt-comp"></div></div><p class="why">A smaller Noodle in step, the stretch and its time. You can follow from any screen, and only one screen has buttons.</p></div>
+  <div class="pane"><h4>Dim only</h4><div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="opt-dim"></div></div><p class="why">Calm, but the screen looks broken. A good choice for Gentle mode.</p></div>
+  <div class="pane"><h4>Leave them alone</h4><div class="fit" data-w="1200" data-h="520"><div class="fit-in" id="opt-none"></div></div><p class="why">Easy to keep working on the other screen, which defeats the break. Only for Stand &amp; watch.</p></div>
+</div>
+
+<div class="today-box">
+  <h4>What today's code does with several screens</h4>
+  <ul>
+    <li><b>GNOME:</b> the primary monitor gets the message, the clock, water and the way out. Every other monitor gets Noodle at full length with the list of stretches. One screen gets both, split. All input is blocked on all screens.</li>
+    <li><b>Windows:</b> the same split, one window per screen. The primary screen's window takes the keyboard.</li>
+    <li><b>Mac:</b> designed to put the main part on the active screen, but this lives only in the simulator. The app has no Mac window code yet.</li>
+    <li><b>Neither app notices a screen being plugged in or pulled out during a break.</b> On GNOME the cover keeps its old size, so a new screen stays uncovered. On Windows no window is made for the new screen, and a window left on a removed screen can end up on top of another one.</li>
+  </ul>
+  <div class="pane" style="margin-top:12px"><div class="lab">Today, GNOME on two screens</div><img src="before/gn-takeover.webp" alt="Today's break screen on two monitors" width="1560" height="960" loading="lazy"></div>
+</div>
+
+<!-- =============================================================== PART 2 -->
+<h2 id="takeover">2 · A much better break screen</h2>
+<p>Option A, "Coach", was the right idea: one stretch at a time, Noodle doing it big. Built out, it still asks you to read too much from a desk you are meant to have left. Here it is again with the problems marked.</p>
+
+<div class="crit">
+  <div class="pane"><div class="lab">Option A from the last proposal, marked up</div>
+    <div class="fit" data-w="1280" data-h="800"><div class="fit-in"><div class="app take" style="position:absolute;inset:0">
+      <div class="spot" style="left:70px;top:130px;width:640px;height:640px"></div>
+      <div class="floor" style="left:110px;width:560px;top:648px"></div>
+      <div class="take-top">
+        <span class="kicker mint" style="font-size:14px">Break · You started it. Respect.</span>
+        <div class="timepill">
+          <div class="ring"><svg width="40" height="40" viewBox="0 0 40 40" data-nozoom><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(26,8,20,.8)" stroke-width="5"/><circle cx="20" cy="20" r="16" fill="none" stroke="#7ef0c4" stroke-width="5" stroke-linecap="round" stroke-dasharray="84 101" transform="rotate(-90 20 20)"/></svg></div>
+          <div><div class="tp-n">4:12</div><div class="tp-c">left of your 5 minutes</div></div>
+        </div>
+      </div>
+      <span class="fig" data-anim="reach" data-h="540" data-vb="0 -14 200 260" style="position:absolute;left:180px;top:118px" data-label="Noodle doing the overhead reach"></span>
+      <div style="position:absolute;left:700px;top:170px;width:520px;display:flex;flex-direction:column;gap:22px">
+        <div style="display:flex;flex-direction:column;gap:10px"><span class="kicker" style="font-size:14px">Step 2 of 5</span><div class="steps-dots"><i class="done"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+        <div class="step-word">Reach for the ceiling. <em>Both arms.</em></div>
+        <div class="step-sub">Up on your toes. Two slow breaths at the top. Pretend the ceiling owes you money.</div>
+        <div><div class="steptime"><b>0:18</b><span>left on this one</span></div><div class="bar"><i style="width:40%"></i></div></div>
+        <div class="nextup"><div class="bust-sq" style="width:56px;height:56px;border-radius:16px"><span class="fig" data-kind="bust" data-pose="side" data-h="56" data-nozoom></span></div><div><div class="dim">Next, 40 s</div><div class="nu-t">Lean left, lean right, slowly.</div></div><span style="flex:1"></span><button class="btn ghost" type="button" style="font-size:14px;padding:8px 16px">Next stretch</button></div>
+      </div>
+      <div style="position:absolute;left:56px;right:56px;bottom:34px;display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:14px"><button class="btn go" type="button" style="font-size:14px;padding:8px 16px">I drank a glass</button><div class="glasses"><i class="full"></i><i class="full"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span style="font:600 15px var(--display);color:var(--sky)">2 of 8</span></div>
+        <div class="escbox"><div class="keycap">Esc<i></i></div><div class="esc-text">Hold Esc for 3 seconds to come back early. Past halfway, it still counts.</div></div>
+      </div>
+      <span class="pin" style="left:958px;top:22px">1</span>
+      <span class="pin" style="left:1210px;top:300px">2</span>
+      <span class="pin" style="left:648px;top:150px">3</span>
+      <span class="pin" style="left:24px;top:690px">4</span>
+      <span class="pin" style="left:40px;top:100px">5</span>
+    </div></div></div>
+  </div>
+  <ol>
+    <li><b>Two clocks fight.</b> The whole break (4:12, top right) and the step (0:18, huge) are both clocks. From a step back, "0:18" is the biggest thing after Noodle, bigger than the instruction.</li>
+    <li><b>The coaching line is desk-sized.</b> At 20 pixels it cannot be read from where you stand, which is where you should be.</li>
+    <li><b>Five rows of reading.</b> Step label, dots, headline, coaching, timer, bar and "Next up" stack in one column. During a stretch you look at a person, not a column.</li>
+    <li><b>Desk buttons on a screen you should have left.</b> Water, the glasses and the Esc box are always visible and take the whole bottom edge.</li>
+    <li><b>A flat purple wall.</b> Right for a forced break. For a break you chose, it feels like being locked out, and it hides where you were.</li>
+    <li><b>It arrives with a 0.45-second fade</b> and no warning when you start it from a card. Nothing bridges work and break.</li>
+    <li><b>It ends by vanishing.</b> No "done" moment. The reward is a separate small note that appears after the screen is gone.</li>
+    <li><b>No snooze, meeting or skip on the screen.</b> Holding Esc is the only way out, and mouse users have to find "press and hold the key".</li>
+    <li><b>One layout for every screen.</b> A turned screen just gets a smaller Noodle.</li>
+  </ol>
+</div>
+<p class="keep">Worth keeping: one stretch at a time, Noodle big, "Next up", hold-Esc to leave, the halfway rule, typing gets teased, water on the break.</p>
+
+<h3 class="sub-h">Three directions</h3>
+<p>Each one runs a real break six times faster so you can see it move through the stretches. They are 1280 × 800, a common laptop screen.</p>
+<div class="dirs">
+  <div class="pane dir">
+    <div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="dir-stage"></div></div>
+    <div><h4>A · Stage <span class="tag rec">My pick</span></h4>
+      <p>Noodle in the middle, in a warm light, on a ring that fills as the stretch goes. One instruction under him, big enough for two metres away. The whole break is a small time at the top. Your work is a soft blur behind.</p>
+      <div class="pc"><div><b>Good</b><ul><li>Readable from the door</li><li>One thing to look at</li><li>Works on any screen shape</li></ul></div><div><b>Watch out</b><ul><li>The blur behind costs graphics work (fallback: plain plum)</li></ul></div></div></div>
+  </div>
+  <div class="pane dir">
+    <div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="dir-frost"></div></div>
+    <div><h4>B · Frosted card</h4>
+      <p>Your work stays clearly visible, frosted. The break is a big glass card on top with Noodle on the left and everything else on the right, buttons always shown.</p>
+      <div class="pc"><div><b>Good</b><ul><li>Feels lighter and less like a lockout</li><li>Everything in one place</li></ul></div><div><b>Watch out</b><ul><li>Noodle is half the size of A</li><li>Reads like a dialog box, easy to wait out at the desk</li></ul></div></div></div>
+  </div>
+  <div class="pane dir">
+    <div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="dir-sun"></div></div>
+    <div><h4>C · Sunrise</h4>
+      <p>The whole screen is the timer. The sky goes from dusk to morning and the sun rises as the break goes on. No numbers except a faint one in the corner. Noodle stretches on a hill.</p>
+      <div class="pc"><div><b>Good</b><ul><li>Most memorable</li><li>Calming</li></ul></div><div><b>Watch out</b><ul><li>Bright at the end, on a screen near your eyes</li><li>Hard to tell how long a step has left</li><li>Two scenes to draw on GNOME</li></ul></div></div></div>
+  </div>
+</div>
+<div class="note"><b>Why Stage.</b> The break is for your body, so the screen should work from where your body is. Stage keeps the screen to three things you can see from two metres away. I borrowed one thing from B: your work stays faintly visible behind, so a break you chose does not feel like a lockout. C's "the sky is the clock" is lovely but hides the one number you need during the walk.</div>
+
+<h3 class="sub-h">Stage, in every state</h3>
+<p>This one works. Pick a state, or play the whole break. Inside the mock, move the mouse to bring up the buttons, type a letter, hold "Leave early" for 3 seconds, or press the buttons on the warning.</p>
+<div class="pane" id="player">
+  <div class="statebar" role="group" aria-label="States"></div>
+  <div class="fit" data-w="1280" data-h="800"><div class="fit-in pl-screen" tabindex="0" aria-label="The break screen, interactive"></div></div>
+  <div class="player-bar"><button class="tbtn" type="button" data-pl="play">Play the whole break</button>
+    <span class="seg"><button type="button" data-speed="1" aria-pressed="false">Real time</button><button type="button" data-speed="10" aria-pressed="true">10× faster</button></span>
+    <span class="clock pl-clock"></span></div>
+  <p class="statecap"></p>
+</div>
+
+<div class="specs">
+  <div class="spec"><h4>Type, sized by screen height</h4>
+    <div class="typescale">
+      <div><small>Instruction · 6.4%</small><span style="font-size:34px;font-weight:600">Reach up.</span></div>
+      <div><small>Walk clock · 11%</small><span style="font-size:40px;font-weight:600;color:#8fd6ff">2:20</span></div>
+      <div><small>Coaching · 2.5%</small><span style="font-size:15px;font-weight:700;font-family:Nunito,sans-serif;color:#d4b3bf">Up on your toes.</span></div>
+      <div><small>Kicker · 1.6%</small><span style="font-size:11px;letter-spacing:.14em;color:#7ef0c4">BREAK · YOUR 3RD TODAY</span></div>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">On an 800-pixel-high laptop the instruction is 51 px, on a 1440-point monitor 92 px. Narrow screens cap the type by width. Fonts stay Fredoka and Nunito.</p></div>
+  <div class="spec"><h4>Colour and background</h4>
+    <div class="swatches"><span><i style="background:#231320"></i>veil</span><span><i style="background:#ffc95c"></i>light, words</span><span><i style="background:#7ef0c4"></i>stretch ring</span><span><i style="background:#8fd6ff"></i>walk, water</span><span><i style="background:#ff6f61"></i>forced, skip</span></div>
+    <ul style="margin-top:8px"><li>Your work, blurred and darkened, under a plum veil at 86 to 95%.</li><li>A warm pool of light behind Noodle, nothing else lit.</li><li>Mint means "this step", sky blue means "time to go and come back".</li><li>Red only for forced breaks and leaving early.</li></ul></div>
+  <div class="spec"><h4>Timing</h4>
+    <div class="timeline"><span style="flex:10;background:#ffc95c">warning 10 s</span><span style="flex:1.2;background:#f0a865">in</span><span style="flex:16;background:#7ef0c4">5 stretches · 2:40</span><span style="flex:14;background:#8fd6ff">walk</span><span style="flex:5;background:#ffc95c">done 5 s</span></div>
+    <ul><li>Warning 10 s for a forced break, 3 s for one you started.</li><li>In: blur 0.7 s, then Noodle rises over 0.6 s.</li><li>Out: the veil lifts over 0.8 s, one note in the corner.</li><li>Less motion: no blur animation, Noodle holds each position.</li></ul></div>
+  <div class="spec"><h4>Short breaks and long breaks</h4>
+    <table><thead><tr><th>Length</th><th>What you get</th></tr></thead><tbody>
+      <tr><td>Eye break, 20 s</td><td>Corner Noodle, never covers</td></tr>
+      <tr><td>1 to 2 min</td><td>Stand up, reach, done</td></tr>
+      <tr><td>3 to 5 min</td><td>Five stretches, then walk</td></tr>
+      <tr><td>6 min and up</td><td>Five stretches, a walk, a water reminder halfway</td></tr>
+    </tbody></table></div>
+  <div class="spec"><h4>The buttons</h4>
+    <table><thead><tr><th>Button</th><th>Where, when</th></tr></thead><tbody>
+      <tr><td>Next stretch</td><td>Dock, any time</td></tr>
+      <tr><td>I drank a glass</td><td>Dock, counts water</td></tr>
+      <tr><td>I'm in a meeting</td><td>Warning and dock. Folds the break, still owed</td></tr>
+      <tr><td>5 more minutes</td><td>Warning only, while snoozes are left</td></tr>
+      <tr><td>Leave early</td><td>Dock, hold 3 s. A skip before halfway</td></tr>
+      <tr><td>Finish now</td><td>Dock after halfway, hold 3 s. Counts</td></tr>
+      <tr><td>Hold Esc</td><td>Always, same as the hold buttons</td></tr>
+    </tbody></table></div>
+  <div class="spec"><h4>On a turned screen</h4>
+    <div class="fit" data-w="1080" data-h="1920" data-max="0.2"><div class="fit-in" id="stage-portrait"></div></div>
+    <p class="small muted" style="margin:8px 0 0">Noodle above, words below, the same ring. Type is capped by the width.</p></div>
+</div>
+
+<!-- =============================================================== PART 3 -->
+<h2 id="watch">3 · Stand &amp; watch: a see-through break</h2>
+<div class="namebox"><span class="big">Stand &amp; watch</span><span class="alts">Other names I tried: "Standing break" (too close to a normal break), "Keep watching" (says nothing about standing), "Peek mode" (sounds like a bug).</span></div>
+<p style="margin-top:12px">Your screen stays on. Noodle stands in a corner doing the stretches, with a ring for the time. Nothing is blocked, so you can pause the video, turn it up or skip ahead. It is for the times when a full cover would make you skip the break instead: a talk, a film, a long build you are watching.</p>
+
+<div class="rules">
+  <div class="rule"><b>When it is offered.</b><span class="muted">On the "break due" card next to "Start break", and on the 10-second warning. And when a full-screen video is playing: today the break is held silently, and the new default is to ask.</span></div>
+  <div class="rule"><b>What stays visible.</b><span class="muted">Everything. Noodle and his ring cover about 6% of one screen. No dimming unless you switch it on. Other screens are left alone.</span></div>
+  <div class="rule"><b>Input.</b><span class="muted">Not blocked. Clicks go through to your app everywhere except Noodle's own small panel, which has Pause, I'm done and Move.</span></div>
+  <div class="rule"><b>Staying honest.</b><span class="muted">Noodle cannot see you stand. He watches the keyboard and mouse. A few clicks are fine. Steady typing or mouse work for 10 seconds and he asks "Sat back down?". No answer and still busy after 20 more seconds, and the break ends. Past halfway it counts. Before that it is a skip.</span></div>
+  <div class="rule"><b>How it counts.</b><span class="muted">It restarts the clock like any break and keeps your streak, but your stats show it as a standing break (a hollow dot), so you can see how many were real walks.</span></div>
+  <div class="rule"><b>Strict mode.</b><span class="muted">Only for breaks you start and for the first card. Once a break is overdue, Strict covers the screen, video or not.</span></div>
+</div>
+
+<h3 class="sub-h">Three ways to show it, over a video</h3>
+<div class="opts">
+  <div class="pane opt"><h4>Corner <span class="tag rec">My pick</span></h4><div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="sw-corner"></div></div><p class="why">Small and self-contained. It stays out of the way of subtitles and the controls, and you can move it to any corner. The same panel is used for the 20-second eye break.</p></div>
+  <div class="pane opt"><h4>Side rail</h4><div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="sw-rail"></div></div><p class="why">The biggest Noodle and the easiest to follow, but it takes a strip off the right edge of the video and of every app.</p></div>
+  <div class="pane opt"><h4>Lower third</h4><div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="sw-lower"></div></div><p class="why">Familiar from television, but it sits exactly where subtitles and the video controls are. Noodle is too small here to copy.</p></div>
+  <div class="pane opt"><h4>Why the corner wins</h4><p class="why" style="margin-top:0">The point of Stand &amp; watch is that the thing you are watching stays whole. The corner covers least and covers the least important part of a picture. Noodle is still about a fifth of the screen's height, large enough to copy from two steps back.</p></div>
+</div>
+
+<h3 class="sub-h">Try it over a video or over work, on one screen or two</h3>
+<div class="pane" id="sw-explore">
+  <div class="ctrls">
+    <span class="seg"><button type="button" data-sw="variant:corner" aria-pressed="true">Corner</button><button type="button" data-sw="variant:rail" aria-pressed="false">Side rail</button><button type="button" data-sw="variant:lower" aria-pressed="false">Lower third</button></span>
+    <span class="seg"><button type="button" data-sw="work:video" aria-pressed="true">Over a video</button><button type="button" data-sw="work:code" aria-pressed="false">Over work</button></span>
+    <span class="seg"><button type="button" data-sw="screens:1" aria-pressed="true">One screen</button><button type="button" data-sw="screens:2" aria-pressed="false">Two screens</button></span>
+    <span class="seg"><button type="button" data-sw="dim:0" aria-pressed="true">No dimming</button><button type="button" data-sw="dim:1" aria-pressed="false">Dim the edges</button></span>
+  </div>
+  <div class="fit" data-w="1200" data-h="520"><div class="fit-in sw-host"></div></div>
+  <p class="desk-cap">On two screens Noodle goes to the screen with the video, or the one you are using. The other screen is not touched. Over work it is the same panel; the difference is that typing will soon make him ask.</p>
+</div>
+
+<h3 class="sub-h">From start to finish</h3>
+<div class="watch-states">
+  <div class="pane"><h4>1 · Offered</h4><div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="sw-offer"></div></div><p class="why">A full-screen video is playing when the break is due. A small card asks. "After the video" holds the break, as today.</p></div>
+  <div class="pane"><h4>2 · Running</h4><div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="sw-run"></div></div><p class="why">Stretch, time, step. The video plays on.</p></div>
+  <div class="pane"><h4>3 · Busy at the desk</h4><div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="sw-ask"></div></div><p class="why">Ten seconds of steady input. Noodle asks once. "Still standing" is believed for the rest of the break.</p></div>
+  <div class="pane"><h4>4 · Done</h4><div class="fit" data-w="1280" data-h="800"><div class="fit-in" id="sw-done"></div></div><p class="why">A small hop in the corner, then the panel slides away.</p></div>
+</div>
+
+<div class="pane" style="margin-top:16px"><div class="lab">How it shows in your stats · this week</div>
+  <div class="app" style="background:#2a1726;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+    <div class="wkdots">
+      <div class="day"><div class="col"><i class="full"></i><i class="full"></i><i class="full"></i><i class="watch"></i></div>Mon</div>
+      <div class="day"><div class="col"><i class="full"></i><i class="watch"></i><i class="full"></i><i class="full"></i></div>Tue</div>
+      <div class="day"><div class="col"><i class="full"></i><i class="skip"></i><i class="full"></i><i class="away"></i></div>Wed</div>
+      <div class="day"><div class="col"><i class="watch"></i><i class="watch"></i><i class="watch"></i><i class="full"></i></div>Thu</div>
+      <div class="day"><div class="col"><i class="full"></i><i class="full"></i></div>Fri</div>
+    </div>
+    <div class="legend"><span><i style="background:#7ef0c4"></i>full break</span><span><i style="box-shadow:inset 0 0 0 3px #7ef0c4"></i>Stand &amp; watch</span><span><i style="background:#8fd6ff"></i>away from the desk</span><span><i style="background:#ff6f61"></i>skipped</span></div>
+    <div style="font:600 15px Nunito,sans-serif;color:#d4b3bf">Thursday: three of four were Stand &amp; watch. "Big talk day? Your legs noticed."</div>
+  </div>
+</div>
+
+<!-- =============================================================== SETTINGS -->
+<h2 id="settings">The new settings</h2>
+<p>One new tab, "Break screen". New rows are marked. The controls work. GNOME's preferences get the same rows in its own style.</p>
+<div class="pane"><div class="lab">Desktop app · Settings, "Break screen" tab</div>
+  <div class="fit" data-w="860" data-max="1"><div class="fit-in">
+  <div class="app win" id="settings-mock">
+    <div class="win-title"><span>Noodle settings</span><span class="x"><i>–</i><i>□</i><i>✕</i></span></div>
+    <div class="tabs"><span>Noodle</span><span>Rhythm</span><span class="on">Break screen</span><span>When you ignore a break</span><span>Quiet times</span><span>Other</span></div>
+    <div class="set-body">
+      <div class="set-group"><h5>How firm Noodle is</h5><p>One choice that sets the snoozes, the takeover and the way out.</p>
+        <div class="set-list">
+          <div class="set-row"><span class="l">Strictness<span class="new">NEW</span></span><span class="sseg"><button type="button" data-strict="gentle" aria-pressed="false">Gentle</button><button type="button" data-strict="balanced" aria-pressed="true">Balanced</button><button type="button" data-strict="strict" aria-pressed="false">Strict</button></span></div>
+          <div class="strict-desc"><b>Balanced</b> (today). The screen is covered after 15 minutes ignored. Two snoozes a break. Leaving before halfway is a skip on your record.</div>
+        </div></div>
+      <div class="set-group"><h5>Screens</h5><p>Where the break goes when you have more than one.</p>
+        <div class="set-list">
+          <div class="set-row"><span class="l">Show the break on<span class="new">NEW</span><small>The others get a companion</small></span><span class="sseg"><button type="button" aria-pressed="true">The screen I'm using</button><button type="button" aria-pressed="false">My main screen</button></span></div>
+          <div class="set-row"><span class="l">Other screens<span class="new">NEW</span></span><span class="sseg"><button type="button" aria-pressed="true">Small Noodle</button><button type="button" aria-pressed="false">Full break</button><button type="button" aria-pressed="false">Dim only</button></span></div>
+          <div class="set-row"><span class="l">Warn me before covering the screen<span class="new">NEW</span><small>For breaks you start, it is always 3 seconds</small></span><span class="dd">10 seconds</span></div>
+          <div class="set-row"><span class="l">Show my work faintly behind the break<span class="new">NEW</span><small>Off: a plain dark background</small></span><button class="sw" type="button" aria-pressed="true" aria-label="Show my work faintly"></button></div>
+        </div></div>
+      <div class="set-group"><h5>Stand &amp; watch</h5><p>A break that leaves your screen on. Noodle stretches in a corner.</p>
+        <div class="set-list">
+          <div class="set-row"><span class="l">Offer Stand &amp; watch<span class="new">NEW</span><small>On the break card and the warning</small></span><button class="sw" type="button" aria-pressed="true" data-dep-src aria-label="Offer Stand and watch"></button></div>
+          <div class="set-row" data-dep><span class="l">When a video is playing<span class="new">NEW</span><small>Today: the break waits</small></span><span class="sseg"><button type="button" aria-pressed="false">Wait</button><button type="button" aria-pressed="true">Ask me</button><button type="button" aria-pressed="false">Start it</button></span></div>
+          <div class="set-row" data-dep><span class="l">Noodle stands in<span class="new">NEW</span></span><span class="corners" aria-label="Corner"><button type="button" aria-pressed="false" aria-label="Top left"></button><button type="button" aria-pressed="false" aria-label="Top right"></button><button type="button" aria-pressed="false" aria-label="Bottom left"></button><button type="button" aria-pressed="true" aria-label="Bottom right"></button></span></div>
+          <div class="set-row" data-dep><span class="l">If I'm busy at the keyboard<span class="new">NEW</span></span><span class="sseg"><button type="button" aria-pressed="true">Ask if I sat down</button><button type="button" aria-pressed="false">End the break</button></span></div>
+        </div></div>
+      <div class="set-group"><h5>Eye breaks</h5>
+        <div class="set-list">
+          <div class="set-row"><span class="l">Eye break style<span class="new">NEW</span></span><span class="sseg"><button type="button" aria-pressed="false">Small card</button><button type="button" aria-pressed="true">Noodle in the corner</button></span></div>
+        </div></div>
+    </div>
+  </div>
+  </div></div>
+  <p class="cap">"Strictness" is a shortcut over settings that exist today (the takeover, snoozes per break). Changing one of those by hand would show "Custom". The words differ a little per system: "display" on a Mac, "screen" elsewhere.</p>
+</div>
+
+<!-- =============================================================== DECISIONS -->
+<h2 id="decide">Decisions for you</h2>
+<div class="tablewrap"><table class="dtable">
+  <thead><tr><th>Question</th><th>Choices</th><th>My pick</th></tr></thead>
+  <tbody>
+    <tr><td>Which screen gets the break?</td><td>The one you're using · always the main one</td><td class="pick"><b>The one you're using.</b> That is where your eyes are.</td></tr>
+    <tr><td>What do the other screens show?</td><td>Companion · mirror · dim · nothing</td><td class="pick"><b>Companion.</b> Follow from anywhere, buttons in one place.</td></tr>
+    <tr><td>Which break screen?</td><td>Stage · Frosted card · Sunrise</td><td class="pick"><b>Stage</b>, with your work faintly behind.</td></tr>
+    <tr><td>A warning before the screen is covered?</td><td>None · 10 s · 30 s</td><td class="pick"><b>10 s for forced breaks, 3 s for chosen ones.</b></td></tr>
+    <tr><td>Buttons on the break screen?</td><td>Always shown · on mouse move</td><td class="pick"><b>On mouse move.</b> You should be standing away.</td></tr>
+    <tr><td>One "Strictness" setting?</td><td>Yes, three levels · keep separate switches</td><td class="pick"><b>Yes</b>, Balanced by default (same as today).</td></tr>
+    <tr><td>Build Stand &amp; watch?</td><td>Yes · no</td><td class="pick"><b>Yes.</b> A break taken standing beats a break skipped.</td></tr>
+    <tr><td>Its name</td><td>Stand &amp; watch · Standing break · Keep watching</td><td class="pick"><b>Stand &amp; watch.</b></td></tr>
+    <tr><td>Its look</td><td>Corner · side rail · lower third</td><td class="pick"><b>Corner</b>, movable.</td></tr>
+    <tr><td>When a video is playing</td><td>Wait (today) · ask · start by itself</td><td class="pick"><b>Ask.</b></td></tr>
+    <tr><td>Busy at the keyboard during it</td><td>Ask, then end · end at once · ignore</td><td class="pick"><b>Ask once, then end.</b></td></tr>
+    <tr><td>Does it count?</td><td>As a full break · as a standing break · not at all</td><td class="pick"><b>As a standing break:</b> resets the clock, keeps the streak, shown hollow.</td></tr>
+    <tr><td>In Strict mode</td><td>Always offered · only before a break is overdue · never</td><td class="pick"><b>Only before it is overdue.</b></td></tr>
+    <tr><td>Eye breaks</td><td>Small card · Noodle in the corner</td><td class="pick"><b>Noodle in the corner.</b> Same family as Stand &amp; watch.</td></tr>
+    <tr><td>What to build first</td><td>Screens · Stage · Stand &amp; watch</td><td class="pick"><b>Screens first</b> (today's plug and unplug gaps are bugs), then Stage, then Stand &amp; watch. Mac after its window code exists.</td></tr>
+  </tbody>
+</table></div>
+
+<!-- =============================================================== TECHNICAL -->
+<h2 id="tech">Technical detail</h2>
+<p class="muted">For whoever builds it. Paths from the repository root. Tauri facts were checked against Tauri 2.13.0 (the version in <code>Cargo.lock</code>), tao 0.38 and wry 0.58 source, and GNOME Shell's <code>layout.js</code> from 46.0 to 50.1.</p>
+
+<details><summary>What today's code does with several screens</summary><div class="in">
+<ul>
+<li><b>GNOME</b>, <code>extension/lib/takeover.js:24-35</code>: one root <code>St.Widget</code> sized to <code>global.stage</code> once, one panel per monitor at <code>m.x, m.y</code>. Primary is <code>main</code> (or <code>both</code> when alone, split 56/44 at <code>:66-71</code>), others <code>stretch</code>. <code>addTopChrome(root)</code> then <code>Main.pushModal(root)</code>, so every screen is blocked. No <code>monitors-changed</code> handler: a hotplug leaves the root and panels stale.</li>
+<li><b>Windows</b>, <code>desktop/src-tauri/src/shell.rs:290-299</code>: one <code>take-&lt;i&gt;</code> window per <code>available_monitors()</code> entry, kind from the index (<code>n == 1</code> both, <code>i == primary</code> main). Windows are undecorated, transparent, always on top, placed in physical pixels by <code>desktop/ui/js/placement.js</code> (<code>takeKind</code> at <code>:72-76</code>). Main gets <code>set_focus</code>, the others <code>show_no_activate</code> (<code>platform/win/screen.rs:18-27</code>). <code>surfaces</code> only runs when the wanted set changes (<code>desktop/ui/js/brain.js:179-183</code>), so a monitor added mid-break gets no window, and windows are keyed by index, not by monitor.</li>
+<li><b>Noodle's size:</b> 46% of the window height, 36% when portrait (<code>desktop/ui/js/takeover.js:51-52</code>, <code>extension/lib/takeover.js:147,162</code>).</li>
+<li><b>Mac:</b> <code>placement.js:38-48</code> describes levels and Spaces, and <code>takeKind</code> uses the active display. <code>platform/other.rs</code> is stubs: no native Mac code. <code>tauri.conf.json</code> bundles NSIS only, so the desktop app ships for Windows today.</li>
+<li><b>Video detection:</b> GNOME holds the break when a monitor is full screen and something inhibits idle (<code>extension/lib/sensors.js:46-88</code>). Windows uses <code>SHQueryUserNotificationState</code> (<code>platform/win/notify.rs:10-15</code>), which means "something is full screen", not "a video". Mac has none.</li>
+</ul>
+</div></details>
+
+<details><summary>Feasibility, per platform</summary><div class="in">
+<div class="tablewrap"><table>
+<thead><tr><th>Needed</th><th>GNOME (46–50)</th><th>Windows (Tauri)</th><th>macOS (Tauri)</th></tr></thead>
+<tbody>
+<tr><td>Cover every screen</td><td>Yes, today</td><td>Yes, today</td><td>Needs native code: window level above the Dock and menu bar via <code>ns_window()</code>; Tauri only sets the floating level</td></tr>
+<tr><td>Main on the screen in use</td><td>Yes: focus window's monitor, else pointer</td><td>Yes: <code>MonitorFromWindow(GetForegroundWindow())</code>, else <code>monitor_from_point(cursor_position())</code></td><td>Yes in principle (key window's screen, mouse location). Not built</td></tr>
+<tr><td>Follow plug and unplug</td><td>Yes: <code>Main.layoutManager</code> <code>'monitors-changed'</code></td><td>No event in Tauri 2.13. Poll <code>available_monitors()</code> each second during a break, key windows by monitor position and name</td><td>Same polling, or a native screen-change notification</td></tr>
+<tr><td>Mixed scale factors</td><td>Fine: logical layout</td><td>Works with care. Known tao bugs place windows on the wrong monitor with mixed DPI. Usual fix: position, size, position again</td><td>Untested</td></tr>
+<tr><td>Your work blurred behind</td><td>Likely: <code>Shell.BlurEffect</code> (the lock screen uses it). Cost on big screens unmeasured</td><td>Uncertain: acrylic on a transparent window. Not checked in this round. Fallback: plain veil</td><td>Uncertain: vibrancy view. Fallback: plain veil</td></tr>
+<tr><td>See-through, click-through panel</td><td>Yes: root <code>reactive:false</code>, only the panel reactive, no <code>pushModal</code>. GNOME 50 removed <code>affectsInputRegion</code> (Wayland picking decides); 46–49 on X11 still need it</td><td>Yes: <code>set_ignore_cursor_events(true)</code>, already used by the glow windows. Whole window only, so the panel's buttons need a second small window, like today's card</td><td>Works for clicks (<code>setIgnoresMouseEvents</code>)</td></tr>
+<tr><td>Show over a full-screen video</td><td>Yes: chrome sits above full-screen windows unless <code>trackFullscreen</code> is set</td><td>Yes over browsers and players (borderless). <b>No</b> over exclusive full-screen games: detect <code>QUNS_RUNNING_D3D_FULL_SCREEN</code> and wait</td><td><b>High risk.</b> Over another app's full-screen Space reportedly needs an <code>NSPanel</code> or an accessory app, not only a level</td></tr>
+<tr><td>Know a video is playing</td><td>Yes, today (full screen + idle inhibit). A video in a window: no</td><td>Full screen only. A system-wide "display required" check exists but is not confirmed to cover other apps</td><td>Possible via power assertions, with false hits from music apps. Not built</td></tr>
+<tr><td>Notice keyboard and mouse during Stand &amp; watch</td><td>Yes: idle monitor (already read in <code>sensors.js:33</code>)</td><td>Yes: idle time (already in <code>sense()</code>). Cannot tell keys from mouse without hooks, so the rule is "steady input"</td><td>Yes in principle. Not built</td></tr>
+<tr><td>Take the keyboard during a takeover</td><td>Yes, <code>pushModal</code></td><td>Only by focus. Windows may refuse to bring the window forward while you type; then Esc does not reach it</td><td>By activating the app</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px">Linux users get the GNOME extension. The desktop app on Linux is not a target: on Wayland it cannot place windows, keep them on top or read the cursor.</p>
+</div></details>
+
+<details><summary>Code areas affected</summary><div class="in">
+<h4>core/</h4>
+<ul>
+<li><code>core/engine.js</code>: a warning phase before a forced break (a level between pressure and takeover), a break kind <code>watch</code> with the input rule and a result <code>standing</code>, and strictness (no snooze or early exit in Strict, emergency exit logged as <code>escaped</code>).</li>
+<li><code>core/settings.js</code>: new keys <code>strictness</code> (s: gentle, balanced, strict), <code>break-screen-on</code> (s: active, primary), <code>other-screens</code> (s: companion, mirror, dim), <code>warn-sec</code> (i, 10, 0–30), <code>show-work-behind</code> (b), <code>watch-enabled</code> (b), <code>watch-on-video</code> (s: wait, ask, start), <code>watch-corner</code> (s), <code>watch-busy</code> (s: ask, end), <code>eye-style</code> (s: card, corner). The gschema is generated from this file.</li>
+<li><code>core/surfaces.js</code> <code>_takeover()</code>: return one picture per role (main, companion) with the current step, instead of the message and stretch halves. New pictures for the warning, the hand back and Stand &amp; watch.</li>
+<li><code>core/copy.js</code>: stretches gain a pose, an animation and a coaching line; new lines for the warning, done, Stand &amp; watch and "Sat back down?".</li>
+<li><code>core/stats.js</code>: count <code>standing</code> results, draw them hollow.</li>
+</ul>
+<h4>extension/</h4>
+<ul>
+<li><code>lib/takeover.js</code>: one actor per monitor, rebuilt on <code>monitors-changed</code>; pick the main monitor from the focus window; blur behind; dock shown on pointer motion.</li>
+<li>New <code>lib/watch.js</code>: a non-modal chrome actor with only the panel reactive; idle watch for the input rule.</li>
+<li><code>lib/cards.js</code>: "Stand &amp; watch" button on the due card; the warning card.</li>
+</ul>
+<h4>desktop/</h4>
+<ul>
+<li><code>src-tauri/src/shell.rs</code>: key takeover windows by monitor, not index; poll monitors during a break; the main window follows the foreground window's monitor; a click-through <code>watch</code> window plus a small interactive panel window.</li>
+<li><code>ui/js/placement.js</code>: <code>takeKind</code> uses the active monitor on every system; placement for the watch panel in a chosen corner.</li>
+<li><code>ui/js/takeover.js</code>, <code>ui/noodle.css</code>: the Stage layout, dock, warning, done and hand back.</li>
+<li><code>platform/win</code>: foreground monitor; defer on exclusive full screen. Mac: the native window code does not exist yet and is a project of its own.</li>
+</ul>
+</div></details>
+
+<details><summary>Risks, and what I did not test</summary><div class="in">
+<ul>
+<li><b>Mac over full-screen apps.</b> The biggest unknown. Prototype an <code>NSPanel</code> before promising Stand &amp; watch on Mac.</li>
+<li><b>Blur cost.</b> Blurring the desktop on a 4K screen every frame on GNOME and through acrylic on Windows is unmeasured. Fallback is a plain veil; the design works without the blur.</li>
+<li><b>Windows focus.</b> The takeover may not get the keyboard if you are mid-typing. The hold buttons cover mouse users; Esc may not work until a click.</li>
+<li><b>GNOME 50 and input regions.</b> Passing <code>affectsInputRegion</code> on 50 may throw; check the option parsing before relying on it.</li>
+<li><b>Mixed scale factors on Windows</b> can put a window on the wrong screen. Needs testing on a real mixed setup.</li>
+<li><b>Video detection</b> only sees full-screen video. A talk in a normal browser window will not trigger the offer; the button on the card still works.</li>
+<li><b>The input rule</b> is a guess: 10 seconds of steady input and 20 more to end. It needs real use to tune.</li>
+<li><b>Not tested at all:</b> any of this in the real apps, on real multi-monitor setups, on a Mac, with screen readers, in right-to-left languages, or with GNOME's high contrast. The mocks are browser mock-ups at real proportions.</li>
+<li><b>Poses.</b> The stretches use the rig's existing poses. "Arm across your chest" replaces today's "roll your shoulders" because the rig's <code>shoulder</code> pose is that stretch. Standing up out of the chair, the side lean and the neck animations were made for this page in <code>takeover-anims.js</code> from existing poses; they would move into Noodle Studio.</li>
+</ul>
+</div></details>
+
+<footer>Design round h · break screen. A proposal only: <code>core/</code>, <code>extension/</code>, <code>desktop/</code> and the rig are untouched. Figures are drawn by <code>../f-character-25d/noodle/</code>, moving ones by <code>../g-animation/motion.js</code> with the stretches in <code>takeover-anims.js</code>. Related: <a href="index.html">bringing the new Noodle into the apps</a>, <a href="../g-animation/index.html">the 60 fps animation proposal</a>.</footer>
+</main>
+</body>
+</html>

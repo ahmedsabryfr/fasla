@@ -1,10 +1,12 @@
-// The settings window, the same groups as extension/prefs.js plus the Windows-only bits.
+// The settings window: the same groups and rows as extension/prefs.js, from core/settings.js.
 // Every change is saved at once; the native side writes the file and tells every window.
+// The words follow the platform (pill or menu bar, monitor or display); macOS has no grey.
 import {invoke, listen} from './bridge.js';
 import {fill, h} from './dom.js';
-import {SCHEMA, normalize} from './settings-schema.js';
+import {ROWS, SCHEMA, normalize} from './settings-schema.js';
+import {updates as U} from '../core/copy.js';
 
-document.title = 'Noodle settings';
+document.title = 'Fasla settings';
 let settings = normalize({});
 const inputs = {};
 const page = h('div', {class: 'page'});
@@ -34,42 +36,32 @@ function toggle(key, title, sub) {
     return row;
 }
 
-const group = (title, desc, ...rows) => h('section', {class: 'group'}, h('h2', {text: title}), desc && h('p', {text: desc}), h('div', {class: 'group-rows'}, rows));
+// "Meet Noodle again": he says hello the next time Fasla starts.
+function introRow(r) {
+    const btn = h('button', {class: 'btn ghost', text: r.button, onclick: () => save(r.key, false)});
+    const row = h('div', {class: 'set'}, h('span', {class: 'set-text'}, h('span', {class: 'set-title', text: r.title}), r.sub && h('span', {class: 'set-sub', text: r.sub})), btn);
+    // greyed out while the introduction is already queued
+    inputs[r.key] = {row, set: v => { btn.disabled = !v; }, input: btn};
+    return row;
+}
 
+const group = (g, rows) => h('section', {class: 'group'}, h('h2', {text: g.title}), g.description && h('p', {text: g.description}), h('div', {class: 'group-rows'}, rows));
+
+// The groups, rows and words come from core/settings.js, for this platform.
 fill(page,
     h('h1', {text: 'Settings'}),
-    group('Rhythm', 'One cycle is the work time plus the move break.',
-        spin('move-every-min', 'Work before a move break', 'Minutes'),
-        spin('move-min', 'Length of the move break', 'Minutes'),
-        toggle('eye-enabled', 'Eye breaks', 'A small card that never blocks anything'),
-        spin('eye-every-min', 'Time between eye breaks', 'Minutes'),
-        spin('eye-sec', 'Length of an eye break', 'Seconds'),
-        toggle('posture-enabled', 'Posture wiggle', 'Noodle shimmies in his pill halfway between eye breaks')),
-    group('When you ignore a break', 'Minutes are counted from the first nudge. Starting the break at any point ends the ladder.',
-        spin('heads-up-min', 'Warning in the pill', 'Minutes before the break is due'),
-        spin('nag-after-min', 'Bigger card on every screen', 'Minutes ignored'),
-        spin('pressure-after-min', 'Red glow around every screen', 'Minutes ignored'),
-        toggle('grayscale', 'Also turn the whole screen grey', 'At the pressure level. Greys everything, Noodle too, and can clash with your own colour filters'),
-        toggle('takeover-enabled', 'Take over the screens', 'The break starts by itself and covers every monitor'),
-        spin('takeover-after-min', 'Takeover', 'Minutes ignored'),
-        spin('max-snoozes', 'Snoozes per break'),
-        spin('snooze-min', 'Length of a snooze', 'Minutes')),
-    group('Stay quiet while', 'The break is held, not cancelled. You get it a minute after the reason ends.',
-        toggle('pause-on-mic', 'The microphone is in use'),
-        toggle('pause-on-camera', 'The camera is on'),
-        toggle('pause-on-share', 'The screen is shared (best effort)', 'Windows has no way to ask, so Noodle looks for the sharing bars of common apps'),
-        toggle('pause-on-video', 'A fullscreen video, game or presentation', 'Anything Windows itself treats as "do not interrupt"'),
-        toggle('pause-on-dnd', 'Do Not Disturb or a focus session is on')),
-    group('Other', null,
-        spin('water-goal', 'Glasses of water per day'),
-        toggle('sounds', 'Sounds', 'With the nag and the takeover'),
-        toggle('autostart', 'Start Noodle when you sign in')));
+    ROWS.map(g => group(g, g.rows.map(r => r.kind === 'intro' ? introRow(r) : r.kind === 'spin' ? spin(r.key, r.title, r.sub) : toggle(r.key, r.title, r.sub)))));
 
+// the version that is running, under the last group (Updates), for whoever reports a problem
+const version = h('p', {class: 'version', hidden: true});
+page.append(version);
+
+// a row that only makes sense while its switch is on
 function sync() {
-    inputs['takeover-after-min'].row.classList.toggle('off', !settings['takeover-enabled']);
-    inputs['takeover-after-min'].input.disabled = !settings['takeover-enabled'];
-    inputs['eye-every-min'].row.classList.toggle('off', !settings['eye-enabled']);
-    inputs['eye-sec'].row.classList.toggle('off', !settings['eye-enabled']);
+    for (const r of ROWS.flatMap(g => g.rows).filter(x => x.dependsOn)) {
+        inputs[r.key].row.classList.toggle('off', !settings[r.dependsOn]);
+        inputs[r.key].input.disabled = !settings[r.dependsOn];
+    }
 }
 
 function show(s) {
@@ -82,4 +74,10 @@ function show(s) {
 }
 
 listen('settings', show);
-invoke('load').then(d => show(d?.settings));
+invoke('load').then(d => {
+    show(d?.settings);
+    if (d?.version) {
+        version.textContent = U.have(d.version);
+        version.hidden = false;
+    }
+});

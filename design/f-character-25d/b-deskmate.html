@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1600x9700">
+<meta name="viewport" content="width=1600">
+<title>Desk Mate 2.5D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../d-character/theme.css">
+<link rel="stylesheet" href="../d-character/shared.css">
+<style>
+/* round two: bigger cells, so the figure fills them */
+.hero { grid-template-columns: 600px 1fr; }
+.hero .stage { height: 760px; padding-bottom: 20px; }
+.hero .stage svg { height: 720px; }
+.poses.big { grid-template-columns: repeat(4, 1fr); }
+.pose .stage, .pose .paper { height: 440px; padding-bottom: 10px; }
+.pose svg { height: 420px; }
+.pose.sq .stage, .pose.sq .paper { height: 360px; align-items: center; padding: 0; }
+.pose.sq svg { height: 350px; }
+.pair { grid-column: span 2; }
+.pair .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.side-tag { position: absolute; top: 12px; left: 14px; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 1px; color: var(--c-stage-muted); }
+.paper .side-tag { color: var(--c-muted); }
+.close { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.close .stage { height: 520px; display: flex; align-items: center; justify-content: center; }
+.close .stage svg { height: 500px; width: auto; }
+.close .cap, .tone-cap, .grid-cap { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+.close .cap span, .grid-cap span { display: block; font-weight: 600; color: var(--c-muted); font-size: 12.5px; }
+.tones { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.tones .stage { height: 220px; display: flex; align-items: center; justify-content: center; }
+.tones svg { height: 210px; width: auto; }
+.tones .tone-cap span { display: inline-block; width: 12px; height: 12px; border-radius: 99px; margin-right: 4px; vertical-align: -1px; }
+.hairs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-top: 14px; }
+.hairs .paper { height: 200px; display: flex; align-items: center; justify-content: center; }
+.hairs svg { height: 190px; width: auto; }
+.mixgrid { display: grid; grid-template-columns: 190px repeat(6, 1fr); gap: 10px; margin-top: 18px; align-items: stretch; }
+.mixgrid .rowlab { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px; display: flex; flex-direction: column; justify-content: center; }
+.mixgrid .rowlab span { font-family: "Nunito"; font-size: 12.5px; color: var(--c-muted); font-weight: 600; }
+.mixgrid .stage, .mixgrid .paper { height: 300px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.mixgrid .stage.sqc, .mixgrid .paper.sqc { align-items: center; padding: 0; height: 230px; }
+.mixgrid svg { height: 290px; width: auto; }
+.mixgrid .sqc svg { height: 222px; }
+.mixgrid .colhead { font-size: 13px; font-weight: 800; }
+.mixgrid .colhead span { display: block; font-weight: 600; color: var(--c-muted); font-size: 12px; }
+.sizes2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+.sizebox { padding: 20px 24px; display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; }
+.sizebox figure { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--c-stage-muted); }
+.paper.sizebox figure { color: var(--c-muted); }
+.sizebox svg { display: block; width: auto; }
+.topbar.s16 .ind svg { height: 16px; }
+.topbar.s24 .ind svg { height: 24px; }
+.topbar.s16 { height: 24px; font-size: 12px; }
+.topbar.s16 .ind { height: 20px; gap: 4px; padding: 0 8px 0 4px; }
+.barlabel { font-size: 12px; font-weight: 700; color: var(--c-muted); margin: 10px 0 4px; }
+.motion { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+.loop { position: relative; height: 520px; }
+.loop svg { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); height: 500px; width: auto; visibility: hidden; }
+.loop.f6 svg { animation: f6 3.6s steps(1) infinite; }
+.loop.f6 svg:nth-child(1) { animation-delay: 0s; } .loop.f6 svg:nth-child(2) { animation-delay: -3s; } .loop.f6 svg:nth-child(3) { animation-delay: -2.4s; }
+.loop.f6 svg:nth-child(4) { animation-delay: -1.8s; } .loop.f6 svg:nth-child(5) { animation-delay: -1.2s; } .loop.f6 svg:nth-child(6) { animation-delay: -.6s; }
+@keyframes f6 { 0% { visibility: visible; } 16.66% { visibility: hidden; } }
+.frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.frames .stage { height: 250px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.frames svg { height: 240px; width: auto; }
+.frames .cap { font-size: 12.5px; font-weight: 700; margin-top: 6px; }
+.proof { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+.proof figure { background: #2a1524; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.proof img { height: 150px; width: auto; display: block; }
+.proof img.tiny { height: 64px; image-rendering: pixelated; margin: 43px 0; }
+.proof figcaption { font-size: 11px; font-weight: 700; color: var(--c-stage-muted); font-family: ui-monospace, "JetBrains Mono", monospace; text-align: center; }
+.ba { display: grid; grid-template-columns: 120px repeat(6, 1fr); gap: 10px; align-items: stretch; }
+.ba .rowlab { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px; display: flex; align-items: center; }
+.ba .stage { height: 300px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.ba .stage.sqc { align-items: center; padding: 0; }
+.ba svg { height: 288px; width: auto; }
+.ba .colhead { font-size: 13px; font-weight: 800; }
+table.cost { width: 100%; border-collapse: collapse; font-size: 13px; font-weight: 600; background: var(--c-surface); border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--c-line); }
+table.cost th, table.cost td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--c-line); }
+table.cost th { font-family: "Fredoka", sans-serif; font-weight: 600; color: var(--c-muted); }
+table.cost td.n { font-family: ui-monospace, "JetBrains Mono", monospace; text-align: right; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+code { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12.5px; background: var(--c-sunken); padding: 1px 5px; border-radius: 6px; }
+.lightdemo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.lightdemo .paper { height: 300px; display: flex; align-items: center; justify-content: center; }
+.lightdemo svg { height: 290px; width: auto; }
+</style>
+</head>
+<body>
+
+<header class="sheet-head">
+  <div>
+    <div class="kicker">Character round two · B · 2.5D</div>
+    <h1>A desk mate, with depth</h1>
+    <p>The same idea as round one: Noodle as a person who sits at your desk and gets up first. This round draws them with depth. The skeleton under the drawing is 3D, the light comes from one place, limbs are shaded as cylinders, and the parts in front cast shadows on the parts behind. The output is still one static SVG per pose, built from pose data and outfit data.</p>
+  </div>
+  <div class="bet"><b>The bet</b>Depth does the explaining. A wrist stretch stops reading as crossed arms once one arm is plainly in front of the other: it is bigger, lit differently, and it throws a shadow on the arm behind. The 3D work happens once, at build time, so GNOME still only loads flat files.</div>
+</header>
+
+<div class="hero">
+  <div class="stage" id="hero"></div>
+  <div class="notes">
+    <div class="note">
+      <h3>Who they are</h3>
+      <ul>
+        <li>Noodle is the office nickname for a long, loose-limbed person, they/them. About five heads tall, with a big bean-shaped head, a visible neck, long arms and big hands. The hands matter here because the stretches are taught with them.</li>
+        <li>Their default face is deadpan: heavy lids, thick brows that do most of the acting, and a round nose that catches the light. The range runs from a half-lidded smirk to wide-eyed panic.</li>
+        <li>Their signatures are a pasta-yellow scrunchie that never leaves the right wrist (in every outfit, so you can spot which arm is which) and a single noodle curl that sticks up from the crown. Their hoodie is coral, so the scrunchie stands out against it.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>Name and voice</h3>
+      <ul>
+        <li>The name stays: "Noodle" is what the office calls them. The voice carries over unchanged: needy and dramatic early in the cycle, deadpan from the pressure level on.</li>
+        <li>Jokes that need a spineless tube get a human version. "I lose a vertebra. I had none to begin with" becomes <i>"Every minute you sit, I lose a vertebra. I'm down to my last few."</i> "I do not have legs" becomes <i>"One of us has to stand. My legs have gone to sleep."</i> "I melt" becomes <i>"I'm becoming the chair."</i></li>
+        <li>Lines that already work for a person stay as they are: "Birds count double", "You type with these", "Pretend the ceiling owes you money".</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>How the 2.5D shading is built</h3>
+      <ul>
+        <li><b>Skeleton.</b> Every joint is a 3D point. Two-bone IK keeps each bone at its real length, so an arm pointing toward you gets shorter on screen without any special drawing.</li>
+        <li><b>Camera and light.</b> The camera sits slightly above (y += z·0.13), which makes hems, cuffs, stripes and belts curve like rings. The key light is warm and comes from top left, slightly in front. Shadows take a cool plum fill so they belong to the stage.</li>
+        <li><b>Form shading.</b> Each limb is a tapered capsule with a linear gradient across it: lit edge, base, core shadow, then a thin warm bounce on the far edge. Heads, buns and caps use radial gradients. Every gradient is a few bytes that point to one shared set of stops per material.</li>
+        <li><b>Cast shadows.</b> Every part is sorted by depth. After each part is drawn, the silhouettes of the nearer parts are drawn again on top of it, shifted along the light by their depth gap and clipped to that part. This needs no filters, only <code>clipPath</code> and <code>&lt;use&gt;</code>.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>What a pose costs</h3>
+      <ul>
+        <li id="costline">…</li>
+        <li>librsvg 2.61 draws every file in this set at 1–17 ms each (measured, see the proof section). There are no filters, masks, scripts or CSS, and nothing outside the file.</li>
+        <li>Left and right versions are not flipped images. <code>render(p, o, {side:'R'})</code> mirrors the pose data and re-shades it, so the light stays at top left and the scrunchie stays on the anatomical right arm.</li>
+      </ul>
+    </div>
+    <div class="note wide">
+      <h3>What changed from round one, and why</h3>
+      <ul>
+        <li><b>Wrist.</b> It no longer reads as crossed arms. The body is turned almost to profile. The near arm is the one being stretched: straight out, hand bent back. The far hand comes in front of the palm and pulls the fingers back. You see one long arm ending in a two-hand knot, not two forearms crossed.</li>
+        <li><b>Shoulder.</b> The hooking hand is now a full hand with fingers wrapped over the stretched arm, and the forearm under it is visible.</li>
+        <li><b>Reach.</b> The hands sit well above the head (the arms are long), instead of resting on the hair like a cap.</li>
+        <li><b>Size.</b> The figures fill cells that are 440 px tall. The face has more range, and the curl and scrunchie give the character an identity.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<section>
+  <h2>Stretches</h2>
+  <div class="sub">Each one-sided stretch is shown on both sides. The right-hand version is the same pose data run through <code>mirror()</code>, re-shaded, with the light still at top left.</div>
+  <div class="poses big" id="stretches"></div>
+  <div class="close" id="close"></div>
+</section>
+
+<section>
+  <h2>App states</h2>
+  <div class="sub">At the desk for the working states, on their feet for the break. The desk faces the same way in every state so the swaps read as one scene.</div>
+  <div class="poses big" id="states"></div>
+</section>
+
+<section>
+  <h2>Make it you</h2>
+  <div class="sub">Six skin tones, each with its own hand-tuned ramp. Dark tones get warm shadows, a visible bounce and lighter palms, instead of the same dark overlay on every tone.</div>
+  <div class="tones" id="tones"></div>
+  <div class="hairs" id="hairs"></div>
+  <div class="grid-cap" style="margin-top:8px">Hair and headwear: crop with the noodle curl, coils, long, bun, bald, cap, hijab<span>Hair is drawn in head space: the hairline is a 3D loop, so it turns with the head. The hijab is a frame around the face with a drape over the shoulders. The cap has a 3D bill that casts its shadow on the face.</span></div>
+  <div class="mixgrid" id="mix"></div>
+  <div class="grid-cap">Six outfits in three of the same poses<span>Tops: hoodie, button shirt, striped knit, tee, dress. Bottoms: chinos, jeans, skirt, shorts. Builds: regular, soft, broad. Each garment is a different shape (sleeve length, skirt hull, hood, collar, rib cuffs), not a recolour. Each one is one entry in the outfit data.</span></div>
+</section>
+
+<section>
+  <h2>Small sizes</h2>
+  <div class="sub">The full figure holds up to about 48 px. Below that it turns to mush, so the 24 and 16 px top-bar and tray icon is a separate drawing: a head and shoulders bust with a cream sticker rim and heavier features.</div>
+  <div class="sizes2">
+    <div class="stage sizebox" id="sizesFull"></div>
+    <div class="stage sizebox" id="sizesMini"></div>
+  </div>
+  <div class="barlabel">GNOME top bar, 24 px</div>
+  <div class="topbar s24" id="bar24"></div>
+  <div class="barlabel">GNOME top bar, 16 px (the tiny cut: no curl, bigger head)</div>
+  <div class="topbar s16" id="bar16"></div>
+  <div class="stage zoom" id="zoom" style="margin-top:14px"></div>
+</section>
+
+<section>
+  <h2>One stretch as a loop</h2>
+  <div class="sub">GNOME can only swap whole files, so the loop is four static frames: rest, arms out, overhead, then up on the toes. The page plays them with CSS steps. The SVG files themselves contain no animation.</div>
+  <div class="motion">
+    <div class="stage loop f6" id="loop"></div>
+    <div><div class="frames" id="frames"></div>
+      <div class="note" style="margin-top:14px"><h3>Timing</h3><ul><li>Six slots of 600 ms: rest, out, up, tiptoe, up, out. The tiptoe frame is the one held longest in the app (a 3 s hold at the top, then back down).</li><li>A blink is the same kind of swap: the <i>blink</i> state file is shown for 130 ms.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Proof: drawn by librsvg</h2>
+  <div class="sub">These are PNGs made by librsvg 2.61 (the renderer GNOME Shell uses) from the shipped files in <code>b-deskmate/svg/</code>, through <code>b-deskmate/rsvg-check.py</code>. They are not browser screenshots. The timing under each one is the librsvg parse and render time at 1x.</div>
+  <div class="proof" id="proof"></div>
+</section>
+
+<section>
+  <h2>Before and after</h2>
+  <div class="sub">Top row: round one, rendered by its own code (the script from <code>d-character/02-person.html</code>, run at build time). Bottom row: the same poses this round.</div>
+  <div class="ba" id="ba"></div>
+</section>
+
+<section>
+  <h2>Cost and notes</h2>
+  <div class="sub">Bytes per shipped file. Gzip brings a full pose to about 11–13 KB. The tray icon is about 8 KB raw and 2 KB gzipped.</div>
+  <div class="cols2">
+    <table class="cost" id="cost"></table>
+    <div class="notes" style="grid-template-columns:1fr">
+      <div class="note"><h3>What still looks wrong</h3><ul>
+        <li>Hands are the weak spot. At 1x a curled hand reads as a mitten. The wrist and shoulder close-ups hold up, but small hands in the seated states are blobs.</li>
+        <li>Three-quarter faces squeeze toward the far edge of the head, and the hair can sit a little like a helmet. Profile heads (wrist, look away) would be better as their own drawing than as the front face turned.</li>
+        <li>In the neck stretch, the hand over the head is readable but sits a little on top of the hair rather than resting on it.</li>
+        <li>Each body part has one depth value. An arm reaching toward you can sort wrong at the elbow, and a few poses fix this with a per-pose depth nudge in the data.</li>
+        <li>A file weighs 45–57 KB, which is three to four times round one. Most of that is gradient references and the cast-shadow <code>&lt;use&gt;</code> lists. Gzip or a defs pass would cut it.</li>
+      </ul></div>
+      <div class="note"><h3>Files</h3><ul>
+        <li><code>b-deskmate/rig.js</code> is the engine: <code>render(pose, outfit, opts)</code>, <code>renderMini(state, outfit, opts)</code> and <code>mirror(pose)</code>.</li>
+        <li><code>b-deskmate/data.js</code> holds the poses and outfits. Each new pose, garment, hair style or tone is one entry.</li>
+        <li><code>b-deskmate/build.js</code> writes <code>svg/</code>, <code>manifest.json</code> and <code>before.js</code>.</li>
+        <li><code>b-deskmate/rsvg-check.py</code> renders through librsvg and writes <code>rsvg/*.png</code> and <code>rsvg/report.tsv</code>.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<script src="b-deskmate/rig.js"></script>
+<script src="b-deskmate/data.js"></script>
+<script src="b-deskmate/before.js"></script>
+<script>
+const {render, renderMini, SKIN, HAIR, TOPS} = DeskMate;
+const {OUTFITS} = DeskMateData;
+const $ = id => document.getElementById(id);
+const D = OUTFITS.noodle;
+const kb = s => (s.length / 1024).toFixed(1) + ' KB';
+
+$('hero').innerHTML = render('hello', D);
+
+function cell(svg, title, cap, o = {}) {
+  return `<div class="pose${o.sq ? ' sq' : ''}"><div class="${o.paper ? 'paper' : 'stage'}">${o.tag ? `<div class="side-tag">${o.tag}</div>` : ''}${svg}</div><div class="cap">${title}<span>${cap}</span></div></div>`;
+}
+function pair(p, title, cap, o = {}) {
+  const a = render(p, D), b = render(p, D, {side: 'R'});
+  const k = o.paper ? 'paper' : 'stage';
+  return `<div class="pose pair"><div class="two"><div class="${k}"><div class="side-tag">SIDE L · ${kb(a)}</div>${a}</div><div class="${k}"><div class="side-tag">SIDE R · mirrored data</div>${b}</div></div><div class="cap">${title}<span>${cap}</span></div></div>`;
+}
+$('stretches').innerHTML = [
+  pair('wrist', 'Wrist', 'Arm straight out, palm away, fingers back. Pull gently with the other hand. You type with these.'),
+  pair('shoulder', 'Shoulder, across the chest', 'Arm across, and the other hand pulls at the elbow, not the wrist.', {paper: true}),
+  pair('neck', 'Neck tilt', 'Ear toward the shoulder. The hand only rests there. Twenty seconds a side.'),
+  pair('side', 'Side bend', 'Hips stay put. Reach over like you are getting something off a high shelf.'),
+  pair('look', 'Look away', 'Something six metres off. Birds count double.'),
+  cell(render('reach', D), 'Reach up', 'Pretend the ceiling owes you money.'),
+  cell(render('standUp', D), 'Stand up', 'Hands on knees, weight over the feet. One of us has to stand.', {sq: true, paper: true}),
+].join('');
+
+$('close').innerHTML =
+  `<div><div class="stage"><div class="side-tag">CLOSE-UP · same file, cropped viewBox</div>${render('wrist', D, {viewBox: '8 30 140 108'})}</div><div class="cap">Wrist, close<span>The near arm (bigger, lit) is the stretched one. The far hand comes round in front of the palm and hooks over the fingertips. Honest read: the two-hand knot works at this size, but the gripping fingers are busy and the profile face pushes the far eye off the head edge.</span></div></div>` +
+  `<div><div class="stage"><div class="side-tag">CLOSE-UP</div>${render('shoulder', D, {viewBox: '50 46 112 100'})}</div><div class="cap">Shoulder, close<span>The hooking hand sits on the arm above the elbow, and the far forearm rises to it from below. Honest read: the hand reads more as a fist pressed on the chest than as fingers wrapping the arm.</span></div></div>`;
+
+$('states').innerHTML = [
+  cell(render('fresh', D), 'Fresh', 'Spine like a breadstick. Enjoy it.', {sq: true}),
+  cell(render('slump', D), 'Slump', "I'm becoming the chair.", {sq: true}),
+  cell(render('due', D), 'Due', 'Time. Up. Both of us.', {sq: true, paper: true}),
+  cell(render('late', D), 'Late', 'Every minute you sit, I lose a vertebra. I am down to my last few.', {sq: true}),
+  cell(render('held', D), 'Held', 'Headphones on. The break goes on your tab.', {sq: true}),
+  cell(render('blink', D), 'Blink', 'The fresh file with the eyes shut, swapped in for 130 ms.', {sq: true}),
+  cell(render('brk', D), 'On a break', 'This is the good part.'),
+  cell(render('reach1', D), 'Break, mid-stretch', 'Arms out. The ceiling still owes you.', {paper: true}),
+].join('');
+
+// skin tones: head and shoulders crop of the same pose
+const toneKeys = ['rice', 'peach', 'honey', 'bronze', 'umber', 'ebony'];
+$('tones').innerHTML = toneKeys.map(k => {
+  const s = SKIN[k];
+  return `<div><div class="stage">${render('hello', Object.assign({}, D, {skin: k}), {viewBox: '42 18 118 118'})}</div><div class="tone-cap"><span style="background:${s.lit}"></span><span style="background:${s.base}"></span><span style="background:${s.core}"></span> ${s.name}</div></div>`;
+}).join('');
+const hairOpts = [
+  ['crop', {style: 'crop', colour: '#4a2a1e'}, 'peach'], ['coils', {style: 'coils', colour: '#241410'}, 'ebony'], ['long', {style: 'long', colour: '#a5482c'}, 'rice'],
+  ['bun', {style: 'bun', colour: '#e3b866'}, 'honey'], ['bald', {style: 'bald', colour: '#1c0e0a'}, 'umber'], ['cap', {style: 'cap', colour: '#2a1a14', cap: '#7ef0c4'}, 'bronze'], ['hijab', {style: 'hijab', colour: '#7a5cc8'}, 'honey'],
+];
+$('hairs').innerHTML = hairOpts.map(([n, h, sk]) => `<div><div class="paper">${render('hello', Object.assign({}, D, {hair: h, skin: sk}), {viewBox: '50 6 104 104'})}</div><div class="tone-cap">${HAIR[n].name}</div></div>`).join('');
+
+const OF = ['noodle', 'monday', 'stripes', 'summer', 'hijab', 'cosy'];
+const rows = [['hello', 'Hello', 'standing, three-quarter', false], ['shoulder', 'Shoulder stretch', 'the same joints in every outfit', false], ['fresh', 'At the desk', 'seated, fresh', true]];
+let mix = '<div></div>' + OF.map(k => `<div class="colhead">${OUTFITS[k].name}<span>${OUTFITS[k].note}</span></div>`).join('');
+for (const [p, t, s, sq] of rows) {
+  mix += `<div class="rowlab">${t}<span>${s}</span></div>`;
+  mix += OF.map((k, i) => `<div class="${i % 2 ? 'paper' : 'stage'}${sq ? ' sqc' : ''}">${render(p, OUTFITS[k])}</div>`).join('');
+}
+$('mix').innerHTML = mix;
+
+// small sizes
+$('sizesFull').innerHTML = [96, 48, 24, 16].map(h => `<figure>${render('hello', D, {size: h})}${h} px · full figure</figure>`).join('') +
+  `<figure>${render('hello', D, {size: 96, viewBox: '40 10 120 120'})}96 px · bust crop</figure>`;
+$('sizesMini').innerHTML = [96, 48, 24, 16].map(h => `<figure>${renderMini('upright', D, {size: h, tiny: h <= 16})}${h} px · tray drawing</figure>`).join('');
+const pills = [['upright', '19m', 'ind'], ['slump', '3m', 'ind'], ['due', 'now', 'ind due'], ['late', '+4m', 'ind late'], ['held', 'held', 'ind held'], ['brk', '4:30', 'ind brk']];
+$('bar24').innerHTML = pills.map(([st, t, c]) => `<div class="${c}">${renderMini(st, D)}${t}</div>`).join('');
+$('bar16').innerHTML = pills.map(([st, t, c]) => `<div class="${c}">${renderMini(st, D, {tiny: true})}${t}</div>`).join('');
+$('zoom').innerHTML = pills.map(([st]) => `<figure>${renderMini(st, D)}${st}</figure>`).join('') +
+  ['monday', 'stripes', 'summer', 'hijab', 'cosy'].map(k => `<figure>${renderMini('upright', OUTFITS[k])}${k}</figure>`).join('') +
+  ['upright', 'due', 'late'].map(st => `<figure>${renderMini(st, D, {tiny: true})}16 cut · ${st}</figure>`).join('');
+
+// loop
+const seq = ['reach0', 'reach1', 'reach2', 'reach3', 'reach2', 'reach1'];
+$('loop').innerHTML = seq.map(p => render(p, D)).join('');
+$('frames').innerHTML = ['reach0', 'reach1', 'reach2', 'reach3'].map((p, i) => `<div><div class="stage">${render(p, D)}</div><div class="cap">${i + 1} · ${['rest', 'arms out', 'overhead', 'tiptoe'][i]}</div></div>`).join('');
+
+// librsvg proof
+const proofList = [['hello', '11.4'], ['wrist', ''], ['wrist-R', ''], ['shoulder', ''], ['neck', ''], ['side', ''], ['look', ''], ['reach', ''],
+  ['standUp', ''], ['fresh', ''], ['slump', ''], ['due', ''], ['late', ''], ['held', ''], ['brk', ''], ['outfit-hijab-hello', ''],
+  ['outfit-monday-hello', ''], ['outfit-stripes-hello', ''], ['outfit-summer-hello', ''], ['outfit-cosy-hello', ''], ['mini-upright', ''], ['mini-late', ''], ['mini16-upright', ''], ['mini16-held', '']];
+fetch('b-deskmate/rsvg/report.tsv').then(r => r.ok ? r.text() : '').catch(() => '').then(t => {
+  const ms = {};
+  for (const line of (t || '').split('\n')) { const c = line.split('\t'); if (c.length >= 3) ms[c[0]] = c; }
+  $('proof').innerHTML = proofList.map(([n]) => `<figure><img src="b-deskmate/rsvg/${n}.png" class="${n.startsWith('mini') ? 'tiny' : ''}" alt="${n} rendered by librsvg"><figcaption>${n}<br>${ms[n] ? (ms[n][1] / 1024).toFixed(1) + ' KB · ' + ms[n][2] : ''}</figcaption></figure>`).join('');
+  // cost table from the same report
+  const order = ['hello', 'wrist', 'shoulder', 'neck', 'side', 'look', 'reach', 'standUp', 'fresh', 'slump', 'due', 'late', 'held', 'brk', 'blink', 'mini-upright', 'mini16-upright'];
+  $('cost').innerHTML = '<tr><th>File</th><th style="text-align:right">Bytes</th><th style="text-align:right">librsvg, 1x</th><th style="text-align:right">Round one</th></tr>' +
+    order.map(n => {
+      const b1 = {neck: 'neckL'}[n] || n;
+      const old = window.BEFORE[b1] ? window.BEFORE[b1].length.toLocaleString() : '';
+      return `<tr><td>${n}</td><td class="n">${ms[n] ? (+ms[n][1]).toLocaleString() : ''}</td><td class="n">${ms[n] ? ms[n][2] : ''}</td><td class="n">${old}</td></tr>`;
+    }).join('');
+});
+
+// cost line in the hero notes, measured live
+{
+  const ps = ['hello', 'wrist', 'shoulder', 'neck', 'reach', 'fresh', 'late', 'brk'].map(p => render(p, D).length);
+  $('costline').textContent = `A full pose in the default outfit is ${Math.round(Math.min(...ps) / 1024)}–${Math.round(Math.max(...ps) / 1024)} KB of SVG (about half of that is gradient and clip definitions), around 12 KB gzipped. The tray drawing is about 8 KB. Round one was 9–17 KB a pose.`;
+}
+
+// before and after
+const BA = [['neckL', 'neck', 'Neck tilt'], ['shoulder', 'shoulder', 'Shoulder'], ['wrist', 'wrist', 'Wrist'], ['reach', 'reach', 'Reach up'], ['look', 'look', 'Look away'], ['slump', 'slump', 'Slump']];
+$('ba').innerHTML = '<div></div>' + BA.map(b => `<div class="colhead">${b[2]}</div>`).join('') +
+  '<div class="rowlab">Round one</div>' + BA.map(([a]) => `<div class="stage">${window.BEFORE[a]}</div>`).join('') +
+  '<div class="rowlab">Round two</div>' + BA.map(([, b]) => `<div class="stage${b === 'slump' ? ' sqc' : ''}">${render(b, D)}</div>`).join('');
+</script>
+</body>
+</html>

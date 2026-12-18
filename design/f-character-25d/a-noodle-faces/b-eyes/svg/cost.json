@@ -1,0 +1,128 @@
+{
+ "neutral": {
+  "bytes": 2742,
+  "small": 2289,
+  "today": 669,
+  "todayFrom": "neutral"
+ },
+ "fresh": {
+  "bytes": 4187,
+  "small": 2764,
+  "today": 1085,
+  "todayFrom": "fresh"
+ },
+ "bored": {
+  "bytes": 2812,
+  "small": 2354,
+  "today": 641,
+  "todayFrom": "seated"
+ },
+ "slump": {
+  "bytes": 3949,
+  "small": 2448,
+  "today": 968,
+  "todayFrom": "slump"
+ },
+ "nudge": {
+  "bytes": 3752,
+  "small": 2533,
+  "today": 913,
+  "todayFrom": "due"
+ },
+ "plead": {
+  "bytes": 3892,
+  "small": 2579,
+  "today": 913,
+  "todayFrom": "due"
+ },
+ "sulk": {
+  "bytes": 3907,
+  "small": 2485,
+  "today": 968,
+  "todayFrom": "slump"
+ },
+ "panic": {
+  "bytes": 3508,
+  "small": 3038,
+  "today": 1009,
+  "todayFrom": "late"
+ },
+ "shush": {
+  "bytes": 3689,
+  "small": 3017,
+  "today": 943,
+  "todayFrom": "held"
+ },
+ "strain": {
+  "bytes": 3034,
+  "small": 1945,
+  "today": 993,
+  "todayFrom": "wrist"
+ },
+ "relief": {
+  "bytes": 1750,
+  "small": 1488,
+  "today": 912,
+  "todayFrom": "neck"
+ },
+ "proud": {
+  "bytes": 4263,
+  "small": 2949,
+  "today": 654,
+  "todayFrom": "standing"
+ },
+ "sleepy": {
+  "bytes": 3663,
+  "small": 2691,
+  "today": 943,
+  "todayFrom": "held"
+ },
+ "celebrate": {
+  "bytes": 2312,
+  "small": 1561,
+  "today": 657,
+  "todayFrom": "brk"
+ },
+ "surprised": {
+  "bytes": 2265,
+  "small": 2017,
+  "today": 913,
+  "todayFrom": "due"
+ },
+ "smug": {
+  "bytes": 3003,
+  "small": 2351,
+  "today": 547,
+  "todayFrom": "pinch"
+ },
+ "ouch": {
+  "bytes": 3352,
+  "small": 2679,
+  "today": 993,
+  "todayFrom": "wrist"
+ },
+ "deadpan": {
+  "bytes": 2466,
+  "small": 2027,
+  "today": 669,
+  "todayFrom": "neutral"
+ },
+ "suspicious": {
+  "bytes": 3233,
+  "small": 2712,
+  "today": 957,
+  "todayFrom": "shoulder"
+ },
+ "lookfar": {
+  "bytes": 3784,
+  "small": 2888,
+  "today": 650,
+  "todayFrom": "look"
+ },
+ "alert": {
+  "bytes": 1837,
+  "small": 1785,
+  "today": 913,
+  "todayFrom": "due"
+ }
+}

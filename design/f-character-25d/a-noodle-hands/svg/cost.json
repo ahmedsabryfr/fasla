@@ -1,0 +1,149 @@
+{
+ "neck": {
+  "outfit": "knit",
+  "total": 66889,
+  "hands": 11065,
+  "small": 65523,
+  "old": 65037
+ },
+ "neckDown": {
+  "outfit": "hoodie",
+  "total": 54210,
+  "hands": 11842,
+  "small": 52287,
+  "old": 52276
+ },
+ "shoulder": {
+  "outfit": "hoodie",
+  "total": 52246,
+  "hands": 18362,
+  "small": 49962,
+  "old": 50402
+ },
+ "wrist": {
+  "outfit": "desk",
+  "total": 44341,
+  "hands": 16603,
+  "small": 41596,
+  "old": 45716
+ },
+ "reach": {
+  "outfit": "dungas",
+  "total": 51534,
+  "hands": 11847,
+  "small": 49831,
+  "old": 49493
+ },
+ "reachMid": {
+  "outfit": "dungas",
+  "total": 51570,
+  "hands": 11891,
+  "small": 49851,
+  "old": 49235
+ },
+ "side": {
+  "outfit": "rain",
+  "total": 41530,
+  "hands": 13508,
+  "small": 39617,
+  "old": 37462
+ },
+ "look": {
+  "outfit": "plain",
+  "total": 22551,
+  "hands": 11325,
+  "small": 21049,
+  "old": 21050
+ },
+ "standing": {
+  "outfit": "desk",
+  "total": 50404,
+  "hands": 13826,
+  "small": 48042,
+  "old": 46528
+ },
+ "seated": {
+  "outfit": "desk",
+  "total": 47072,
+  "hands": 10877,
+  "small": 45823,
+  "old": 46108
+ },
+ "neutral": {
+  "outfit": "desk",
+  "total": 46524,
+  "hands": 11838,
+  "small": 44604,
+  "old": 44602
+ },
+ "fresh": {
+  "outfit": "desk",
+  "total": 50435,
+  "hands": 15137,
+  "small": 48319,
+  "old": 44615
+ },
+ "slump": {
+  "outfit": "desk",
+  "total": 44811,
+  "hands": 11818,
+  "small": 42835,
+  "old": 42915
+ },
+ "due": {
+  "outfit": "desk",
+  "total": 49710,
+  "hands": 13510,
+  "small": 47558,
+  "old": 45609
+ },
+ "late": {
+  "outfit": "desk",
+  "total": 44985,
+  "hands": 14900,
+  "small": 42841,
+  "old": 40000
+ },
+ "held": {
+  "outfit": "desk",
+  "total": 46362,
+  "hands": 12510,
+  "small": 43893,
+  "old": 43536
+ },
+ "brk": {
+  "outfit": "desk",
+  "total": 46934,
+  "hands": 11855,
+  "small": 45223,
+  "old": 44547
+ },
+ "watch": {
+  "outfit": "desk",
+  "total": 41538,
+  "hands": 12883,
+  "small": 39647,
+  "old": null
+ },
+ "thumbs": {
+  "outfit": "desk",
+  "total": 47548,
+  "hands": 12687,
+  "small": 45879,
+  "old": null
+ },
+ "wave": {
+  "outfit": "desk",
+  "total": 46790,
+  "hands": 11826,
+  "small": 44989,
+  "old": null
+ },
+ "pinch": {
+  "outfit": "desk",
+  "total": 47863,
+  "hands": 13264,
+  "small": 46081,
+  "old": null
+ }
+}

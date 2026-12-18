@@ -1,6 +1,6 @@
-// node tests/seed-log.mjs <data-dir> : writes a believable week into <data-dir>/noodle-break/log.json
+// node tests/seed-log.mjs <data-dir> : writes a believable week into <data-dir>/fasla/log.json
 import {mkdirSync, writeFileSync} from 'node:fs';
-const dir = `${process.argv[2]}/noodle-break`;
+const dir = `${process.argv[2]}/fasla`;
 const MIN = 60000, key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const days = {};
 const plan = [[5, 0], [4, 1], [6, 0], [3, 3], [5, 1], [6, 1], null]; // [taken, skipped] per day, oldest first; today is built below

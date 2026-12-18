@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1600x4000">
+<meta name="viewport" content="width=1600">
+<title>One line · Noodle character D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* the light proof surface stays light in the board's dark theme too: the line colour is baked in */
+  .paper { background: #fbf7ef; }
+  .paper-ink { color: #4a1a14; }
+  .poses.four, .poses.seven { grid-template-columns: repeat(4, 1fr); }
+  .poses.pair { grid-template-columns: repeat(4, 1fr); }
+  .lw { display: flex; align-items: flex-end; gap: 36px; padding: 22px 28px 16px; }
+  .lw figure { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #6b5a52; }
+  .lw svg { display: block; width: auto; }
+  .motion { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .loop { height: 320px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; position: relative; }
+  .loop .fr { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); visibility: hidden; }
+  .loop .fr svg { height: 290px; width: auto; display: block; }
+  .loop4 .fr { animation: f4 2.8s steps(1, end) infinite; }
+  .loop4 .fr:nth-child(2) { animation-delay: -2.1s; }
+  .loop4 .fr:nth-child(3) { animation-delay: -1.4s; }
+  .loop4 .fr:nth-child(4) { animation-delay: -.7s; }
+  @keyframes f4 { 0% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+  .loop2 .fr { animation: f2 1.6s steps(1, end) infinite; }
+  .loop2 .fr:nth-child(2) { animation-delay: -.8s; }
+  @keyframes f2 { 0% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+  .blinkloop .fr:nth-child(1) { animation: b1 3.2s steps(1, end) infinite; }
+  .blinkloop .fr:nth-child(2) { animation: b2 3.2s steps(1, end) infinite; }
+  @keyframes b1 { 0% { visibility: visible; } 95.9%, 100% { visibility: hidden; } }
+  @keyframes b2 { 0% { visibility: hidden; } 95.9% { visibility: visible; } 100% { visibility: hidden; } }
+  .topbar + .topbar { margin-top: 10px; }
+  .topbar .lbl { margin-right: auto; font-family: "Nunito", sans-serif; font-size: 12px; font-weight: 700; color: #8d7f86; letter-spacing: .3px; }
+  .topbar.s16 .ind svg { height: 16px; }
+  .topbar.s24 .ind svg { height: 24px; }
+  .tray-notes { margin-top: 12px; font-size: 13.5px; line-height: 1.5; font-weight: 600; color: var(--c-muted); max-width: 1200px; }
+  .zoom figure.sep { margin-left: 18px; }
+</style>
+</head>
+<body>
+
+<header class="sheet-head">
+  <div>
+    <div class="kicker">Character round · D</div>
+    <h1>One line</h1>
+    <p>Noodle as one confident pen line: a lean, gangly adult about six heads tall, with a round head, dot eyes and a mouth made of one short stroke. The clothes are flat riso colour printed slightly off the line. He is the exercise diagram in the app, but he still has opinions.</p>
+  </div>
+  <div class="bet"><b>The bet</b>Clarity and platform fit. The clearest demonstration of every stretch, one stroke weight that scales from the top bar to full screen, and a mini that can be a monochrome symbolic icon, which is how GNOME draws its top bar.</div>
+</header>
+
+<section class="hero">
+  <div class="stage"><div class="fig" data-pose="neutral" data-outfit="A"></div></div>
+  <div class="notes">
+    <div class="note"><h3>Identity</h3>Still Noodle, now the gangly one: long limbs, narrow shoulders, a slight lean in how he stands. A round head with two dot eyes, short-stroke brows and a one-stroke mouth. Personality comes from posture and line, not detail: he stands with his weight on one hip, tilts his head when he talks, and when he is late he literally scribbles himself out.</div>
+    <div class="note"><h3>How the rig works here</h3>A pose is a joint list: head (centre, tilt, turn), neck, pelvis, shoulders, hands and feet. Elbows and knees come from two-bone IK with a bend side, so the elbow can never fold backwards. Every limb is one stroked path; clothes are the same joints stroked wider in colour and shifted 2.2 by 1.8 units, the misregistration. <code>render(pose, outfit, {line, side, skinFill})</code> returns a static SVG: literal colours, no style tag, no mask, no filter.</div>
+    <div class="note"><h3>Customisation</h3><ul><li>At launch: top (hoodie, tee, overshirt), bottom (trousers, shorts), hair line (flick, bun, curls, cap), accessory (glasses, headphones), each colour from the app palette.</li><li>Later: more garment shapes (jacket, skirt, dungarees), seasonal hats, a left-handed default, a thicker line for low vision.</li><li>Cost per new item: one shape function, no redraw of any pose.</li></ul></div>
+    <div class="note"><h3>Skin, and what it means</h3>By default the figure has no skin fill: the face is whatever surface he stands on. Nobody is asked to pick a tone and none is assumed. The catch is honest: on a light surface the empty face reads light, so the default is not perfectly neutral. The optional tone fill (shown below) sits behind the line like the clothes do, so a user who wants to see themselves can, without that becoming the default.</div>
+    <div class="note"><h3>What survives of today's Noodle</h3><ul><li>The name and the voice: needy early, deadpan late.</li><li>The yellow: the default hoodie is pasta yellow.</li><li>The outline colour, #4a1a14, as the line on light surfaces.</li><li>The noodle itself, as the curl on top of his head and in how bendy his limbs are.</li></ul></div>
+    <div class="note"><h3>What it drops</h3><ul><li>The tube body, the squash and stretch, the shine and the blush.</li><li>The knot: late is now a scribble cloud and frazzled hair, drawn with the same line.</li><li>The idea that he copies your spine. He now shows you what to do with it.</li></ul></div>
+    <div class="note wide"><h3>Why the line, at every size</h3>A filled character gets muddy as it shrinks. This one changes stroke weight instead: 3.4 units at full size, heavier on small renders, and at tray size a separate head drawing with the curl and the face. In the top bar it can be a single-colour symbolic icon that GNOME recolours like any other, or the colour version with the hoodie behind the line.</div>
+  </div>
+</section>
+
+<section>
+  <h2>Stretch demonstrations</h2>
+  <div class="sub">Motion marks (arrows, repeat ticks) are props in the pose data. Light cells use the outline colour as the line.</div>
+  <div class="poses seven">
+    <div class="pose"><div class="paper"><div class="fig" data-pose="neck" data-outfit="A" data-line="dark"></div></div><div class="cap">Ear to shoulder. Let the hand do the lifting.<span>Neck tilt, 20 s a side</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="shoulder" data-outfit="A"></div></div><div class="cap">Pull it across. Your shoulder typed all morning too.<span>Shoulder, arm across the chest</span></div></div>
+    <div class="pose"><div class="paper"><div class="fig" data-pose="wrist" data-outfit="A" data-line="dark"></div></div><div class="cap">Palm out, fingers back. Nine thousand keys today.<span>Wrist stretch</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="reach" data-outfit="A"></div></div><div class="cap">Pretend the ceiling owes you money.<span>Reach up, both arms</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="sit" data-outfit="A"></div></div><div class="cap">Feet flat. Hands on knees. Here we go.<span>Stand up, 1 of 2: seated</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="stand" data-outfit="A"></div></div><div class="cap">All the way up. You look taller.<span>Stand up, 2 of 2: standing</span></div></div>
+    <div class="pose"><div class="paper"><div class="fig" data-pose="look" data-outfit="A" data-line="dark"></div></div><div class="cap">Something six metres off. A window counts.<span>Look away</span></div></div>
+  </div>
+  <div class="sub" style="margin-top:18px">Left and right. A routine step is {pose, side, sec, cue}; <code>render(pose, outfit, {side:'R'})</code> mirrors the joints, not the picture, so the face, the question mark and the arrows still read the right way round.</div>
+  <div class="poses pair">
+    <div class="pose"><div class="stage"><div class="fig" data-pose="neck" data-outfit="A" data-side="L"></div></div><div class="cap">Left. Slowly.<span>neck · side L</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="neck" data-outfit="A" data-side="R"></div></div><div class="cap">Now the other ear.<span>neck · side R</span></div></div>
+    <div class="pose"><div class="paper"><div class="fig" data-pose="shoulder" data-outfit="A" data-line="dark" data-side="L"></div></div><div class="cap">One arm across.<span>shoulder · side L</span></div></div>
+    <div class="pose"><div class="paper"><div class="fig" data-pose="shoulder" data-outfit="A" data-line="dark" data-side="R"></div></div><div class="cap">Swap. Yes, that one too.<span>shoulder · side R</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="wrist" data-outfit="A" data-side="L"></div></div><div class="cap">Hold it. Breathe.<span>wrist · side L</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="wrist" data-outfit="A" data-side="R"></div></div><div class="cap">Other hand. Fair is fair.<span>wrist · side R</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>App states</h2>
+  <div class="sub">What he does while you work. Late replaces the knot: he scribbles himself out.</div>
+  <div class="poses seven">
+    <div class="pose"><div class="stage"><div class="fig" data-pose="fresh" data-outfit="A"></div></div><div class="cap">Spine like a breadstick. Enjoy it.<span>fresh · upright</span></div></div>
+    <div class="pose"><div class="paper"><div class="fig" data-pose="slump" data-outfit="A" data-line="dark"></div></div><div class="cap">I am becoming a croissant.<span>slump · late in the cycle</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="due" data-outfit="A"></div></div><div class="cap">Time. Up. Both of us.<span>due · the question</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="late" data-outfit="A"></div></div><div class="cap">I've drawn myself into a scribble about it.<span>late · replaces the knot</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="held" data-outfit="A"></div></div><div class="cap">You talk. I count.<span>held · headphones, quiet</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="brk" data-outfit="A"></div></div><div class="cap">This is the good part.<span>on break</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="neutral" data-outfit="A" data-blink="1"></div></div><div class="cap">Blink frame.<span>same pose, eyes shut, swapped in for 130 ms</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Outfits</h2>
+  <div class="sub">Same body, same joints. Each garment is a colour shape generated from the pose, printed a little off the line.</div>
+  <div class="outfits">
+    <div class="pose"><div class="stage"><div class="fig" data-pose="neutral" data-outfit="A"></div></div><div class="cap">Hoodie day<span>pasta hoodie, blue trousers, the flick</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="neutral" data-outfit="B"></div></div><div class="cap">Tee and shorts<span>mint tee, tomato shorts, bun, glasses</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="neutral" data-outfit="C"></div></div><div class="cap">Overshirt<span>open tomato overshirt, sky trousers, curls, headphones</span></div></div>
+  </div>
+  <div class="outfits" style="margin-top:14px">
+    <div class="pose"><div class="paper"><div class="fig" data-pose="reach" data-outfit="A" data-line="dark"></div></div><div class="cap">Hoodie day, reaching<span>sleeves follow the arms up</span></div></div>
+    <div class="pose"><div class="paper"><div class="fig" data-pose="reach" data-outfit="B" data-line="dark"></div></div><div class="cap">Tee and shorts, reaching<span>short sleeves stay on the upper arm</span></div></div>
+    <div class="pose"><div class="paper"><div class="fig" data-pose="reach" data-outfit="C" data-line="dark"></div></div><div class="cap">Overshirt, reaching<span>the open front stretches with the torso</span></div></div>
+  </div>
+  <div class="sub" style="margin-top:18px">Skin: no fill by default (the face is the surface), or an optional tone printed behind the head and hands.</div>
+  <div class="poses four">
+    <div class="pose"><div class="stage"><div class="fig" data-pose="neutral" data-outfit="D"></div></div><div class="cap">No fill, on plum<span>the default; cap hair line</span></div></div>
+    <div class="pose"><div class="paper"><div class="fig" data-pose="neutral" data-outfit="D" data-line="dark"></div></div><div class="cap">No fill, on paper<span>reads light: the honest catch</span></div></div>
+    <div class="pose"><div class="stage"><div class="fig" data-pose="neutral" data-outfit="E" data-skin="1"></div></div><div class="cap">Tone fill, on plum<span>opt in, any tone</span></div></div>
+    <div class="pose"><div class="paper"><div class="fig" data-pose="neutral" data-outfit="F" data-line="dark" data-skin="1"></div></div><div class="cap">Tone fill, on paper<span>behind the line, like the clothes</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Tray</h2>
+  <div class="sub">At 16 and 24 px arms and clothes do not read, so the tray is a head: curl, face, and one colour at most. Symbolic (one colour, GNOME recolours it) and colour versions.</div>
+  <div class="tray-row">
+    <div>
+      <div class="topbar s16"><span class="lbl">16 px · symbolic</span>
+        <span class="ind"><span class="mini" data-state="upright" data-mode="mono" data-ink="#f2ecee"></span>19m</span>
+        <span class="ind"><span class="mini" data-state="slump" data-mode="mono" data-ink="#f2ecee"></span>3m</span>
+        <span class="ind due"><span class="mini" data-state="due" data-mode="mono" data-ink="#ffc95c"></span>now</span>
+        <span class="ind late"><span class="mini" data-state="late" data-mode="mono" data-ink="#2e0703"></span>+4m</span>
+        <span class="ind held"><span class="mini" data-state="held" data-mode="mono" data-ink="#c9f8e6"></span>held</span>
+        <span class="ind brk"><span class="mini" data-state="brk" data-mode="mono" data-ink="#08321f"></span>4:30</span>
+      </div>
+      <div class="topbar s24"><span class="lbl">24 px · symbolic</span>
+        <span class="ind"><span class="mini" data-state="upright" data-mode="mono" data-ink="#f2ecee"></span>19m</span>
+        <span class="ind"><span class="mini" data-state="slump" data-mode="mono" data-ink="#f2ecee"></span>3m</span>
+        <span class="ind due"><span class="mini" data-state="due" data-mode="mono" data-ink="#ffc95c"></span>now</span>
+        <span class="ind late"><span class="mini" data-state="late" data-mode="mono" data-ink="#2e0703"></span>+4m</span>
+        <span class="ind held"><span class="mini" data-state="held" data-mode="mono" data-ink="#c9f8e6"></span>held</span>
+        <span class="ind brk"><span class="mini" data-state="brk" data-mode="mono" data-ink="#08321f"></span>4:30</span>
+      </div>
+    </div>
+    <div>
+      <div class="topbar s16"><span class="lbl">16 px · colour</span>
+        <span class="ind"><span class="mini" data-state="upright"></span>19m</span>
+        <span class="ind"><span class="mini" data-state="slump"></span>3m</span>
+        <span class="ind due"><span class="mini" data-state="due"></span>now</span>
+        <span class="ind late"><span class="mini" data-state="late" data-ink="#4a1a14"></span>+4m</span>
+        <span class="ind held"><span class="mini" data-state="held"></span>held</span>
+        <span class="ind brk"><span class="mini" data-state="brk" data-ink="#4a1a14"></span>4:30</span>
+      </div>
+      <div class="topbar s24"><span class="lbl">24 px · colour</span>
+        <span class="ind"><span class="mini" data-state="upright"></span>19m</span>
+        <span class="ind"><span class="mini" data-state="slump"></span>3m</span>
+        <span class="ind due"><span class="mini" data-state="due"></span>now</span>
+        <span class="ind late"><span class="mini" data-state="late" data-ink="#4a1a14"></span>+4m</span>
+        <span class="ind held"><span class="mini" data-state="held"></span>held</span>
+        <span class="ind brk"><span class="mini" data-state="brk" data-ink="#4a1a14"></span>4:30</span>
+      </div>
+    </div>
+  </div>
+  <div class="stage zoom" style="margin-top:14px">
+    <figure><span class="mini" data-state="upright" data-mode="mono"></span>upright</figure>
+    <figure><span class="mini" data-state="slump" data-mode="mono"></span>slump</figure>
+    <figure><span class="mini" data-state="due" data-mode="mono"></span>due</figure>
+    <figure><span class="mini" data-state="late" data-mode="mono"></span>late</figure>
+    <figure><span class="mini" data-state="held" data-mode="mono"></span>held</figure>
+    <figure><span class="mini" data-state="brk" data-mode="mono"></span>break</figure>
+    <figure class="sep"><span class="mini" data-state="upright"></span>upright</figure>
+    <figure><span class="mini" data-state="slump"></span>slump</figure>
+    <figure><span class="mini" data-state="due"></span>due</figure>
+    <figure><span class="mini" data-state="late"></span>late</figure>
+    <figure><span class="mini" data-state="held"></span>held</figure>
+    <figure><span class="mini" data-state="brk"></span>break</figure>
+  </div>
+  <div class="paper lw" style="margin-top:14px" id="lw"></div>
+  <p class="tray-notes">Line weight compensation: the same rig at four sizes, with the stroke thickened as the render shrinks so the line keeps the same visual weight. Below about 48 px the full figure stops reading and the head mini takes over. The symbolic mini is one colour and no fills except the headphone cups, so GNOME can recolour it to the panel text colour, like any other indicator.</p>
+</section>
+
+<section>
+  <h2>Motion</h2>
+  <div class="sub">File swaps only, the way GNOME can play it: one SVG per frame, shown in turn.</div>
+  <div class="motion">
+    <div class="pose"><div class="stage loop loop4" id="mo-neck"></div><div class="cap">Neck roll, 4 frames at 0.7 s<span>left, down, right, down</span></div></div>
+    <div class="pose"><div class="stage loop loop2" id="mo-reach"></div><div class="cap">Reach, 2 frames at 0.8 s<span>arms at the shoulders, arms up</span></div></div>
+    <div class="pose"><div class="stage loop blinkloop" id="mo-blink"></div><div class="cap">Blink<span>pose.svg, then pose-blink.svg for 130 ms</span></div></div>
+  </div>
+</section>
+
+<script>
+/* ===================== Noodle, direction D: the one-line rig =====================
+   render(pose, outfit, opts) -> static SVG string (viewBox 0 0 200 240, ground y 228).
+   mini(state, outfit, opts)  -> static SVG string (viewBox 0 0 48 48), the tray head.
+   No styles, no masks, no filters, literal colours only, so librsvg draws it as is. */
+
+const LINE_DARK = '#4a1a14', LINE_CREAM = '#fff2e0';
+const R = 16.5, UP = 33, FO = 31, TH = 49, SH = 49, OFF = [2.2, 1.8];
+
+const f1 = n => Math.round(n * 10) / 10;
+const P2 = p => f1(p[0]) + ' ' + f1(p[1]);
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const norm = a => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
+const perp = a => [-a[1], a[0]];
+const rot = (p, deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+const dirv = deg => { const r = deg * Math.PI / 180; return [Math.cos(r), Math.sin(r)]; };
+const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.substr(i, 2), 16) * k).toString(16).padStart(2, '0')).join('');
+
+// two-bone IK. bend +1 puts the joint on the left of A->C (screen), -1 on the right.
+function ik(A, C, l1, l2, bend) {
+  let d = dist(A, C); const u = norm(sub(C, A));
+  const max = (l1 + l2) * 0.999;
+  if (d > max) { C = add(A, mul(u, max)); d = max; }
+  const dd = Math.max(d, Math.abs(l1 - l2) + 0.5);
+  const a = (l1 * l1 - l2 * l2 + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+  return {B: add(add(A, mul(u, a)), mul(perp(u), h * bend)), C};
+}
+
+// a limb as one pen stroke: two gently bowed segments meeting at a visible joint
+function limbD(A, B, C, k = 0.05) {
+  const o = sub(B, lerp(A, C, .5)); const ol = Math.hypot(o[0], o[1]);
+  const on = ol > .5 ? mul(o, 1 / ol) : [0, 0];
+  const c1 = add(lerp(A, B, .5), mul(on, dist(A, B) * k));
+  const c2 = add(lerp(B, C, .5), mul(on, dist(B, C) * k * .6));
+  return `M${P2(A)} Q${P2(c1)} ${P2(B)} Q${P2(c2)} ${P2(C)}`;
+}
+
+// torso outline from the spine (N neck base, P pelvis), half widths at chest and hip, c = spine curve
+function torsoD(N, P, wc, wh, c, ext = 0, grow = 0) {
+  const u = norm(sub(P, N)), n = perp(u);
+  const Pe = add(P, mul(u, ext));
+  const M = add(lerp(N, Pe, .5), mul(n, c));
+  const ww = (wc + wh) / 2 - 1.2 + grow;
+  const A1 = add(add(N, mul(n, wc + grow)), mul(u, 3.5 - grow * .5)), A2 = add(add(N, mul(n, -(wc + grow))), mul(u, 3.5 - grow * .5));
+  const B1 = add(Pe, mul(n, wh + grow)), B2 = add(Pe, mul(n, -(wh + grow)));
+  const W1 = add(M, mul(n, ww)), W2 = add(M, mul(n, -ww));
+  const ctl = (a, w, b) => sub(mul(w, 2), lerp(a, b, .5));
+  const top = add(N, mul(u, -1.5 - grow)), bot = add(Pe, mul(u, 2.5 + grow * .3));
+  return `M${P2(A1)} Q${P2(top)} ${P2(A2)} Q${P2(ctl(A2, W2, B2))} ${P2(B2)} Q${P2(bot)} ${P2(B1)} Q${P2(ctl(B1, W1, A1))} ${P2(A1)}Z`;
+}
+
+const TOPS = {
+  hoodie: {sleeve: 1.78, sw: 12.5, ext: 8, grow: 3},
+  tee: {sleeve: .5, sw: 14, ext: 5, grow: 2.4},
+  overshirt: {sleeve: 1.76, sw: 11.5, ext: 11, grow: 3.2},
+};
+const BOTTOMS = {trousers: {to: 1.92, sw: 13.5}, shorts: {to: .55, sw: 16}};
+
+// hands, drawn in hand space: +x continues the forearm (or follows h.a)
+function handD(h) {
+  const th = h.th || 1, s = h.s || 'open';
+  const fan = (cx, r0, r1, angs) => angs.map(a => { const d = dirv(a); return `M${f1(cx + d[0] * r0)} ${f1(d[1] * r0)} L${f1(cx + d[0] * r1)} ${f1(d[1] * r1)}`; }).join(' ');
+  switch (s) {
+    case 'fist': return `<circle cx="3.8" cy="0" r="3.9"/>`;
+    case 'grip': return `<circle cx="3.8" cy="0" r="4"/><path d="M1.4 ${f1(-3.4 * th)} L5.2 ${f1(-7 * th)}"/>`;
+    case 'palm': return `<ellipse cx="3.6" cy="0" rx="3.9" ry="4.3"/><path d="${fan(3.6, 5.6, 11.2, [-34, 0, 34])} ${fan(3.6, 4.8, 9, [-84 * th])}"/>`;
+    case 'spread': return `<circle cx="3.4" cy="0" r="3.4"/><path d="${fan(3.4, 5, 10.4, [-58, -20, 20, 58])}"/>`;
+    case 'point': return `<circle cx="3.4" cy="0" r="3.7"/><path d="M6.8 ${f1(-1.2 * th)} L14 ${f1(-1.2 * th)}"/>`;
+    case 'flat': return `<path d="M0 -2.4 L10.5 -2.8 Q14.5 0 10.5 2.8 L0 2.4"/>`;
+    default: return `<ellipse cx="4.6" cy="0" rx="5.1" ry="3.6"/><path d="M2.2 ${f1(-3.2 * th)} L4.4 ${f1(-6.6 * th)}"/>`;
+  }
+}
+
+// ---------- face, in head space (head radius R, centre 0,0) ----------
+function faceSVG(F, t, ink) {
+  const prof = Math.abs(t) > .7;
+  const sides = prof ? [Math.sign(t)] : [-1, 1];
+  const ex = s => prof ? t * 8.6 : s * 5.6 * (1 - .35 * Math.abs(t)) + t * 6;
+  const look = F.look || [0, 0];
+  let o = '';
+  for (const s of sides) {
+    const x = ex(s), y = -1, lx = x + look[0], ly = y + look[1];
+    switch (F.eyes) {
+      case 'shut': o += `<path d="M${f1(x - 2.8)} ${y - .4} Q${f1(x)} ${y + 2.6} ${f1(x + 2.8)} ${y - .4}"/>`; break;
+      case 'happy': o += `<path d="M${f1(x - 2.8)} ${y + 1.4} Q${f1(x)} ${y - 2.6} ${f1(x + 2.8)} ${y + 1.4}"/>`; break;
+      case 'wide': o += `<circle cx="${f1(x)}" cy="${y}" r="3.4"/><circle cx="${f1(x + look[0] * .5)}" cy="${f1(y + look[1] * .5)}" r="1.1" fill="${ink}" stroke="none"/>`; break;
+      case 'sleepy': o += `<path d="M${f1(x - 3)} ${y - .4} L${f1(x + 3)} ${y - .4}"/><path d="M${f1(lx - 2)} ${y - .4} A2 2 0 0 0 ${f1(lx + 2)} ${y - .4}Z" fill="${ink}" stroke="none"/>`; break;
+      case 'squint': o += `<path d="M${f1(x - 2.4 * s)} ${y - 2.2} L${f1(x + 2.2 * s)} ${y} L${f1(x - 2.4 * s)} ${y + 2.2}"/>`; break;
+      default: o += `<circle cx="${f1(lx)}" cy="${f1(ly)}" r="2.15" fill="${ink}" stroke="none"/>`;
+    }
+    const by = -7.6, bx = x;
+    switch (F.brows) {
+      case 'soft': o += `<path d="M${f1(bx - 2.4)} ${by} Q${f1(bx)} ${by - 1.3} ${f1(bx + 2.4)} ${by}"/>`; break;
+      case 'up': o += `<path d="M${f1(bx - 2.5)} ${by - 1.4} Q${f1(bx)} ${by - 3.2} ${f1(bx + 2.5)} ${by - 1.4}"/>`; break;
+      case 'worried': o += `<path d="M${f1(bx - 2.6)} ${f1(by + (s < 0 ? .6 : -1.8))} L${f1(bx + 2.6)} ${f1(by + (s < 0 ? -1.8 : .6))}"/>`; break;
+      case 'focus': o += `<path d="M${f1(bx - 2.6)} ${f1(by + (s < 0 ? -1 : .9))} L${f1(bx + 2.6)} ${f1(by + (s < 0 ? .9 : -1))}"/>`; break;
+    }
+  }
+  const mx = prof ? t * 9 : t * 7, my = 6.8;
+  switch (F.mouth) {
+    case 'grin': o += `<path d="M${f1(mx - 4.2)} ${my - 1} Q${f1(mx)} ${my - .2} ${f1(mx + 4.2)} ${my - 1} Q${f1(mx + 3.6)} ${my + 5} ${f1(mx)} ${my + 5} Q${f1(mx - 3.6)} ${my + 5} ${f1(mx - 4.2)} ${my - 1}Z" fill="${ink}"/>`; break;
+    case 'flat': o += `<path d="M${f1(mx - 2.4)} ${my + .6} L${f1(mx + 2.4)} ${my + .6}"/>`; break;
+    case 'o': o += `<ellipse cx="${f1(mx)}" cy="${my + 1}" rx="1.8" ry="2.2"/>`; break;
+    case 'small': o += `<circle cx="${f1(mx)}" cy="${my + .8}" r="1.2" fill="${ink}" stroke="none"/>`; break;
+    case 'wobbly': o += `<path d="M${f1(mx - 4.5)} ${my + 1.4} l1.5 -1.6 l1.5 1.6 l1.5 -1.6 l1.5 1.6 l1.5 -1.6 l1.5 1.6"/>`; break;
+    case 'frown': o += `<path d="M${f1(mx - 2.8)} ${my + 1.8} Q${f1(mx)} ${my - 1.2} ${f1(mx + 2.8)} ${my + 1.8}"/>`; break;
+    case 'none': break;
+    default: o += `<path d="M${f1(mx - 3)} ${my - .6} Q${f1(mx)} ${my + 2.8} ${f1(mx + 3)} ${my - .6}"/>`;
+  }
+  if (Math.abs(t) > .3) { const s = Math.sign(t); o += `<path d="M${f1(s * 15.4)} -2 L${f1(s * 19.2)} 3.2 L${f1(s * 15.8)} 4.4"/>`; }
+  return o;
+}
+
+// ---------- hair: a line shape plus a colour shape, in head space ----------
+function hairParts(style, t, frazzle) {
+  const sx = f1(-t * 2.5);
+  let col = '', line = '';
+  switch (style) {
+    case 'bun':
+      col = `<path d="M-16.6 -2 C-16 -19 16 -19 16.6 -2 C9 -9 -9 -9 -16.6 -2Z"/><circle cx="0" cy="-21.6" r="6.4"/>`;
+      line = `<circle cx="0" cy="-22" r="5.6"/><path d="M-15.6 -5.4 C-9 -11.5 9 -11.5 15.6 -5.4"/>`; break;
+    case 'curls': {
+      const pts = []; for (let a = 190; a <= 350; a += 20) pts.push(mul(dirv(a), 17.6));
+      col = pts.map(p => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="6"/>`).join('');
+      line = `<path d="M${P2(pts[0])} ${pts.slice(1).map(p => `A4.3 4.3 0 0 1 ${P2(p)}`).join(' ')}"/>`; break;
+    }
+    case 'cap':
+      col = `<path d="M-17 -7 C-17.5 -24 17.5 -24 17 -7 Z"/><path d="M${f1(-14 + t * 10)} -7 Q${f1(t * 14)} -1 ${f1(14 + t * 14)} -7Z"/>`;
+      line = `<path d="M-16.4 -7 C-16.6 -23 16.6 -23 16.4 -7"/><path d="M${f1(-14 + t * 10)} -7 Q${f1(t * 14)} -1 ${f1(14 + t * 14)} -7"/><circle cx="0" cy="-18.2" r="1.2"/>`; break;
+    default: // flick: the noodle curl on top
+      col = `<path d="M-16.8 -1 C-18 -19 18 -21 16.8 -2 C12 -8 6 -10 1 -8.5 C-3 -11 -10 -8 -16.8 -1Z"/>`;
+      line = `<path d="M-14.8 -8 C-8 -13.5 2 -13 8 -9.6"/><path d="M1 -16.4 C3 -24.5 11.5 -26.5 13.4 -21.4 C14.6 -18 10 -17.2 9.4 -20.2"/>`;
+  }
+  if (frazzle) {
+    const z = []; let i = 0;
+    for (let a = -168; a <= -12; a += 13, i++) z.push(mul(dirv(a), i % 2 ? 26 : 18.5));
+    line += `<path d="M${z.map(P2).join(' L')}"/><path d="M-21 -14 l-5 -3 M21 -15 l5 -3.4"/>`;
+  }
+  return {col: `<g transform="translate(${sx} 0)">${col}</g>`, line: `<g transform="translate(${sx} 0)">${line}</g>`};
+}
+
+// ---------- props: motion marks and furniture, drawn with the same line ----------
+function propSVG(q, L, W) {
+  const st = (w = W) => `fill="none" stroke="${L}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"`;
+  const head = (E, d, s = 6) => { const a = rot(mul(d, -s), 34), b = rot(mul(d, -s), -34); return `M${P2(add(E, a))} L${P2(E)} L${P2(add(E, b))}`; };
+  switch (q.type) {
+    case 'chair': { const {x, y} = q, d = q.d || 1;
+      return `<g ${st(W * .85)} opacity=".55"><path d="M${x} ${y} L${x + d * 40} ${y} M${x + d * 2} ${y} L${x} 228 M${x + d * 37} ${y} L${x + d * 39} 228 M${x} ${y} L${x - d * 5} ${y - 58}"/></g>`; }
+    case 'desk': { const {x0, x1, y} = q, d = q.d || 1, sx = d > 0 ? x0 : x1;
+      return `<g transform="translate(${OFF[0]} ${OFF[1]})"><path d="M${sx + d * 36} ${y - 1.6} L${sx + d * 42} ${y - 30} L${sx + d * 47} ${y - 29} L${sx + d * 41} ${y - 1.6}Z" fill="#8fd6ff"/></g>` +
+        `<g ${st(W * .85)}><path d="M${x0} ${y} L${x1} ${y} M${d > 0 ? x1 - 8 : x0 + 8} ${y} L${d > 0 ? x1 - 8 : x0 + 8} 228" opacity=".55"/><path d="M${sx + d * 6} ${y - 1.8} L${sx + d * 36} ${y - 1.8} L${sx + d * 42} ${y - 30}"/></g>`; }
+    case 'window': { const {x, y, w, h} = q;
+      return `<g transform="translate(${OFF[0]} ${OFF[1]})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#8fd6ff"/></g>` +
+        `<g ${st(W * .8)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1"/><path d="M${x + w / 2} ${y} L${x + w / 2} ${y + h} M${x} ${y + h * .45} L${x + w} ${y + h * .45}"/>` +
+        `<path d="M${x + 6} ${y + 9} q2 -2.4 3.6 0 q1.6 -2.4 3.6 0 M${x + w - 12} ${y + 15} q1.6 -2 3 0 q1.4 -2 3 0" stroke-width="${f1(W * .5)}"/></g>`; }
+    case 'arc': { const c = q.c, r = q.r, p0 = add(c, mul(dirv(q.a0), r)), p1 = add(c, mul(dirv(q.a1), r));
+      const sw = q.a1 > q.a0 ? 1 : 0, lg = Math.abs(q.a1 - q.a0) > 180 ? 1 : 0, tan = dirv(q.a1 + (sw ? 90 : -90));
+      return `<g ${st(W * .8)}><path d="M${P2(p0)} A${r} ${r} 0 ${lg} ${sw} ${P2(p1)}"/><path d="${head(p1, tan, 5.5)}"/></g>`; }
+    case 'arrow': { const d = norm(sub(q.p1, q.c));
+      return `<g ${st(W * .8)}><path d="M${P2(q.p0)} Q${P2(q.c)} ${P2(q.p1)}"/><path d="${head(q.p1, d, 5.5)}"/></g>`; }
+    case 'ticks': { const n = q.n || 3, out = [];
+      for (let i = 0; i < n; i++) { const b = add([q.x, q.y], mul(dirv(q.sd), i * (q.gap || 5))); out.push(`M${P2(b)} L${P2(add(b, mul(dirv(q.a), q.len || 6)))}`); }
+      return `<g ${st(W * .7)}><path d="${out.join(' ')}"/></g>`; }
+    case 'burst': { const out = [];
+      for (let i = 0; i < q.n; i++) { const a = q.a0 + (q.a1 - q.a0) * i / Math.max(1, q.n - 1), d = dirv(a); out.push(`M${P2(add([q.x, q.y], mul(d, q.r0)))} L${P2(add([q.x, q.y], mul(d, q.r1)))}`); }
+      return `<g ${st(W * .7)}><path d="${out.join(' ')}"/></g>`; }
+    case 'qmark': { const s = q.s || 1, d = 'M-5.5 -7 C-5.5 -14.5 6.5 -14.5 6.5 -7 C6.5 -2 0 -1.5 0 4';
+      return `<g transform="translate(${q.x + OFF[0]} ${q.y + OFF[1]}) scale(${s})"><path d="${d}" fill="none" stroke="#ffc95c" stroke-width="${f1(W * 1.5)}" stroke-linecap="round"/><circle cx="0" cy="11" r="3" fill="#ffc95c"/></g>` +
+        `<g transform="translate(${q.x} ${q.y}) scale(${s})" ${st(W / s)}><path d="${d}"/><circle cx="0" cy="11" r="1.6" fill="${L}"/></g>`; }
+    case 'scribble': { const loops = q.loops || 4, T = loops * Math.PI * 2, a = q.w / T, pts = [];
+      for (let t = 0; t <= T; t += .22) pts.push([q.x + a * t - 6.5 * Math.sin(t), q.y - 6 * Math.cos(t) * (0.8 + .25 * Math.sin(t * .7)) + 1.5 * Math.sin(t * 2.3)]);
+      return `<g ${st(W * .75)}><path d="M${pts.map(P2).join(' L')}"/></g>`; }
+    case 'sweat': return `<g ${st(W * .7)}><path d="${q.pts.map(([x, y, a, l]) => `M${x} ${y} L${P2(add([x, y], mul(dirv(a), l)))}`).join(' ')}"/></g>`;
+    case 'drop': { const d = 'M0 -5 C2.6 -1.6 3.4 .6 3.4 1.8 A3.4 3.4 0 0 1 -3.4 1.8 C-3.4 .6 -2.6 -1.6 0 -5Z';
+      return `<g transform="translate(${q.x + OFF[0]} ${q.y + OFF[1]})"><path d="${d}" fill="#8fd6ff"/></g><g transform="translate(${q.x} ${q.y})" ${st(W * .7)}><path d="${d}"/></g>`; }
+    case 'watch': return `<g transform="translate(${q.x} ${q.y}) rotate(${q.a || 0})"><rect x="-3.2" y="-4.6" width="6.4" height="9.2" rx="1.6" fill="#ffc95c" stroke="${L}" stroke-width="${f1(W * .7)}"/></g>`;
+    case 'hush': return `<g ${st(W * .7)}><path d="M${q.x} ${q.y} l9 0 M${q.x + 2} ${q.y + 5} l6 0 M${q.x + 4} ${q.y + 10} l3 0"/></g>`;
+    case 'sparkle': { const s = q.s || 5; return `<g ${st(W * .7)}><path d="M${q.x} ${q.y - s} L${q.x} ${q.y + s} M${q.x - s} ${q.y} L${q.x + s} ${q.y}"/></g>`; }
+  }
+  return '';
+}
+
+// ---------- mirroring: side R mirrors the joints, so the face and marks stay readable ----------
+function mirrorPose(p) {
+  const mx = pt => [200 - pt[0], pt[1]];
+  const ma = a => a === undefined ? undefined : 180 - a;
+  const limb = h => h && Object.assign({}, h, {p: mx(h.p), e: h.e && mx(h.e), k: h.k && mx(h.k), a: ma(h.a), bend: -(h.bend ?? 0) || undefined, th: -(h.th || 1)});
+  const q = JSON.parse(JSON.stringify(p));
+  q.head = Object.assign({}, p.head, {p: mx(p.head.p), a: -(p.head.a || 0), t: -(p.head.t || 0)});
+  q.face = Object.assign({}, p.face, {look: p.face.look ? [-p.face.look[0], p.face.look[1]] : [0, 0]});
+  q.N = mx(p.N); q.P = mx(p.P); q.tc = -(p.tc || 0); q.mirror = !p.mirror;
+  if (p.sh) q.sh = {l: mx(p.sh.l), r: mx(p.sh.r)};
+  if (p.hip) q.hip = {l: mx(p.hip.l), r: mx(p.hip.r)};
+  // keep l/r names on the same physical limb; default bends must flip with the picture
+  const fixBend = (h, s) => { const b = h.bend ?? (s === 'l' ? 1 : -1); return b; };
+  q.hand = {l: limb(Object.assign({}, p.hand.l, {bend: fixBend(p.hand.l, 'l')})), r: limb(Object.assign({}, p.hand.r, {bend: fixBend(p.hand.r, 'r')}))};
+  q.foot = {l: limb(Object.assign({}, p.foot.l, {bend: fixBend(p.foot.l, 'l')})), r: limb(Object.assign({}, p.foot.r, {bend: fixBend(p.foot.r, 'r')}))};
+  q.props = (p.props || []).map(pr => {
+    const r = Object.assign({}, pr);
+    if ('x' in pr && pr.type !== 'window' && pr.type !== 'scribble') r.x = 200 - pr.x;
+    if (pr.type === 'window') r.x = 200 - pr.x - pr.w;
+    if (pr.type === 'scribble') r.x = 200 - pr.x - pr.w;
+    if (pr.type === 'chair') r.d = -(pr.d || 1);
+    if (pr.type === 'desk') { r.x0 = 200 - pr.x1; r.x1 = 200 - pr.x0; r.d = -(pr.d || 1); }
+    if (pr.c && pr.type === 'arc') { r.c = mx(pr.c); r.a0 = 180 - pr.a0; r.a1 = 180 - pr.a1; }
+    if (pr.type === 'arrow') { r.p0 = mx(pr.p0); r.c = mx(pr.c); r.p1 = mx(pr.p1); }
+    if (pr.type === 'ticks') { r.a = 180 - pr.a; r.sd = 180 - pr.sd; }
+    if (pr.type === 'burst') { r.a0 = 180 - pr.a0; r.a1 = 180 - pr.a1; }
+    if (pr.type === 'sweat') r.pts = pr.pts.map(([x, y, a, l]) => [200 - x, y, 180 - a, l]);
+    if (pr.type === 'watch') r.a = -(pr.a || 0);
+    if (pr.type === 'hush') r.x = 200 - pr.x - 9;
+    return r;
+  });
+  return q;
+}
+
+// ---------- solve: joints -> limb points ----------
+function solve(p) {
+  const u = norm(sub(p.P, p.N)), n = perp(u);
+  const [wc, wh] = p.tw || [13, 10];
+  const m = p.mirror ? -1 : 1; // a mirrored pose keeps each limb's name, so its default shoulder and hip swap sides
+  const sh = Object.assign({l: add(add(p.N, mul(n, m * (wc - .5))), mul(u, 4)), r: add(add(p.N, mul(n, -m * (wc - .5))), mul(u, 4))}, p.sh || {});
+  const hip = Object.assign({l: add(p.P, mul(n, m * (wh - 3.5))), r: add(p.P, mul(n, -m * (wh - 3.5)))}, p.hip || {});
+  const arm = {}, leg = {};
+  for (const s of ['l', 'r']) {
+    const h = p.hand[s], fs = h.fs || 1;
+    let B, C;
+    if (h.e) { B = h.e; C = h.p; } else ({B, C} = ik(sh[s], h.p, UP * fs, FO * fs, h.bend ?? (s === 'l' ? 1 : -1)));
+    arm[s] = {A: sh[s], B, C, h};
+    const f = p.foot[s], fl = f.fs || 1;
+    let K, F;
+    if (f.k) { K = f.k; F = f.p; } else { const r = ik(hip[s], f.p, TH * fl, SH * fl, f.bend ?? (s === 'l' ? 1 : -1)); K = r.B; F = r.C; }
+    leg[s] = {A: hip[s], B: K, C: F, f};
+  }
+  return {u, n, wc, wh, sh, hip, arm, leg};
+}
+
+function render(pose, outfit, opts = {}) {
+  let p = typeof pose === 'string' ? POSES[pose] : pose;
+  const o = Object.assign({line: LINE_CREAM, w: 3.4, skinFill: false, ground: true, side: 'L', blink: false}, opts);
+  if (o.side === 'R') p = mirrorPose(p);
+  if (o.blink) p = Object.assign({}, p, {face: Object.assign({}, p.face, {eyes: 'shut'})});
+  const L = o.line, W = o.w, S = solve(p);
+  const st = (w = W) => `fill="none" stroke="${L}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"`;
+  const off = `transform="translate(${OFF[0]} ${OFF[1]})"`;
+  const top = outfit.top, bot = outfit.bottom;
+  const props = p.props || [];
+  const out = [];
+
+  if (o.ground && !p.noGround) {
+    const xs = [S.leg.l.C[0], S.leg.r.C[0]];
+    out.push(`<g data-layer="prop"><path d="M${f1(Math.min(...xs) - 18)} 228.4 L${f1(Math.max(...xs) + 18)} 228.4" stroke="${L}" stroke-width="${f1(W * .7)}" stroke-linecap="round" opacity=".28"/></g>`);
+  }
+  out.push(`<g data-layer="prop">${props.filter(q => q.z === 'back').map(q => propSVG(q, L, W)).join('')}</g>`);
+
+  const armSVG = s => {
+    const {A, B, C, h} = S.arm[s];
+    const ha = h.a ?? ang(B, C);
+    let r = '';
+    if (top) {
+      const T = TOPS[top.style];
+      const pts = T.sleeve <= 1 ? [A, lerp(A, B, T.sleeve)] : [A, B, lerp(B, C, T.sleeve - 1)];
+      r += `<g data-layer="top" ${off}><path d="M${pts.map(P2).join(' L')}" fill="none" stroke="${top.colour}" stroke-width="${T.sw}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    }
+    if (o.skinFill) { const hc = add(C, mul(dirv(ha), 4)); r += `<g data-layer="skin" ${off}><circle cx="${f1(hc[0])}" cy="${f1(hc[1])}" r="4.8" fill="${outfit.skin}"/></g>`; }
+    r += `<g data-layer="skin" ${st()}><path d="${limbD(A, B, C)}"/><g transform="translate(${P2(C)}) rotate(${f1(ha)})${h.sc ? ` scale(${h.sc})` : ''}"${h.sc ? ` stroke-width="${f1(W / h.sc)}"` : ''}>${handD(h)}</g></g>`;
+    return r;
+  };
+  const legSVG = s => {
+    const {A, B, C, f} = S.leg[s];
+    const fd = dirv(f.a ?? 0);
+    let r = '';
+    if (bot) {
+      const T = BOTTOMS[bot.style];
+      const pts = T.to <= 1 ? [A, lerp(A, B, T.to)] : [A, B, lerp(B, C, T.to - 1)];
+      r += `<g data-layer="bottom" ${off}><path d="M${pts.map(P2).join(' L')}" fill="none" stroke="${bot.colour}" stroke-width="${T.sw}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    }
+    if (outfit.shoes) r += `<g data-layer="shoes" ${off}><path d="M${P2(add(C, mul(fd, -1.5)))} L${P2(add(C, mul(fd, 8.5)))}" stroke="${outfit.shoes}" stroke-width="7.5" stroke-linecap="round"/></g>`;
+    r += `<g data-layer="skin" ${st()}><path d="${limbD(A, B, C, .03)}"/><path d="M${P2(C)} L${P2(add(C, mul(fd, 8)))}"/></g>`;
+    return r;
+  };
+
+  const front = p.front || ['r'];
+  ['l', 'r'].filter(s => !front.includes(s)).forEach(s => out.push(armSVG(s)));
+  (p.legs || ['l', 'r']).forEach(s => out.push(legSVG(s)));
+
+  // pelvis of the bottom garment
+  const {u, n} = S;
+  if (bot) {
+    const pts = [add(p.P, add(mul(n, S.wh + 1), mul(u, -6))), add(p.P, add(mul(n, -(S.wh + 1)), mul(u, -6))), add(S.hip.r, mul(u, 9)), add(p.P, mul(u, 10)), add(S.hip.l, mul(u, 9))];
+    out.push(`<g data-layer="bottom" ${off}><path d="M${pts.map(P2).join(' L')}Z" fill="${bot.colour}" stroke="${bot.colour}" stroke-width="4" stroke-linejoin="round"/></g>`);
+  }
+  // torso and top
+  const t = p.head.t || 0, tc = p.tc || 0;
+  if (top) {
+    const T = TOPS[top.style];
+    let g = '';
+    if (top.style === 'hoodie') g += `<ellipse cx="${f1(p.N[0])}" cy="${f1(p.N[1] - .5)}" rx="${f1(S.wc * .85)}" ry="6" fill="${top.colour}"/>`;
+    g += `<path d="${torsoD(p.N, p.P, S.wc, S.wh, tc, T.ext, T.grow)}" fill="${top.colour}" stroke="${top.colour}" stroke-width="2" stroke-linejoin="round"/>`;
+    if (top.style === 'hoodie' && Math.abs(t) < .45) {
+      const c = add(p.P, mul(u, -7));
+      const q = [add(add(c, mul(n, 7)), mul(u, -5)), add(add(c, mul(n, -7)), mul(u, -5)), add(add(c, mul(n, -9.5)), mul(u, 5)), add(add(c, mul(n, 9.5)), mul(u, 5))];
+      g += `<path d="M${q.map(P2).join(' L')}Z" fill="${shade(top.colour, .84)}" stroke="${shade(top.colour, .84)}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    }
+    if (top.style === 'overshirt') {
+      const sft = mul(n, -t * S.wc * .6), a = add(add(p.N, mul(u, 1.5)), sft), b = add(add(p.P, mul(u, T.ext - 1)), sft);
+      const q = [add(a, mul(n, 3.6)), add(a, mul(n, -3.6)), add(b, mul(n, -4.6)), add(b, mul(n, 4.6))];
+      g += `<path d="M${q.map(P2).join(' L')}Z" fill="${top.inner || '#fff4cf'}"/>`;
+      g += `<path d="M${P2(q[0])} L${P2(q[3])} M${P2(q[1])} L${P2(q[2])}" stroke="${shade(top.colour, .72)}" stroke-width="2"/>`;
+    }
+    out.push(`<g data-layer="top" ${off}>${g}</g>`);
+  }
+  out.push(`<g data-layer="skin" ${st()}><path d="${torsoD(p.N, p.P, S.wc, S.wh, tc)}"/></g>`);
+
+  // neck + head
+  const H = p.head, hp = H.p, ha = H.a || 0;
+  const hb = add(hp, rot([-t * 2, R], ha));
+  out.push(`<g data-layer="skin" ${st()}><path d="M${P2(hb)} L${P2(p.N)}"/></g>`);
+  const Tl = `translate(${P2(hp)}) rotate(${f1(ha)})`, Tc = `translate(${P2(add(hp, OFF))}) rotate(${f1(ha)})`;
+  const acc = p.acc || outfit.acc;
+  const hair = hairParts(outfit.hair.style, t, p.frazzle);
+  out.push(`<g data-layer="hair" transform="${Tc}" fill="${outfit.hair.colour}">${hair.col}</g>`);
+  if (o.skinFill) out.push(`<g data-layer="skin" transform="${Tc}"><circle r="${R - .6}" fill="${outfit.skin}"/></g>`);
+  out.push(`<g data-layer="skin" transform="${Tl}" ${st()}><circle r="${R}"/></g>`);
+  out.push(`<g data-layer="face" transform="${Tl}" ${st(W * .74)}>${faceSVG(p.face, t, L)}</g>`);
+  out.push(`<g data-layer="hair" transform="${Tl}" ${st()}>${hair.line}</g>`);
+  if (acc) {
+    let a = '';
+    if (acc.style === 'headphones') {
+      a = `<g transform="translate(${OFF[0]} ${OFF[1]})" fill="${acc.colour}"><rect x="-22.4" y="-6" width="7.4" height="13" rx="3.4"/><rect x="15" y="-6" width="7.4" height="13" rx="3.4"/></g>` +
+        `<g ${st()}><path d="M-18.6 -4 C-19.6 -27 19.6 -27 18.6 -4"/><rect x="-22.4" y="-6" width="7.4" height="13" rx="3.4"/><rect x="15" y="-6" width="7.4" height="13" rx="3.4"/></g>`;
+    } else if (acc.style === 'glasses') {
+      const prof = Math.abs(t) > .7;
+      const xs = prof ? [t * 8.6] : [-1, 1].map(s => s * 5.6 * (1 - .35 * Math.abs(t)) + t * 6);
+      a = `<g ${st(W * .7)}>${xs.map(x => `<circle cx="${f1(x)}" cy="-1" r="4.6"/>`).join('')}` +
+        (xs.length > 1 ? `<path d="M${f1(xs[0] + 4.6)} -1.6 Q${f1((xs[0] + xs[1]) / 2)} -3.4 ${f1(xs[1] - 4.6)} -1.6 M${f1(xs[0] - 4.6)} -2 L-16.2 -3 M${f1(xs[1] + 4.6)} -2 L16.2 -3"/>` : `<path d="M${f1(xs[0] - 4.6 * Math.sign(t))} -2 L${f1(-t * 10)} -2.6"/>`) + '</g>';
+      a = `<g transform="translate(${OFF[0] * .6} ${OFF[1] * .6})">${xs.map(x => `<circle cx="${f1(x)}" cy="-1" r="4.2" fill="${acc.colour}" opacity=".45"/>`).join('')}</g>` + a;
+    }
+    out.push(`<g data-layer="acc" transform="${Tl}">${a}</g>`);
+  }
+
+  front.forEach(s => out.push(armSVG(s)));
+  out.push(`<g data-layer="prop">${props.filter(q => q.z !== 'back').map(q => propSVG(q, L, W)).join('')}</g>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">${out.join('')}</svg>`;
+}
+
+// ---------- poses: joint lists ----------
+const base = () => ({
+  head: {p: [100, 38], a: -4, t: 0}, face: {eyes: 'open', mouth: 'smile', brows: 'soft', look: [0, 0]},
+  N: [100, 63], P: [101, 126], tw: [13, 10], tc: 0,
+  hand: {l: {p: [79, 127], s: 'open', a: 100}, r: {p: [122, 126], s: 'open', a: 80, th: -1}},
+  foot: {l: {p: [94, 224], a: 176}, r: {p: [109, 223], a: 6}},
+  front: ['r'], props: [],
+});
+const P = (o) => Object.assign(base(), o);
+
+const POSES = {
+  neutral: P({}),
+
+  neck: P({
+    head: {p: [106, 42], a: 26, t: 0}, face: {eyes: 'shut', mouth: 'small', brows: 'soft'},
+    N: [100, 63], P: [100, 126],
+    hand: {l: {p: [82, 131], s: 'open'}, r: {p: [100, 22], s: 'open', a: 160, bend: 1, th: -1}},
+    props: [{type: 'arc', c: [106, 42], r: 29, a0: 150, a1: 205}, {type: 'ticks', x: 70, y: 120, a: 90, sd: 180, n: 3, gap: 5, len: 7}],
+  }),
+
+  shoulder: P({
+    head: {p: [101, 38], a: 4, t: .25}, face: {eyes: 'open', look: [2, 0], mouth: 'flat', brows: 'focus'},
+    N: [100, 63], P: [100, 126],
+    hand: {l: {p: [150, 73], s: 'open', bend: 1, th: -1}, r: {p: [121, 71], s: 'grip', a: -70, bend: 1}},
+    front: ['l', 'r'],
+    props: [{type: 'burst', x: 87, y: 66, r0: 10, r1: 16, n: 3, a0: 190, a1: 250}],
+  }),
+
+  wrist: P({
+    head: {p: [104, 38], a: 4, t: .9}, face: {eyes: 'open', look: [1, 1.2], mouth: 'flat', brows: 'focus'},
+    N: [101, 63], P: [99, 126], tw: [8.5, 9],
+    sh: {l: [102, 69], r: [98, 68]}, hip: {l: [100, 127], r: [97, 126]},
+    hand: {r: {p: [150, 70], s: 'palm', a: -76, sc: 1.4, fs: .8, bend: -1, th: 1}, l: {p: [163, 50], s: 'grip', a: 200, sc: 1.2, bend: 1, th: -1}},
+    foot: {l: {p: [106, 224], a: 0, bend: -1}, r: {p: [94, 224], a: 0, bend: -1}},
+    front: ['r'],
+    props: [{type: 'arc', c: [152, 58], r: 24, a0: -20, a1: -80}, {type: 'ticks', x: 176, y: 66, a: 0, sd: 90, n: 3, gap: 5, len: 6}],
+  }),
+
+  reach: P({
+    head: {p: [100, 40], a: 0, t: 0}, face: {eyes: 'shut', mouth: 'o', brows: 'up', look: [0, -1]},
+    N: [100, 64], P: [100, 126], sh: {l: [88, 66], r: [112, 66]},
+    hand: {l: {p: [68, 12], s: 'palm', a: -112, bend: -1, th: 1}, r: {p: [132, 12], s: 'palm', a: -68, bend: 1, th: -1}},
+    foot: {l: {p: [94, 224], a: 176}, r: {p: [107, 224], a: 4}},
+    front: ['l', 'r'],
+    props: [{type: 'ticks', x: 50, y: 34, a: -90, sd: 180, n: 2, gap: 5, len: 9}, {type: 'ticks', x: 150, y: 34, a: -90, sd: 0, n: 2, gap: 5, len: 9}],
+  }),
+
+  sit: P({
+    head: {p: [104, 92], a: 2, t: .85}, face: {eyes: 'open', look: [1, 0], mouth: 'smile', brows: 'focus'},
+    N: [100, 117], P: [93, 176], tw: [8.5, 9.5],
+    sh: {l: [101, 122], r: [97, 121]}, hip: {l: [95, 177], r: [92, 177]},
+    hand: {l: {p: [138, 172], s: 'open', a: 20, bend: 1}, r: {p: [132, 173], s: 'open', a: 20, bend: 1}},
+    foot: {l: {p: [140, 224], a: 0, bend: -1}, r: {p: [133, 224], a: 0, bend: -1}},
+    front: ['l'], legs: ['r', 'l'], noGround: false,
+    props: [{type: 'chair', x: 78, y: 181, d: 1, z: 'back'}],
+  }),
+
+  stand: P({
+    head: {p: [107, 37], a: -4, t: .85}, face: {eyes: 'open', look: [1, -.5], mouth: 'grin', brows: 'up'},
+    N: [102, 63], P: [99, 126], tw: [8.5, 9.5],
+    sh: {l: [103, 68], r: [99, 67]}, hip: {l: [100, 127], r: [97, 126]},
+    hand: {l: {p: [112, 127], s: 'open', bend: 1}, r: {p: [90, 125], s: 'open', bend: -1}},
+    foot: {l: {p: [106, 224], a: 0, bend: -1}, r: {p: [94, 224], a: 0, bend: -1}},
+    front: ['l'],
+    props: [{type: 'chair', x: 24, y: 181, d: 1, z: 'back'}, {type: 'arrow', p0: [62, 166], c: [66, 112], p1: [82, 86]}, {type: 'ticks', x: 128, y: 30, a: -60, sd: 90, n: 3, gap: 6, len: 6}],
+  }),
+
+  look: P({
+    head: {p: [103, 38], a: -6, t: .55}, face: {eyes: 'open', look: [2, -1.3], mouth: 'small', brows: 'up'},
+    N: [100, 63], P: [100, 126],
+    hand: {l: {p: [99, 28], s: 'flat', a: -8, bend: -1}, r: {p: [150, 56], s: 'point', a: -42, fs: .64, bend: 1}},
+    foot: {l: {p: [92, 224], a: 176}, r: {p: [111, 224], a: 10}},
+    front: ['r', 'l'],
+    props: [{type: 'window', x: 164, y: 8, w: 32, h: 38, z: 'back'}],
+  }),
+
+  fresh: P({
+    head: {p: [100, 37], a: 3, t: 0}, face: {eyes: 'open', look: [0, -.5], mouth: 'smile', brows: 'soft'},
+    N: [100, 62], P: [100, 125], tw: [13.5, 10],
+    hand: {l: {p: [91, 119], s: 'fist', bend: 1}, r: {p: [109, 119], s: 'fist', bend: -1}},
+    foot: {l: {p: [90, 224], a: 178}, r: {p: [111, 224], a: 2}},
+    front: ['l', 'r'],
+    props: [{type: 'sparkle', x: 136, y: 24, s: 4.5}, {type: 'sparkle', x: 66, y: 40, s: 3.2}],
+  }),
+
+  slump: P({
+    head: {p: [130, 104], a: 22, t: .8}, face: {eyes: 'sleepy', look: [1, 0], mouth: 'flat', brows: 'worried'},
+    N: [110, 122], P: [88, 176], tw: [8.5, 9.5], tc: 6,
+    sh: {l: [112, 127], r: [108, 126]}, hip: {l: [90, 177], r: [87, 177]},
+    hand: {l: {p: [152, 145], s: 'open', a: 5, bend: 1}, r: {p: [145, 146], s: 'open', a: 5, bend: 1}},
+    foot: {l: {p: [137, 224], a: 0, bend: -1}, r: {p: [130, 224], a: 0, bend: -1}},
+    front: ['l'], legs: ['r', 'l'],
+    props: [{type: 'chair', x: 62, y: 181, d: 1, z: 'back'}, {type: 'desk', x0: 128, x1: 198, y: 149, z: 'back'}],
+  }),
+
+  due: P({
+    head: {p: [100, 38], a: -8, t: 0}, face: {eyes: 'wide', look: [-1.2, 1.6], mouth: 'o', brows: 'up'},
+    N: [100, 63], P: [100, 126],
+    hand: {l: {p: [108, 96], s: 'fist', a: 0, bend: 1}, r: {p: [115, 86], s: 'point', a: 140, bend: -1, th: -1}},
+    front: ['l', 'r'],
+    props: [{type: 'watch', x: 102, y: 96.5, a: 0}, {type: 'qmark', x: 142, y: 26, s: 1.15}, {type: 'burst', x: 100, y: 38, r0: 24, r1: 30, n: 3, a0: 200, a1: 250}],
+  }),
+
+  late: P({
+    head: {p: [100, 49], a: -7, t: 0}, face: {eyes: 'wide', look: [0, 0], mouth: 'wobbly', brows: 'worried'},
+    frazzle: true,
+    N: [100, 73], P: [101, 130],
+    hand: {l: {p: [83, 46], s: 'grip', a: -82, bend: -1, th: -1}, r: {p: [117, 44], s: 'grip', a: -98, bend: 1, th: 1}},
+    foot: {l: {p: [84, 224], a: 14, k: [97, 179]}, r: {p: [118, 224], a: 166, k: [105, 179]}},
+    front: ['l', 'r'],
+    props: [{type: 'scribble', x: 70, y: 12, w: 60, loops: 5},
+      {type: 'sweat', pts: [[128, 54, -10, 7], [127, 64, 20, 6], [72, 64, 160, 6]]},
+      {type: 'drop', x: 133, y: 78},
+      {type: 'ticks', x: 40, y: 150, a: 90, sd: 0, n: 2, gap: 5, len: 14}, {type: 'ticks', x: 155, y: 150, a: 90, sd: 0, n: 2, gap: 5, len: 14}],
+  }),
+
+  held: P({
+    head: {p: [100, 38], a: 6, t: 0}, face: {eyes: 'shut', mouth: 'none', brows: 'soft'},
+    acc: {style: 'headphones', colour: '#7ef0c4'},
+    N: [100, 63], P: [100, 126],
+    hand: {l: {p: [79, 40], s: 'open', a: -70, bend: -1}, r: {p: [102, 59], s: 'point', a: -96, e: [114, 90], th: 1}},
+    front: ['l', 'r'],
+    props: [{type: 'hush', x: 128, y: 44}],
+  }),
+
+  brk: P({
+    head: {p: [100, 36], a: -6, t: 0}, face: {eyes: 'happy', mouth: 'grin', brows: 'up'},
+    N: [100, 61], P: [101, 124],
+    hand: {l: {p: [56, 24], s: 'spread', a: -125, bend: -1}, r: {p: [146, 22], s: 'spread', a: -55, bend: 1}},
+    foot: {l: {p: [93, 224], a: 176}, r: {p: [112, 190], a: 20, k: [119, 154]}},
+    front: ['l', 'r'],
+    props: [{type: 'burst', x: 52, y: 18, r0: 14, r1: 20, n: 3, a0: 190, a1: 250}, {type: 'burst', x: 150, y: 16, r0: 14, r1: 20, n: 3, a0: -70, a1: -10}, {type: 'sparkle', x: 160, y: 70, s: 4}],
+  }),
+
+  // motion frames
+  rollL: P({head: {p: [95, 41], a: -24}, face: {eyes: 'shut', mouth: 'small', brows: 'soft'}, hand: {l: {p: [84, 129], s: 'open'}, r: {p: [117, 129], s: 'open', th: -1}}}),
+  rollD: P({head: {p: [100, 42], a: 0}, face: {eyes: 'shut', mouth: 'small', brows: 'soft', look: [0, 2]}, hand: {l: {p: [84, 129], s: 'open'}, r: {p: [117, 129], s: 'open', th: -1}}}),
+  rollR: P({head: {p: [105, 41], a: 24}, face: {eyes: 'shut', mouth: 'small', brows: 'soft'}, hand: {l: {p: [84, 129], s: 'open'}, r: {p: [117, 129], s: 'open', th: -1}}}),
+  reachHalf: P({
+    head: {p: [100, 38], a: 0}, face: {eyes: 'open', mouth: 'smile', brows: 'up', look: [0, -1]},
+    hand: {l: {p: [66, 36], s: 'palm', a: -100, bend: -1, th: 1}, r: {p: [134, 36], s: 'palm', a: -80, bend: 1, th: -1}},
+    front: ['l', 'r'],
+  }),
+};
+
+// ---------- the tray mini: a head, the curl, the face, one colour at most ----------
+function mini(state, outfit, opts = {}) {
+  const mono = opts.mode === 'mono';
+  const L = opts.ink || (mono ? '#f2ecee' : LINE_CREAM);
+  const W = 3.6, st = (w = W) => `fill="none" stroke="${L}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+  const top = outfit.top.colour;
+  let hc = [24, 25], ha = 0, eyes = 'open', mouth = 'smile', extra = '', hairLine = 'M-1 -12.6 C1 -19 9 -20 10.6 -15', back = '', frazzle = false, phones = false;
+  switch (state) {
+    case 'slump': hc = [25, 28]; ha = 24; eyes = 'sleepy'; mouth = 'flat'; hairLine = 'M-1 -12.6 C2 -17.5 9 -18.4 11 -13.2'; break;
+    case 'due': ha = -10; eyes = 'wide'; mouth = 'o'; break;
+    case 'late': hc = [24, 27]; ha = -6; eyes = 'wide'; mouth = 'wobbly'; frazzle = true; break;
+    case 'held': ha = 6; eyes = 'shut'; mouth = 'flat'; phones = true; break;
+    case 'brk': ha = -8; eyes = 'happy'; mouth = 'grin'; break;
+  }
+  const r = 12.2;
+  // shoulders: one colour (the top), cut by the frame
+  if (!mono) back += `<path d="M5 49 Q6 40 24 39.5 Q42 40 43 49Z" fill="${top}" transform="translate(1.4 1.2)"/>`;
+  back += `<path d="M6 48 Q7 40.5 24 40 Q41 40.5 42 48" ${st()}/>`;
+  if (state === 'slump') back = (mono ? '' : `<path d="M3 49 Q5 41 20 40.5 Q38 40 44 49Z" fill="${top}" transform="translate(1.4 1.2)"/>`) + `<path d="M4 48 Q6 41.5 20 41 Q37 40.5 43 48" ${st()}/>`;
+  let f = '';
+  const E = [[-4.8, .6], [4.8, .6]];
+  for (const [x, y] of E) {
+    if (eyes === 'open') f += `<circle cx="${x}" cy="${y}" r="2.3" fill="${L}"/>`;
+    else if (eyes === 'wide') f += `<circle cx="${x}" cy="${y}" r="2.9" ${st(2)}/><circle cx="${x}" cy="${y}" r="1" fill="${L}"/>`;
+    else if (eyes === 'sleepy') f += `<path d="M${x - 3} ${y} L${x + 3} ${y}" ${st(2.2)}/><path d="M${x - 2} ${y} A2 2 0 0 0 ${x + 2} ${y}Z" fill="${L}"/>`;
+    else if (eyes === 'shut') f += `<path d="M${x - 2.8} ${y - .4} Q${x} ${y + 2.6} ${x + 2.8} ${y - .4}" ${st(2.2)}/>`;
+    else if (eyes === 'happy') f += `<path d="M${x - 2.8} ${y + 1.4} Q${x} ${y - 2.6} ${x + 2.8} ${y + 1.4}" ${st(2.2)}/>`;
+  }
+  const my = 6.4;
+  if (mouth === 'smile') f += `<path d="M-3.4 ${my - .6} Q0 ${my + 2.8} 3.4 ${my - .6}" ${st(2.2)}/>`;
+  if (mouth === 'flat') f += `<path d="M-2.6 ${my + .4} L2.6 ${my + .4}" ${st(2.2)}/>`;
+  if (mouth === 'o') f += `<ellipse cx="0" cy="${my + 1}" rx="1.8" ry="2.2" ${st(1.8)}/>`;
+  if (mouth === 'wobbly') f += `<path d="M-4.5 ${my + 1.2} l1.5 -1.6 l1.5 1.6 l1.5 -1.6 l1.5 1.6 l1.5 -1.6 l1.5 1.6" ${st(1.9)}/>`;
+  if (mouth === 'grin') f += `<path d="M-4.4 ${my - 1} Q0 ${my - .2} 4.4 ${my - 1} Q3.8 ${my + 4.6} 0 ${my + 4.6} Q-3.8 ${my + 4.6} -4.4 ${my - 1}Z" fill="${L}"/>`;
+  if (state === 'due') f += `<path d="M-7.6 -6.4 Q-4.8 -8.6 -2 -6.6 M2 -6.6 Q4.8 -8.6 7.6 -6.4" ${st(2)}/>`;
+  if (state === 'late') f += `<path d="M-7.6 -5.4 L-2.4 -7.4 M7.6 -5.4 L2.4 -7.4" ${st(2)}/>`;
+  let hair = frazzle ? `<path d="M-11 -6 L-10.4 -14 L-6 -10.4 L-3.6 -17.6 L0 -11.6 L3.6 -17.6 L6 -10.4 L10.4 -14 L11 -6" ${st(2.8)}/>` : `<path d="${hairLine}" ${st(3.2)}/>`;
+  let ph = '';
+  if (phones) {
+    ph = `<path d="M-13.8 -2 C-14.6 -20 14.6 -20 13.8 -2" ${st(3.2)}/>` +
+      `<rect x="-17.4" y="-4.6" width="6" height="10.6" rx="2.6" fill="${mono ? L : '#7ef0c4'}" ${mono ? '' : `stroke="${L}" stroke-width="2"`}/>` +
+      `<rect x="11.4" y="-4.6" width="6" height="10.6" rx="2.6" fill="${mono ? L : '#7ef0c4'}" ${mono ? '' : `stroke="${L}" stroke-width="2"`}/>`;
+    hair = '';
+  }
+  const headG = `<g transform="translate(${hc[0]} ${hc[1]}) rotate(${ha})"><circle r="${r}" ${st()}/>${f}${hair}${ph}</g>`;
+  let marks = '';
+  if (state === 'brk' && !mono) marks = `<path d="M41 8 L41 14 M38 11 L44 11" ${st(2)}/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">${back}${headG}${marks}</svg>`;
+}
+
+// ---------- fill the sheet ----------
+const OUTFITS = {
+  A: {skin: '#e9b48a', hair: {style: 'flick', colour: '#c4703f'}, top: {style: 'hoodie', colour: '#ffc95c'}, bottom: {style: 'trousers', colour: '#5f95d8'}, shoes: '#ff6f61', acc: null},
+  B: {skin: '#c98d62', hair: {style: 'bun', colour: '#3a2420'}, top: {style: 'tee', colour: '#7ef0c4'}, bottom: {style: 'shorts', colour: '#ff6f61'}, shoes: '#fff4cf', acc: {style: 'glasses', colour: '#8fd6ff'}},
+  C: {skin: '#7a4a2e', hair: {style: 'curls', colour: '#e0894a'}, top: {style: 'overshirt', colour: '#ff6f61', inner: '#fff4cf'}, bottom: {style: 'trousers', colour: '#8fd6ff'}, shoes: '#ffc95c', acc: {style: 'headphones', colour: '#7ef0c4'}},
+  D: {skin: '#e9b48a', hair: {style: 'cap', colour: '#7ef0c4'}, top: {style: 'tee', colour: '#c792ea'}, bottom: {style: 'trousers', colour: '#ffc95c'}, shoes: '#ff6f61', acc: null},
+  E: {skin: '#f1c7a0', hair: {style: 'cap', colour: '#7ef0c4'}, top: {style: 'tee', colour: '#c792ea'}, bottom: {style: 'trousers', colour: '#ffc95c'}, shoes: '#ff6f61', acc: null},
+  F: {skin: '#8d5a3b', hair: {style: 'curls', colour: '#3a2420'}, top: {style: 'hoodie', colour: '#ffc95c'}, bottom: {style: 'trousers', colour: '#5f95d8'}, shoes: '#ff6f61', acc: null},
+};
+
+document.querySelectorAll('.fig').forEach(el => {
+  const d = el.dataset;
+  el.innerHTML = render(d.pose, OUTFITS[d.outfit || 'A'], {line: d.line === 'dark' ? LINE_DARK : LINE_CREAM, side: d.side || 'L', blink: !!d.blink, skinFill: !!d.skin});
+});
+document.querySelectorAll('.mini').forEach(el => {
+  const d = el.dataset;
+  el.innerHTML = mini(d.state, OUTFITS.A, {mode: d.mode, ink: d.ink});
+});
+// line weight strip
+const lw = document.getElementById('lw');
+lw.innerHTML = `<figure><span>${mini('upright', OUTFITS.A, {ink: LINE_DARK, mode: 'mono'}).replace('<svg ', '<svg style="height:24px" ')}</span>24 px · head mini</figure>` +
+  [[64, 7.2], [120, 5], [200, 3.9], [300, 3.4]].map(([h, w]) => `<figure>${render('neutral', OUTFITS.A, {line: LINE_DARK, w}).replace('<svg ', `<svg style="height:${h}px" `)}${h} px · stroke ${w}</figure>`).join('');
+// motion
+const frames = (id, names, o = {}) => { document.getElementById(id).innerHTML = names.map(n => `<div class="fr">${render(n, OUTFITS.A, o)}</div>`).join(''); };
+frames('mo-neck', ['rollL', 'rollD', 'rollR', 'rollD']);
+frames('mo-reach', ['reachHalf', 'reach']);
+document.getElementById('mo-blink').innerHTML = `<div class="fr">${render('neutral', OUTFITS.A)}</div><div class="fr">${render('neutral', OUTFITS.A, {blink: true})}</div>`;
+window.NoodleD = {render, mini, POSES, OUTFITS, mirrorPose};
+</script>
+</body>
+</html>

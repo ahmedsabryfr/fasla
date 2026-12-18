@@ -1,0 +1,7 @@
+{
+  "uuid": "noodle-bench@g-animation",
+  "name": "Noodle animation bench (headless test only)",
+  "description": "Measures animation approaches inside a throwaway headless GNOME Shell. Never install this in a desktop session.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "session-modes": ["user"]
+}

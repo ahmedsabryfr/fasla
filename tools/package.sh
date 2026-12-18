@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds dist/noodle-gnome.tar.gz: install.sh, the extension and the core, ready to unpack and install.
+# Builds dist/fasla-gnome.tar.gz: install.sh, the extension and the core, ready to unpack and install.
 # Usage: tools/package.sh [version]
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
-name="noodle-gnome"
+name="fasla-gnome"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 

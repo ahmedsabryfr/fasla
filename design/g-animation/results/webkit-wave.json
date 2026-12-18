@@ -1,0 +1,154 @@
+{
+  "url": "http://100.94.51.7:38575/g-animation/demo-test.html?only=wave&mode=smooth",
+  "engine": "WebKitGTK 2.52.6",
+  "window": [
+    1280,
+    800
+  ],
+  "samples": [
+    {
+      "t": 1,
+      "demos": [
+        {
+          "name": "wave",
+          "mode": "smooth",
+          "fps": 45.3,
+          "drawsPerSec": 35,
+          "msPerFrame": 7.31,
+          "frames": 35,
+          "playing": true
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 2,
+      "demos": [
+        {
+          "name": "wave",
+          "mode": "smooth",
+          "fps": 44.3,
+          "drawsPerSec": 45,
+          "msPerFrame": 7.68,
+          "frames": 79,
+          "playing": true
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 3,
+      "demos": [
+        {
+          "name": "wave",
+          "mode": "smooth",
+          "fps": 48.7,
+          "drawsPerSec": 49,
+          "msPerFrame": 7.34,
+          "frames": 128,
+          "playing": true
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 4,
+      "demos": [
+        {
+          "name": "wave",
+          "mode": "smooth",
+          "fps": 51,
+          "drawsPerSec": 52,
+          "msPerFrame": 7.04,
+          "frames": 179,
+          "playing": true
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 5,
+      "demos": [
+        {
+          "name": "wave",
+          "mode": "smooth",
+          "fps": 51.6,
+          "drawsPerSec": 52,
+          "msPerFrame": 6.52,
+          "frames": 230,
+          "playing": true
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 6,
+      "demos": [
+        {
+          "name": "wave",
+          "mode": "smooth",
+          "fps": 48.8,
+          "drawsPerSec": 49,
+          "msPerFrame": 6.68,
+          "frames": 279,
+          "playing": true
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 7,
+      "demos": [
+        {
+          "name": "wave",
+          "mode": "smooth",
+          "fps": 49.2,
+          "drawsPerSec": 50,
+          "msPerFrame": 6.87,
+          "frames": 329,
+          "playing": true
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    },
+    {
+      "t": 8,
+      "demos": [
+        {
+          "name": "wave",
+          "mode": "smooth",
+          "fps": 49.5,
+          "drawsPerSec": 50,
+          "msPerFrame": 6.71,
+          "frames": 378,
+          "playing": true
+        }
+      ],
+      "errors": [],
+      "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+      "dpr": 1,
+      "reduced": false
+    }
+  ]
+}
