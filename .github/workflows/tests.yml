@@ -18,7 +18,7 @@ jobs:
 
       - name: Core tests
         run: |
-          for t in engine stats app look settings surfaces updates; do
+          for t in engine stats app look settings surfaces updates cast palette placement poses; do
             echo "== $t"
             gjs -m "tests/$t.test.js"
           done

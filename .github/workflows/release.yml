@@ -48,7 +48,7 @@ jobs:
 
       - name: Core tests
         run: |
-          for t in engine stats app look settings surfaces updates; do
+          for t in engine stats app look settings surfaces updates cast palette placement poses; do
             gjs -m "tests/$t.test.js"
           done
 
