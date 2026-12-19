@@ -196,6 +196,23 @@ test('the look: anything in, a valid look out, the stored default is the default
     eq(Cast.LOOK_CHOICES.top, ['bare', 'bow', 'strands']);
 });
 
+// The plain outfit (shoes only) is gone: he is always dressed. A look saved while it existed comes back in the default
+// outfit, in the app and in the rig.
+test('a saved look with the old plain outfit comes back dressed in the default outfit', () => {
+    ok(!('plain' in Rig.OUTFITS), 'the rig still has a plain outfit');
+    ok(!Cast.LOOK_CHOICES.outfit.includes('plain'), 'plain is still a choice');
+    for (const [k, o] of Object.entries(Rig.OUTFITS))
+        ok(o.top && Rig.TOPS[o.top.style], `${k}: no top`);
+    const saved = '{"face":"eyes","top":"bow","outfit":"plain"}';
+    eq(Cast.normalizeLook(saved), {face: 'eyes', top: 'bow', outfit: 'desk'});
+    eq(Cast.rigLook(saved).outfit, 'desk');
+    eq(Cast.figureKey('fresh', saved), Cast.figureKey('fresh', {face: 'eyes', top: 'bow', outfit: 'desk'}));
+    // the rig on its own (the website draws with it directly): an unknown outfit name is the desk outfit
+    eq(Rig.resolveLook({outfit: 'plain'}).outfit, Rig.OUTFITS.desk);
+    eq(Rig.resolveLook('plain').outfit, Rig.OUTFITS.desk);
+    eq(Rig.render('neutral', {face: 'dots', outfit: 'plain'}, {idp: 't'}), Rig.render('neutral', {face: 'dots', outfit: 'desk'}, {idp: 't'}));
+});
+
 test('every moment draws in every look, framed by its viewBox', () => {
     for (const key of Object.keys(Cast.CAST)) {
         for (const look of LOOKS) {

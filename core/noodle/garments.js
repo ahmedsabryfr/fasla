@@ -34,7 +34,6 @@ export const SHOES = {
 };
 
 export const OUTFITS = {
-  plain:  {name: 'Plain', skin: 'egg', top: null, bottom: null, shoes: {kind: 'sneaker', colour: '#ff6f61'}},
   desk:   {name: 'Desk default', skin: 'egg', top: {style: 'tee', colour: '#7ef0c4', print: '#fff2e0'}, bottom: {style: 'trousers', colour: '#4d6ea8'}, shoes: {kind: 'sneaker', colour: '#ff6f61'}},
   hoodie: {name: 'Hoodie season', skin: 'spinach', hat: {style: 'beanie', colour: '#ff6f61'}, top: {style: 'hoodie', colour: '#c792ea'}, bottom: {style: 'shorts', colour: '#4a3a52'}, shoes: {kind: 'sneaker', colour: '#fff2e0'}},
   knit:   {name: "Chef's special", skin: 'ink', hat: {style: 'chef'}, acc: 'glasses', top: {style: 'knit', colour: '#fff2e0', stripe: '#ff6f61'}, bottom: {style: 'trousers', colour: '#9a6440'}, shoes: {kind: 'sneaker', colour: '#ffc95c'}},
