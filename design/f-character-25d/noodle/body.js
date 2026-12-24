@@ -4,6 +4,7 @@
    it, 40 head, >40 in front of the head. */
 import {OUT, LIGHT, W, H, GROUND, f, pt, add, sub, mul, len, nrm, lerp, dot, rotv, clamp, mix, ramp, curve, smooth, prof,
   acrossAng, angDiff, ribbon, sideLight, use, TUBE_BANDS, tubeLine, tubeFill, G, tube, blobParts, blob, profTube, sm, sphere} from './kit.js';
+import {flower, clothRamp} from './cloth.js';
 import * as Hands from './hands.js';
 import {SHOES} from './garments.js';
 import {DIM, ROOT_IN} from './skeleton.js';
@@ -31,14 +32,40 @@ function rootFade(ctx, c, r) {
   return ctx.raw(i => `<mask id="${i}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${W + 120}" height="${H + 120}"><rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="#fff"/><circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(r)}" fill="url(#${fade})"/></mask>`);
 }
 
+// ---------- robes
+const HEM_Y = 225;       // a robe's hem: level, just above the ankles, the feet showing under it
+// the curve a robe's body lies on: the spine, then on down to between the feet. t is the spine's (px / the spine's length)
+function robeCurve(p, spine) {
+  const feet = (p.legs || []).map(l => l.foot[0]), end = spine.at(1);
+  const mid = feet.length ? (Math.min(...feet) + Math.max(...feet)) / 2 : end[0];
+  const Q = curve([...p.spine, lerp(end, [mid, HEM_Y], .5), [mid, HEM_Y]]), k = spine.total / Q.total;
+  const C = {...Q, at: t => Q.at(t * k), tan: t => Q.tan(t * k), total: spine.total};
+  // how far out from the hem's middle the leg on one side reaches (a foot under the hem, a knee above it), with room to spare
+  const reach = sx => clamp(Math.max(0, ...(p.legs || []).flatMap(l => [(l.foot[0] - mid) * sx, (l.knee[0] - mid) * sx - 3])) + DIM.legW / 2 + DIM.ow + 5, 0, 44);
+  return {C, t1: 1 / k, reach};
+}
+// a small four-petal flower print laid on a curve (a robe's body, a sleeve): staggered rows, so many px apart
+function flowersOn(C, t0, t1, hw, o, lod, off = 0) {
+  if (lod === 'small') return '';
+  const L = C.total, dy = 15, dx = 17; let s = '', row = 0;
+  for (let d = t0 * L + off; d < t1 * L; d += dy, row++) {
+    const t = d / L, c = C.at(t), g = C.tan(t), n = [g[1], -g[0]], w = hw(t) + 4;
+    for (let u = (row % 2 ? dx / 2 : 0) - Math.ceil(w / dx) * dx; u <= w; u += dx) if (u >= -w) s += flower(add(add(c, mul(n, u)), [0, (row + Math.round(u / dx)) % 2 ? 1.2 : -1]), o, row * 40 + u * 3);
+  }
+  return s;
+}
+
 /* S: skeleton (skeleton.js). w: {top, bot, shoes, SK} (resolved garments, shoe {kind, colour}, the skin ramp).
    opts: {lod, noUnion, noHands}. Returns {parts, contacts}. */
 export function drawBody(ctx, S, w, opts = {}) {
   const {p, M, spine, yaw, bw, TW, across, hemAng, hipAt, gS, armW, baseHw, limbR, gloveFrame, ARMS} = S;
   const {top, bot, SK} = w, D = DIM, ow = ctx.ow;
-  const TR = top ? ramp(top.colour) : null;
+  const TR = top ? (top.robe ? clothRamp : ramp)(top.colour) : null;
   const recvList = p.recv || [];
   const parts = [];
+  // ---------- a robe (top.robe) runs past the pelvis to a level hem just above the ankles, so its body follows the spine
+  // and then falls to between the feet. GC is the curve a garment's body lies on, with the spine's own t (0 neck, 1 pelvis).
+  const robe = !!(top && top.robe), RB = robe ? robeCurve(p, spine) : null, GC = robe ? RB.C : spine;
   // ---------- sleeves. A sleeve is a ribbon on the arm, its width the arm's own taper plus the garment's ease.
   // a flared sleeve (wider at the cuff, the raincoat) on a raised arm falls back towards the shoulder: the flare closes and
   // the cuff slides down the arm, so an overhead arm doesn't carry a wide wedge of coat up past the head
@@ -47,7 +74,7 @@ export function drawBody(ctx, S, w, opts = {}) {
     const hwt = top.sleeve.hw, flare = hwt[hwt.length - 1][1] - hwt[0][1];
     return flare > 1 ? clamp((C.at(0)[1] - C.at(1)[1] - 8) / 30) : 0;
   };
-  const sleeveT1 = C => top.sleeve.t1 - .16 * sleeveFall(C);
+  const sleeveT1 = C => top.sleeve.t1 - (top.sleeve.stay ? 0 : .16 * sleeveFall(C));   // stay: the cuff keeps at the wrist, no bare forearm
   const sleeveHW = C => { const k = sleeveFall(C), h0 = top.sleeve.hw[0][1]; return t => armW(t) / 2 + sEase(t) + (h0 - sEase(t)) * k * .8; };
   // which edge of an arm's ribbon is its underside (the armpit's side): inward when it hangs, down when it is level,
   // outward when it is overhead. +1 = the ribbon's left edge.
@@ -66,6 +93,7 @@ export function drawBody(ctx, S, w, opts = {}) {
   const sleeveDraw = (A, from, start) => {
     const C = A.C, sv = {...top.sleeve, t1: sleeveT1(C)}, lw = sleeveHW(C), dirL = sideLight(C, .3, .55, p.softLight || 0), wc = armW(0) + 8;
     let inner = '';
+    if (top.flowers) inner += flowersOn(C, 6 / C.total, sv.t1, lw, top.flowers, opts.lod, 5);
     if (top.stripes) {
       // the body's stripes carried down the arm: the same width and spacing in px, the first one where the body's first
       // stripe meets a hanging arm, so the two line up across the armhole when the arm is down
@@ -142,31 +170,42 @@ export function drawBody(ctx, S, w, opts = {}) {
     tsvg += blob(ctx, d, R, TW + 4, {dir: sideL}).svg;
     tsil += `<path d="${d}" stroke-width="${f(2 * ow)}"/>`;
   }
-  let topB = null;
-  const hk = top ? clamp((top.t1 - .6) / .4) : 0, eAng = top ? hemAng(Math.min(top.t1, 1), hk) : undefined;
+  let topB = null, robeEdge = null, union0 = '', union1 = '';
+  const hk = top ? clamp((top.t1 - .6) / .4) : 0, eAng = robe ? 0 : top ? hemAng(Math.min(top.t1, 1), hk) : undefined;
   if (top) {
     // the garment's body: the same shape as the body under it plus its ease, so the outline runs neck, shoulder, flank in
     // one line; its top is round like the tube's own and sits under the head
-    const ease = t => prof(top.body)(t) * bw, hl = edge(-1, ease, rootR()), hr = edge(1, ease, rootR());
-    const d = ribbon(spine, M.neck ? tN0 : 0, top.t1, null, {left: hl, right: hr, start: 'dome', end: 'arc', endBulge: top.style === 'rain' ? 5 : 3.2, endAng: eAng, steps: 22});
+    // (a robe's also swings out to whichever foot stands furthest, so no leg shows beside it)
+    const ease = t => prof(top.body)(t) * bw, spread = sx => { const e0 = edge(sx, ease, rootR()); if (!robe) return e0; const k = Math.max(0, RB.reach(sx) - baseHw(RB.t1) - ease(RB.t1)); return t => e0(t) + k * sm((t - .55) / (RB.t1 - .55)); };
+    const hl = spread(-1), hr = spread(1), t1 = robe ? RB.t1 : top.t1, wT = robe ? TW + 26 : TW + 8;
+    const d = ribbon(GC, M.neck ? tN0 : 0, t1, null, {left: hl, right: hr, start: 'dome', end: 'arc', endBulge: robe ? 4 : top.style === 'rain' ? 5 : 3.2, endAng: eAng, steps: robe ? 30 : 22});
     let inner = '';
+    if (robe) {
+      robeEdge = {hl, hr};
+      if (top.flowers) inner += flowersOn(GC, top.drape ? .3 : .02, t1, t => Math.max(hl(t), hr(t)), top.flowers, opts.lod);
+      // cloth: a few long folds that open towards the hem, and a stitched hem line
+      const F = (u0, u1, a, w) => { const P = Array.from({length: 7}, (_, i) => { const t = a + (t1 - .01 - a) * i / 6, u = u0 + (u1 - u0) * i / 6; return add(GC.at(t), mul([GC.tan(t)[1], -GC.tan(t)[0]], u * (u < 0 ? hl(t) : hr(t)))); }); return `<path d="${smooth(P)}" fill="none" stroke="${TR.core}" stroke-width="${w}" stroke-linecap="round" opacity=".75"/>`; };
+      inner += opts.lod === 'small' ? F(.3, .36, 1.2, 1.8) : F(-.3, -.42, 1.12, 1.3) + F(.12, .1, 1.3, 1.1) + F(.42, .55, .98, 1.4);
+    }
     if (top.stripes) {
       const SR = ramp(top.stripe), sl = sideLight(spine, .45, .55, p.softLight || 0);
       // each stripe is a ribbon on the same spine and is shaded with the same slide, so the shade lines up across stripes
       for (const t of top.stripes) inner += blob(ctx, ribbon(spine, t, t + .07, null, {left: hl, right: hr, start: 'arc', startBulge: 2.6, end: 'arc', endBulge: 2.6}), SR, TW + 6, {dir: sl, noLine: true}).svg;
     }
     if (top.print) { const c = add(spine.at(.3), mul(across(.3), yaw * 12)); inner += `<g transform="translate(${pt(c)}) rotate(${f(acrossAng(spine, .3))}) scale(${f(Math.cos(yaw))} 1)"><circle r="5.2" fill="${top.print}"/><circle r="2.2" fill="${top.colour}"/><path d="M-3 -3.6 A5.2 5.2 0 0 1 3.2 -3.4" fill="none" stroke="#fff" stroke-width="1" opacity=".7"/></g>`; }
-    topB = blobParts(ctx, d, TR, TW + 8, {dir: sideL});
+    topB = blobParts(ctx, d, TR, wT, {dir: sideL});
     // the same union as the skin's, for cloth: body and sleeves are one garment. Each keeps its own slide of light, clipped
     // to itself, and the levels are interleaved. Stripes and hems are drawn after: the body's inside the body, a sleeve's
     // only outside it, so the two patterns meet on the body's edge. That edge, inside a sleeve, is the armhole seam.
     const sl = sides.filter(A => A.sleeve), inSleeve = (A, s) => `<g clip-path="url(#${A.sleeve.clip})">${s}</g>`;
     tsvg += topB.line + topB.rim + `<g clip-path="url(#${topB.clip})">${topB.lv.join('')}</g>`;
-    if (sl.length) tsvg += inDisc(topB.rim + sl.map(A => A.sleeve.rim).join('') + topB.lv.map((s, i) => `<g clip-path="url(#${topB.clip})">${s}</g>` + sl.map(A => inSleeve(A, A.sleeve.lv[i])).join('')).join(''));
+    if (sl.length) union0 = inDisc(topB.rim + sl.map(A => A.sleeve.rim).join('') + topB.lv.map((s, i) => `<g clip-path="url(#${topB.clip})">${s}</g>` + sl.map(A => inSleeve(A, A.sleeve.lv[i])).join('')).join(''));
+    tsvg += union0;
     if (inner) tsvg += `<g clip-path="url(#${topB.clip})">${inner}</g>`;
     if (sl.some(A => A.sleeve.inner)) {
       const off = ctx.raw(i => `<mask id="${i}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${W + 120}" height="${H + 120}"><rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="#fff"/><use xlink:href="#${topB.id}" fill="#000"/></mask>`);
-      tsvg += inDisc(`<g mask="url(#${off})">${sl.map(A => A.sleeve.inner ? inSleeve(A, A.sleeve.inner) : '').join('')}</g>`);
+      union1 = inDisc(`<g mask="url(#${off})">${sl.map(A => A.sleeve.inner ? inSleeve(A, A.sleeve.inner) : '').join('')}</g>`);
+      tsvg += union1;
     }
     if (top.armhole === 'set') tsvg += inDisc(sl.map(A => inSleeve(A, use(topB.id, `fill="none" stroke="${TR.core}" stroke-width="1.3"`))).join(''));
     if (top.armhole === 'raglan') for (const A of sl) {
@@ -216,6 +255,12 @@ export function drawBody(ctx, S, w, opts = {}) {
       // anchored across the neck, hanging straight down
       for (const sx of [-1, 1]) { const b = add(q, mul(ac, sx * 5 + yaw * 7)), P = (u, v) => pt(add(b, [u, v])); tsvg += tube(ctx, `M${P(0, 0)} Q${P(sx * .8, 12)} ${P(sx * .2, 22)}`, 2.4, ramp('#fff2e0'), {ow: 1.2}); }
     }
+    if (top.placket && opts.lod !== 'small') {
+      // a short front opening with small buttons in the cloth's own colour
+      const [a, b] = top.placket, u = t => yaw * 16, P = t => add(spine.at(t), mul(across(t), u(t)));
+      tsvg += `<path d="M${pt(P(a))}Q${pt(P((a + b) / 2))} ${pt(P(b))}" fill="none" stroke="${TR.core}" stroke-width="1.5" stroke-linecap="round"/>`;
+      for (const k of [.42, .78]) { const q = add(P(a + (b - a) * k), mul(across(a), 2.6)); tsvg += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="1.35" fill="${TR.light}" stroke="${mix(TR.core, OUT, .35)}" stroke-width=".7"/>`; }
+    }
     if (top.buttons) for (const t of top.buttons) tsvg += sphere(add(spine.at(t), mul(across(t), yaw * 10)), 2.6, ramp('#3d6b8f'), 1.3);
   }
   if (bot && bot.bib) {
@@ -230,7 +275,38 @@ export function drawBody(ctx, S, w, opts = {}) {
     }
   }
   const shapeId = topB ? topB.id : skinShape;       // the outermost upper-body layer as a fill shape
-  parts.push({z: 30, svg: tsvg, sil: tsil, recv: true, key: 'torso'});
+  if (robe) {
+    // a robe hangs in front of the legs and behind the hands: the whole of it lies under the side arms, and its shoulders
+    // are drawn once more over them, down to the armpits, so the arms still grow out of it with no seam
+    // (the under copy leaves the arms out: they are drawn over it whole, and the discs' edges would show as hairlines)
+    parts.push({z: 11.9, svg: tsvg.replace(union0, '').replace(union1, ''), sil: tsil, recv: true, cast: true, castOn: ['legL', 'legR'], castOff: [2, 5], key: 'robe'});
+    // the shoulders' copy ends in a slanted cut along each arm's underside, almost along its line: the line tapers in to
+    // the armpit instead of stopping dead or fading like smoke
+    // (each piece fades where only shading meets, so no step shows on the sleeve or in the shadow under the arm)
+    const T0 = .26, T1 = .37, up = [GC.at(T1), across(T1)], cuts = [], fades = [[GC.at(T0), GC.at(T1)]];
+    cuts.push([add(up[0], mul(up[1], -90)), add(up[0], mul(up[1], 90)), add(add(up[0], mul(up[1], 90)), mul(gS, -120)), add(add(up[0], mul(up[1], -90)), mul(gS, -120))]);
+    for (const A of sides) {
+      const C = A.C, t = 22 / C.total, g = C.tan(t), under = mul([-g[1], g[0]], underSide(A)), q = add(C.at(t), mul(under, armW(t) / 2 + (sEase ? sEase(t) : 0) + ow / 2));
+      const r = add(mul(g, Math.cos(.2)), mul(under, -Math.sin(.2))), lo = add(q, mul(r, Math.min(16, A.reach - 26))), hi = sub(q, mul(r, 34));
+      fades.push([lerp(q, lo, .1), lo]);
+      cuts.push([lo, hi, sub(hi, mul(under, 60)), sub(lo, mul(under, 60))]);
+    }
+    // (a mask, not a clip: a clip is applied to each shape in turn and lets the lines under the fills bleed along its edge)
+    const gr = fades.map(([a, b]) => ctx.raw(i => `<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`));
+    const m = ctx.raw(i => `<mask id="${i}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${W + 120}" height="${H + 120}">${cuts.map((c, k) => `<path d="M${c.map(pt).join('L')}Z" fill="url(#${gr[k]})"/>`).join('')}</mask>`);
+    parts.push({z: 30, svg: `<g mask="url(#${m})">${tsvg}</g>`, sil: tsil, recv: true, key: 'torso'});
+    if (top.drape) {
+      // the isdal's upper layer: a cape from under the hood over the shoulders, moving with the body, not with the head
+      const t1 = .52, tW = .2, hw = h => t => (h(Math.min(t, tW)) + 2.6 + 2 * sm(t / tW)) * Math.sqrt(1 - clamp((t - tW) / (t1 + .012 - tW)) ** 2.4), dl = hw(robeEdge.hl), dr = hw(robeEdge.hr);
+      const d = ribbon(GC, tN0, t1, null, {left: dl, right: dr, start: 'dome', end: 'arc', endBulge: 1, steps: 40});
+      let inn = top.flowers ? flowersOn(GC, tN0, t1 + .12, t => Math.max(dl(t), dr(t)), top.flowers, opts.lod, 9) : '';
+      // two soft folds falling from the chin
+      const F = (u0, u1, a, b) => { const P = q => add(GC.at(q[0]), mul([GC.tan(q[0])[1], -GC.tan(q[0])[0]], q[1])); return `<path d="M${pt(P([a, u0]))}Q${pt(P([(a + b) / 2, u0 + (u1 - u0) * .3]))} ${pt(P([b, u1]))}" fill="none" stroke="${TR.core}" stroke-width="${opts.lod === 'small' ? 1.8 : 1.4}" stroke-linecap="round" opacity=".8"/>`; };
+      inn += F(-13, -21, .1, .36) + F(12, 17, .12, .4);
+      const b = blob(ctx, d, TR, TW + 26, {dir: sideL, inner: inn});
+      parts.push({z: 31, svg: b.svg, sil: `<use xlink:href="#${b.id}"/>`, cast: true, castOff: [3, 5], recv: true, key: 'drape'});
+    }
+  } else parts.push({z: 30, svg: tsvg, sil: tsil, recv: true, key: 'torso'});
 
   // ---------- legs: hip (from the pelvis unless given), knee, ankle; the shoe pitches about the ankle
   const contacts = [];
@@ -260,7 +336,7 @@ export function drawBody(ctx, S, w, opts = {}) {
     const footL = rotv([LIGHT[0] * dir, LIGHT[1]], -ang);
     s += `<g transform="translate(${pt(foot)}) scale(${f(dir * fs * 100) / 100} ${f(fs * 100) / 100})${ang ? ` rotate(${f(ang)})` : ''}">${shoe(ctx, sk, sc, ow / fs, footL)}</g>`;
     const key = 'leg' + l.side;
-    parts.push({z: l.z, svg: s, key, sil: l.cast ? sil : null, cast: !!l.cast, recv: recvList.includes(key)});
+    parts.push({z: robe ? l.z - 15 : l.z, svg: s, key, sil: l.cast ? sil : null, cast: !!l.cast, recv: robe || recvList.includes(key)});
   }
 
   // ---------- arms and gloves
@@ -327,8 +403,8 @@ export function drawBody(ctx, S, w, opts = {}) {
     const gl = Hands.draw(ctx, a, {L: Lh, ow: ow * HAND_LINE / sc, cuffRel: dlt * flip, split: A.g ? A.g.split : undefined, lod: opts.lod});
     const tr = `translate(${pt(a.h)}) rotate(${f(rot)}) scale(${f(sc * 100) / 100} ${f(sc * flip * (a.squash || 1) * 100) / 100})`;
     const inHand = x => `<g transform="${tr}">${x}</g>`;
-    const recv = !!A.held || recvList.includes(a.side) || recvList.includes('arm' + a.side);
-    const cast = a.cast === false ? false : (front || p.cast || !!A.g);
+    const recv = robe || !!A.held || recvList.includes(a.side) || recvList.includes('arm' + a.side);
+    const cast = a.cast === false ? false : (front || p.cast || robe || !!A.g);
     if (A.g) {
       // a gripping hand: the arm stays behind what it holds, the hand lies in front of it, and the forms that went round
       // the back (thumb, fingertips) are drawn behind it

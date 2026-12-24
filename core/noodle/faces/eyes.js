@@ -330,6 +330,14 @@ function face(ctx, E, fl, SK, yaw, pitch, o = {}) {
         if (wd && wd.bot && lidB) e += `<path d="${wd.bot}" fill="none" stroke="${OUT}" stroke-width="${f(LW * .85)}" stroke-linecap="round"/>`;
       }
     }
+    // two short lashes at the outer corner, standing on the top lid's edge (the closed line when the eye is shut)
+    if (o.lash) {
+      const k = clamp(Math.max(blink, shut > 0 ? shut * 2 : 0)), tT = clamp(E.lidT[i] + (1 - E.lidT[i]) * k * .78, 0, 1), lid = -b + 2 * b * tT;
+      e += (small ? [[16, 2, .5]] : [[30, 2.1, .9], [56, 1.4, 1.9]]).map(([q, dx, dy], j) => {
+        const r = q * Math.PI / 180, x = sx * a * Math.cos(r), y = Math.max(-b * Math.sin(r), Math.min(lid, b * .25));
+        return `<path d="M${f(x)} ${f(y)}Q${f(x + sx * dx * .7)} ${f(y - dy * .3)} ${f(x + sx * dx)} ${f(y - dy)}" fill="none" stroke="${EYE}" stroke-width="${tray ? 1.8 : small ? 1.5 : 1.15}" stroke-linecap="round"/>`;
+      }).join('');
+    }
     // tears streaming down from the outer corner
     if (has('tears') && !tray) e += fade('tears', `<path d="M${f(sx * a * .6)} ${f(b * .7)} Q${f(sx * (a + .6))} ${f(b + 3)} ${f(sx * (a - .2))} ${f(b + 7)} Q${f(sx * (a + 1.6))} ${f(b + 4)} ${f(sx * (a * .9))} ${f(b * .7)}Z" fill="#8fd6ff" stroke="#2a5a7a" stroke-width=".5"/>`);
     if (has('tear') && sx === S) e += fade('tear', `<g transform="translate(${f(sx * (a + .2))} ${f(b * .95)}) scale(${tray ? .55 : .38})">` + sweatShape() + '</g>');
@@ -456,7 +464,7 @@ function renderTray(state, fl, SK, opts = {}) {
   E.eyeW = E.eyeW.map(v => v * 1.12); E.eyeH = E.eyeH.map(v => v * 1.04);
   const r0 = 9.4, s = r0 / 14, lw = 1.4 / s;
   let h = `<circle r="${f(14 + lw)}" fill="${OUT}"/><circle r="14" fill="${SK.core}"/><circle cx="-1.6" cy="-2" r="11.8" fill="${SK.base}"/><ellipse cx="-6" cy="-8" rx="3.4" ry="1.8" transform="rotate(-32 -6 -8)" fill="${SK.spec}"/>`;
-  const fc = face(ctx, E, fl, SK, 0, 0, {lod: 'tray'});
+  const fc = face(ctx, E, fl, SK, 0, 0, {lod: 'tray', lash: opts.lash});
   h += fc.svg + fc.brows;
   // the crown's own flat tray drawing; none under the headphones
   const tt = S.phones || !opts.topTray ? {back: '', front: ''} : opts.topTray(mood(E), lw);
@@ -478,7 +486,7 @@ export default {
     return mirrored ? flipExpr(E) : E;
   },
   draw(ctx, E, o) {
-    const fc = face(ctx, E, o.fl, o.SK, o.yaw, o.pitch || 0, {lod: o.lod, blink: o.blink});
+    const fc = face(ctx, E, o.fl, o.SK, o.yaw, o.pitch || 0, {lod: o.lod, blink: o.blink, lash: !!o.lash});
     return {under: fc.svg, over: fc.brows, marks: fc.marks};
   },
   // squash and stretch about the neck; a dropped jaw stretches the head on its own

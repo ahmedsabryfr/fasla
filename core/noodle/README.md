@@ -56,6 +56,39 @@ Identical inputs give identical strings. Inline several SVGs in one page with di
 - `skin`: a key of `SKINS` or a skin object `{body, blush, over}`. Default: the outfit's suggested skin, else egg.
 - `outfit`: a key of `OUTFITS` or an outfit object (below).
 - `hat` / `acc`: override the outfit's (`hat: null` takes the hat off).
+- `who`: a key of `CHARACTERS` (below). Missing or unknown is Noodle.
+- `prayer`: `true` or a key of the character's prayer clothes, worn instead of `outfit` and its hat.
+
+## Characters (`characters.js`)
+
+`CHARACTERS`: `noodle` and `sister`, his sister Noona (نونة). They share the skeleton, height, gloves, line and every pose.
+An entry holds `lash` (lashes at the outer corner of each eye, in both faces and on the tray icon), the default `top` and
+`outfit` (used when the look names none), and `prayer` `{key: outfit}`, the first being the default. Noona's hair,
+`bunches`, is in `CHARACTER_TOPS` (`tops/index.js`), not in `HEAD_TOPS`, so it is not offered as a head top for Noodle.
+
+```js
+render('wave', {who: 'sister'})                      // everyday: bunches, tunic, trousers
+render(pose, {who: 'sister', prayer: 'b'})           // the isdal, colour b
+render(pose, {prayer: true})                         // Noodle's galabeya and taqiyah
+```
+
+## Prayer clothes
+
+`PRAYER_OUTFITS` in `garments.js`, kept out of `OUTFITS`. Chosen, and what `prayer: true` gives: `a`, the white galabeya for
+Noodle and the cream isdal with lilac flowers for Noona. The other colours stay as data: Noodle `b` grey-blue, `c` beige,
+`cap` (everyday clothes and the taqiyah); Noona `b` dusty rose, `c` plain grey-blue.
+Plain cloth: no trim, embroidery or symbols, socks and no shoes.
+
+They are for standing poses only (the prayer poses, `wave`). A robe does not fold: sitting, slumping, side stretches and
+arms overhead are not drawn right in one.
+
+- A top with `robe: true` runs on past the pelvis to a level hem at y = 225 (its `t1` is worked out from the pose, and its
+  hem widens to cover the feet's stance). Depths: legs 5 / 6, the robe 11.9, side arms 12 / 13 over it, then its shoulders
+  once more at 30, cut along the arms' undersides, so arms grow out of the cloth and hands hang in front of it.
+- `sleeve.stay` keeps a wide cuff at the wrist when the arm goes up. `placket` [t0, t1] is the front opening.
+  `drape` adds the isdal's cape (z 31), which moves with the body. `flowers` {colour, centre} is the print, dropped at
+  lod 'small'.
+- Hats `taqiyah` and `isdal` (the hood; it moves with the head and covers all hair). `cloth.js`: the cloth ramp, the flower.
 
 ## Pose
 
@@ -148,7 +181,7 @@ colour}, acc}`. `top.style` picks a `TOPS` template and any template field can b
 (`{style: 'tee', colour: '#ff6f61', sleeve: {t1: .6, hw: [[0, 2], [.6, 3]]}}`), which is what a garment editor
 edits. Top fields: `t0`, `t1` (along the spine, 0 neck .. 1 pelvis), `body` [[t, ease px]], `neck` crew | hood |
 roll | collar, `armhole` set | raglan, `rib`, `sleeve` {t1, hw [[t, ease]], hem, rib, slant}, `pocket`, `strings`,
-`hood`, `stripes` [t] + outfit `stripe` colour, `buttons` [t], `print` (colour). Bottom fields: `seat` [t0, t1],
+`hood`, `stripes` [t] + outfit `stripe` colour, `buttons` [t], `print` (colour). `robe`, `drape`, `flowers`, `placket`: see "Prayer clothes". Bottom fields: `seat` [t0, t1],
 `leg` {t1, hw}, `turnup`, `bib`. Shoes: `parts` [{p, w}], `sole`, `detail` {d, w}. Hats (`head.js` `HATS`):
 beanie, chef; each has a fit per face. A head top hides under a hat unless it has a `hat()` drawing (the bow does).
 
@@ -167,6 +200,6 @@ One file per option exporting `T => ({key, name, line, draw(ctx, k), hat?, hood?
 
 `index.js` entry · `kit.js` maths, curves, colour ramps, shading primitives · `skeleton.js` pose solving · `body.js`
 torso, garments, legs, arms, gloves · `hands.js` glove rig · `head.js` head, hats, accessories · `faces/` face kits ·
-`tops/` head tops · `palette.js` skins · `garments.js` wardrobe · `props.js` props and marks · `pose.js` helpers,
+`tops/` head tops · `characters.js` Noodle and Noona · `cloth.js` cloth colours and print · `palette.js` skins · `garments.js` wardrobe · `props.js` props and marks · `pose.js` helpers,
 mirror, lerpPose · `anim.js` animations and tween · `poses/` pose data · `user/` what the studio saves · `build.js` + `rsvg_png.py` the sheet (`node noodle/build.js` from
 `f-character-25d/` writes `noodle/sheet/` and `../noodle.html`).

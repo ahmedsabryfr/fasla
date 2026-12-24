@@ -1,8 +1,9 @@
 /* The head: sphere, face (a face kit from faces/), the head top (tops/) or the outfit's hat over it, the hood behind,
    glasses and headphones. Head units: radius 14, centre 0,0, y down. Pure functions. */
-import {OUT, LIGHT, GLOVE, f, rotv, mix, ramp, rrect, tube, blob, sphere, Ctx} from './kit.js';
+import {OUT, LIGHT, GLOVE, f, pt, clamp, rotv, use, closedQ, blobParts, mix, ramp, rrect, tube, blob, sphere, Ctx} from './kit.js';
 import {skinRamp} from './palette.js';
-import {drawTop, drawTopUnderHat} from './tops/index.js';
+import {T, drawTop, drawTopUnderHat} from './tops/index.js';
+import {flower, clothRamp} from './cloth.js';
 
 export const HEAD_R = 25, HEAD_OW = 2.7;   // the head's radius in pose space (px) and the body's outline width
 
@@ -39,6 +40,45 @@ export const HATS = {
       return {front: `<g transform="translate(0 ${f(-k.lift)}) rotate(10 0 -14)">${body}</g>` + (u ? `<g transform="translate(0 ${f(-k.lift)})">${u}</g>` : '')};
     },
   },
+  // a crocheted prayer cap: a low round cap on the crown, the forehead showing. It stays put in a fright (no lift)
+  taqiyah: {
+    fits: {dots: {y: 0}, eyes: {y: -1.2}},
+    draw(ctx, k) {
+      const R = clothRamp(k.hat.colour || '#fff2e0'), INK = '#d9cdb8', sy = Math.sin(k.yaw) * 3;
+      const row = (y, w, dip, n, off) => Array.from({length: n}, (_, i) => { const a = (i + off - (n - 1) / 2) / n * 2.7 + k.yaw * .6, x = w * Math.sin(a); return Math.cos(a) < .12 ? '' : `<ellipse cx="${f(x)}" cy="${f(y - dip * (1 - Math.cos(a)) * -1)}" rx="${f(.62 * Math.max(.4, Math.cos(a)))}" ry=".62" fill="${INK}"/>`; }).join('');
+      let inner = `<path d="M-13 -9.9 Q${f(sy * .3)} -13.3 13 -9.9" fill="none" stroke="${INK}" stroke-width="${k.lod ? 1.5 : .9}"/>`;
+      if (!k.lod) inner += row(-13.9, 11.6, 1.5, 8, 0) + row(-16.1, 9.6, 1.1, 7, .5);
+      return {front: `<g transform="translate(0 ${k.fit.y})">${blob(ctx, 'M-12.9 -7.9 C-13.7 -20.6 13.7 -20.6 12.9 -7.9 Q0 -11.6 -12.9 -7.9Z', R, 20, {L: k.L, ow: k.lw, inner}).svg}</g>`};
+    },
+  },
+  // the isdal's hood: cloth all round the face, no hair showing. The face opening is a loop on the sphere, so it turns
+  // and nods with the face; the chin's edge runs into the drape (body.js) without a line
+  isdal: {
+    overFace: true,   // the hood lies over the brows too, so a far brow tucks under its edge
+    fits: {dots: {side: 65, up: 46, down: 58}, eyes: {side: 68, up: 61, down: 60}},
+    draw(ctx, k) {
+      const F = k.fit, R = clothRamp(k.hat.colour || '#fff2e0'), L = k.L, lw = k.lw, RAD = Math.PI / 180;
+      const O = 'M-16.9 3 C-17.6 -11.5 -10.6 -17.4 0 -17.4 C10.6 -17.4 17.6 -11.5 16.9 3 C16.6 10.5 12 17.4 0 18 C-12 17.4 -16.6 10.5 -16.9 3Z';
+      const P = Array.from({length: 28}, (_, i) => {
+        const a = -i / 28 * 2 * Math.PI, lon = F.side * Math.cos(a) * RAD, lat = Math.sin(a) * (Math.sin(a) > 0 ? F.up : F.down) * RAD;
+        const q = T.P3(k, [14.7 * Math.sin(lon) * Math.cos(lat), -14.7 * Math.sin(lat), 14.7 * Math.cos(lon) * Math.cos(lat)]);
+        if (q[2] >= 0) return [q[0], q[1]];
+        const r = Math.hypot(q[0], q[1]) || 1; return [q[0] / r * 14.7, q[1] / r * 14.7];   // gone round the rim: stay on it
+      });
+      const hole = closedQ(P), solid = blobParts(ctx, O, R, 30, {L, ow: lw});
+      const ring = ctx.def(O + hole), clip = ctx.raw(i => `<clipPath id="${i}"><use xlink:href="#${ring}" clip-rule="evenodd"/></clipPath>`), hid = ctx.def(hole);
+      const top = ctx.raw(i => `<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="0" y1="10.5" x2="0" y2="14"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`);
+      const m = ctx.raw(i => `<mask id="${i}" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80"><rect x="-40" y="-40" width="80" height="80" fill="url(#${top})"/></mask>`);
+      let inn = '';
+      if (k.hat.flowers && !k.lod) for (const [th, az] of [[22, 20], [38, -48], [44, 80], [62, -84], [72, 98], [96, -86], [104, 88]]) {
+        const q = T.P3(k, T.surf(th, az, 16.4)); if (q[2] > -9) inn += flower([q[0], q[1]], k.hat.flowers, th, .56);
+      }
+      const band = use(hid, `fill="none" stroke="${R.core}" stroke-width="${f(k.lod ? 3.4 : 4.4)}"`), shade = use(hid, `fill="none" stroke="${R.mid}" stroke-width="${f(k.lod ? 2.6 : 3.6)}"`);
+      const s = `<g mask="url(#${m})">${solid.line}</g><g clip-path="url(#${clip})">${solid.rim}${solid.lv.join('')}${inn}${band}${shade}</g>`;
+      // one line round the face, and the cloth's turned edge beside it in its own darker tone
+      return {front: s + use(hid, `fill="none" stroke="${OUT}" stroke-width="${f(lw * .72)}"`)};
+    },
+  },
 };
 
 const HOOD_D = 'M-18.4 7 C-20.6 -12 -10.6 -21.4 0 -21.4 C10.6 -21.4 20.6 -12 18.4 7 C17.6 13 12.4 16.6 0 16.6 C-12.4 16.6 -17.6 13 -18.4 7Z';
@@ -52,7 +92,7 @@ function headPieces(ctx, FK, o, fl, yaw, L, lw, E, lod) {
   if (H) {
     const fit = H.fits[FK.hatFit] || Object.values(H.fits)[0];
     const under = (kind, hatTop) => { const t = drawTopUnderHat(ctx, top, tq({hatTop}), kind); back.push(t.back); return t.front; };
-    const r = H.draw(ctx, {hat: o.hat, yaw, L, lw, fit, lift: fit.lift ? FK.hatLift(E) : 0, under});
+    const r = H.draw(ctx, {hat: o.hat, yaw, pitch: o.pitch || 0, lod, L, lw, fit, lift: fit.lift ? FK.hatLift(E) : 0, under});
     if (r.back) back.push(r.back);
     front.push(r.front || '');
   } else {
@@ -78,10 +118,10 @@ function headPieces(ctx, FK, o, fl, yaw, L, lw, E, lod) {
 export function headSvg(ctx, FK, E, o, fl, SK, q) {
   const {yaw = 0, pitch = 0, L = LIGHT, lw = HEAD_OW / (HEAD_R / 14), lod} = q;
   const hp = headPieces(ctx, FK, {...o, pitch}, fl, yaw, L, lw, E, lod);
-  const F = q.noFace ? {under: '', over: '', marks: ''} : FK.draw(ctx, E, {fl, SK, yaw, pitch, lod, blink: q.blink || 0, glasses: o.acc === 'glasses', hatted: !!(o.hat && HATS[o.hat.style])});
+  const F = q.noFace ? {under: '', over: '', marks: ''} : FK.draw(ctx, E, {fl, SK, yaw, pitch, lod, blink: q.blink || 0, glasses: o.acc === 'glasses', hatted: !!(o.hat && HATS[o.hat.style]), lash: !!o.lash});
   let s = sphere([0, 0], 14, SK, lw, {L});
   s += `<ellipse cx="${f(-5 + L[0] * 2)}" cy="${f(-7.6 + L[1] * 1.5)}" rx="3.6" ry="1.8" transform="rotate(-32 -5 -7.6)" fill="${SK.spec}" opacity=".9"/>`;
-  s += F.under + hp.front + F.over;
+  s += o.hat && HATS[o.hat.style] && HATS[o.hat.style].overFace ? F.under + F.over + hp.front : F.under + hp.front + F.over;
   const sq = FK.squash(E);
   if (sq) s = `<g transform="${sq}">${s}</g>`;
   return {back: hp.back, front: s + F.marks};

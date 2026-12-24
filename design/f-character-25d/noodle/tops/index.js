@@ -26,6 +26,7 @@ import {skinRamp} from '../palette.js';
 import bare from './bare.js';
 import bow from './bow.js';
 import strands from './strands.js';
+import bunches from './bunches.js';
 
 const {f, clamp} = K;
 // ---------------------------------------------------------------- projection: 3D head space -> screen
@@ -79,6 +80,9 @@ export const T = {...K, skinRamp, P3, surf, normal, add3, mul3, lerp3, path3, de
 // the registry: key -> option. Adding a top is one file and one line here.
 export const HEAD_TOPS = {bare: bare(T), bow: bow(T), strands: strands(T)};
 export const DEFAULT_TOP = 'bare';
+// hair that belongs to one character (characters.js): drawn like any top, but not in the list the look settings offer
+export const CHARACTER_TOPS = {bunches: bunches(T)};
+const topOf = style => HEAD_TOPS[style] || CHARACTER_TOPS[style];
 
 const EMPTY = {back: '', front: ''};
 const norm = r => r ? {back: r.back || '', front: r.front || ''} : EMPTY;
@@ -96,18 +100,18 @@ function mirrored(k, mir, fn) {
 }
 // hair: {style, colour?}; q: {fl, SK, yaw, pitch, L, lw, mood, lod, mir, hood}
 export function drawTop(ctx, hair, q) {
-  const o = HEAD_TOPS[hair.style]; if (!o) return EMPTY;
+  const o = topOf(hair.style); if (!o) return EMPTY;
   const k = ctxK(hair, q);
   return mirrored(k, q.mir, kk => q.hood && o.hood ? o.hood(ctx, kk) : o.draw(ctx, kk));
 }
 // under a hat of this kind ('beanie' | 'chef'): the option's hat() if it has one, else nothing
 export function drawTopUnderHat(ctx, hair, q, kind) {
-  const o = HEAD_TOPS[hair.style]; if (!o || !o.hat) return EMPTY;
+  const o = topOf(hair.style); if (!o || !o.hat) return EMPTY;
   const k = ctxK(hair, q);
   return mirrored(k, q.mir, kk => o.hat(ctx, kk, kind));
 }
 export function trayTop(hair, q) {
-  const o = HEAD_TOPS[hair.style]; if (!o || !o.tray) return EMPTY;
+  const o = topOf(hair.style); if (!o || !o.tray) return EMPTY;
   const k = ctxK(hair, q);
   return mirrored(k, q.mir, kk => o.tray(kk));
 }

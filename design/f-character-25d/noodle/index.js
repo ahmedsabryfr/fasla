@@ -8,6 +8,7 @@ import {SKINS, skinOf, skinRamp} from './palette.js';
 import {TOPS, BOTTOMS, SHOES, OUTFITS} from './garments.js';
 import {FACES, faceOf} from './faces/index.js';
 import {HEAD_TOPS, DEFAULT_TOP, trayTop} from './tops/index.js';
+import {CHARACTERS, characterOf, prayerOutfit} from './characters.js';
 import {HATS, headSvg} from './head.js';
 import {DIM, BODY, ROOT_IN, solve} from './skeleton.js';
 import {drawBody} from './body.js';
@@ -15,22 +16,25 @@ import {prop, chair, windowProp} from './props.js';
 import {POSES, POSE_GROUPS} from './poses/index.js';
 import {arm, leg, legs, SPINE0, mirror, lerpPose} from './pose.js';
 
-export {SKINS, TOPS, BOTTOMS, SHOES, OUTFITS, FACES, HEAD_TOPS, HATS, POSES, POSE_GROUPS, DIM, BODY, Hands,
+export {CHARACTERS, characterOf, SKINS, TOPS, BOTTOMS, SHOES, OUTFITS, FACES, HEAD_TOPS, HATS, POSES, POSE_GROUPS, DIM, BODY, Hands,
   arm, leg, legs, SPINE0, mirror, lerpPose, skinRamp, ramp, curve, LIGHT, W, H, GROUND};
 export {EASINGS, SWITCH_AT, tween, animDuration, sampleAnim, animFrames, resolveKeyPose} from './anim.js';
 
-// ---------- the look: what the user picked. {skin, face, top, outfit, hat?, acc?}; a string is an outfit name.
+// ---------- the look: what the user picked. {who?, skin, face, top, outfit, prayer?, hat?, acc?}; a string is an outfit name.
+// who: a key of CHARACTERS (missing or unknown = Noodle), which gives the default hair and outfit. prayer: true or a key of
+// the character's prayer clothes, worn instead of the outfit and its hat.
 export const DEFAULT_LOOK = {face: 'dots', top: DEFAULT_TOP, outfit: 'desk'};
 export function resolveLook(look) {
   const L = typeof look === 'string' ? {outfit: look} : (look || {});
-  const o = typeof L.outfit === 'object' && L.outfit ? L.outfit : OUTFITS[L.outfit || DEFAULT_LOOK.outfit] || OUTFITS.desk;
+  const who = characterOf(L.who);
+  const o = prayerOutfit(who, L.prayer) || (typeof L.outfit === 'object' && L.outfit ? L.outfit : OUTFITS[L.outfit] || who.outfit);
   const fl = {...skinOf(L.skin || o.skin || 'egg')}, SK = skinRamp(fl);
-  const topIn = L.top === undefined ? DEFAULT_TOP : L.top;
+  const topIn = L.top === undefined ? who.top : L.top;
   const top = typeof topIn === 'string' ? {style: topIn} : (topIn || {style: 'bare'});
   const garTop = o.top && TOPS[o.top.style] ? {...TOPS[o.top.style], ...o.top} : null;
   const bot = o.bottom && BOTTOMS[o.bottom.style] ? {...BOTTOMS[o.bottom.style], ...o.bottom} : null;
-  const hat = L.hat !== undefined ? L.hat : (o.hat || null);
-  return {faceKit: faceOf(L.face || DEFAULT_LOOK.face), fl, SK, top, garTop, bot, hat, acc: L.acc !== undefined ? L.acc : o.acc, shoes: o.shoes, outfit: o};
+  const hat = L.hat !== undefined && !L.prayer ? L.hat : (o.hat || null);
+  return {faceKit: faceOf(L.face || DEFAULT_LOOK.face), fl, SK, top, garTop, bot, hat, acc: L.acc !== undefined ? L.acc : o.acc, shoes: o.shoes, outfit: o, who: who.key, lash: who.lash};
 }
 
 // a default id prefix from the inputs: pure, and two identical drawings in one page share identical defs (harmless)
@@ -78,7 +82,7 @@ export function render(poseIn, lookIn, opts = {}) {
   {
     const E = FK.prepare(opts.expr !== undefined ? opts.expr : faceSpec(p, FK), !!p.mirrored, opts.look);
     const s = D.R / 14, lw = ow / s, Lh = rotv(LIGHT, -(p.tilt || 0));
-    const hd = headSvg(ctx, FK, E, {top: L.top, hat: L.hat, hood: top && top.hood ? top.colour : null, acc, mir: !!p.mirrored}, fl, SK, {yaw, pitch, L: Lh, lw, lod: opts.lod, blink});
+    const hd = headSvg(ctx, FK, E, {top: L.top, hat: L.hat, hood: top && top.hood ? top.colour : null, acc, mir: !!p.mirrored, lash: L.lash}, fl, SK, {yaw, pitch, L: Lh, lw, lod: opts.lod, blink});
     const T = `translate(${pt(p.head)}) rotate(${f(p.tilt || 0)}) scale(${f(s * 1000) / 1000})`;
     if (hd.back) parts.push({z: 29, svg: `<g transform="${T}">${hd.back}</g>`, key: 'headBack'});
     const hc = add(p.head, [-1, 2]);
@@ -136,7 +140,7 @@ export function renderHead(expr, lookIn, opts = {}) {
   const mir = !!(opts.mirrored || opts.mirror);
   const E = FK.prepare(expr, mir, opts.look);
   const tilt = opts.tilt || 0, Lh = rotv(LIGHT, -tilt), lw = DIM.ow / (DIM.R / 14);
-  const hd = headSvg(ctx, FK, E, {top: L.top, hat: L.hat, hood: top && top.hood ? top.colour : null, acc: opts.acc || L.acc, mir}, fl, SK,
+  const hd = headSvg(ctx, FK, E, {top: L.top, hat: L.hat, hood: top && top.hood ? top.colour : null, acc: opts.acc || L.acc, mir, lash: L.lash}, fl, SK,
     {yaw: (opts.turn || 0) * .75, pitch: opts.pitch || 0, L: Lh, lw, lod: opts.lod, blink: opts.blink === true ? 1 : +opts.blink || 0, noFace: opts.noFace});
   const g = tilt ? `<g transform="rotate(${f(tilt)})">${hd.back}${hd.front}</g>` : hd.back + hd.front;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${opts.viewBox || '-28 -34 56 60'}"><defs>${ctx.defs.join('')}</defs>${g}</svg>`;
@@ -149,7 +153,7 @@ export const TRAY_STATES = Object.keys(FACES.dots.TRAY);
 export function renderTray(state, lookIn, opts = {}) {
   const L = resolveLook(lookIn), FK = L.faceKit, {fl, SK} = L;
   const topTray = (mood, lw) => trayTop({style: 'bare'}, {fl, SK, yaw: 0, pitch: 0, L: LIGHT, lw, mood, mir: !!opts.mirror});
-  return FK.renderTray(state, fl, SK, {idp: opts.idp || idFor('t', state, FK.key, fl, !!opts.mirror), topTray});
+  return FK.renderTray(state, fl, SK, {idp: opts.idp || idFor('t', state, FK.key, fl, !!opts.mirror, ...(L.lash ? ['lash'] : [])), topTray, lash: L.lash});
 }
 
 // the bust: the same rig, cropped to head and chest
