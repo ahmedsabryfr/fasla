@@ -2,22 +2,15 @@
 // macOS shows a status item's image 18 pt high and keeps its width in proportion, so this draws the
 // whole chip at 2x and hands over RGBA, the same shape tray-icon.js gives the Windows tray.
 // The chip has its own background, so it reads on a light or a dark menu bar alike.
-// Colours follow .pill in noodle.css (plus 'eye', as the GNOME bar has).
+// Its colours are core/palette.js CHIP, as on the pill and in the GNOME bar.
 import {drawTray, trayKey} from '../core/cast.js';
+import {CHIP, PALETTE} from '../core/palette.js';
 import {svgImage} from './tray-icon.js';
 
 const SCALE = 2;
 const H = 18;          // pt
 const NOODLE_H = 15;   // pt, the head
-const LOOK = {
-    fresh: {bg: '#1a0d17', ink: '#f2ecee', ring: 'rgba(255, 214, 170, .28)'},
-    warn: {bg: '#3b2410', ink: '#ffd88f'},
-    due: {bg: '#3a1a0c', ink: '#ffc95c', ring: '#ffc95c'},
-    late: {bg: '#ff6f61', ink: '#2e0703'},
-    held: {bg: '#1f3a30', ink: '#c9f8e6'},
-    brk: {bg: '#7ef0c4', ink: '#08321f'},
-    eye: {bg: '#16303f', ink: '#bfe6ff'},
-};
+const LINE_W = 24;     // pt, the line that fills
 
 const heads = new Map();
 
@@ -31,46 +24,52 @@ function headImage(key, look) {
     return heads.get(k);
 }
 
-// {cast, look, text, cls, angle} -> {w, h, rgba}. cast: a core/cast.js moment, look: the stored look. angle (degrees)
-// tips his head for the posture wiggle.
-export async function menubarItem({cast, look: noodleLook, text, cls, angle = 0}) {
-    const look = LOOK[cls] ?? LOOK.fresh;
+// {cast, look, bar: {tone, text, line, dot}, angle} -> {w, h, rgba}. cast: a core/cast.js moment, look: the stored
+// look, bar: what core/look.js barState says. angle (degrees) tips his head for the posture wiggle.
+export async function menubarItem({cast, look, bar, angle = 0}) {
+    const [bg, ink, lineColour] = CHIP[bar.tone] ?? CHIP.rest;
     const font = `600 ${12.5 * SCALE}px Fredoka, sans-serif`;
     await document.fonts.load(font);
-    const img = await headImage(cast, noodleLook);
+    const img = await headImage(cast, look);
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     ctx.font = font;
-    const textW = Math.ceil(ctx.measureText(text).width / SCALE);
-    const nw = NOODLE_H;
-    const w = Math.ceil(5 + nw + 4 + textW + 8);
+    const nw = NOODLE_H, line = !bar.text && bar.line !== null;
+    const words = bar.text ? Math.ceil(ctx.measureText(bar.text).width / SCALE) + 4 : line ? LINE_W + 5 : 0;
+    const w = Math.ceil(4 + nw + words + (bar.dot ? 9 : 0) + (words || bar.dot ? 7 : 4));
     canvas.width = w * SCALE;
     canvas.height = H * SCALE;
     ctx.scale(SCALE, SCALE);
 
-    ctx.fillStyle = look.bg;
-    ctx.beginPath();
-    ctx.roundRect(0.5, 0.5, w - 1, H - 1, (H - 1) / 2);
-    ctx.fill();
-    if (look.ring) {
-        ctx.strokeStyle = look.ring;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
+    const bar_ = (x, y, width, height, colour) => {
+        ctx.fillStyle = colour;
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, height / 2);
+        ctx.fill();
+    };
+    bar_(0, 0, w, H, bg);
+    if (line) {
+        bar_(4 + nw + 5, H / 2 - 2, LINE_W, 4, 'rgba(255, 242, 224, .22)');
+        if (bar.line > .02)
+            bar_(4 + nw + 5, H / 2 - 2, Math.max(4, LINE_W * bar.line), 4, lineColour ?? PALETTE.pasta);
     }
+    if (bar.dot)
+        bar_(w - 7 - 6, H / 2 - 3, 6, 6, PALETTE[bar.dot]);
 
     // the head sits on the chip's floor and tips from its chin
     const top = (H - NOODLE_H) / 2;
     ctx.save();
-    ctx.translate(5 + nw / 2, top + NOODLE_H);
+    ctx.translate(4 + nw / 2, top + NOODLE_H);
     ctx.rotate(angle * Math.PI / 180);
     ctx.drawImage(img, -nw / 2, -NOODLE_H, nw, NOODLE_H);
     ctx.restore();
 
-    ctx.font = font.replace(`${12.5 * SCALE}px`, '12.5px');
-    ctx.fillStyle = look.ink;
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 5 + nw + 4, H / 2 + 0.5);
-
+    if (bar.text) {
+        ctx.font = font.replace(`${12.5 * SCALE}px`, '12.5px');
+        ctx.fillStyle = ink;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bar.text, 4 + nw + 4, H / 2 + 0.5);
+    }
     return {w: canvas.width, h: canvas.height, rgba: Array.from(ctx.getImageData(0, 0, canvas.width, canvas.height).data)};
 }

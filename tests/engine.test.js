@@ -341,4 +341,51 @@ test('no pause during a break', () => {
     ok(!r.e.pause(r.now, r.now + MIN));
 });
 
+test('breaks switched off and on again: the hour starts then, nothing is due at once', () => {
+    const r = rig({moveEnabled: false}).run(120);
+    eq([r.e.level, r.named('break-start').length, r.e.view(r.now).leftMs], [Level.CALM, 0, Infinity]);
+    r.e.setConfig({});
+    r.run(1);
+    eq([r.e.level, Math.round(r.e.view(r.now).leftMs / MIN)], [Level.CALM, 49]);
+});
+
+test('water: asks after a round, again after the next, not near a break and not in a call', () => {
+    const r = rig({waterEnabled: true, waterEveryMin: 20, eyeEnabled: false}).run(20.1);
+    eq([r.named('water').length, r.e.view(r.now).waterAsk], [1, true]);
+    r.run(6);
+    eq(r.e.view(r.now).waterAsk, false, 'he lets it go');
+    r.run(20);
+    eq(r.named('water').length, 2);
+    r.e.drank(r.now);
+    eq([r.e.view(r.now).waterAsk, r.e.view(r.now).waterInMs], [false, 20 * MIN]);
+    r.quiet = ['mic'];
+    r.run(30);
+    eq(r.named('water').length, 2, 'in a call');
+
+    const near = rig({waterEnabled: true, waterEveryMin: 49});
+    near.run(49.5);
+    eq(near.named('water').length, 0, 'a break is a minute away');
+});
+
+test('a meeting during a break folds it, once, and it stays owed', () => {
+    const r = rig().run(51);
+    r.e.startBreak(r.now);
+    ok(r.e.fold(r.now, 30), 'folds');
+    r.run(5);
+    eq([r.e.mode, r.e.held, r.e.debt, r.e.level], ['work', true, true, Level.CALM]);
+    r.run(27);
+    eq(r.e.level, Level.NUDGE);
+    r.e.startBreak(r.now);
+    eq(r.e.fold(r.now, 30), false, 'the hold is used');
+});
+
+test('a strict break that was due cannot be left', () => {
+    const r = rig({strictness: 'strict'}).run(51);
+    r.e.startBreak(r.now);
+    r.run(4);
+    eq([r.e.leaveBreak(r.now), r.e.mode], [null, 'break']);
+    r.run(1.1);
+    eq(r.e.mode, 'work');
+});
+
 done();

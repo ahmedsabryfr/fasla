@@ -1,171 +1,204 @@
-// The popover above the pill (Windows) or under the menu bar item (macOS),
-// as extension/lib/indicator.js draws it under the top bar item. Every word and which rows show
-// come from the popover in the core/surfaces.js picture.
-import {act, emit, invoke, listen} from './bridge.js';
-import {autoFit, button, h, noodle} from './dom.js';
+// The menu: the same panel, hanging from the menu bar item (macOS) or standing on the pill (Windows). What is next,
+// one button, and the Today page behind a turn. Every word and row comes from the menu in the core/surfaces.js picture.
+// It opens fast and he does not flip: a thing done often should not perform.
+import {PALETTE as C} from '../core/palette.js';
+import {MOVES} from '../core/motion.js';
+import * as M from '../core/moves.js';
+import * as Panels from '../core/panels.js';
+import {Actor, calmMotion, idle} from './actor.js';
+import {act, emit, invoke, listen, os} from './bridge.js';
+import {currentLook, fill, h} from './dom.js';
+import {icon} from './icons.js';
+import {Sheet, local, pill} from './panel.js';
+import {homeMonitor, spot} from './placement.js';
 
-const ICONS = {
-    snooze: 'M12 7v5l3 2M5 4 2 7m17-3 3 3M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z',
-    skip: 'M5 5l9 7-9 7V5Zm13 0v14',
-    hold: 'M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H5a1 1 0 0 1-1-1v-4Zm16 0h-3v5h2a1 1 0 0 0 1-1v-4Z',
-    pause: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
-    update: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14',
-    stats: 'M3 12h4l3-7 4 14 3-7h4',
-    look: 'M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.2.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.7.4a1 1 0 0 0 1.2-.6l1-3a1 1 0 0 0-.5-1.2Z',
-    settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.2-1.3L14.3 3h-4l-.4 2.4a7.6 7.6 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.6 7.6 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3Z',
-};
-
-function icon(name) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.innerHTML = `<path d="${ICONS[name]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-    return svg;
-}
-
-// Close first, then do it, like the GNOME menu.
-function run(name, arg) {
-    invoke('hide_popover');
-    if (name === 'openStats' || name === 'openSettings')
-        invoke('open_window', {name: name === 'openStats' ? 'stats' : 'settings'});
-    else
-        act(name, arg);
-}
-
-// the whole figure on a small lit stage; his pose follows the hour (core/cast.js STAGES.popover)
-const big = noodle('fresh', 0, {stage: 'popover'});
-const stageBox = h('div', {class: 'stage'}, big.el);
-const kicker = h('div', {class: 'kicker'});
-const title = h('div', {class: 'pop-title'});
-const quip = h('div', {class: 'pop-quip'});
-
-const track = h('div', {class: 'cycle-track'});
-const move = h('div', {class: 'cycle-move'});
-const fillBar = h('div', {class: 'cycle-fill'});
-track.append(move, fillBar);
-const cycle = h('div', {class: 'cycle'}, track);
-const barLeft = h('span', {class: 'dim'});
-const barRight = h('span', {class: 'dim'});
-const cycleBox = h('div', {}, cycle, h('div', {class: 'cycle-labels'}, barLeft, barRight));
-
-const tiles = h('div', {class: 'tiles'});
-const rows = h('div', {class: 'rows'});
-const foot = h('div', {class: 'foot-btns'});
-let tile = null, row = null, footBtn = null; // made on the first picture, by id
-let current = null;          // the popover picture the buttons act on
-
-const go = button('', 'go', () => run(current.go.action));
-
-const root = h('div', {id: 'root', class: 'pop'},
-    h('div', {class: 'pop-in'},
-        h('div', {class: 'pop-head'}, stageBox, h('div', {class: 'pop-headcol'}, kicker, title, quip)),
-        cycleBox, tiles, go, rows, foot));
+const {MENU} = Panels;
+const root = h('div', {class: 'scene'});
 document.body.append(root);
-autoFit(root);
+const sheet = new Sheet(root);
+const actor = new Actor(root);
+const page = h('div', {class: 'menu'});
+sheet.inner.append(page);
+
+let menu = null, geo = null, built = '', click = null;
+let shape = null;            // {from, to, t0}: the panel's height, moving when the rows or the page change
+let openT = -Infinity, open = false, fitted = '';
+let pageT = -Infinity;       // since when this page is up
+let raf = 0;
+
+// Close first, then do it, like the GNOME menu. The page switch, the glass and the water stay in the menu.
+function run(name, arg) {
+    if (!['page', 'water'].includes(name))
+        close();
+    act(name, arg);
+}
+function close() {
+    open = false;
+    act('menuOpened'); // next time it starts on its first page
+    invoke('hide_popover');
+}
 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape')
-        invoke('hide_popover');
+        close();
 });
 
-function build(pop) {
-    tile = {};
-    for (const t of pop.tiles) {
-        const b = h('div', {class: 'tile-big'});
-        const cap = h('span');
-        const extra = t.button && button(t.button.label, 'chip', () => act(t.button.action));
-        extra?.setAttribute('aria-label', t.button.name);
-        tiles.append(h('div', {class: 'tile'}, b, h('div', {class: 'tile-cap'}, cap, extra)));
-        tile[t.id] = {b, cap};
-    }
-    row = {};
-    pop.rows.forEach((r, ri) => {
-        const t = h('span', {class: 'row-title'});
-        const hint = h('span', {class: 'dim'});
-        let el, chips = null;
-        if (r.chips) {
-            // a row of its own buttons, not one big one
-            chips = r.chips.map((c, i) => button('', 'chip', () => {
-                const now = current.rows[ri].chips[i];
-                run(now.action, now.arg);
-            }));
-            el = h('div', {class: 'row'}, icon(r.icon), t, hint, h('span', {class: 'chips'}, chips));
-        } else {
-            el = h('button', {class: 'row', onclick: () => run(current.rows[ri].action, current.rows[ri].arg)}, icon(r.icon), t, hint);
-        }
-        rows.append(el);
-        row[r.id] = {el, t, hint, chips};
-    });
-    footBtn = {};
-    pop.foot.forEach((f, fi) => {
-        const t = h('span', {text: f.title});
-        const b = h('button', {class: 'fb', 'data-id': f.id, onclick: () => current.foot[fi].enabled && run(current.foot[fi].action)}, icon(f.icon), t);
-        foot.append(b);
-        footBtn[f.id] = {b, t};
-    });
+// ---- it opened. The native side shows the window and gives it focus
+
+function opened() {
+    if (open)
+        return;
+    open = true;
+    openT = performance.now();
+    act('menuOpened');
+    if (os === 'mac' && click)
+        act(click); // macOS opens the menu whatever the chip asks, so the glass he asked for is counted here
+    wake();
+}
+addEventListener('focus', opened);
+addEventListener('blur', () => {
+    open = false;
+});
+
+// ---- the two pages
+
+const at = (y, ...kids) => h('div', {class: 'line', style: `top:${y}px;left:${MENU.side}px;right:${MENU.side}px`}, kids);
+
+function road(r, i) {
+    const kids = [h('b', {style: `color:${C[r.colour]}`}, icon(r.icon)), h('span', {text: r.title}), h('small', {text: r.value}),
+        r.button && h('button', {class: 'plus', text: r.button.label, 'aria-label': r.button.name, onclick: () => run(r.button.action)})];
+    return h(r.action ? 'button' : 'div', {class: `road ${r.first ? 'first' : ''}`, 'data-id': r.id, style: `top:${MENU.rows + i * MENU.row}px`,
+        onclick: r.action ? () => run(r.action) : null}, kids);
 }
 
-let eyeKey = '';
-function drawCycle(c) {
-    move.style.width = `${100 * (1 - c.move)}%`;
-    fillBar.style.width = `${100 * c.progress}%`;
-    const key = c.eyes.join();
-    if (key !== eyeKey) {
-        eyeKey = key;
-        for (const e of cycle.querySelectorAll('.cycle-eye'))
-            e.remove();
-        for (const at of c.eyes)
-            cycle.append(h('i', {class: 'cycle-eye', 'data-at': at, style: `left:${100 * at}%`}));
+const foot = (y, list) => at(y, h('div', {class: 'mfoot'}, list.map(f =>
+    h('button', {'data-id': f.id, 'aria-label': f.name, title: f.name, onclick: () => run(f.action, f.arg)}, f.icon && icon(f.icon), h('span', {text: f.label})))));
+
+const heading = (big, line) => h('div', {class: 'mhead', style: `top:${MENU.head}px`}, h('div', {class: 'mbig', text: big}), h('div', {class: 't2', text: line}));
+
+function mainPage(m) {
+    const l = Panels.menuLayout(m);
+    return [heading(m.big, m.line), m.rows.map(road),
+        m.go && at(l.go, pill({...m.go, style: 'go'}, run)),
+        m.quick.length > 0 && at(l.quick, h('div', {class: 'quick'}, m.quick.map(b => pill({...b, style: 'soft'}, run)))),
+        foot(l.foot, m.foot)];
+}
+
+const clock = ts => new Date(ts).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+
+// The day as sitting hills: the longer the sit, the higher the hill. A mint dot where he stood up.
+const HILL_W = 332, HILL_H = 88;
+export function hills(t) {
+    const x = v => v * HILL_W;
+    const parts = t.hills.map(o => {
+        const a = x(o.x0), w = Math.max(6, x(o.x1 - o.x0)), high = 12 + o.h * 66;
+        return `<path d="M${a} ${HILL_H} C${a + w * .25} ${HILL_H - high * 1.25} ${a + w * .75} ${HILL_H - high * 1.25} ${a + w} ${HILL_H}Z" fill="${o.hot ? C.tomato : C.pasta}" opacity="${o.open ? .55 : 1}"/>` +
+            (o.taken ? `<circle cx="${a + w + 3}" cy="${HILL_H}" r="4.5" fill="${C.mint}"/>` : '') +
+            (o.label ? `<text x="${Math.max(44, Math.min(HILL_W - 44, a + w / 2))}" y="${HILL_H - high * .94 - 9}" text-anchor="middle" class="hill-say ${o.hot ? 'hot' : ''}">${o.label}</text>` : '');
+    });
+    const el = document.createElement('template');
+    el.innerHTML = `<svg class="hills" width="${HILL_W}" height="112" viewBox="0 0 ${HILL_W} 112" role="img" aria-label="Today, sit by sit">${parts.join('')}
+        <path d="M0 ${HILL_H}H${HILL_W}" stroke="rgba(255, 242, 224, .25)" stroke-width="2"/>
+        <g class="hill-time"><text x="0" y="108">${t.from === null ? '' : clock(t.from)}</text><text x="${HILL_W}" y="108" text-anchor="end">${t.now}</text></g></svg>`;
+    return el.content.firstElementChild;
+}
+
+function todayPage(m) {
+    const t = m.today, l = Panels.menuLayout(m);
+    return [heading(t.big, t.line),
+        h('div', {class: 'line', style: `left:24px;top:${MENU.hills}px;width:${HILL_W}px`}, hills(t)),
+        h('div', {class: 'line days', style: `left:24px;top:${MENU.week}px;width:${HILL_W}px`},
+            t.week.map(d => h('span', {}, h('i', {class: d.met ? 'met' : '', text: d.n}), d.day))),
+        foot(l.foot, [{...t.back, id: 'back', name: t.back.label}, {...t.history, id: 'history', name: t.history.label}])];
+}
+
+function build() {
+    const m = menu, turned = page.dataset.page && page.dataset.page !== m.page;
+    page.dataset.page = m.page;
+    const focused = document.activeElement?.closest?.('[data-action], [data-id]');
+    const keep = focused && (focused.dataset.action ? `[data-action="${focused.dataset.action}"]` : `[data-id="${focused.dataset.id}"]`);
+    fill(page, ...(m.page === 'today' ? todayPage(m) : mainPage(m)).flat());
+    if (keep)
+        page.querySelector(keep)?.focus();
+    if (turned) {
+        pageT = performance.now();
+        page.classList.toggle('from-right', m.page === 'today');
     }
-    for (const e of cycle.querySelectorAll('.cycle-eye'))
-        e.classList.toggle('done', Number(e.dataset.at) <= c.progress);
 }
 
 listen('state', s => {
-    const pop = s.popover;
-    if (!pop)
+    geo = s.geo ?? geo;
+    // The screens are only measured when a window asks for its place, and every page waits for them. This window is
+    // there from the start, so it asks first.
+    if (!geo && !fitted) {
+        fitted = 'first';
+        invoke('fit', {w: Panels.PANELS.menu.w, h: MENU.today});
+    }
+    if (!s.menu || !geo)
         return;
-    current = pop;
-    if (!tile)
-        build(pop);
-    big.setPose(pop.cast);
-    quip.textContent = pop.quip;
-    kicker.textContent = pop.kicker;
-    title.textContent = pop.title;
-
-    cycleBox.hidden = !pop.cycle.visible;
-    drawCycle(pop.cycle);
-    barLeft.textContent = pop.cycle.left;
-    barRight.textContent = pop.cycle.right;
-
-    tiles.hidden = !pop.tilesVisible;
-    for (const t of pop.tiles) {
-        tile[t.id].b.textContent = t.big;
-        tile[t.id].cap.textContent = t.cap;
+    menu = s.menu;
+    click = s.bar?.click ?? null;
+    if (document.hasFocus() && !open)
+        opened(); // should the focus event not have come
+    const key = JSON.stringify([menu, menu.today && Math.floor(s.now / 60000)]);
+    if (key !== built) {
+        built = key;
+        build();
     }
-
-    go.hidden = !pop.go.visible;
-    go.textContent = pop.go.label;
-
-    for (const r of pop.rows) {
-        const made = row[r.id];
-        made.el.hidden = !r.visible;
-        made.t.textContent = r.title;
-        made.hint.textContent = r.hint;
-        made.el.classList.toggle('dim-row', !!r.dim);
-        r.chips?.forEach((c, i) => {
-            made.chips[i].textContent = c.label;
-            made.chips[i].setAttribute('aria-label', c.name);
-            made.chips[i].hidden = !c.visible;
-        });
-    }
-
-    for (const f of pop.foot) {
-        const made = footBtn[f.id];
-        made.t.textContent = f.title;
-        made.b.disabled = !f.enabled;
-        made.b.title = f.name;
-        made.b.setAttribute('aria-label', f.name);
-    }
+    const want = Panels.menuLayout(menu).h;
+    if (shape?.to !== want)
+        shape = {from: shape && open ? height(performance.now()) : want, to: want, t0: performance.now()};
+    fit();
+    wake();
 });
+
+const where = () => spot('menu', os === 'mac' ? geo.anchor : homeMonitor(geo), geo, Panels, {h: shape.to, room: Math.max(MENU.today, shape.to)});
+
+function fit() {
+    const {win} = where(), key = `${win.w}x${win.h}`;
+    if (key === fitted)
+        return;
+    fitted = key;
+    invoke('fit', {w: win.w, h: win.h});
+}
+
+const height = now => M.mix(shape.from, shape.to, calmMotion() ? 1 : M.at(now - shape.t0, 0, 260, 'inOut'));
+
+// ---- every frame while it is open
+
+function wake() {
+    if (!raf)
+        raf = requestAnimationFrame(frame);
+}
+
+function frame() {
+    raf = 0;
+    if (!menu || !geo)
+        return;
+    const now = performance.now(), calm = calmMotion(), t = now - openT;
+    const {panel, home} = local(where());
+    const k = calm ? 1 : M.at(t, 0, MOVES.menu.ms), tall = height(now);
+    const up = home.home === 'pill', bottom = panel.y + panel.h;
+    const box = {...panel, h: tall, y: up ? bottom - tall : panel.y};
+    const r = M.mixRect(M.closedRect({nx: panel.nx, edge: home.edge, home: home.home}), box, k);
+    const floor = box.y + MENU.floor;
+    sheet.set(r, {opacity: calm ? M.at(t, 0, MOVES.reducedMs) : k > .01 ? 1 : 0, joined: home.joined ? 1 : 0, loose: up,
+        light: {x: panel.nx - r.x, y: MENU.floor - 2, r: 120, colour: C.pasta, k}});
+    // the words belong to the open panel, whatever size the sheet has on the way
+    page.style.transform = `translate(${(box.x - r.x).toFixed(1)}px, ${(box.y - r.y).toFixed(1)}px)`;
+    page.style.width = `${box.w}px`;
+    page.style.height = `${tall}px`;
+    page.style.opacity = calm ? 1 : M.at(t, 120, 300);
+    const turn = calm ? 1 : M.at(now - pageT, 0, 300, 'inOut');
+    for (const el of page.children)
+        el.style.translate = turn < 1 ? `${((page.classList.contains('from-right') ? 26 : -26) * (1 - turn)).toFixed(1)}px 0` : '';
+    page.style.setProperty('--turn', turn.toFixed(3));
+    const today = menu.page === 'today';
+    actor.set({x: panel.nx, y: M.mix(home.edge, floor, calm ? 1 : M.at(t, 60, 320, 'back')), h: Panels.PANELS.menu.fig, rot: 0,
+        sx: turn < 1 ? Math.abs(1 - 2 * turn) * .9 + .1 : 1, sy: idle(now).sy, opacity: k},
+    (turn < .5) !== today ? today ? menu.today.cast : menu.cast : today ? menu.cast : menu.today?.cast ?? menu.cast, currentLook(), {blink: idle(now).blink});
+    if (open)
+        wake();
+}
 
 emit('hello');

@@ -2,6 +2,7 @@
 // core/noodle/ is the one the design folder edits.
 import GLib from 'gi://GLib';
 import {App} from '../core/app.js';
+import {ALL_ANIMS} from '../core/acting/takeover-anims.js';
 import * as Cast from '../core/cast.js';
 import {BOXES} from '../core/cast-boxes.js';
 import * as Copy from '../core/copy.js';
@@ -35,20 +36,10 @@ test('the map from the proposal: the main moments', () => {
     eq(at('late'), ['late', 'panic']);
     eq(at('held'), ['held', 'shush']);
     eq(at('brk'), ['brk', 'celebrate']);
+    eq(at('final'), ['hip', 'deadpan']);
     eq(at('eye'), ['look', 'lookfar']);
     eq(at('intro'), ['wave', 'fresh']);
     eq(at('paused'), ['seated', 'sleepy']);
-});
-
-test('every old pose still gets a figure', () => {
-    const [, bytes] = GLib.file_get_contents(GLib.build_filenamev([root, 'core', 'assets', 'manifest.json']));
-    const old = Object.keys(JSON.parse(new TextDecoder().decode(bytes)).ratio);
-    for (const name of old) {
-        const f = Cast.figure(name, 200);
-        ok(Cast.CAST[f.key], `${name} -> ${f.key}`);
-        ok(f.key !== 'fresh' || ['upright', 'mini-upright'].includes(name), `${name} fell back to fresh`);
-    }
-    eq(Cast.figure('nope').key, 'fresh');
 });
 
 test('whole body from 140 px, head and chest below, the tease always a bust', () => {
@@ -60,10 +51,11 @@ test('whole body from 140 px, head and chest below, the tease always a bust', ()
     eq(Cast.figure('fresh').expr, null);
     eq(Cast.figure('snoozed').expr, 'sulk');
     eq(Cast.figure('paused').blink, false);
+    eq([Cast.figure('nope').key, Cast.figure('constructor').key], ['fresh', 'fresh']);
 });
 
 test('the stretches each have a figure, in the order of the break', () => {
-    eq(Copy.stretches.map(s => s.cast), Cast.STEPS);
+    eq([...Copy.stretches, Copy.walk].map(s => s.cast), Cast.STEPS);
     for (const k of Cast.STEPS)
         ok(Cast.CAST[k], k);
 });
@@ -79,10 +71,10 @@ test('every moment the surfaces name is in the cast', () => {
     const s = new Surfaces({});
     const seen = new Set();
     const look = p => {
-        for (const k of [p.bar.cast, p.popover.cast, p.card?.cast, p.alert?.cast, p.takeover?.cast.figure, p.takeover?.cast.tease])
+        for (const k of [p.bar.cast, p.menu.cast, p.menu.today?.cast, p.panel?.cast, p.hang?.cast, p.take?.step.cast])
             if (k) seen.add(k);
     };
-    app.connect((name, data) => name === 'update' ? look(s.picture(app, {screens: 2})) : s.event(name, data, app));
+    app.connect((name, data) => name === 'update' ? look(s.picture(app)) : s.event(name, data, app));
     app.start();
     s.intro(app);
     for (let i = 0; i < 80 * 60; i++) {
@@ -91,7 +83,7 @@ test('every moment the surfaces name is in the cast', () => {
     }
     for (const k of seen)
         ok(Cast.CAST[k], `unknown moment ${k}`);
-    for (const k of ['intro', 'fresh', 'lean', 'slump', 'headsUp', 'due', 'late', 'pressure', 'eye', 'step-stand', 'tease'])
+    for (const k of ['intro', 'fresh', 'lean', 'slump', 'headsUp', 'due', 'late', 'hang', 'wait', 'final', 'warning', 'eye', 'step-stand', 'step-walk', 'done'])
         ok(seen.has(k), `never saw ${k}`);
     for (const ms of [0, 60 * MIN, 100 * MIN, 150 * MIN]) {
         const h = statsHead({sum: {longestSitMs: ms, total: 0, pct: null, skipped: 0, water: 0}, sits: [{start: 0, end: ms}],
@@ -100,86 +92,46 @@ test('every moment the surfaces name is in the cast', () => {
     }
 });
 
-test('every moment a surface shows is one its stage makes room for', () => {
-    const r = {now: 1_000_000_000_000, quiet: []};
-    const files = {};
-    const app = new App({
-        storage: {read: n => files[n] ?? null, write: (n, d) => { files[n] = d; }},
-        sense: () => ({quietReasons: r.quiet, idleMs: 10000}), clock: () => r.now,
-        config: {eyeEnabled: true, postureEnabled: true},
-    });
-    const s = new Surfaces({});
-    const seen = {popover: new Set(), nudge: new Set(), nag: new Set(), pressure: new Set(), toast: new Set()};
-    const look = p => {
-        seen.popover.add(p.popover.cast);
-        if (p.card?.kind === 'nudge')
-            seen.nudge.add(p.card.cast);
-        if (p.card?.kind === 'toast')
-            seen.toast.add(p.card.cast);
-        if (p.alert)
-            seen[p.alert.kind].add(p.alert.cast);
-    };
-    app.connect((name, data) => name === 'update' ? look(s.picture(app, {screens: 2})) : s.event(name, data, app));
-    app.start();
-    s.intro(app);
-    const run = sec => {
-        for (let i = 0; i < sec; i++) {
-            r.now += 1000;
-            app.tick();
+test('the stages: whole figures that fit their slot in every look', () => {
+    for (const [name, {height, maxWidth, keys}] of Object.entries(Cast.STAGES)) {
+        eq(Cast.stage(name).height, height, `${name} height in the default look`);
+        for (const look of LOOKS) {
+            const s = Cast.stage(name, look);
+            ok(s.width <= maxWidth, `${name} ${JSON.stringify(look)} is ${s.width} wide`);
+            ok(s.height >= Cast.FULL_MIN_PX, `${name} ${JSON.stringify(look)} is ${s.height} tall: the face would not read`);
+            for (const key of keys) {
+                const w = s.height * Cast.ratioOf(key, look, s.height, {frame: 'full'});
+                ok(w <= s.width + 0.5, `${key} is ${w} wide in the ${name} slot of ${s.width}`);
+            }
         }
-    };
-    run(80 * 60);
-    // a held break, owed after the call, and a snooze, a hold and done for today
-    r.quiet = ['mic'];
-    run(60 * 60);
-    r.quiet = [];
-    run(5 * 60);
-    s.act(app, 'snooze');
-    run(60);
-    s.act(app, 'hold', 30);
-    run(60);
-    s.act(app, 'pause');
-    run(60);
-    for (const k of ['popover', 'nudge', 'nag', 'pressure'])
-        for (const key of seen[k])
-            ok(Cast.STAGES[k].keys.includes(key), `${k} shows ${key}, its stage has no room for it`);
-    for (const k of ['fresh', 'lean', 'slump', 'due', 'late', 'brk', 'paused'])
-        ok(seen.popover.has(k), `the popover never showed ${k}`);
-    ok(seen.nudge.has('due') && seen.nudge.has('owed'), `nudge: ${[...seen.nudge]}`);
-    eq(Cast.toastStage('intro'), 'toastWhole');
-    eq(Cast.toastStage('done'), 'toastWhole');
-    for (const key of seen.toast)
-        ok(['intro', 'done'].includes(key) === (Cast.toastStage(key) === 'toastWhole'), `${key}: only the hello and a finished break stand whole`);
-    for (const ms of [0, 60 * MIN, 100 * MIN, 150 * MIN]) {
-        const h = statsHead({sum: {longestSitMs: ms, total: 0, pct: null, skipped: 0, water: 0}, sits: [{start: 0, end: ms}],
-            firstDay: false, streak: 0, waterGoal: 8, clock: () => '9:00'});
-        ok(Cast.STAGES.stats.keys.includes(h.cast), `stats ${h.cast}`);
     }
 });
 
-test('the stages: the proposal\'s sizes, whole figures that fit their slot in every look', () => {
-    const want = {popover: 164, nudge: 172, nag: 196, pressure: 170, toast: 72, toastWhole: 140, stats: 190};
-    for (const [name, height] of Object.entries(want)) {
-        const def = Cast.stage(name);
-        eq(def.height, height, `${name} height in the default look`);
-        for (const look of LOOKS) {
-            const s = Cast.stage(name, look);
-            if (name === 'toast') {
-                eq(s, {height: 72, width: 72, frame: 'bust'}, 'toast');
-                continue;
-            }
-            eq(s.frame, 'full', name);
-            ok(s.width <= Cast.STAGES[name].maxWidth, `${name} ${JSON.stringify(look)} is ${s.width} wide`);
-            ok(s.height >= Cast.FULL_MIN_PX, `${name} ${JSON.stringify(look)} is ${s.height} tall: the face would not read`);
-            for (const key of Cast.STAGES[name].keys) {
-                const w = s.height * Cast.ratioOf(key, look, s.height, {frame: 'full'});
-                ok(w <= s.width + 0.5, `${key} is ${w} wide in the ${name} slot of ${s.width}`);
-                eq(Cast.figure(key, s.height, {frame: s.frame}).frame, 'full', `${name} ${key}`);
-            }
+test('the actor: one frame for every moment, no shadow in the air, everything inside it', () => {
+    const [x, y, w, h] = Cast.ACTOR.viewBox.split(' ').map(Number);
+    eq([w, h, 100 - x, 240 - y], [Cast.ACTOR.w, Cast.ACTOR.h, Cast.ACTOR.x, Cast.ACTOR.floor]);
+    for (const key of Object.keys(Cast.CAST)) {
+        const svg = Cast.drawActor(key, null, 160);
+        ok(svg.includes(`viewBox="${Cast.ACTOR.viewBox}"`), key);
+        const b = BOXES[Cast.CAST[key].pose];
+        ok(b[0] >= x && b[1] <= x + w && Math.min(b[2], b[3]) >= y, `${key} is cut`);
+    }
+    ok(Cast.drawActor('due', null, 160, {air: true}) !== Cast.drawActor('due', null, 160), 'the shadow goes with him');
+    ok(Cast.actorKey('due', null, 160) !== Cast.actorKey('due', null, 160, {air: true}));
+    const box = Cast.actorBox(160);
+    ok(Math.abs(box.floor / box.h - 304 / 310) < 1e-9 && Math.abs(box.x / box.w - .5) < 1e-9);
+});
+
+test('make him yours: one choice at a time, and an outfit never hides the head he picked', () => {
+    for (const [field, values] of Cast.LOOK_ROWS) {
+        for (const v of values) {
+            eq(Cast.choose(null, field, v)[field], v);
+            ok(Copy.look[field][1][v], `${field} ${v} has no word`);
         }
     }
-    // the slot does not change with the pose: the layout around him stays put
-    eq(Cast.stage('popover', null), Cast.stage('popover', {face: 'eyes'}));
+    let l = Cast.choose({face: 'eyes'}, 'top', 'bow');
+    l = Cast.choose(l, 'outfit', 'hoodie');
+    eq([l.face, l.top, l.outfit, l.hat], ['eyes', 'bow', 'hoodie', 'none']);
 });
 
 test('the look: anything in, a valid look out, the stored default is the default', () => {
@@ -286,6 +238,22 @@ test('core/noodle/ is the same as design/f-character-25d/noodle/ (run tools/sync
     // and nothing the apps need is missing
     for (const f of ['index.js', 'anim.js', 'kit.js', 'poses/index.js', 'faces/index.js', 'tops/index.js'])
         ok(files.includes(f), `${f} missing`);
+});
+
+// His acts, the same way: edited in design/, copied with other import paths.
+test('core/acting/ is the same as the acts in design/ (run tools/sync_rig.sh)', () => {
+    const text = (...path) => new TextDecoder().decode(GLib.file_get_contents(GLib.build_filenamev([root, ...path]))[1]);
+    for (const [from, to] of [['g-animation/motion.js', 'motion.js'], ['g-animation/anims.js', 'anims.js'], ['h-integration/takeover-anims.js', 'takeover-anims.js']]) {
+        if (!GLib.file_test(GLib.build_filenamev([root, 'design', from]), GLib.FileTest.EXISTS))
+            return; // a package without the design folder
+        const want = text('design', from).replaceAll("'../f-character-25d/noodle/", "'../noodle/").replaceAll("'../g-animation/", "'./");
+        ok(want === text('core', 'acting', to), `${to} differs`);
+    }
+});
+
+test('every act the cast names exists', () => {
+    for (const [key, c] of Object.entries(Cast.CAST))
+        ok(!c.anim || ALL_ANIMS[c.anim], `${key}: no act ${c.anim}`);
 });
 
 done();

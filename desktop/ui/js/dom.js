@@ -27,16 +27,10 @@ export function h(tag, props = {}, ...kids) {
     return el;
 }
 
-export function button(text, cls, onClick) {
-    return h('button', {class: `btn ${cls}`, text, onclick: onClick});
-}
-
 // Replace the children of el.
 export function fill(el, ...kids) {
     el.replaceChildren(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
 }
-
-export const asset = name => `core/assets/${name}.svg`;
 
 // ---- Noodle, drawn by the rig in core/noodle/ through core/cast.js, as inline SVG.
 
@@ -120,7 +114,6 @@ export function noodle(key, height, {blink = true, breathe = true, cls = '', fra
             const s = size();
             n.figure = figure(p, s.height, {frame: s.frame});
             n.draw();
-            el.classList.toggle('fast', n.figure.key === 'late');
         },
     };
     if (on)

@@ -56,7 +56,7 @@ export class App {
 
     _breakContext() {
         const b = this.engine.brk;
-        return {forced: b.forced, early: b.early, owed: this.engine.debt, lateMin: Math.floor(b.lateMs / 60000)};
+        return {start: b.start, forced: b.forced, early: b.early, owed: this.engine.debt, lateMin: Math.floor(b.lateMs / 60000)};
     }
 
     // ---- life cycle
@@ -92,7 +92,8 @@ export class App {
 
     // Moves the engine to now without telling the UI.
     step() {
-        this.engine.tick(this._clock(), this._sense());
+        const now = this._clock();
+        this.engine.tick(now, {...this._sense(), waterDone: this.store.day(now).water >= this.waterGoal});
     }
 
     refresh() {
@@ -133,6 +134,11 @@ export class App {
         this._do(() => this.engine.releaseHold());
     }
 
+    // From the break screen: a meeting started. The break folds away, owed.
+    fold(minutes) {
+        this._do(now => this.engine.fold(now, minutes));
+    }
+
     leaveBreak() {
         this._do(now => this.engine.leaveBreak(now));
     }
@@ -149,7 +155,11 @@ export class App {
     }
 
     water(delta = 1) {
-        this._do(now => this.store.addWater(now, delta));
+        this._do(now => {
+            this.store.addWater(now, delta);
+            if (delta > 0)
+                this.engine.drank(now);
+        });
     }
 
     // ---- what to draw

@@ -10,7 +10,9 @@ import {trayIcon} from './tray-icon.js';
 import {trayKey} from '../core/cast.js';
 import {menubarItem} from './menubar-item.js';
 import {wiggleAngle, wiggleMs} from '../core/motion.js';
-import {place} from './placement.js';
+import * as Panels from '../core/panels.js';
+import {MOVES} from '../core/motion.js';
+import {homeMonitor, place} from './placement.js';
 import {Updates} from '../core/updates.js';
 
 const WIGGLE_FRAMES = 14; // the menu bar item draws the posture wiggle as this many pictures
@@ -31,6 +33,11 @@ let lastTray = '';
 let wiggled = 0;
 let drawing = Promise.resolve();
 let introTimer = 0;
+let geo = null;          // the screens as the native side last measured them
+let shown = {card: null, alert: null}; // what those windows are for, by core/panels.js kind
+let tab = {name: 'settings', n: 0};    // the settings window's page, and how often one was asked for
+let takeAt = 0;          // the monitor with the main break screen; the others follow along
+let opened = false;      // the break screen has drawn its first frame
 let updates = null;     // core/updates.js: what is known about newer versions, kept in the `updates` document
 let savedUpdates = '';
 let checking = false;
@@ -64,6 +71,7 @@ function boot() {
     model._round = round;
     model.settings = settings;
     model.updates = updates;
+    model.save = changes => saveSettings(changes);
     app.connect(onApp);
     // Back within minutes of a lock in the middle of a break: start() reopens it.
     app.start();
@@ -76,9 +84,13 @@ function boot() {
 function intro() {
     if (!app || !model.intro(app))
         return;
-    settings = {...settings, 'intro-shown': true};
-    bridge.invoke('save_settings', {settings});
+    saveSettings({'intro-shown': true});
     render();
+}
+
+function saveSettings(changes) {
+    settings = normalize({...settings, ...changes});
+    bridge.invoke('save_settings', {settings});
 }
 
 // The screen locked. Same as the GNOME extension being disabled: save and step aside.
@@ -94,7 +106,13 @@ function shutdown() {
 async function main() {
     // The native side measures, this decides where each window goes, the native side moves it.
     // Requests sent before this listened are asked for again with place_all.
-    await bridge.listen('place', ({label, size, g}) => bridge.invoke('put', {label, rect: place(label, size, g)}));
+    await bridge.listen('place', ({label, size, g}) => {
+        const changed = JSON.stringify(g) !== JSON.stringify(geo);
+        geo = g;
+        bridge.invoke('put', {label, rect: place(label, size, {...g, ...shown}, Panels)});
+        if (changed)
+            publish(); // the pages work out from it where in their window the panel is
+    });
     bridge.invoke('place_all');
 
     const loaded = await bridge.invoke('load') ?? {};
@@ -150,7 +168,18 @@ function onApp(name, data) {
 function onAction(name, arg) {
     if (!app)
         return;
-    if (name === 'key') {
+    if (name === 'menuOpened') {
+        model.menuOpened();
+    } else if (name === 'openLook' || name === 'openSettings') {
+        tab = {name: name === 'openLook' ? 'look' : 'settings', n: tab.n + 1};
+        bridge.invoke('open_window', {name: 'settings'});
+    } else if (name === 'openStats') {
+        bridge.invoke('open_window', {name: 'stats'});
+    } else if (name === 'takeOpen') {
+        opened = true;
+    } else if (name === 'takeHere') {
+        takeAt = Number(arg) || 0;
+    } else if (name === 'key') {
         model.key(app); // typing during a break gets a comment now and then
     } else if (name === 'escDown' || name === 'escUp') {
         esc = name === 'escDown';
@@ -212,28 +241,71 @@ function render() {
     publish();
 }
 
+// A window stays open a little after what it shows is gone, while the panel tucks away or the break screen shuts.
+const last = {};
+function linger(name, value, ms) {
+    const at = Date.now(), l = last[name] ??= {value: null, until: 0};
+    if (value) {
+        l.value = value;
+        l.until = 0;
+    } else if (l.value && !l.until) {
+        l.until = at + ms;
+        setTimeout(() => publish(), ms + 20);
+    } else if (l.value && at >= l.until) {
+        l.value = null;
+    }
+    return l.value;
+}
+
+let from = null; // the panel the break screen opens out of: {kind, every}
+
 function publish(force = false) {
     const p = app ? picture : null;
     const v = app?.view() ?? null;
-    const state = {
-        now: bridge.now(), v, day: app?.day() ?? null, settings,
-        bar: p?.bar ?? null, popover: p?.popover ?? null, card: p?.card ?? null, alert: p?.alert ?? null,
-        takeover: p?.takeover ? {...p.takeover, holding: esc} : null,
+    const panel = p?.panel ?? null, take = p?.take ?? null;
+    if (take && !last.take?.value) {
+        opened = false;
+        takeAt = geo ? homeMonitor(geo) : 0;
+        setTimeout(() => {
+            opened = true; // should its page never answer
+            publish();
+        }, 2500);
+    }
+    if (panel)
+        from = {kind: panel.kind, every: panel.every};
+    else if (!take && !last.take?.value && !last.card?.value && !last.alert?.value)
+        from = null;
+
+    const everywhere = !!panel?.every;
+    const tucks = MOVES.tuck[panel?.calm ? 'calm' : 'lively'].ms;
+    const calm = Panels.sizeOf(shown.card).calm;
+    // the break screen opens over the panel: it stays where it is until that has drawn itself
+    const waits = take && !opened;
+    const card = linger('card', panel && !everywhere ? panel.kind : p?.hang ? 'hang' : waits ? last.card?.value : null, take ? 60 : calm ? MOVES.tuck.calm.ms + 80 : tucks + 80);
+    const alert = linger('alert', everywhere ? panel.kind : waits ? last.alert?.value : null, take ? 60 : Panels.sizeOf(shown.alert).place === 'middle' ? 60 : tucks + 80);
+    const glow = linger('glow', everywhere || p?.dim || (waits && last.glow?.value), 900);
+    const open = linger('take', !!take, MOVES.shut.ms + 120);
+    const moved = card !== shown.card || alert !== shown.alert;
+    shown = {card, alert};
+
+    bridge.emit('state', {
+        now: bridge.now(), v, day: app?.day() ?? null, settings, geo, tab,
+        bar: p?.bar ?? null, menu: p?.menu ?? null, panel, hang: p?.hang ?? null, dim: !!p?.dim,
+        take: take ? {...take, at: takeAt, from, holding: esc} : null,
         locked: !app,
-    };
-    bridge.emit('state', state);
+    });
 
     const want = {
-        // the update card is laid out and placed as the nudge is: buttons, and Noodle beside it
-        card: p?.card ? p.card.kind === 'toast' ? 'toast' : 'nudge' : null,
-        alert: p?.alert?.kind ?? null,
-        glow: !!p?.glow,
-        // macOS cannot grey other apps: there the glow window brings its own dark wash instead
+        // 'toast' is the native side's word for "clicks go through": him hanging there, and the panels nobody answers
+        card: card && (['hang', 'eye', 'done', 'away'].includes(card) ? 'toast' : card),
+        alert,
+        glow: !!glow,
+        // macOS cannot grey other apps
         gray: !!p?.grey,
-        takeover: !!p?.takeover,
+        takeover: !!open,
     };
     const wantKey = JSON.stringify(want);
-    if (force || wantKey !== lastWant) {
+    if (force || wantKey !== lastWant || moved) {
         lastWant = wantKey;
         bridge.invoke('surfaces', {want});
     }
@@ -243,7 +315,7 @@ function publish(force = false) {
         updateTray(p.bar);
 }
 
-async function updateTray(bar) {
+function updateTray(bar) {
     const tooltip = bar.tooltip;
     const face = trayKey(bar.cast, settings.look);
     const key = `${face}|${tooltip}`;
@@ -251,8 +323,10 @@ async function updateTray(bar) {
         return;
     const poseChanged = lastTray.slice(0, lastTray.lastIndexOf('|')) !== face;
     lastTray = key;
-    const icon = poseChanged ? await trayIcon(bar.cast, settings.look) : null;
-    bridge.invoke('set_tray', {tooltip, icon});
+    const {look} = settings;
+    // in order, so a slow picture never puts old words back over newer ones
+    drawing = drawing.then(async () => bridge.invoke('set_tray', {tooltip, icon: poseChanged ? await trayIcon(bar.cast, look) : null}))
+        .catch(e => console.error('Fasla: tray icon', e));
 }
 
 
@@ -263,12 +337,12 @@ function updateItem(bar) {
     const tooltip = bar.tooltip;
     if (bar.wiggle && bar.wiggle !== wiggled) {
         wiggled = bar.wiggle;
-        draw(WIGGLE_FRAMES, i => ({cast: 'straighten', look: settings.look, text: bar.text, cls: bar.cls, angle: wiggleAngle(i / (WIGGLE_FRAMES - 1))}), tooltip);
+        draw(WIGGLE_FRAMES, i => ({cast: 'straighten', look: settings.look, bar, angle: wiggleAngle(i / (WIGGLE_FRAMES - 1))}), tooltip);
         return;
     }
     if (bar.wiggling)
         return;
-    const look = {cast: bar.cast, look: settings.look, text: bar.text, cls: bar.cls};
+    const look = {cast: bar.cast, look: settings.look, bar: {tone: bar.tone, text: bar.text, line: bar.line === null ? null : Math.round(bar.line * 26) / 26, dot: bar.dot}};
     const key = JSON.stringify([look, tooltip]);
     if (key === lastTray)
         return;
@@ -283,7 +357,7 @@ function draw(frames, lookAt, tooltip) {
             const look = lookAt(i);
             const icon = await menubarItem(look);
             // title: the words in the picture, for VoiceOver (and for the checks)
-            await bridge.invoke('set_tray', {tooltip, icon, title: look.text, ...frames > 1 ? {frame: 'wiggle'} : {}});
+            await bridge.invoke('set_tray', {tooltip, icon, title: look.bar.text, ...frames > 1 ? {frame: 'wiggle'} : {}});
             if (frames > 1)
                 await new Promise(r => setTimeout(r, wiggleMs() / frames));
         }

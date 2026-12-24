@@ -54,7 +54,8 @@ export class UpdateCheck {
                 finish(null); // offline, timed out, cancelled
                 return;
             }
-            if (message.get_status() !== Soup.Status.OK || message.get_uri().get_scheme() !== 'https') {
+            // the number, not get_status(): that throws on a code libsoup has no name for
+            if (message.status_code !== 200 || message.get_uri().get_scheme() !== 'https') {
                 stream.close_async(GLib.PRIORITY_LOW, null, null);
                 finish(null);
                 return;

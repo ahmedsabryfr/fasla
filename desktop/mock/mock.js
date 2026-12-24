@@ -10,6 +10,7 @@ const params = new URLSearchParams(location.search);
 const OS = params.get('os') === 'mac' ? 'mac' : 'windows';
 const plat = await import(OS === 'mac' ? './mac.js' : './win.js');
 const placement = await import('/js/placement.js');
+const panels = await import('/core/panels.js');
 const MONITORS = plat.monitors(params);
 const Z = {glow: 10, alert: 20, card: 30, pill: 40, popover: 50, take: 60};
 
@@ -81,8 +82,8 @@ const emitAll = (name, data) => deliver(name, JSON.stringify(data ?? {}));
 
 // the same items as src-tauri/src/tray.rs
 const TRAY_ITEMS = [
-    ['break', 'Take a break now'], ['hold30', 'Hold for 30 min'], ['hold60', 'Hold for 60 min'], ['release', 'Release the hold'],
-    ['settings', 'Settings'], ['stats', "Today's stats"], ['quit', 'Quit Fasla'],
+    ['break', 'Stand up now'], ['hold30', 'Hold for 30 min'], ['hold60', 'Hold for 60 min'], ['release', 'Release the hold'],
+    ['settings', 'Settings'], ['stats', 'All history'], ['quit', 'Quit Fasla'],
 ];
 
 // css places the menu, in page coordinates
@@ -208,11 +209,10 @@ const commands = {
     surfaces: (_l, {want}) => {
         const was = native.want;
         native.want = want;
-        // the small card; a toast lets clicks through
+        // the panel where he lives; a 'toast' lets clicks through
         if (want.card) {
             const w = create('card', 'card');
             w.el.classList.toggle('through', want.card === 'toast');
-            // a toast and a nudge stand differently under the macOS menu bar item
             if (was.card && was.card !== want.card)
                 place('card', w);
         } else {
@@ -231,12 +231,12 @@ const commands = {
             else
                 destroy(`glow-${i}`);
             if (want.takeover)
-                create(`take-${i}`, 'take', {m: i, full: true, extra: `&kind=${placement.takeKind(i, geometry())}`});
+                create(`take-${i}`, 'take', {m: i, full: true});
             else
                 destroy(`take-${i}`);
         });
         if (want.takeover)
-            native.wins.get(`take-${OS === 'mac' ? native.active : 0}`).el.focus();
+            native.wins.get(`take-${OS === 'mac' ? native.active : 0}`).el.focus(); // shell.rs main_display()
         native.gray = !!want.gray;
         desk.classList.toggle('gray', native.gray);
         status();
@@ -305,10 +305,10 @@ const commands = {
         const frame = document.createElement('div');
         frame.className = 'frame';
         frame.dataset.window = name;
-        const r = placement.place(name, [760, 780], geometry());
+        const r = placement.place(name, [760, 780], geometry(), panels);
         const [x, y] = r ? [r.x, r.y] : plat.windowAt(name);
         frame.style.cssText = `left:${x}px;top:${y}px;width:760px;height:780px`;
-        frame.innerHTML = plat.windowBar(name === 'stats' ? "Fasla · today's stats" : 'Fasla settings');
+        frame.innerHTML = plat.windowBar(name === 'stats' ? 'Fasla · all history' : 'Fasla settings');
         const el = document.createElement('iframe');
         el.dataset.label = name;
         el.src = `/index.html?w=${name}&label=${name}${plat.QUERY}`;
@@ -346,9 +346,7 @@ const commands = {
             native.version = native.update.version;
             native.update = null;
             setTimeout(() => {
-                destroy('brain');
-                create('brain', 'brain');
-                native.wins.get('brain').el.style.display = 'none';
+                restart();
                 note(`restarted as ${native.version}`);
             }, 300);
         }, 250);
@@ -411,6 +409,13 @@ function status() {
     $('status').textContent = `surfaces ${JSON.stringify(native.want)} · grey ${native.gray} · ${native.log.slice(-3).join(' · ')}`;
 }
 
+// A fresh brain, as after the app starts again. The saved documents stay.
+function restart() {
+    destroy('brain');
+    create('brain', 'brain');
+    native.wins.get('brain').el.style.display = 'none';
+}
+
 // A believable week, like tests/seed-log.mjs does for GNOME.
 native.seed = () => {
     const MIN = 60000;
@@ -432,10 +437,12 @@ native.seed = () => {
         }
         days[key(d)] = {events, water: 3 + (i % 4)};
     });
-    native.docs.log = {days};
-    // the brain keeps its own copy of the log: restart it like an unlock does
-    native.lock();
-    native.unlock();
+    // the brain keeps its own copy of the log and saves it when it stops: start a fresh one on the seeded one
+    emitTo('brain', 'quit', {});
+    setTimeout(() => {
+        native.docs.log = {days};
+        restart();
+    }, 50);
     note('seeded a week');
 };
 
@@ -474,7 +481,7 @@ function start() {
     $('seed').onclick = native.seed;
     $('reset').onclick = () => location.reload();
     // A release that does not exist: the brain is told to look now, and finds it. The card then comes at a
-    // calm moment, once a day; "show card" is the popover's row.
+    // calm moment, once a day; "show card" is the menu's row.
     $('update-offer').onclick = () => {
         native.update = {version: '9.9.9', notes: '- I stand next to the card now, instead of hanging off it.\n- Eye breaks wait until your call ends.\n- Fixed: your streak no longer forgets Sundays.'};
         emitTo('brain', 'action', {name: 'updateCheck', arg: null});

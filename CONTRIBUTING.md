@@ -19,7 +19,7 @@ Fasla is split so that a new platform is a new folder, not a rewrite. The timer,
 The core tests need only gjs:
 
 ```sh
-for t in engine stats app look; do gjs -m tests/$t.test.js; done
+for t in engine stats app look settings moves surfaces; do gjs -m tests/$t.test.js; done
 ```
 
 The acceptance run needs GNOME Shell and Node. It starts a headless shell, walks Noodle through every state, and saves a screenshot of each one. It does not touch your real session.

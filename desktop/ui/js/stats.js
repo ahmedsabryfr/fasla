@@ -1,12 +1,12 @@
 // The stats window, as the stats page in extension/prefs.js: today's longest sit, the tiles,
 // today's timeline and the week. Reads the saved log; the running stretch comes from the brain.
-import {invoke, listen, now as clock} from './bridge.js';
+import {emit, invoke, listen, now as clock} from './bridge.js';
 import {fill, h, noodle} from './dom.js';
 import {stats as S} from '../core/copy.js';
 import {dayKey, lastDays, streak, summarize} from '../core/stats.js';
 import {statsHead} from '../core/surfaces.js';
 
-document.title = "Fasla · today's stats";
+document.title = 'Fasla · all history';
 const REDRAW_MS = 5000;
 const C = {pasta: '#ffc95c', mint: '#7ef0c4', tomato: '#ff6f61', amber: '#f09a3d'};
 const page = h('div', {class: 'page'});
@@ -88,15 +88,15 @@ function draw(log, live) {
             noodle(top.cast, 0, {stage: 'stats'}).el,
             h('div', {class: 'stats-headcol'},
                 h('div', {class: 'kicker', text: top.kicker}),
-                h('div', {class: 'huge', text: top.big}),
+                h('div', {class: 'longest-sit', text: top.big}),
                 top.when && h('div', {class: 'when', text: top.when}),
-                h('div', {class: 'pop-quip', text: top.quip}))),
+                h('div', {class: 'quip', text: top.quip}))),
         h('div', {class: 'tiles'}, top.tiles.map(tile)),
         h('div', {class: 'section', text: S.today}),
         timeline(today, open, now),
         h('div', {class: 'legend'}, S.legend.map(([cls, word]) => h('span', {class: 'legend-item'}, h('i', {class: `dot ${cls}`}), word))),
         h('div', {class: 'section', text: S.week}),
-        week7.every(d => d.total === 0) ? h('div', {class: 'pop-quip', text: S.emptyWeek}) : [week(week7),
+        week7.every(d => d.total === 0) ? h('div', {class: 'quip', text: S.emptyWeek}) : [week(week7),
             h('div', {class: 'legend', text: S.weekNote})]));
 }
 
@@ -110,8 +110,10 @@ async function redraw() {
 }
 
 listen('state', s => {
+    const first = !live;
     live = s;
-    if (Date.now() - drawnAt >= REDRAW_MS)
+    if (first || Date.now() - drawnAt >= REDRAW_MS)
         redraw();
 });
 redraw();
+emit('hello'); // the running stretch, now and not with the next tick

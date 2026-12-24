@@ -47,17 +47,19 @@ test('the Cairo colours in prefs.js are the named ones', () => {
     }
 });
 
-test('the takeover and pressure backgrounds match', () => {
-    for (const name of ['takeTop', 'takeBottom', 'pressureCard']) {
-        for (const file of ['extension/stylesheet.css', 'desktop/ui/noodle.css'])
+test('the history page is drawn in the named colours on both', () => {
+    for (const name of ['takeTop', 'takeBottom']) {
+        for (const file of ['extension/prefs.js', 'desktop/ui/noodle.css'])
             ok(FILES[file].toLowerCase().includes(PALETTE[name]), `${file} lacks ${name} ${PALETTE[name]}`);
     }
 });
 
 test('the main colours are in every stylesheet', () => {
+    // the extension's panel takes its tomato and sky from core/palette.js itself (lib/sheet.js, lib/menu.js)
+    const inCode = {'extension/stylesheet.css': ['tomato', 'sky']};
     for (const name of ['pasta', 'mint', 'tomato', 'sky', 'ink', 'muted']) {
         for (const [file, text] of Object.entries(FILES))
-            ok(text.toLowerCase().includes(PALETTE[name]), `${file} lacks ${name} ${PALETTE[name]}`);
+            ok(inCode[file]?.includes(name) || text.toLowerCase().includes(PALETTE[name]), `${file} lacks ${name} ${PALETTE[name]}`);
     }
 });
 

@@ -9,19 +9,23 @@ The core is plain JavaScript modules with no dependencies and no imports from an
 | File | What it does |
 | --- | --- |
 | `app.js` | The object a platform talks to. Wraps the three files below. |
-| `engine.js` | The break rhythm as a state machine: work, heads-up, nudge, nag, pressure, takeover, break. |
+| `engine.js` | The break rhythm as a state machine: work, heads-up, due, late, last call, break screen, break. Also the eye breaks, the posture wiggle and the glass of water, and how far the ladder goes at each `strictness` (Gentle stops at the second card, Strict has no snooze and no early exit). |
 | `store.js` | The log of each day and the saved timer state. |
-| `stats.js` | Turns a day's log into numbers: breaks taken, longest sit, streak. |
-| `copy.js` | Every line Noodle says, including the small print on the cards (`cards`), the one-liners after an action (`said`) and the first hello (`intro`), the bar and popover words (`bar`, `pop`), the takeover and the stats page. |
-| `look.js` | What the bar shows for a view: the moment (`cast`), mood, minutes left, and the popover's headline. `surfaces.js` builds on it. (`pose` is the old picture's name, kept until `assets/` goes.) |
-| `cast.js` | Who Noodle plays: one table from each app moment (`bar.cast`, `card.cast`, `alert.cast`, `takeover.cast`, the stats `cast`) to the rig's pose, face, tray icon and framing (whole body from 140 px, head and chest below). `STAGES` and `stage(name, look)` say where he stands on each surface (popover, nudge, nag, pressure, toast, stats): his height, framing and a slot wide enough for every moment shown there, so both apps lay him out the same. `drawFigure()` and `drawTray()` return the SVG; `normalizeLook()` reads the `look` setting. |
+| `stats.js` | Turns a day's log into numbers: breaks taken, longest sit, streak, and `hills()`, the day as the Today page draws it. |
+| `copy.js` | Every line Noodle says: the panels (`due`, `owed`, `late`, `final`, `warning`, `taken`, `away`, `eye`, `hello`, `watch`), their buttons, the bar and menu (`bar`, `head`, `menu`), the Today page, the break screen (`stage`, `stretches`, `walk`, `tease`), the history window (`stats`), "Make him yours" (`look`) and the updates. A title that is a list has its last part in colour. |
+| `look.js` | What the chip shows for a view (`barState`: the moment, the tone, the line that fills, the few letters) and the big letters at the top of the menu (`headline`). The minutes show only in the last ten (`NUMBER_MIN`), or always with the `bar-number` setting. |
+| `cast.js` | Who Noodle plays: one table from each app moment (every `cast` in the picture) to the rig's pose, face, tray icon and, for the desktop, the act that moves him. `drawActor()` and `actorBox()` draw him where he moves (panel, menu, break screen): every moment has the same frame, so he can turn from one into the next. `drawFigure()` with `STAGES` and `stage(name, look)` is for windows that stand still (settings, history), `drawTray()` for the bar. `LOOK_ROWS` and `choose()` are the "Make him yours" page; `normalizeLook()` reads the `look` setting. |
 | `cast-boxes.js` | How far each pose reaches, so whole figures are trimmed at the sides. Generated: `gjs -m tools/make_cast_boxes.js`. |
-| `noodle/` | The character rig (a copy of `design/f-character-25d/noodle/`, where it is edited; `tools/sync_rig.sh` copies it over). Plain ES modules, no DOM: both apps import it. |
-| `settings.js` | Every setting once: key, type, default, range, which engine setting it feeds, which platforms have it, its row and its words. The GNOME gschema is generated from it (`gjs -m tools/make_gschema.js`); both settings UIs draw `rowsFor(platform)`; `engineConfig()` turns stored values into the engine's config. |
-| `surfaces.js` | The presentation model. `new Surfaces(caps)` takes what a platform can do (`home`: where Noodle lives, `bar`, `pill` or `menubar`; `grey`: `always`, `setting` or `never`) and `picture(app)` returns everything on screen: bar, popover rows and footer, card (nudge or toast), alert, glow, grey, takeover, and the sounds to play. Toasts, the nudge's 20 s, the eye countdown and the wiggle run on the App's clock. |
-| `updates.js` | Is there a newer version, and may he say so now. Strict `X.Y.Z` versions, the manifest (`latest.json` of the latest GitHub release) read as untrusted text, one check a day, the calm-moment rule, "not now" and "skip this version". No I/O: the platform fetches (GNOME: `extension/lib/updates.js`; desktop: Tauri's updater in `src-tauri/src/updates.rs`), sets `surfaces.updates = new Updates(runningVersion)` and keeps `updates.doc()` as a third document, `updates`. The card (`kind: 'update'`), the popover row and `bar.dot` come from `surfaces.js`; `caps.update` is `install` or `notice`. |
-| `motion.js` | Durations, easings, entrance offsets and the wiggle's steps. Easings are Clutter mode names; `CSS_EASE` maps them for the web. |
-| `palette.js` | The named colours the three stylesheets share. `tests/palette.test.js` checks they agree. |
+| `noodle/` | The character rig (a copy of `design/f-character-25d/noodle/`, where it is edited; `tools/sync_rig.sh` copies it over). Plain ES modules, no DOM: both apps import it. `characters.js` holds Noodle and his sister Noona with their prayer clothes; no app shows her yet. |
+| `acting/` | His moving acts (panic, tapping his watch, the stretches), copied from `design/` by the same script. The desktop app plays them. GNOME draws still pictures and does not load this. |
+| `panels.js` | The one panel at every size it takes: how big it is for each kind, where the words start, how tall he is, the light, and whether it hangs from his home or stands in the middle. Also the menu's rows and the break screen's layout. |
+| `moves.js` | How the panel and he move, as pure functions of time: Peek, Pour, Hold, Grow, Turn, Open, Tuck. Both apps call these on every frame of a move and set what comes back. |
+| `icons.js` | The few line drawings (eye, glass, moon and so on) as SVG. |
+| `settings.js` | Every setting once: key, type, default, range, which engine setting it feeds, which platforms have it, its row and its words. The GNOME gschema is generated from it (`gjs -m tools/make_gschema.js`); both settings windows draw `rowsFor(platform)`, the `main` groups on the first page and `PAGES` one level down. `STRICTNESS` is the one choice of how far he goes. `engineConfig()` turns stored values into the engine's config. |
+| `surfaces.js` | The presentation model. `new Surfaces(caps)` takes what a platform can do (`home`: where Noodle lives, `bar`, `pill` or `menubar`; `grey`: `setting` or `never`; `update`: `install` or `notice`) and `picture(app)` returns everything on screen, see "The picture" below. How long a panel stays, the eye countdown, the teasing and the wiggle run on the App's clock. |
+| `updates.js` | Is there a newer version, and may he say so now. Strict `X.Y.Z` versions, the manifest (`latest.json` of the latest GitHub release) read as untrusted text, one check a day, the calm-moment rule, "not now" and "skip this version". No I/O: the platform fetches (GNOME: `extension/lib/updates.js`; desktop: Tauri's updater in `src-tauri/src/updates.rs`), sets `surfaces.updates = new Updates(runningVersion)` and keeps `updates.doc()` as a third document, `updates`. The panel (`kind: 'update'`), the row in the menu and `bar.dot` come from `surfaces.js`; `caps.update` is `install` or `notice`. |
+| `motion.js` | Durations and easings: `MOVES` for the panel's moves in a lively and a calm gear, `MOTION` for the rest (breathing, blinking, the dim room, the wiggle). Easings in `MOTION` are Clutter mode names; `CSS_EASE` maps them for the web. |
+| `palette.js` | The named colours the three stylesheets share, and `CHIP`, the chip's colours for each tone. `tests/palette.test.js` checks they agree. |
 | `assets/` | The old Noodle's poses as SVG, and `manifest.json`. No app draws them any more; they go with `tools/make_assets.py` in step 6 of the integration plan. |
 | `fonts/` | Fredoka and Nunito, both under the OFL. |
 
@@ -69,8 +73,9 @@ app.stop();
 | --- | --- | --- |
 | `update` | none | Redraw from `app.view()` and `app.day()`. Fires after every tick and every action. |
 | `level` | `{level, from}` | The escalation level changed. Values are in `Level` in `engine.js`. |
-| `eye` | `{seconds}` | Show the 20-second eye break. |
-| `posture` | none | A small posture reminder. GNOME wiggles the top bar icon. |
+| `eye` | `{seconds}` | Show the eye break. |
+| `posture` | none | A small posture reminder. He wiggles in the bar. |
+| `water` | none | He asks for a glass. `view().waterAsk` stays true for five minutes; the chip says so and nothing else happens. |
 | `break-start` | `{forced, early, owed, lateMin}` | Open the full-screen break. |
 | `fold` | none | A call started during a forced break. Close the break screen, the break is owed for later. |
 | `break-end` | `{result}` | `taken`, `skipped` or `cancelled`. Close the break screen. |
@@ -81,7 +86,7 @@ app.stop();
 
 `startBreak()`, `snooze()`, `skip()`, `hold(minutes)`, `releaseHold()`, `leaveBreak()`, `water(delta = 1)`, `pause(minutes = null)`, `resume()`. Each one fires `update` when it is done. `view().canSnooze`, `view().canHold` and `view().canPause` say whether the buttons should be live.
 
-`pause()` with no argument is "done for today": nothing counts or fires until 4 in the morning (`endOfDay()` in `app.js`), then a fresh cycle starts. The sitting so far is logged and nothing is owed. `resume()` ends it early, and starting a break ends it too. A pause survives a lock or restart. While paused, `view().paused` is true and `view().pausedUntil` says until when; `look.js` shows the held pose with the text `off`.
+`pause()` with no argument is "done for today": nothing counts or fires until 4 in the morning (`endOfDay()` in `app.js`), then a fresh cycle starts. The sitting so far is logged and nothing is owed. `resume()` ends it early, and starting a break ends it too. A pause survives a lock or restart. While paused, `view().paused` is true and `view().pausedUntil` says until when; he sleeps in the bar.
 
 ## What to draw
 
@@ -96,16 +101,33 @@ app.stop();
 A platform draws; the core decides. In practice:
 
 - **Settings**: store the keys `settingsFor(platform)` lists, draw `rowsFor(platform)`, pass `engineConfig(...)` to the App and the values to `surfaces.settings`.
-- **What is on screen**: forward every App event except `update` to `surfaces.event(name, data, app)`. On `update`, call `surfaces.picture(app, {screens})` and draw it. Buttons call `surfaces.act(app, name, arg)`; key presses on the takeover call `surfaces.key(app)`. Draw ids: a new `card.id`, `alert.id` or `takeover.id` means a new one, so animate it in.
+- **What is on screen**: forward every App event except `update` to `surfaces.event(name, data, app)`. On `update`, call `surfaces.picture(app)` and draw it. Buttons call `surfaces.act(app, name, arg)`; key presses on the break screen call `surfaces.key(app)`. If the platform can store settings, set `surfaces.save = changes => ...`, which the first hello uses.
 - **Words** come only from the picture or from `copy.js`. A platform string that differs by OS is a capability in `caps`, not an OS check.
-- **Motion** comes from `motion.js`, colours from `palette.js`, Noodle himself from `cast.js` (the moment in the picture, drawn by the rig with the stored `look`).
+- **Shape and motion** come from `panels.js` and `moves.js`: a platform sets sizes and places, it does not invent them. With animations off (`reduced`) nothing moves, it only fades. Colours come from `palette.js`, Noodle himself from `cast.js` (the moment in the picture, drawn by the rig with the stored `look`).
+
+## The picture
+
+There is one stage: Noodle lives in the bar, and everything he shows comes out of the bar and goes back into it.
+
+| Field | What it is |
+| --- | --- |
+| `bar` | The chip: `cast`, `tone`, `line` (how full the hour is, 0 to 1, or null), `text`, `dot`, `click` (`water` when a click counts a glass instead of opening the menu), `wiggle`, `spoken` for screen readers, `tooltip`. |
+| `menu` | What a click opens: `big` and `line`, the `rows` ahead with the nearest first, one `go` button, up to two `quick` ones, the `foot`. `page` is `main` or `today`, and `today` holds the hills and the week. |
+| `panel` | The one panel, or null. `kind` picks its shape in `panels.js`. The same `id` is the same panel; a new `id` with the same `stage` is that panel growing or turning to other words; a new `stage` pours out afresh. `every`: on every screen. `middle`: it stands in the middle. `fuse`: the line that drains. |
+| `hang` | He himself, looking out of the bar before a break, or hanging there (`stay`) after an ignored card. |
+| `dim` | The room is dim and warm at its edges (the last call). |
+| `grey` | Take the colour out of the windows. Only if the user asked for it. |
+| `take` | The break screen: `clock`, the `step` he is doing, the `dock` of buttons, `esc`, `tease`. |
+| `sounds` | Play these now, by freedesktop name. |
+
+Prayer times will slot in here: a kind in `panels.js`, a row in the menu's road and a switch in the `watch` group of `settings.js`. Each place has a comment.
 
 ## Adding a platform
 
 1. Make a folder next to `extension/` and get `core/` into it. The GNOME extension uses a symlink, `extension/core`, and `install.sh` copies the real folder.
 2. Write the storage and the sense function. `extension/lib/storage.js` and `extension/lib/sensors.js` are the GNOME versions, about 140 lines together.
 3. Add the platform's name to `PLATFORMS` in `settings.js`, mark the keys it has (`on`) and any words of its own (`sub`).
-4. Pick its `caps` for `Surfaces` and draw the picture: an icon in a bar or tray, the cards, the full-screen break. `extension/lib/` and `desktop/ui/js/` are two working versions to read.
+4. Pick its `caps` for `Surfaces` and draw the picture: an icon in a bar or tray, the panel, the menu, the full-screen break. `extension/lib/` and `desktop/ui/js/` are two working versions to read.
 5. Do not change how the timer behaves from inside a platform. If Fasla should act differently, change the core and its tests so every platform gets it.
 
 A platform written in a language that cannot run JavaScript would have to port the engine. The tests in `tests/engine.test.js` describe the behaviour a port has to match.
@@ -121,9 +143,11 @@ gjs -m tests/app.test.js
 gjs -m tests/look.test.js
 gjs -m tests/settings.test.js    # also: the gschema is not stale
 gjs -m tests/surfaces.test.js    # what every surface shows, scenario by scenario
-gjs -m tests/updates.test.js     # versions, the manifest, when to check, when the update card may show
+gjs -m tests/moves.test.js       # the panel's moves start and end where they should
+gjs -m tests/updates.test.js     # versions, the manifest, when to check, when the update panel may show
 gjs -m tests/palette.test.js     # the three stylesheets agree
 gjs -m tests/poses.test.js       # assets/manifest.json matches the SVGs
 gjs -m tests/placement.test.js   # where the desktop app's windows go
 gjs -m tests/cast.test.js        # every moment has a figure; the look; the rig copy matches the design folder
+gjs -m tests/characters.test.js  # Noodle and Noona, their clothes, nothing they did not choose
 ```

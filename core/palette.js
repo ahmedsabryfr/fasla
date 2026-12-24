@@ -23,6 +23,26 @@ export const PALETTE = {
     heldInk: '#c9f8e6',
     eyeInk: '#bfe6ff',
     warnInk: '#ffd88f',
+    chip: '#231820',      // the chip most of the time
+    soon: '#4a3016',      // a break is near, or snoozed
+    held: '#1f3a30',      // quiet: a call, a video, Do Not Disturb
+    water: '#16384f',     // he asks for a glass
+    skyInk: '#0d2a3d',
+    stage: '#2b1424',     // the break screen
+};
+
+// Noodle's home in each tone (core/look.js barState): [background, ink, the line's colour].
+const P = PALETTE;
+export const CHIP = {
+    rest: [P.chip, P.ink, P.pasta],
+    soon: [P.soon, P.warnInk],
+    due: [P.pasta, P.goInk],
+    late: [P.tomato, P.lateInk],
+    brk: [P.mint, P.brkInk],
+    eye: [P.sky, P.skyInk],
+    water: [P.water, P.eyeInk],
+    held: [P.held, P.heldInk],
+    off: [P.chip, P.dim],
 };
 
 // Pairs that are close on purpose: two names, two roles. The check does not call them drift.

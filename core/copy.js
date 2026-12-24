@@ -1,241 +1,186 @@
-// Every line Noodle says. Early levels are Noodle, needy and dramatic.
-// From the pressure level on, the deadpan voice takes over and he only does the acting.
+// Every line Noodle says. Few words: one line he says, one line that explains, one button. Early panels are Noodle,
+// needy and dramatic. At the last call he goes deadpan.
+//
+// A title with an accent is a list: the last part is the coloured one ("You look" "taller.").
 
 const pick = (list, seed) => list[Math.abs(Math.floor(seed)) % list.length];
 
-export const quip = {
-    fresh: ['Spine like a breadstick. Enjoy it.', 'Fully upright. Take a picture.', 'New cycle. I believe in us.'],
-    lean: ["I'm still mostly upright. Mostly.", 'A slight lean. Nothing to tell your mother about.', "We're fine. I'm fine. Are you fine?"],
-    slump: ['I am becoming a croissant.', "This is the shape of someone who said 'one more commit'.", "I can't feel my lower half. Neither can you."],
-    headsUp: ['Finish the thought, not the feature.', 'Two minutes. Wrap up the sentence.', 'Start landing the plane.'],
-    due: ['One finger up. You know what it means. Stand up.', 'Time. Up. Both of us.', 'The chair has had enough of you.'],
-    late: ["I'm holding my head about it.", "I'm sweating. Noodles shouldn't sweat.", 'Every minute you sit, I lose a vertebra. I had none to begin with.'],
-    held: ['Headphones on. The break goes on your tab.', "Whispering. I'll collect later.", 'You talk. I count.'],
-    snoozed: ['Fine. A few more minutes. I am timing it.', 'Snoozed. I wrote it down.'],
-    brk: ["Don't look at Slack. Look at me.", 'Reaching for the ceiling.', 'This is the good part.'],
-    away: ["You left. I'm so proud.", 'Empty chair. Beautiful.'],
-    paused: ['Clocked out. The chair is yours, unsupervised.', 'Headphones on. Wake me if you stand up.'],
-};
+const of = (n, total) => `${n} of ${total}`;
+const mins = n => n === 1 ? '1 minute' : `${n} minutes`;
 
-export function quipFor(key, seed) {
-    return pick(quip[key], seed);
-}
+// ---- the panel, one entry per moment. title: \n breaks the line. {w} is the work time, {b} the break.
 
-export const nudge = [
-    {title: 'Psst. Down here.', body: "That's {w} minutes. Stand up with me for {b}?"},
-    {title: 'Hello from your spine.', body: "It's time. {b} minutes, then you can sit like a shrimp again."},
-    {title: 'Knock knock.', body: "It's your lower back. We need to talk. Standing."},
+export const due = [
+    {title: 'Up. Both of us.', sub: 'That was {w} minutes.'},
+    {title: 'Knock knock.', sub: 'Your lower back. {w} minutes.'},
+    {title: 'Psst. Stand up.', sub: "I'll do it with you."},
 ];
-
-export const owe = [
-    {title: "Call's over. You owe me one.", body: 'I kept quiet through the whole thing. {b} minutes, on your feet.'},
-    {title: 'Welcome back. I kept the receipt.', body: 'One break, held while you were busy. Payable now, in legs.'},
+export const owed = [
+    {title: "Call's over.\nYou owe me one.", sub: null},
+    {title: 'I kept quiet.\nNow pay in legs.', sub: null},
 ];
-
-export const nag = [
-    {title: "Hi. It's me. Your spine.", body: 'You ignored the small card, so here is the big one. There are bigger ones. Do not make me fetch them.'},
-    {title: 'Still here? Me too. Unfortunately.', body: "I've climbed out of the bar for this. Please make it worth the trip."},
-    {title: 'Second notice.', body: 'The first one was polite. Excuse on file is "one more commit".'},
+export const late = [
+    {title: 'Still here?\nMe too.', sub: 'I came out of the bar for this.', home: {pill: 'I climbed up here for this.'}},
+    {title: "Hi. It's me.\nYour spine.", sub: 'You ignored the small one.'},
+    {title: 'Second notice.', sub: 'The first one was polite.'},
 ];
-
-export const pressure = [
-    // body by what the screen does at this level: grey (the colour drains) or glow (only the red edge)
-    {title: 'FINAL NOTICE.', body: {
-        grey: 'The colour is leaving your screen. It will come back when you do. There is no snooze button left, only the floor.',
-        glow: 'Your screen has gone red at the edges. It calms down when you do. There is no snooze button left, only the floor.',
-    }},
-    {title: 'THE CHAIR HAS FILED A COMPLAINT.', body: 'Offence: sitting, with intent to continue. Stand up or skip. Skipping goes on your record.'},
-    {title: 'THIS IS GETTING AWKWARD.', body: 'One of us has to stand up. I already am.'},
+export const final = [
+    {title: 'Final notice.', sub: 'One of us has to stand up.\nI already am.'},
+    {title: 'This is\nawkward.', sub: 'One of us has to stand up.\nI already am.'},
 ];
+export const warning = {title: 'Break screen in'};
+export const taken = {title: ['You look', 'taller.'], sub: null};
+export const away = {title: ['You left.', "I'm proud."], sub: null};
+export const eye = [
+    {title: 'Look far away.', sub: 'Out of a window is best.'},
+    {title: 'Eyes up.', sub: 'As far as you can see.'},
+];
+export const hello = {title: ["Hi. I'm", 'Noodle.'], sub: 'I live {here}\nand copy your spine.', go: 'Hi, Noodle'};
+export const watch = {title: 'What should I watch?', go: "That's it, go"};
 
-// The small print on the cards. Kept here so every platform says the same thing.
-export const cards = {
-    nudgeKicker: min => `MINUTE ${min} · BREAK IS DUE`,
-    oweKicker: 'CALL OVER · BREAK OWED',
-    letGo: sec => `I'll let go in ${sec} s`,
-    snoozeBtn: min => `${min} more minutes`,
-    snoozesLeft: n => n === 1 ? '1 snooze left' : `${n} snoozes left`,
-    nagKicker: min => min === 1 ? 'IGNORED FOR 1 MINUTE' : `IGNORED FOR ${min} MINUTES`,
-    otherScreen: "I'm on your other screen too. Looking away won't help.",
-    eyeHint: "Keep typing if you like. I'll leave on my own.",
-    start: min => `Start break, ${min} min`,
-    lastSnooze: min => `Last ${min} min`,
+// the buttons
+export const buttons = {
+    up: 'Stand up',
+    snooze: min => `${min} min`,
+    lastSnooze: min => `Last ${min}`,
+    snoozeName: (min, left) => `${min} more minutes, ${left} left`,
     skip: 'Skip',
-    skipCost: streak => streak > 1 ? `Skip, costs your ${streak} day streak` : 'Skip, goes on your record',
-    pressureKicker: min => `LEVEL 4 OF 5 · ${min} MIN OVERDUE`,
-    takeoverIn: left => `Takeover in ${left}`,
-    noTakeover: 'No takeover set. Just this, forever.',
-    count: sec => `${sec} s`,
-    countDone: 'Done. Back to it.',
+    skipIt: 'Skip it',
+    now: 'Go now',
+    call: 'In a call',
 };
+// The streak, only on the day it grows.
+export const streakGrew = n => n === 1 ? 'Day one of a streak.' : `${n} days in a row.`;
 
-// Noodle's home (the top bar item, the pill, the menu bar item) and the popover that hangs from it.
-export const bar = {
-    eyes: sec => `eyes ${sec}`,
-    spoken: (title, kicker) => `Fasla. ${title}. ${kicker.toLowerCase()}`,
-    tooltip: title => `Fasla · ${title}`,
-};
-
-export const pop = {
-    go: "Break now, I'm standing",
-    goDue: "Start the break, I'm standing",
-    eyesEvery: min => `eyes every ${min} min`,
-    eyesOff: 'eye breaks off',
-    move: min => `move, ${min} min`,
-    moves: 'move breaks',
-    glasses: 'glasses',
-    streak: 'streak',
-    noneYet: 'none yet',
-    of: (n, total) => `${n} of ${total}`,
-    days: n => n === 1 ? '1 day' : `${n} days`,
-    plusOne: '+1',
-    plusOneName: 'I drank a glass of water',
-    snooze: min => `Snooze ${min} min`,
-    snoozesLeft: n => n === 1 ? 'last one this break' : `${n} left this break`,
-    skip: 'Skip this one',
-    skipHint: 'goes on your record',
-    hold: "Hold, I'm in a meeting",
-    holding: min => `Holding, ${min} min left`,
-    holdUsed: 'Hold used this cycle',
-    holdUsedHint: 'back after the break',
-    holdFor: min => `${min} min`,
-    holdForName: min => `Hold the break for ${min} minutes`,
-    release: 'Release',
-    releaseName: 'Release the hold',
-    pause: 'Done for today',
-    pauseHint: 'pause till tomorrow',
-    resume: 'Back on duty',
-    resumeHint: 'start a fresh cycle',
-    // the footer: three buttons under the rows
-    stats: 'Stats',
-    statsName: "Today's stats",
-    look: 'Make him yours',
-    lookSoon: 'Coming soon: dress Noodle up',
-    settings: 'Settings',
-};
-
-// Where Noodle lives, for the lines that point at him.
-export const home = {
-    bar: 'up here',
-    pill: 'down here',
-    menubar: 'up here in the menu bar',
-};
-
-// One-liners after something the user did, so a click never goes unanswered.
-export const said = {
-    snoozed: min => `Snoozed for ${min} minutes. I wrote it down.`,
-    held: min => `Holding the break for ${min} minutes. I'll whisper.`,
-    released: 'Hold released. Back to normal volume.',
-    paused: "Done for today. I'm putting my feet up too.",
-    pausedBody: 'Nothing counts until tomorrow. Click me if you change your mind.',
-    resumed: 'Back on duty. Sit up straight, we start fresh.',
-    waterGoal: n => `${n} glasses. I'm mostly water, and now so are you.`,
-};
-
-// A new version. `can` is what this platform does about it (caps.update in core/surfaces.js):
-// 'install' (the desktop app updates itself) or 'notice' (GNOME: he only tells you).
-// None of it names the app, only the version.
+// A new version. `can` is what this platform does about it (caps.update in core/surfaces.js): 'install' (the
+// desktop app updates itself) or 'notice' (GNOME: he only tells you, and the button opens the release page).
 export const updates = {
-    kicker: v => `VERSION ${v} IS OUT`,
-    title: {install: 'I got an upgrade. Well, almost.', notice: "There's a newer me on GitHub."},
-    body: {
-        install: 'It takes a few seconds. I close, I come back. Your timer waits for me.',
-        notice: "I can't swap myself while I'm running. Download it from the release page, or run git pull && ./install.sh where you keep me. It loads after you log out and back in.",
-    },
-    go: {install: 'Update now', notice: 'See the release'},
-    later: 'Not now',
+    kicker: v => `Version ${v}`,
+    title: "There's a newer me.",
+    see: "See what's new",
+    later: 'Later',
     skip: 'Skip this version',
-    row: v => `Update to ${v}`,
-    rowHint: {install: 'one click', notice: 'how to get it'},
-    workingKicker: v => `UPDATING TO ${v}`,
-    workingTitle: "Hold still. I'm changing.",
-    workingBody: "Checking the signature, then I'll vanish for a few seconds.",
-    progress: (done, total) => total ? `${mb(done)} of ${mb(total)} MB` : `${mb(done)} MB`,
-    failedKicker: "UPDATE · DIDN'T WORK",
-    failedTitle: "That didn't take. I'm still the old me.",
-    failedBody: 'Nothing changed and nothing broke. You can try again, or leave it till tomorrow.',
+    newTitle: "What's new",
+    noNotes: 'Small repairs. Same spine.',
+    install: 'Update now',
+    working: "Hold still.\nI'm changing.",
+    progress: (done, total) => total ? `${of(mb(done), mb(total))} MB` : `${mb(done)} MB`,
+    failed: "That didn't take.",
+    failedSub: "Nothing broke. I'm still the old me.",
     retry: 'Try again',
-    updatedHint: (from, to) => `Updated · ${from} → ${to}`,
-    updatedTitle: 'New me. Same spine.',
+    updated: 'New me.\nSame spine.',
+    updatedSub: (from, to) => `${from} to ${to}`,
+    row: 'A newer me',
     have: v => `You have version ${v}`,
 };
 const mb = bytes => (bytes / 1048576).toFixed(1);
 
-// The first thing he says, once, right after install.
-export const intro = {
-    title: "Hi. I'm Noodle.",
-    body: 'I live {here} and copy your spine. Every {w} minutes we stand up together. Click me for the details.',
+// ---- Noodle's home (the top bar item, the pill, the menu bar item) and the menu that hangs from it
+
+export const bar = {
+    left: min => `${min}m`,
+    now: 'now',
+    late: min => `${min}m late`,
+    water: 'water?',
+    glasses: of,
+    spoken: (big, line) => `Fasla. ${big}, ${line}`,
+    tooltip: (big, line) => `Fasla · ${big}, ${line}`,
 };
 
-export const takeover = {
-    forcedKicker: min => `TAKEOVER · IGNORED FOR ${min} MINUTES`,
-    forcedTitle: 'GET UP.',
-    forcedSub: "Fine. I'm taking the break for both of us. Your code will still be there when you get back. So will the bugs.",
-    chosenKicker: 'BREAK · YOU STARTED IT. RESPECT.',
-    chosenTitle: 'Go. Be vertical.',
-    chosenSub: 'Both screens are mine for a bit. Walk somewhere with a door.',
-    owedSub: 'This is the break you owed from that call. Pay it standing.',
-    escForced: streak => streak > 1
-        ? `Hold Esc for 3 seconds to escape. It counts as a skip, ends your ${streak} day streak, and I sulk.`
-        : 'Hold Esc for 3 seconds to escape. It counts as a skip, and I sulk.',
-    escChosen: 'Hold Esc for 3 seconds to come back early. Past the halfway mark it still counts.',
-    escHalf: 'Hold Esc for 3 seconds to come back. You did more than half, so this one counts.',
-    escMouse: 'No keyboard? Press and hold the key.',
-    escKey: 'Esc',
-    escName: 'Press and hold to leave the break',
-    clockCap: min => `of your ${min} minutes`,
-    stepTime: sec => sec ? `0:${String(sec).padStart(2, '0')}` : 'rest',
-    longest: "longest sit today. Don't beat it.",
-    streak: n => n > 0 ? 'streak. Stay up and it grows.' : 'streak. Today can start one.',
-    done: ['Back already? You look taller.', 'Break done. Sit like you mean it.'],
+export const home = {bar: 'up here', pill: 'down here', menubar: 'up here'};
+
+// The top of the menu: a few big letters and a line under them.
+export const head = {
+    calm: ['{n} min', 'then we both stand up'],
+    held: ['{n} min', '{why}, so I whisper'],
+    waiting: ['Shh.', '{why}. One break is waiting.'],
+    hold: ['{n} min', 'of quiet. I heard you.'],
+    snoozed: ['{n} min', 'and no more excuses'],
+    due: ['Now', 'Up. Both of us.'],
+    late: ['{n} min late', 'I am still hanging here'],
+    brk: ['{n}', 'left. Stay up.'],
+    paused: ['Done', 'See you tomorrow.'],
+    pausedShort: ['{n} min', 'till I am back'],
+    eyes: ['{n} min', 'then we look out of a window'],
+    water: ['{n} min', 'then a glass of water'],
+    nothing: ['Hi.', 'Nothing to watch today.'],
 };
+
+export const menu = {
+    eyes: 'Rest your eyes',
+    up: 'Stand up',
+    water: 'Water',
+    min: n => `${n} min`,
+    now: 'now',
+    after: 'after the break',
+    of,
+    plusOne: '+1',
+    plusOneName: 'I drank a glass of water',
+    go: 'Stand up now',
+    goDue: 'Stand up',
+    call: 'In a call',
+    callOver: "Call's over",
+    done: 'Done today',
+    back: "I'm back",
+    skip: 'Skip',
+    snooze: min => `${min} min`,
+    today: 'Today',
+    look: 'Noodle',
+    lookName: 'Make him yours',
+    settings: 'Settings',
+    backTo: 'Back',
+    history: 'All history',
+};
+
+// The Today page, inside the menu.
+export const today = {
+    big: n => n === 0 ? 'Not yet' : n === 1 ? 'Once' : n === 2 ? 'Twice' : `${n} times`,
+    line: 'you stood up today',
+    ouch: t => `${t}, ouch`,
+    now: 'now',
+    names: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+};
+
+// ---- the break screen
+
+export const stage = {
+    next: 'Next stretch',
+    water: 'I drank a glass',
+    meeting: "I'm in a meeting",
+    leave: 'Leave early',
+    finish: 'Finish now',
+    hold: 'hold',             // on the button that has to be held down
+    escName: 'Press and hold to leave the break',
+    esc: 'Or hold Esc',
+    locked: 'Strict: no early exit',
+    end: {title: ['You look', 'taller.'], sub: 'Your screen is back.'},
+    companion: 'click to bring him here',
+};
+
+// The stretches: [what to do, the coloured word], one line of coaching, seconds, and who Noodle plays (core/cast.js).
+export const stretches = [
+    {title: ['Stand', 'up.'], sub: 'All the way.', sec: 20, cast: 'step-stand'},
+    {title: ['Reach', 'up.'], sub: 'Both arms. Higher.', sec: 30, cast: 'step-reach'},
+    {title: ['Lean', 'over.'], sub: 'Let your arm pull you.', sec: 40, cast: 'step-lean'},
+    {title: ['Arm', 'across.'], sub: 'Pull it in. Then the other.', sec: 40, cast: 'step-cross'},
+    {title: ['Drop your', 'ear.'], sub: 'To your shoulder. Slowly.', sec: 30, cast: 'step-neck'},
+];
+export const walk = {title: ['Now', 'walk.'], sub: 'Somewhere with a door.', water: 'Somewhere with water.', cast: 'step-walk'};
 
 export const tease = [
-    n => `That was ${n} keystrokes. Your hands aren't on a break either.`,
-    () => "Still typing. I'm telling your chiropractor.",
-    n => `${n} keys. We are counting these too.`,
-    () => 'The keyboard will be here in {b} minutes. So will the bugs.',
+    n => `${n} keys. Your hands aren't on a break either.`,
+    () => "Still typing. I'm telling your spine.",
+    n => `${n} keys. I count these too.`,
     () => 'Typing during a break. Bold. Wrong, but bold.',
 ];
 
-// cast: who Noodle plays for the step (core/cast.js)
-export const stretches = [
-    {text: 'Stand up. All the way up.', sec: 20, cast: 'step-stand'},
-    {text: 'Reach for the ceiling, both arms.', sec: 30, cast: 'step-reach'},
-    {text: 'Lean left, lean right, slowly.', sec: 40, cast: 'step-lean'},
-    {text: 'Roll your shoulders back, 5 times.', sec: 30, cast: 'step-roll'},
-    {text: 'Walk somewhere with a door.', sec: 0, cast: 'step-walk'},
-];
+// ---- the history window ("All history")
 
-export const stretchHeadline = [
-    ['Reach up.', 'Like me.', 'Higher.', 'Pretend the ceiling owes you money.'],
-    ['Stand tall.', 'Taller.', 'There.', 'This is what your spine is for.'],
-];
-
-export const eye = [
-    {title: 'Look far away.', body: 'Something 6 metres off. A window counts. A second monitor does not.'},
-    {title: 'Eyes off the screen.', body: 'Find the furthest thing in the room and stare at it like it owes you.'},
-    {title: 'Twenty seconds, eyes up.', body: 'Look at something that is not a screen. Birds count double.'},
-];
-
-export const water = [
-    'I drank a glass',
-    'The kitchen is a walk. That is the point.',
-];
-
-export const ended = {
-    taken: ['Break done. You look taller.', 'Welcome back. Sit like you mean it.'],
-    skipped: ['Skipped. It is on your record.', 'Noted. I slumped a little.'],
-    away: ["You were gone a while. That counts. I'm proud."],
-    cancelled: ['Changed your mind? Fine. The clock carries on.'],
-};
-
-// The stats page.
 export const stats = {
-    kicker: 'LONGEST SITTING STRETCH TODAY',
-    firstDay: "Day one. I'm counting from now, so sit like you mean it.",
-    quietToday: 'Nothing on the clock yet today. Fresh noodle.',
-    emptyWeek: "No week to show yet. Take a few breaks and I'll draw you a chart.",
+    kicker: 'Longest sit today',
+    firstDay: "Day one. I'm counting from now.",
+    quietToday: 'Nothing yet today. Fresh noodle.',
+    emptyWeek: 'No week to show yet. Take a few breaks first.',
     stillGoing: from => `${from} to now, still going`,
     fromTo: (from, to) => `${from} to ${to}`,
     // what Noodle thinks of the longest sit, by minutes
@@ -246,36 +191,45 @@ export const stats = {
         [120, "That one hurt. Don't beat it."],
         [Infinity, 'I was a croissant by the end of that. Please.'],
     ],
-    moves: 'move breaks',
-    movesPct: pct => `breaks · ${pct}%`,
-    streak: 'streak, 80%+',
+    moves: 'times up',
+    streak: 'streak',
     skipped: 'skipped',
-    water: 'water glasses',
+    water: 'glasses',
     today: 'Today',
     week: 'This week',
-    weekNote: 'Bars show the share of move breaks you took. The line is the 80% a day needs to keep the streak.',
+    weekNote: 'Bars show how many breaks you took. Above the line keeps the streak.',
     legend: [['sit', 'sitting'], ['taken', 'taken'], ['snoozed', 'after a snooze'], ['skipped', 'skipped'], ['eye', 'eye break']],
     dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     todayName: 'Today',
     notYet: 'not yet',
+    noneYet: 'none yet',
+    of,
+    days: n => n === 1 ? '1 day' : `${n} days`,
     noData: 'no data',
+};
+
+// "Make him yours": the rows and their words. The keys are the rig's (core/cast.js LOOK_ROWS).
+export const look = {
+    title: 'Make him yours',
+    top: ['Head', {bare: 'Bare', bow: 'Bow', strands: 'Hair'}],
+    outfit: ['Outfit', {desk: 'Desk', hoodie: 'Hoodie', knit: 'Jumper', dungas: 'Dungarees', rain: 'Raincoat'}],
+    face: ['Eyes', {dots: 'Dots', eyes: 'Big'}],
 };
 
 // What to call each reason a break is held. The keys are the names a platform reports.
 export const REASON_LABEL = {
-    mic: 'mic is live',
-    camera: 'camera is on',
-    share: 'screen is shared',
-    video: 'fullscreen video',
-    dnd: 'Do Not Disturb',
-    manual: 'you asked for quiet',
-    paused: 'done for today',
+    mic: 'Your mic is live',
+    camera: 'Your camera is on',
+    share: 'Your screen is shared',
+    video: 'A video is playing',
+    dnd: 'Do Not Disturb is on',
+    manual: 'You are in a call',
 };
 
-export {pick};
+export {pick, mins};
 
 export function fill(text, cfg) {
-    return text.replace('{w}', cfg.moveEveryMin).replace('{b}', cfg.moveMin);
+    return text?.replace('{w}', cfg.moveEveryMin).replace('{b}', cfg.moveMin) ?? null;
 }
 
 // What Noodle thinks of a sitting stretch this long.
