@@ -1,0 +1,415 @@
+{
+ "title": "Prayer times in Fasla",
+ "language": "en",
+ "note": "One entry per spoken segment. min: the least seconds the picture needs. Player and film/make-voice.mjs both read this file.",
+ "chapters": [
+  {
+   "id": "adds",
+   "title": "What this adds"
+  },
+  {
+   "id": "day",
+   "title": "One working day"
+  },
+  {
+   "id": "prayer",
+   "title": "One prayer, up close"
+  },
+  {
+   "id": "ladder",
+   "title": "If you don't answer"
+  },
+  {
+   "id": "collide",
+   "title": "When things collide"
+  },
+  {
+   "id": "times",
+   "title": "Where the times come from"
+  },
+  {
+   "id": "settings",
+   "title": "Settings in thirty seconds"
+  },
+  {
+   "id": "privacy",
+   "title": "Privacy"
+  },
+  {
+   "id": "build",
+   "title": "How it gets built"
+  },
+  {
+   "id": "decide",
+   "title": "Your decisions"
+  }
+ ],
+ "segments": [
+  {
+   "id": "open-1",
+   "chapter": "adds",
+   "scene": "open",
+   "text": "This is Fasla. It reminds you to stand up, rest your eyes and drink some water."
+  },
+  {
+   "id": "open-2",
+   "chapter": "adds",
+   "scene": "open",
+   "text": "Now it could also tell you when it's time to pray."
+  },
+  {
+   "id": "open-3",
+   "chapter": "adds",
+   "scene": "open",
+   "text": "It stays off until you turn it on.",
+   "min": 3
+  },
+  {
+   "id": "never-1",
+   "chapter": "adds",
+   "scene": "never",
+   "text": "Some things it will never do. No scores. No streaks. No record of whether you prayed.",
+   "min": 7
+  },
+  {
+   "id": "never-2",
+   "chapter": "adds",
+   "scene": "never",
+   "text": "And Noodle never copies the movements of prayer. He only stands still."
+  },
+  {
+   "id": "day-1",
+   "chapter": "day",
+   "scene": "day",
+   "text": "Here is one day in Cairo, in December."
+  },
+  {
+   "id": "day-2",
+   "chapter": "day",
+   "scene": "day",
+   "text": "Fajr is at five twelve. Its time ends at sunrise, six forty-five."
+  },
+  {
+   "id": "day-3",
+   "chapter": "day",
+   "scene": "day",
+   "text": "Your computer is still off, so nothing shows."
+  },
+  {
+   "id": "day-4",
+   "chapter": "day",
+   "scene": "day",
+   "text": "You start at nine. A break every fifty minutes, and eye rest every twenty."
+  },
+  {
+   "id": "day-5",
+   "chapter": "day",
+   "scene": "day",
+   "text": "A break is due at eleven forty, but Dhuhr is close. The break waits twelve minutes, and you get up once, not twice."
+  },
+  {
+   "id": "day-6",
+   "chapter": "day",
+   "scene": "day",
+   "text": "Asr is at fourteen thirty-nine. Maghrib, sixteen fifty-eight. Isha, eighteen twenty-one, after work."
+  },
+  {
+   "id": "day-7",
+   "chapter": "day",
+   "scene": "day",
+   "text": "Going to pray counts as your break."
+  },
+  {
+   "id": "soon-1",
+   "chapter": "prayer",
+   "scene": "soon",
+   "text": "Let's follow Asr. Ten minutes before, a small note says it's close. It stays eight seconds, without a sound."
+  },
+  {
+   "id": "soon-2",
+   "chapter": "prayer",
+   "scene": "soon",
+   "text": "Then the bar counts down the minutes."
+  },
+  {
+   "id": "card-1",
+   "chapter": "prayer",
+   "scene": "card",
+   "text": "At fourteen thirty-nine, the card arrives. It's time for Asr."
+  },
+  {
+   "id": "card-2",
+   "chapter": "prayer",
+   "scene": "card",
+   "text": "Noodle stops what he was doing, and goes still."
+  },
+  {
+   "id": "card-3",
+   "chapter": "prayer",
+   "scene": "card",
+   "text": "Two buttons. Going now, or in ten minutes. You can ask for ten more minutes twice."
+  },
+  {
+   "id": "go-1",
+   "chapter": "prayer",
+   "scene": "go",
+   "text": "Press Going now, and the card closes. Breaks stay quiet for up to thirty minutes."
+  },
+  {
+   "id": "go-2",
+   "chapter": "prayer",
+   "scene": "go",
+   "text": "After three minutes away, it counts as a break, and your sitting timer starts again."
+  },
+  {
+   "id": "go-3",
+   "chapter": "prayer",
+   "scene": "go",
+   "text": "When you're back, a short hello. It never asks if you prayed."
+  },
+  {
+   "id": "dress-1",
+   "chapter": "prayer",
+   "scene": "dress",
+   "text": "The character will wear prayer clothes here. A galabeya and a crochet cap for the boy."
+  },
+  {
+   "id": "dress-2",
+   "chapter": "prayer",
+   "scene": "dress",
+   "text": "Or an isdal with a hood, for Noodle's sister. You choose. These are rough sketches, not the final drawings."
+  },
+  {
+   "id": "lad-0",
+   "chapter": "ladder",
+   "scene": "ladder",
+   "text": "What if you don't answer? You said a prayer must not slip. So the reminder climbs, step by step."
+  },
+  {
+   "id": "lad-1",
+   "chapter": "ladder",
+   "scene": "ladder",
+   "text": "The card stays where it is until you answer.",
+   "min": 3.5
+  },
+  {
+   "id": "lad-2",
+   "chapter": "ladder",
+   "scene": "ladder",
+   "text": "After ten minutes, it appears on every screen, with a soft sound."
+  },
+  {
+   "id": "lad-3",
+   "chapter": "ladder",
+   "scene": "ladder",
+   "text": "After twenty, a calm full-screen break opens. It's time for Asr, with the same two buttons.",
+   "min": 7.5
+  },
+  {
+   "id": "lad-4",
+   "chapter": "ladder",
+   "scene": "ladder",
+   "text": "Before the next prayer begins, it opens once more, as a last call. Asr ends in twenty minutes.",
+   "min": 7
+  },
+  {
+   "id": "lad-5",
+   "chapter": "ladder",
+   "scene": "ladderend",
+   "text": "For Fajr, the time ends at sunrise. Isha has no last call."
+  },
+  {
+   "id": "lad-6",
+   "chapter": "ladder",
+   "scene": "ladderend",
+   "text": "No red glow, no jokes, and nothing to make you feel guilty."
+  },
+  {
+   "id": "alt-1",
+   "chapter": "ladder",
+   "scene": "alt",
+   "text": "Settings has two other levels. Gentle, where the card stays but never grows."
+  },
+  {
+   "id": "alt-2",
+   "chapter": "ladder",
+   "scene": "alt",
+   "text": "And Firm, full screen right at the time. You start on the ladder."
+  },
+  {
+   "id": "merge-1",
+   "chapter": "collide",
+   "scene": "merge",
+   "text": "If a break and a prayer land within fifteen minutes of each other, they become one stop."
+  },
+  {
+   "id": "meet-1",
+   "chapter": "collide",
+   "scene": "meet",
+   "text": "In a meeting, the card still shows on time, but silently. The sound and the full screen wait until your call ends."
+  },
+  {
+   "id": "share-1",
+   "chapter": "collide",
+   "scene": "share",
+   "text": "When you share your screen, Noodle gives a small wave, and the prayer's name appears beside him."
+  },
+  {
+   "id": "share-2",
+   "chapter": "collide",
+   "scene": "share",
+   "text": "No card, no button. When you stop sharing, the card comes, and the ladder carries on."
+  },
+  {
+   "id": "sleep-1",
+   "chapter": "collide",
+   "scene": "sleep",
+   "text": "If your laptop slept through the time, you get one card when it wakes, while that prayer is still open."
+  },
+  {
+   "id": "dnd-1",
+   "chapter": "collide",
+   "scene": "dnd",
+   "text": "With Do Not Disturb on, your breaks wait, but prayer still shows. And done for today stops breaks, not prayers."
+  },
+  {
+   "id": "city-1",
+   "chapter": "times",
+   "scene": "city",
+   "text": "Where do the times come from? You pick your city, and your computer works out the rest. It never asks for your location."
+  },
+  {
+   "id": "method-1",
+   "chapter": "times",
+   "scene": "method",
+   "text": "Countries differ on how dark the sky must be for Fajr and Isha. Pick Cairo, and Fasla suggests the Egyptian method."
+  },
+  {
+   "id": "adjust-1",
+   "chapter": "times",
+   "scene": "adjust",
+   "text": "If your mosque differs, you can move each prayer by up to thirty minutes."
+  },
+  {
+   "id": "check-1",
+   "chapter": "times",
+   "scene": "check",
+   "text": "The times were checked against published tables. Istanbul matched to the minute. So did Jakarta, with its two minute margin added."
+  },
+  {
+   "id": "check-2",
+   "chapter": "times",
+   "scene": "check",
+   "text": "Cairo was up to two minutes late. One London mosque was up to three minutes apart, with its own rules."
+  },
+  {
+   "id": "north-1",
+   "chapter": "times",
+   "scene": "north",
+   "text": "Very far north, the calculation breaks down. So version one offers no cities above sixty-five degrees."
+  },
+  {
+   "id": "set-1",
+   "chapter": "settings",
+   "scene": "settings",
+   "text": "One switch turns it on. Until then, everything else stays hidden."
+  },
+  {
+   "id": "set-2",
+   "chapter": "settings",
+   "scene": "settings",
+   "text": "Then your city, the method, and which Asr you follow, Standard or Hanafi."
+  },
+  {
+   "id": "set-3",
+   "chapter": "settings",
+   "scene": "settings",
+   "text": "Each prayer has its own switch and minutes. Strictness can be Gentle, Ladder, or Firm."
+  },
+  {
+   "id": "set-4",
+   "chapter": "settings",
+   "scene": "settings",
+   "text": "For sound, None, or a soft chime. The adhan is parked, because we have no recording we're allowed to share. Your own sound file could come later."
+  },
+  {
+   "id": "set-5",
+   "chapter": "settings",
+   "scene": "settings",
+   "text": "On Fridays, Dhuhr is called Jumu'ah, and the heads-up is thirty minutes."
+  },
+  {
+   "id": "priv-1",
+   "chapter": "privacy",
+   "scene": "privacy",
+   "text": "Your city and your prayers never leave your computer. Prayer times need no network at all."
+  },
+  {
+   "id": "priv-2",
+   "chapter": "privacy",
+   "scene": "log",
+   "text": "And your history doesn't mention prayer. Time away is saved as an ordinary break."
+  },
+  {
+   "id": "build-1",
+   "chapter": "build",
+   "scene": "build",
+   "text": "The plan has seven steps. The times come first, so you can compare them with your mosque."
+  },
+  {
+   "id": "build-2",
+   "chapter": "build",
+   "scene": "build",
+   "text": "Next, cities, settings, behaviour, and the drawing in both apps."
+  },
+  {
+   "id": "build-3",
+   "chapter": "build",
+   "scene": "build",
+   "text": "Then edge cases, sound, and a week of trial with a few people in four countries."
+  },
+  {
+   "id": "build-4",
+   "chapter": "build",
+   "scene": "build",
+   "text": "That plan was fourteen to seventeen days of work, before the ladder and the clothes."
+  },
+  {
+   "id": "dec-1",
+   "chapter": "decide",
+   "scene": "decide",
+   "text": "So, what still needs you? Three small questions."
+  },
+  {
+   "id": "dec-2",
+   "chapter": "decide",
+   "scene": "decide",
+   "text": "First, if your sound is None, should the ladder still play its soft sound?"
+  },
+  {
+   "id": "dec-3",
+   "chapter": "decide",
+   "scene": "decide",
+   "text": "Second, if you've already waited twice, should the last call still offer ten more minutes?"
+  },
+  {
+   "id": "dec-4",
+   "chapter": "decide",
+   "scene": "decide",
+   "text": "Third, if your laptop slept through the time, should that late card climb the ladder too?"
+  },
+  {
+   "id": "dec-5",
+   "chapter": "decide",
+   "scene": "rest",
+   "text": "The smaller choices each have a suggested answer, on the written page."
+  },
+  {
+   "id": "dec-6",
+   "chapter": "decide",
+   "scene": "rest",
+   "text": "That's all of it. Drag back to any moment you like.",
+   "min": 5
+  }
+ ]
+}

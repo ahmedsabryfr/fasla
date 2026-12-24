@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prayer times in Fasla</title>
+<meta name="description" content="How Fasla reminds you of the five prayers: what Noodle does, the prayer kind's own colour and icons, and live mockups of every surface in English and Arabic.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%23c3b8ff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../h-integration/page.css">
+<link rel="stylesheet" href="../h-integration/app.css">
+<link rel="stylesheet" href="prayer.css">
+<script>try { const t = localStorage.getItem('noodle-h-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<script type="module" src="prayer.js"></script>
+<script src="../f-character-25d/zoom.js" defer></script>
+<style>.filmlink { display:inline-block; background:var(--accent); color:var(--accent-ink); border-radius:99px; padding:9px 18px; text-decoration:none; } .filmlink:hover { text-decoration:underline; }</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" data-nozoom>
+  <defs>
+    <g id="sy" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></g>
+    <!-- the five prayers and sunrise, in the app's line style: 24 box, 2.2 round stroke -->
+    <symbol id="i-fajr" viewBox="0 0 24 24"><path d="M3 18.5h18M8.5 18.5a3.5 3.5 0 0 1 7 0M12 11.5v1.6"/><path d="M18.5 4.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></symbol>
+    <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 7v3M5.3 11.3l2 2M18.7 11.3l-2 2"/></symbol>
+    <symbol id="i-dhuhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/></symbol>
+    <symbol id="i-asr" viewBox="0 0 24 24"><circle cx="7" cy="7.5" r="3.2"/><path d="M11 20v-8M11 20l10-1.4M3 20h4"/></symbol>
+    <symbol id="i-maghrib" viewBox="0 0 24 24"><path d="M3 16.5h18M7 16.5a5 5 0 0 1 10 0M7.5 20h9M10.5 23h3"/></symbol>
+    <symbol id="i-isha" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/><path d="M17.5 4l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v11h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  </defs>
+</svg>
+<main class="prtok" data-follow data-pr="dhuhr">
+
+<!-- =============================================================== HERO -->
+<div class="hero solo" style="display:block">
+  <div class="eyebrow">Fasla · Proposal · Prayer times</div>
+  <h1>A quiet reminder, five times a day</h1>
+  <p class="lead">How Fasla tells you a prayer is near, what Noodle does when it is time, and what every surface looks like, in English and Arabic. Every mock below is live HTML and every Noodle is drawn by the real rig. Nothing in the apps has been changed.</p>
+  <p><a class="filmlink" href="film.html"><b>Watch the film: how it works, 6 minutes</b></a></p>
+  <p><a href="how-it-works.html"><b>How it works: calculation, rules and build plan</b></a> is the second half of this proposal. Times on this page are sample values for Cairo on Thursday 17 December 2026.</p>
+</div>
+
+<div class="pane" style="margin-top:18px"><div class="lab">The recommendation, at prayer time <span class="tag rec">Live · pick a prayer</span></div>
+  <div class="ctl" style="margin:0 2px 10px"><div class="seg" role="group" aria-label="Prayer">
+    <button type="button" data-set-pr="fajr"><svg class="pi"><use href="#i-fajr"/></svg>Fajr</button><button type="button" data-set-pr="dhuhr"><svg class="pi"><use href="#i-dhuhr"/></svg>Dhuhr</button><button type="button" data-set-pr="asr"><svg class="pi"><use href="#i-asr"/></svg>Asr</button><button type="button" data-set-pr="maghrib"><svg class="pi"><use href="#i-maghrib"/></svg>Maghrib</button><button type="button" data-set-pr="isha"><svg class="pi"><use href="#i-isha"/></svg>Isha</button></div>
+    <div class="seg" role="group" aria-label="Language"><button type="button" data-set-lang="en">English</button><button type="button" data-set-lang="ar">العربية</button></div></div>
+  <div class="wideonly"><div class="fit" data-w="1200" data-h="310"><div class="fit-in">
+    <div class="desk gnome" style="position:absolute;inset:0">
+      <div class="mon-w" style="position:absolute;left:60px;top:64px;width:600px;height:210px;border-radius:10px;background:rgba(255,255,255,.07)"></div>
+      <div class="mon-w" style="position:absolute;left:110px;top:110px;width:420px;height:14px;border-radius:7px;background:rgba(255,255,255,.1)"></div>
+      <div class="mon-w" style="position:absolute;left:110px;top:140px;width:520px;height:14px;border-radius:7px;background:rgba(255,255,255,.07)"></div>
+      <div class="mon-w" style="position:absolute;left:110px;top:170px;width:360px;height:14px;border-radius:7px;background:rgba(255,255,255,.07)"></div>
+      <div class="topbar app"><span class="clock">Thu 17 Dec</span><span data-mock="item" data-st="now" data-tray="still" data-brk="21m"></span><span class="sys" style="display:inline-flex;gap:9px;opacity:.75"><i style="width:13px;height:13px;border-radius:3px;background:#fff;display:block"></i><i style="width:20px;height:13px;border-radius:3px;background:#fff;display:block"></i></span></div>
+      <div style="position:absolute;right:18px;top:46px" data-mock="card" data-fh="200"></div>
+    </div>
+  </div></div></div>
+  <div class="narrowonly"><div class="fit" data-w="560" data-h="300"><div class="fit-in">
+    <div class="desk gnome" style="position:absolute;inset:0">
+      <div class="topbar app"><span class="clock">Thu 17 Dec</span><span data-mock="item" data-st="now" data-tray="still" data-brk="21m"></span></div>
+      <div style="position:absolute;right:12px;top:46px" data-mock="card" data-fh="190"></div>
+    </div>
+  </div></div></div>
+  <p class="cap">One card under the top bar, on the screen you are using. It never turns red. It stays until you answer, and with no answer <a href="#ladder">it climbs, calmly</a>.</p>
+</div>
+
+<div class="recs">
+  <div class="box rec"><h3><span class="n">1</span>Noodle goes still</h3>
+    <p>At prayer time he stops what he was doing and stands straight, arms at his sides, with a soft light of that hour's sky on the floor behind him. No joke, no finger, no countdown. He never copies a posture of the prayer.</p></div>
+  <div class="box rec"><h3><span class="n">2</span>Its own colour</h3>
+    <p>Breaks are mint, trouble is red, water is blue. Prayer gets a calm lilac, used for its name, its button and its place in the top bar. Each of the five prayers adds a thin band of its own sky, from dawn to night.</p></div>
+  <div class="box rec"><h3><span class="n">3</span>It stays until you answer</h3>
+    <p>A heads-up 10 minutes before and a card at the time. With no answer it shows on every screen after 10 minutes, fills the screen calmly after 20, and calls once more before the next prayer. Nothing about prayer is ever recorded or counted.</p></div>
+  <div class="box rec"><h3><span class="n">4</span>One stop, not two</h3>
+    <p>A break that falls within 15 minutes of a prayer waits for it. Going to pray counts as that break once you have really been away: 3 minutes with no input, or a screen lock. It is logged as a plain break.</p></div>
+</div>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#noodle">1 · Noodle</a><a href="#look">2 · Look</a><a href="#surfaces">3 · Surfaces</a><a href="#arabic">Arabic</a><a href="#words">4 · Words</a><a href="#day">5 · A day</a><a href="#decide">Decisions</a>
+  <button class="themebtn" type="button" id="themebtn">Theme: auto</button>
+</nav>
+
+<!-- =============================================================== 1 NOODLE -->
+<h2 id="noodle">1 · Noodle around prayer</h2>
+<p>Everywhere else Noodle is needy and dramatic. Here he is the opposite: he says the time, steps back and waits. Four new poses cover the whole thing. They are plain standing poses drawn on the shipping rig, so they work with both faces, every outfit and every size.</p>
+<div class="ctl" data-stage-group>
+  <span class="lbl">Face</span><div class="seg" role="group" aria-label="Face"><button type="button" data-set-face="dots" aria-pressed="true">Dot eyes</button><button type="button" data-set-face="eyes" aria-pressed="false">Big eyes</button></div>
+  <button class="plain-btn" type="button" data-replay>Play the settle again</button>
+</div>
+
+<div class="poses">
+  <div class="pane"><div class="lab">Heads-up</div>
+    <div class="fit" data-w="250" data-h="300"><div class="fit-in"><div class="nstage"><i class="light" style="opacity:.35"></i><i class="floorline"></i><div class="traypeek"><span class="tb"><span class="fig" data-kind="tray" data-pose="soon" data-h="16" data-nozoom></span><span class="fig" data-kind="tray" data-pose="soon" data-h="24" data-nozoom></span></span></div><span class="fig" data-pose="soon" data-h="250" data-label="Noodle showing an open hand toward the card"></span></div></div></div>
+    <p class="posecap"><b>"Asr in 10 minutes"</b><span>Turned to the card, one open hand low. He shows it to you and does not point at you.</span></p></div>
+  <div class="pane"><div class="lab">The moment <span class="tag rec">My pick</span></div>
+    <div class="fit" data-w="250" data-h="300"><div class="fit-in"><div class="nstage" data-stage><i class="light"></i><i class="floorline"></i><div class="traypeek"><span class="tb"><span class="fig" data-kind="tray" data-pose="still" data-h="16" data-nozoom></span><span class="fig" data-kind="tray" data-pose="still" data-h="24" data-nozoom></span></span></div><span class="fig" data-pose="still" data-motion="settle" data-from="soon" data-h="250" data-vb="40 -14 120 260" data-label="Noodle standing still and upright"></span></div></div></div>
+    <p class="posecap"><b>"It's time for Asr."</b><span>Still and upright, eyes open and soft. It is also the best posture he has all day.</span></p></div>
+  <div class="pane"><div class="lab">After "Going now"</div>
+    <div class="fit" data-w="250" data-h="300"><div class="fit-in"><div class="nstage"><i class="light" style="opacity:.2"></i><i class="floorline"></i><div class="traypeek"><span class="tb"><span class="fig" data-kind="tray" data-pose="wait" data-h="16" data-nozoom></span><span class="fig" data-kind="tray" data-pose="wait" data-h="24" data-nozoom></span></span></div><span class="fig" data-pose="wait" data-motion="breathe" data-h="250" data-label="Noodle waiting with his hands behind his back, looking away"></span></div></div></div>
+    <p class="posecap"><b>Waiting</b><span>Hands behind his back, looking the other way. Only his head shows this, in the bar, because nothing else is on screen while you are away. The full pose is direction C below.</span></p></div>
+  <div class="pane"><div class="lab">Welcome back</div>
+    <div class="fit" data-w="250" data-h="300"><div class="fit-in"><div class="nstage"><i class="light" style="opacity:.3"></i><i class="floorline"></i><div class="traypeek"><span class="tb"><span class="fig" data-kind="tray" data-pose="back" data-h="16" data-nozoom></span><span class="fig" data-kind="tray" data-pose="back" data-h="24" data-nozoom></span></span></div><span class="fig" data-pose="back" data-h="250" data-label="Noodle giving a small wave"></span></div></div></div>
+    <p class="posecap"><b>"Welcome back."</b><span>A small wave at shoulder height. Glad to see you. The big cheer stays for breaks.</span></p></div>
+</div>
+<p class="cap muted small" style="margin-top:8px">The black chip in each corner is his head at top bar size, 16 and 24 px. In the bar he only changes his face. The prayer's name sits beside him from the heads-up until the card is answered (section 3).</p>
+
+<h3 class="sub-h">The moment itself: three directions</h3>
+<p>This is the one pose where taste matters most, so here are three ways to do it. Each is shown with the card it sits beside.</p>
+<div class="trio" data-stage-group>
+  <div class="pane"><h4 class="opt-h">A · Still <span class="tag rec">My pick</span></h4>
+    <div class="fit" data-w="330" data-h="330"><div class="fit-in"><div class="nstage" data-stage><i class="light"></i><i class="floorline"></i><span class="fig" data-pose="still" data-motion="settle" data-from="soon" data-h="290" data-vb="40 -14 120 260" data-label="Direction A: Noodle standing still"></span></div></div></div>
+    <div class="fit" data-w="500" style="margin-top:10px"><div class="fit-in"><div class="mockbg p" data-mock="card" data-v="still"></div></div></div>
+    <p class="why">He settles from the heads-up into stillness in about a second, and the light on the floor swells once. After that only his breathing moves, slower than usual. Nothing here can be misread, and it needs no new drawing in the rig.</p></div>
+  <div class="pane"><h4 class="opt-h">B · Lantern</h4>
+    <div class="fit" data-w="330" data-h="330"><div class="fit-in"><div class="nstage" data-stage><i class="light" style="opacity:.25"></i><i class="floorline"></i><span class="fig" data-pose="lantern" data-prop="lantern" data-motion="settle" data-from="soon" data-h="290" data-vb="36 -14 150 260" data-label="Direction B: Noodle holding a small lantern"></span></div></div></div>
+    <div class="fit" data-w="500" style="margin-top:10px"><div class="fit-in"><div class="mockbg p" data-mock="card" data-v="lantern"></div></div></div>
+    <p class="why">Warm and easy to spot, and the lamp's light can carry the motion. Against it: a lantern reads as Ramadan to many people, so it feels out of place the other eleven months, and it is a prop to draw and keep at every size. Better kept for a Ramadan look later.</p></div>
+  <div class="pane"><h4 class="opt-h">C · Steps aside</h4>
+    <div class="fit" data-w="330" data-h="330"><div class="fit-in"><div class="nstage"><i class="light" style="opacity:.2"></i><i class="floorline"></i><span class="fig" data-pose="wait" data-h="200" data-label="Direction C: a smaller Noodle waiting at the side" style="margin-inline-start:120px"></span></div></div></div>
+    <div class="fit" data-w="500" style="margin-top:10px"><div class="fit-in"><div class="mockbg p" data-mock="card" data-v="aside"></div></div></div>
+    <p class="why">The card is the words, and a small Noodle waits at its edge already looking away. The most reserved of the three. Against it: at a glance it looks like any notification, and looking away at the moment he speaks to you reads as cold.</p></div>
+</div>
+<div class="note">Whichever you choose, some people will want no character on a prayer reminder at all. I would add one switch, <b>Noodle on prayer cards</b>, on by default. Off gives the same card with words only: <div class="fit" data-w="470" style="margin-top:10px"><div class="fit-in"><div class="mockbg p" data-mock="card" data-v="words"></div></div></div></div>
+
+<h3 class="sub-h">How he moves</h3>
+<div class="rules">
+  <div class="rule"><b>Settle, once: 1.1 s</b><span class="muted">From the heads-up pose into stillness, one smooth move with no bounce. The rig's own <code>tween()</code> draws the frames between the two poses.</span></div>
+  <div class="rule"><b>The light swells, once: 2.6 s</b><span class="muted">The sky light on the floor grows from faint to full and then stays. It does not pulse. Pulsing is what the break cards do when they want something.</span></div>
+  <div class="rule"><b>Breathing: 3.4 s each way</b><span class="muted">Half the size and half the speed of his normal idle breath. A blink every four to seven seconds.</span></div>
+  <div class="rule"><b>Reduced motion</b><span class="muted">Nothing moves. He is drawn already still, with the light already full. On battery the breath is dropped first.</span></div>
+</div>
+
+<h3 class="sub-h">What he never does</h3>
+<ul class="notthis">
+  <li><b>Copy the prayer.</b>No bowing, kneeling or prostrating, no raised or cupped hands, no hands folded on the chest, no closed eyes in a held pose.</li>
+  <li><b>Joke.</b>No croissants, no puns, no drama, no "your spine" lines. This is the one place the dramatic voice is switched off.</li>
+  <li><b>Guilt.</b>No panic face, sweat, red, shaking, "missed", streaks or counts. He never mentions a prayer you did not go to.</li>
+  <li><b>Wear a halo.</b>The light sits on the floor behind his feet, never as a ring round his head, and there are no rays from above.</li>
+  <li><b>Decorate with scripture.</b>No verses, calligraphy or mosque outlines used as ornament, and no call to prayer.</li>
+</ul>
+<div class="note warn"><b>A question for you: should he ever wear something for this?</b> The idea would be an optional prayer cap in "Make him yours", off unless chosen. For: some users would find it warm and feel seen. Against: dressing a pasta mascot in religious dress can read as a costume, he would wear it while saying croissant lines the rest of the day, and you decided only three head tops ship. My pick is no accessory. It is decision 6 below.</div>
+
+<!-- =============================================================== 2 LOOK -->
+<h2 id="look">2 · A look of its own</h2>
+<p>You should know it is a prayer reminder before you read a word, and you should never mistake it for a break that is about to escalate.</p>
+
+<h3 class="sub-h">One new colour</h3>
+<div class="kinds">
+  <div class="kind"><i style="background:#ffc95c"></i>Pasta<small>Noodle, the main button</small></div>
+  <div class="kind"><i style="background:#7ef0c4"></i>Mint<small>Breaks</small></div>
+  <div class="kind"><i style="background:#8fd6ff"></i>Sky<small>Eyes and water</small></div>
+  <div class="kind"><i style="background:#ff6f61"></i>Tomato<small>Trouble, never used for prayer</small></div>
+  <div class="kind" style="box-shadow:0 0 0 2px #c3b8ff inset"><i style="background:#c3b8ff"></i>Twilight <span class="tag rec" style="align-self:flex-start">New</span><small>Prayer. #c3b8ff, edge #8d80e0, ink #1d1440</small></div>
+</div>
+<p class="why">Twilight is a soft lilac. It sits between the plum background and the sky blue, it is far from all four colours in use, and it is the colour of the sky at the two prayers that frame the day. Green was the obvious choice, but mint already means "break". Twilight on the card colour has a contrast of about 9 to 1, and the dark ink on a twilight button about 10 to 1.</p>
+
+<h3 class="sub-h">Five skies and five icons</h3>
+<div class="swatches">
+  <div class="sw5" data-pr="fajr"><div class="sky"><svg class="pi"><use href="#i-fajr"/></svg></div><div class="meta"><b>Fajr</b><span class="ar">الفجر</span><small>Dawn. First light, last star</small></div></div>
+  <div class="sw5" data-pr="dhuhr"><div class="sky"><svg class="pi"><use href="#i-dhuhr"/></svg></div><div class="meta"><b>Dhuhr</b><span class="ar">الظهر</span><small>Noon. The sun at its height</small></div></div>
+  <div class="sw5" data-pr="asr"><div class="sky"><svg class="pi"><use href="#i-asr"/></svg></div><div class="meta"><b>Asr</b><span class="ar">العصر</span><small>Afternoon. A stick and its long shadow</small></div></div>
+  <div class="sw5" data-pr="maghrib"><div class="sky"><svg class="pi"><use href="#i-maghrib"/></svg></div><div class="meta"><b>Maghrib</b><span class="ar">المغرب</span><small>Sunset. The sun going under</small></div></div>
+  <div class="sw5" data-pr="isha"><div class="sky"><svg class="pi"><use href="#i-isha"/></svg></div><div class="meta"><b>Isha</b><span class="ar">العشاء</span><small>Night. Moon and star</small></div></div>
+</div>
+<p class="why">The sky is only ever a thin band at the top of a card and the light behind Noodle. It is decoration, so the name and the icon always say which prayer it is. The icons use the app's line style (a 24 box, a 2.2 round stroke). Asr is drawn as a shadow because that is how its time is defined. Sunrise has its own icon <svg class="pi" style="vertical-align:-3px"><use href="#i-sunrise"/></svg> and appears in the menu as "Sunrise (Fajr ends)", a time and not a prayer.</p>
+
+<h3 class="sub-h">Type, and the Arabic font</h3>
+<div class="typeshow prtok">
+  <div><div class="big">Asr · 14:39</div><small>Latin: Fredoka for titles, Nunito for text, as today</small></div>
+  <div><div class="big ar">العصر · ١٤:٣٩</div><small>Arabic: shown here in Noto Sans Arabic from this computer</small></div>
+  <div><div class="big" style="font-size:19px;color:#fff2e0">Asr <span class="ar" style="font-size:19px;color:#d4b3bf;font-weight:600">العصر</span></div><small>Both names together, the default on cards</small></div>
+</div>
+<div class="note warn"><b>The app's fonts have no Arabic.</b> I checked the two files in <code>core/fonts</code>: Fredoka covers Latin and Hebrew, Nunito covers Latin, Cyrillic and Vietnamese. Neither has one Arabic letter, so Arabic text falls back to whatever the system has, which differs on every machine. The default for <b>Prayer names</b> is "Both", so every card carries an Arabic word from the first version, and Fasla should ship a font for it. My pick is <b>Baloo Bhaijaan 2</b> for titles (rounded, close to Fredoka's feel) with <b>Noto Sans Arabic</b> for text. Both are published under the SIL Open Font License, the same licence as Fredoka and Nunito, so they can ship in the app. One simpler choice is <b>Cairo</b> for both. Please re-check each licence file when the fonts are added. This page loads no fonts from the network. Two rules for Arabic text: no letter spacing (it breaks the joined letters, and the app's small capitals labels use it) and a taller line height than Latin.</div>
+
+<h3 class="sub-h">A break and a prayer, side by side</h3>
+<div class="duo">
+  <div class="pane"><div class="lab">A break is due <span class="tag">today's card</span></div>
+    <div class="fit" data-w="600"><div class="fit-in"><div class="mockbg p" style="padding:22px 12px">
+      <div class="app nudge-a"><div class="card"><span class="kicker">Minute 50 · break is due</span><div class="card-title">Psst. Down here.</div><div class="card-body">That's 50 minutes. Stand up with me for 5?</div>
+        <div class="btns"><button class="btn go" type="button">Start break, 5 min</button><button class="btn ghost" type="button">5 more minutes</button></div><div class="fuse"><i></i></div>
+        <div class="card-foot"><span class="dim">I'll let go in 20 s</span><span class="dim">2 snoozes left</span></div></div><span class="fig" data-pose="due" data-h="172"></span></div>
+    </div></div></div></div>
+  <div class="pane"><div class="lab">A prayer has begun <span class="tag rec">new</span></div>
+    <div class="fit" data-w="600"><div class="fit-in"><div class="mockbg p" style="padding:22px 12px" data-mock="card"></div></div></div></div>
+</div>
+<div class="tablewrap" style="margin-top:12px"><table>
+  <thead><tr><th></th><th>Break</th><th>Prayer</th></tr></thead>
+  <tbody>
+    <tr><td><b>Colour</b></td><td>Pasta button, mint when it starts</td><td>Twilight, with the hour's sky as a band</td></tr>
+    <tr><td><b>Noodle</b></td><td>Finger up, leaning in, a new joke each time</td><td>Still, upright, the same calm line each time</td></tr>
+    <tr><td><b>If you ignore it</b></td><td>Bigger card, every screen, red glow, takeover</td><td>The card stays. Every screen after 10 minutes, a calm full screen after 20, one last call. Never red</td></tr>
+    <tr><td><b>Snooze</b></td><td>Counted, "2 snoozes left"</td><td>"In 10 minutes", twice per prayer, no comment</td></tr>
+    <tr><td><b>Record</b></td><td>Taken, skipped, streak</td><td>Never. Time away is logged as a plain break</td></tr>
+    <tr><td><b>Sound</b></td><td>None</td><td>A soft chime at the time, if chosen, and the soft sound 10 minutes later if there is no answer</td></tr>
+  </tbody>
+</table></div>
+
+<!-- =============================================================== 3 SURFACES -->
+<h2 id="surfaces">3 · Every surface</h2>
+<p>All the mocks in this part follow the two switches below. Pick a prayer to see its name, time, icon and sky everywhere. The app itself stays dark, as it is today. The Theme button only changes this page.</p>
+<div id="surfaces-wrap">
+<div class="ctl sticky"><span class="lbl">Prayer</span><div class="seg" role="group" aria-label="Prayer">
+  <button type="button" data-set-pr="fajr"><svg class="pi"><use href="#i-fajr"/></svg>Fajr</button><button type="button" data-set-pr="dhuhr"><svg class="pi"><use href="#i-dhuhr"/></svg>Dhuhr</button><button type="button" data-set-pr="asr"><svg class="pi"><use href="#i-asr"/></svg>Asr</button><button type="button" data-set-pr="maghrib"><svg class="pi"><use href="#i-maghrib"/></svg>Maghrib</button><button type="button" data-set-pr="isha"><svg class="pi"><use href="#i-isha"/></svg>Isha</button></div>
+  <span class="lbl">Language</span><div class="seg" role="group" aria-label="Language"><button type="button" data-set-lang="en">English</button><button type="button" data-set-lang="ar">العربية</button></div></div>
+
+<!-- ---------- top bar -->
+<section class="screen" id="s-bar">
+  <h3>3.1 · The top bar, tray and menu bar</h3>
+  <p>Fasla stays one item in the bar. For most of the day that item is Noodle and the break timer, as it is today. From the heads-up until you answer the card, the prayer's name sits beside him. The setting is <b>Show the next prayer in the bar</b>, with three choices:</p>
+  <div class="trio">
+    <div class="pane"><h4 class="opt-h">A · During the heads-up <span class="tag rec">My pick · default</span></h4>
+      <div data-mock="bar" data-compact="1" data-st="none"></div><div style="height:8px"></div><div data-mock="bar" data-compact="1" data-st="soon" data-mins="9" data-tray="soon"></div><div style="height:8px"></div><div data-mock="bar" data-compact="1" data-st="now" data-tray="still"></div>
+      <p class="why">Nothing new to read for most of the day. Then the name with a countdown, and the name alone at the time. It tells you only when there is something to tell.</p></div>
+    <div class="pane"><h4 class="opt-h">B · Always</h4>
+      <div data-mock="bar" data-compact="1" data-st="always"></div>
+      <p class="why">The next prayer and the time until it, in place of the break minutes. For people who use Fasla mainly for prayer. Against it as the default: it ticks all day and it shows on every screen you ever share by accident.</p></div>
+    <div class="pane"><h4 class="opt-h">C · Never</h4>
+      <div data-mock="bar" data-compact="1" data-st="none"></div>
+      <p class="why">The bar never mentions prayer. The heads-up, the card and the menu still do. For shared offices and shared desks.</p></div>
+  </div>
+  <h4 class="sub-h" style="font-size:17px">Through the day, with the default</h4>
+  <div class="barstates">
+    <div class="trayc"><div data-mock="bar" data-compact="1" data-st="none"></div><b>Most of the day</b>The break timer only.</div>
+    <div class="trayc"><div data-mock="bar" data-compact="1" data-st="soon" data-mins="9" data-tray="soon" data-brk="31m"></div><b>Heads-up</b>The name and a countdown, in twilight.</div>
+    <div class="trayc"><div data-mock="bar" data-compact="1" data-st="now" data-tray="still" data-brk="21m"></div><b>It is time</b>The name alone, filled, until you answer.</div>
+
+    <div class="trayc"><div data-mock="bar" data-compact="1" data-st="none" data-tray="wait" data-brk="held" data-cls="held"></div><b>You went</b>Noodle stands still. Breaks are held for up to 30 minutes.</div>
+
+    <div class="trayc"><div class="barrow compact"><span data-mock="wave" data-os="item"></span><span class="sys"><i></i><i></i><i style="width:20px"></i></span></div><b>Screen shared</b><a href="#wave">A small wave</a>, then the name and time.</div>
+  </div>
+  <h4 class="sub-h" style="font-size:17px">Other forms I compared</h4>
+  <div class="barstates">
+    <div class="trayc"><div data-mock="bar" data-compact="1" data-st="far"></div><b>Name and clock time, all day</b>Does not tick, but it is one more thing in the bar for hours when nothing is happening. "Always" covers the people who want this.</div>
+    <div class="trayc"><div data-mock="bar" data-compact="1" data-st="name"></div><b>Name only</b>This is what the pick shows at the time itself.</div>
+    <div class="trayc"><div data-mock="bar" data-compact="1" data-st="icon"></div><b>Icon only</b>The quietest. Easy to miss until you have learned the five icons.</div>
+  </div>
+  <div class="duo" style="margin-top:14px">
+    <div class="pane"><div class="lab">macOS menu bar</div><div data-mock="bar" data-os="mac" data-st="soon" data-mins="9" data-tray="soon"></div><p class="cap">The same single item. It is only wider than today for the few minutes around a prayer, which suits a notched MacBook.</p></div>
+    <div class="pane"><div class="lab">Windows pill and tray</div><div data-mock="bar" data-os="win" data-st="soon" data-mins="9" data-tray="soon"></div><p class="cap">A tray icon cannot hold text, so the name and countdown live in the floating pill.</p></div>
+  </div>
+</section>
+
+<!-- ---------- menu -->
+<section class="screen" id="s-menu">
+  <h3>3.2 · The menu: today's times beside the break timer</h3>
+  <p>The top of the menu still belongs to the break. Under it, one row gives the next prayer, its time and how long until it. The row opens to today's list. The next prayer is bold. The ones that have passed look like the rest: no ticks, no grey, nothing counted. The last line names the city and the method, and a click on it opens the prayer settings.</p>
+  <div class="duo">
+    <div class="pane"><h4 class="opt-h">A · A list <span class="tag rec">My pick</span></h4>
+      <div class="fit" data-w="480"><div class="fit-in"><div class="mockbg d" data-mock="pop" data-both="1"></div></div></div>
+      <p class="why">Easy to read, with room for sunrise and for both scripts. Sunrise is a time only, labelled "Sunrise (Fajr ends)", and the switch <b>Sunrise in the menu</b> hides it.</p></div>
+    <div class="pane"><h4 class="opt-h">B · A strip of five</h4>
+      <div class="fit" data-w="480"><div class="fit-in"><div class="mockbg d" data-mock="pop" data-v="strip"></div></div></div>
+      <p class="why">Shorter, so the break button stays higher on a small screen. It has no room for sunrise or the Arabic names.</p></div>
+  </div>
+  <div class="duo" style="margin-top:14px">
+    <div class="pane"><div class="lab">Pause prayer reminders</div><div class="mockbg d" data-mock="pause"></div>
+      <p class="cap">Four choices and no question about why. While paused, nothing about prayer shows anywhere, the bar included. Breaks carry on as usual.</p></div>
+    <div class="pane"><div class="lab">While paused</div><div class="mockbg d" data-mock="pause" data-paused="1"></div>
+      <p class="cap">The other way round: "Done for today" stops breaks only. Prayer reminders go on, because people stop working and still want Maghrib.</p></div>
+  </div>
+</section>
+
+<!-- ---------- heads-up -->
+<section class="screen" id="s-soon">
+  <h3>3.3 · The heads-up, 10 minutes before</h3>
+  <p>A small card with no buttons and no sound. It is there for eight seconds and goes, and the bar starts counting down. It is skipped during a call, a screen share or full-screen video, and when the card for the previous prayer is still up.</p>
+  <div class="duo">
+    <div class="pane"><div class="fit" data-w="560"><div class="fit-in"><div class="mockbg d" style="padding:26px 12px" data-mock="soon"></div></div></div></div>
+    <div class="pane"><div class="lab">The bar, from then on</div><div data-mock="bar" data-st="soon" data-mins="10" data-tray="soon"></div><p class="cap">The minutes are a setting, <b>Heads-up before each prayer</b>, from 0 (none) to 30. The default is 10.</p></div>
+  </div>
+</section>
+
+<!-- ---------- the card -->
+<section class="screen" id="s-card">
+  <h3>3.4 · The card at prayer time</h3>
+  <ul class="changes">
+    <li><b>Going now</b> closes the card with no toast. Breaks, eye rest and the posture wiggle are held for up to 30 minutes.</li>
+    <li><b>In 10 minutes</b> brings the card back 10 minutes later. You can ask twice for each prayer.</li>
+    <li><b>The round button</b>, read out as "Dismiss", closes the card. Nothing more about this prayer.</li>
+    <li><b>No answer:</b> the card stays, and the ladder below begins.</li>
+  </ul>
+  <div class="duo">
+    <div class="pane"><div class="lab">At the time</div><div class="fit" data-w="600"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px" data-mock="card"></div></div></div>
+      <p class="cap">The label, one plain line, two buttons and a way to close it. The chosen sound plays once. The default is none.</p></div>
+    <div class="pane"><div class="lab">Ten minutes later, if you asked</div><div class="fit" data-w="600"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px" data-mock="late"></div></div></div>
+      <p class="cap">It states a fact and offers the same two buttons. After the second wait, only Going now is left.</p></div>
+  </div>
+  <p class="why">If you are not at the desk at the time, the card waits and shows when you come back, as long as the prayer's time has not ended. If Fasla starts more than 10 minutes into a prayer's time, it shows no card for that prayer.</p>
+  <h4 class="sub-h" id="ladder" style="font-size:17px">If you don't answer: the ladder</h4>
+  <div class="duo">
+    <div class="pane"><div class="lab">At the time · The card stays</div><div class="fit" data-w="640"><div class="fit-in"><div class="mockbg d" style="height:250px;padding:0 12px;box-sizing:border-box" data-mock="card" data-fh="190"></div></div></div>
+      <p class="cap">It waits where it is until you answer.</p></div>
+    <div class="pane"><div class="lab">After 10 minutes · Every screen</div><div class="fit" data-w="640"><div class="fit-in"><div data-mock="screens"></div></div></div>
+      <p class="cap">The same card on each screen, with a soft sound.</p></div>
+    <div class="pane"><div class="lab">After 20 minutes · The calm full screen</div><div class="fit" data-w="640"><div class="fit-in"><div data-mock="full"></div></div></div>
+      <p class="cap">Still, in the hour's own light, with the same two buttons.</p></div>
+    <div class="pane"><div class="lab">20 minutes before the next prayer · The last call</div><div class="fit" data-w="640"><div class="fit-in"><div data-mock="full" data-last="1"></div></div></div>
+      <p class="cap">Once. Fajr's comes before sunrise. Isha has none.</p></div>
+  </div>
+  <p class="why"><b>Prayer strictness</b> in Settings has three levels. <b>Gentle:</b> the card stays but never grows. <b>Ladder:</b> the steps above, the default. <b>Firm:</b> full screen right at the time.</p>
+</section>
+
+<!-- ---------- away -->
+<section class="screen" id="s-away">
+  <h3>3.5 · After "Going now"</h3>
+  <p>The card closes and nothing takes its place: no toast, no chip, nothing over the screen. Locking the computer is the system's job, and a takeover here would feel like the break screen. Noodle stands still in the bar, and breaks, eye rest and the posture wiggle are held for up to 30 minutes.</p>
+  <div class="pane"><div class="lab">Two screens, after "Going now"</div>
+    <div class="fit" data-w="1200" data-h="410"><div class="fit-in"><div class="desks">
+      <div class="mon" style="width:460px;height:288px"><div style="width:736px;height:461px;transform:scale(.625);transform-origin:0 0;position:relative">
+        <div class="bar" style="height:30px"></div><div class="win1" style="left:44px;top:66px;width:420px;height:300px"></div><div class="tag2" style="font-size:19px;bottom:14px;left:18px">Laptop: nothing</div></div></div>
+      <div class="mon" style="width:640px;height:360px"><div style="width:1024px;height:576px;transform:scale(.625);transform-origin:0 0;position:relative">
+        <div class="bar app" style="height:30px"><span data-mock="item" data-st="none" data-tray="wait" data-brk="held" data-cls="held"></span></div>
+        <div class="win1" style="left:50px;top:72px;width:500px;height:420px"></div>
+        <div class="tag2" style="font-size:19px;bottom:14px;left:18px">The screen you were using: only the bar changes</div></div></div>
+    </div></div></div>
+    <p class="cap">Coming back is noticed the way time away is noticed today, by the keyboard and mouse. After 3 minutes with no input, or a screen lock, the time away counts as your move break. It is logged as a plain break with no prayer label, so the history never becomes a record of prayers.</p>
+  </div>
+</section>
+
+<!-- ---------- back -->
+<section class="screen" id="s-back">
+  <h3>3.6 · Welcome back</h3>
+  <p>Shown for four seconds when you touch the keyboard or mouse again. Two words, and no question about the prayer. The sitting timer starts again and Noodle is back to his fresh pose.</p>
+  <div class="duo">
+    <div class="pane"><div class="fit" data-w="560"><div class="fit-in"><div class="mockbg d" style="padding:26px 12px" data-mock="back"></div></div></div></div>
+    <div class="pane"><div class="lab">The bar after it</div><div data-mock="bar" data-st="none" data-brk="50m"></div><p class="cap">The break timer restarts at 50 minutes. The prayer has left the bar.</p></div>
+  </div>
+</section>
+
+<!-- ---------- merge -->
+<section class="screen" id="s-merge">
+  <h3>3.7 · A break that falls near a prayer</h3>
+  <p>Two interruptions ten minutes apart would be silly. A break that comes due from 15 minutes before a prayer to 15 minutes after it waits for the prayer, and the prayer card gains one line.</p>
+  <div class="duo">
+    <div class="pane"><div class="fit" data-w="600"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px" data-mock="merge"></div></div></div>
+      <p class="cap">The same card with one more line. There is no separate break card.</p></div>
+    <div class="pane"><ul class="changes" style="margin:0">
+      <li><b>Going now</b> credits the break.</li>
+      <li><b>Dismiss:</b> the break's first gentle nudge comes 2 minutes later.</li>
+      <li><b>In 10 minutes:</b> the break waits too.</li>
+      <li>If break reminders were already getting louder when the prayer time comes, they step aside: no nag card, no red glow, and the takeover countdown stops. If you do not go, they start again from the gentlest step.</li>
+      <li>If a break screen is already up, it stays and shows one quiet line: "Asr time began at 14:39." The prayer card comes when the break ends.</li>
+      <li>Eye rest and the posture wiggle are dropped from the heads-up until 15 minutes after the time.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ---------- held -->
+<section class="screen" id="s-held">
+  <h3>3.8 · Calls, screen sharing, Do Not Disturb, and a computer that was asleep</h3>
+  <p><b>On a call</b> the card still comes on time, without a sound. The sound and the full screen wait until the call ends.</p>
+  <h4 class="sub-h" id="wave" style="font-size:17px">Sharing your screen: a small wave</h4>
+  <p>No card and no button. Noodle glances aside and gives a small wave, then the prayer's name and time take the countdown's place and stay. The card and the ladder carry on when sharing ends.</p>
+  <div class="pane">
+    <div class="fit" data-w="560"><div class="fit-in"><div data-mock="wave" data-os="big"></div></div></div>
+    <div class="wavectl"><button class="plain-btn" type="button" id="waveplay">Replay the wave</button><input type="range" id="wavescrub" min="0" max="2.8" step="0.01" value="2.8" aria-label="Wave, seconds"><output id="wavetime">2.8 s</output>
+      <div class="seg" role="group" aria-label="Drawing"><button type="button" data-wave="smooth" aria-pressed="true">Smooth</button><button type="button" data-wave="stills" aria-pressed="false">GNOME, four pictures</button></div></div>
+  </div>
+  <div class="trio" style="margin-top:14px">
+    <div class="pane"><div class="lab">GNOME top bar</div><div data-mock="wave"></div></div>
+    <div class="pane"><div class="lab">Windows pill</div><div data-mock="wave" data-os="win"></div></div>
+    <div class="pane"><div class="lab">macOS menu bar</div><div data-mock="wave" data-os="mac"></div></div>
+  </div>
+  <div class="duo" style="margin-top:14px">
+    <div class="pane"><div class="lab">What GNOME swaps</div><div class="wavepics" id="wavepics"></div>
+      <p class="cap">Four pictures, drawn once, in ten steps of 0.2 seconds. The desktop app draws it smoothly. With reduced motion there is no wave: the name and time simply appear.</p></div>
+    <div class="pane"><div class="lab">When sharing ends</div><div class="fit" data-w="600"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px" data-mock="late"></div></div></div></div>
+  </div>
+  <h4 class="sub-h" style="font-size:17px">Do Not Disturb, and done for today</h4>
+  <div class="duo">
+    <div class="pane"><div class="lab">Do Not Disturb is on</div><div data-mock="bar" data-compact="1" data-st="now" data-tray="still" data-brk="held" data-cls="held"></div>
+      <div class="fit" data-w="600" style="margin-top:10px"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px" data-mock="card"></div></div></div>
+      <p class="cap">Prayer shows anyway. Breaks wait until you turn it off.</p></div>
+    <div class="pane"><div class="lab">Done for today</div><div class="mockbg d"><div class="app pop prpausebox prtok"><div class="srows">
+        <div class="srow"><span class="l">Breaks<small>Off until tomorrow</small></span><i class="tog"></i></div>
+        <div class="srow"><svg class="pi"><use href="#i-maghrib"/></svg><span class="l">Prayer reminders<small>Next: Maghrib, 16:58</small></span><i class="tog on"></i></div></div></div></div>
+      <p class="cap">It stops breaks only. Prayer reminders go on.</p></div>
+  </div>
+  <p class="why"><b>Locked or asleep.</b> Nothing can show while the screen is locked. On unlock, if the lock began after this prayer's heads-up or card, Fasla says nothing, because you probably went to pray. If the lock began earlier and the prayer's time is still open, the card shows. If the time has ended, nothing. There is never a "missed" message.</p>
+</section>
+
+<!-- ---------- friday, ramadan -->
+<section class="screen" id="s-extra">
+  <h3>3.9 · Friday, and what comes later</h3>
+  <p>On Fridays the Dhuhr reminder is called Jumu'ah in the card, the bar and the menu. It has its own heads-up, 30 minutes by default, because people travel to a mosque. Two settings: <b>Call Friday's Dhuhr Jumu'ah</b> (on) and <b>Heads-up before Jumu'ah</b> (30 minutes, 0 to 90).</p>
+  <div class="duo">
+    <div class="pane"><div class="lab">Friday <span class="tag rec">Version 1</span></div><div class="fit" data-w="560"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px;flex-direction:column;gap:14px;align-items:center">
+      <div data-mock="soon" data-pr="jumuah" data-mins="30"></div><div data-mock="card" data-pr="jumuah" data-fh="150"></div>
+    </div></div></div><p class="cap">The time is still Dhuhr's, worked out from the sun. A mosque's own khutbah time is a later feature.</p></div>
+    <div class="pane"><div class="lab">Ramadan: suhoor and iftar <span class="tag">Later</span></div><div class="fit" data-w="560"><div class="fit-in"><div class="mockbg d" style="padding:26px 12px;flex-direction:column;gap:12px">
+      <div class="app card prtoast" data-pr="fajr"><span class="fig" data-pose="soon" data-side="R" data-h="112"></span><div class="toast-col"><span class="kicker pr"><svg class="pi"><use href="#i-fajr"/></svg>Fajr · <bdi class="arn" lang="ar">الفجر</bdi> · 05:12</span><div class="card-title">Fajr in 15 minutes</div><div class="card-body">Suhoor ends then.</div></div></div>
+      <div class="app card prtoast" data-pr="maghrib"><span class="fig" data-pose="still" data-h="112"></span><div class="toast-col"><span class="kicker pr"><svg class="pi"><use href="#i-maghrib"/></svg>Maghrib · <bdi class="arn" lang="ar">المغرب</bdi> · 16:58</span><div class="card-title">Maghrib. Time to break your fast.</div><div class="card-body">The water reminders start again now.</div></div></div>
+    </div></div></div><p class="cap">Not in version 1, because the first day of Ramadan differs by country and the user would have to confirm it. This is also where the lantern from direction B belongs. Also later: the Hijri date, because calendars disagree by a day.</p></div>
+  </div>
+</section>
+
+<!-- ---------- opt in -->
+<section class="screen" id="s-optin">
+  <h3>3.10 · Turning it on</h3>
+  <p>Prayer reminders are off until someone asks for them, and nothing about prayer appears in the bar or the menu until a city is saved. I would show everyone the same short list the first time Fasla runs, so nobody is guessed at from their language or time zone. After that it is the first switch in Settings, and turning it on opens the same city picker.</p>
+  <div class="steps3">
+    <div class="pane"><div class="lab"><span><span class="stepn">1</span>Choose your reminders</span></div>
+      <div class="fit" data-w="440"><div class="fit-in"><div class="mockbg d"><div class="app card obx">
+        <div class="card-title">What should I remind you about?</div><div class="card-body">Pick any. You can change this later in Settings.</div>
+        <div class="srows"><div class="srow"><span class="l">Move breaks<small>Every 50 minutes</small></span><i class="tog mint on"></i></div><div class="srow"><span class="l">Eye rest<small>Every 20 minutes</small></span><i class="tog mint on"></i></div><div class="srow"><span class="l">Water<small>Eight glasses a day</small></span><i class="tog"></i></div><div class="srow"><span class="l">Prayer reminders<small>A quiet card at each prayer time</small></span><i class="tog on"></i></div></div>
+        <div class="btns"><button class="btn go" type="button">Continue</button></div>
+      </div></div></div></div>
+      <p class="cap">The prayer switch starts off. It is shown here after someone turned it on.</p></div>
+    <div class="pane"><div class="lab"><span><span class="stepn">2</span>Pick a city</span></div>
+      <div class="fit" data-w="440"><div class="fit-in"><div class="mockbg d"><div class="app card obx">
+        <div class="card-title">Which city are you in?</div><div class="card-body">The list of cities comes with Fasla. Nothing is looked up online and nothing leaves this computer.</div>
+        <div class="field"><svg class="pi" style="width:17px;height:17px;color:#d4b3bf"><use href="#i-search"/></svg>Cai<i class="caret"></i></div>
+        <div class="sugg"><div class="on"><span>Cairo</span><small>Egypt</small></div><div><span>Cairns</span><small>Australia</small></div><div><span>Caicó</span><small>Brazil</small></div></div>
+        <div class="card-body" style="font-size:13.5px">Enter coordinates instead</div>
+      </div></div></div></div>
+      <p class="cap">Before you type, it suggests the largest cities in the computer's time zone. No location service is asked.</p></div>
+    <div class="pane"><div class="lab"><span><span class="stepn">3</span>See today's times</span></div>
+      <div class="fit" data-w="440"><div class="fit-in"><div class="mockbg d"><div class="app card obx" data-pr="dhuhr">
+        <div class="card-title">Today in Cairo</div>
+        <div data-mock="block" data-plain="1" style="margin:0 -6px"></div>
+        <div class="card-body" style="font-size:13.5px">Egyptian General Authority of Survey, suggested for Egypt. Asr: Standard. If these differ from your mosque by a minute or two, adjust each prayer in Settings.</div>
+        <div class="btns"><button class="btn prgo" type="button">Looks right</button><button class="btn ghost" type="button">Adjust</button></div>
+      </div></div></div></div>
+      <p class="cap">You check the times against your mosque before any reminder exists.</p></div>
+  </div>
+</section>
+
+<!-- ---------- settings -->
+<section class="screen" id="s-settings">
+  <h3>3.11 · Settings</h3>
+  <p>A new group called "Prayer times". Everything under the first switch is hidden until it is on. The names and defaults are the ones on the other page, plus three: <b>Prayer strictness</b>, <b>Noodle on prayer cards</b> and <b>Sunrise in the menu</b>.</p>
+  <div class="pane"><div class="lab">Desktop app (Windows, Mac, Linux) · Settings, "Prayer times" tab</div>
+    <div class="fit" data-w="860"><div class="fit-in">
+    <div class="app win">
+      <div class="win-title"><span>Fasla settings</span><span class="x"><i>–</i><i>□</i><i>✕</i></span></div>
+      <div class="tabs"><span>Noodle</span><span>Rhythm</span><span>When you ignore a break</span><span>Quiet times</span><span>Other</span><span class="on" style="background:var(--pr-soft);color:var(--pr)">Prayer times</span></div>
+      <div class="prset">
+        <div>
+          <h4>Prayer times</h4>
+          <p class="prset-sub">Worked out on this computer from the city you choose. Nothing is sent anywhere.</p>
+          <div class="srows">
+            <div class="srow"><span class="l">Prayer reminders<small>A quiet card at each prayer time</small></span><i class="tog on"></i></div>
+            <div class="srow"><svg class="pi"><use href="#i-pin"/></svg><span class="l">City<small>Cairo, Egypt</small></span><span class="selb plainb">Change</span></div>
+            <div class="srow" style="flex-wrap:wrap"><span class="l" style="flex:1 0 100%">Calculation method<small>Suggested for Egypt</small></span><span class="selb" style="margin-inline-start:auto">Egyptian General Authority of Survey</span></div>
+            <div class="srow"><span class="l">Asr<small>Standard is Shafi'i, Maliki, Hanbali</small></span><span class="segb"><span class="on">Standard</span><span>Hanafi</span></span></div>
+            <div class="srow"><span class="l">Heads-up before each prayer<small>Minutes. 0 is none</small></span><span class="stepr"><b>−</b><span>10</span><b>+</b></span></div>
+            <div class="srow"><span class="l">Sound at prayer time</span><span class="segb"><span class="on">None</span><span>Soft chime</span></span></div>
+            <div class="srow" style="flex-wrap:wrap"><span class="l">Prayer strictness<small>What happens when you don't answer</small></span><span class="segb"><span>Gentle</span><span class="on">Ladder</span><span>Firm</span></span></div>
+            <div class="srow"><span class="l">Show the next prayer in the bar</span><span class="selb">During the heads-up</span></div>
+            <div class="srow"><span class="l">Prayer names<small>Both on cards, English in the bar</small></span><span class="segb"><span>English</span><span>Arabic</span><span class="on">Both</span></span></div>
+            <div class="srow"><span class="l">Noodle on prayer cards<small>Off shows words only</small></span><i class="tog on"></i></div>
+          </div>
+        </div>
+        <div>
+          <h4>Prayers</h4>
+          <p class="prset-sub">Turn one off, or match your mosque by a few minutes.</p>
+          <div class="srows">
+            <div class="srow"><svg class="pi"><use href="#i-fajr"/></svg><span class="l">Fajr<small>05:12</small></span><span class="stepr"><b>−</b><span>0 min</span><b>+</b></span><i class="tog on"></i></div>
+            <div class="srow"><svg class="pi"><use href="#i-dhuhr"/></svg><span class="l">Dhuhr<small>11:52</small></span><span class="stepr"><b>−</b><span>0 min</span><b>+</b></span><i class="tog on"></i></div>
+            <div class="srow"><svg class="pi"><use href="#i-asr"/></svg><span class="l">Asr<small>14:39</small></span><span class="stepr"><b>−</b><span>0 min</span><b>+</b></span><i class="tog on"></i></div>
+            <div class="srow"><svg class="pi"><use href="#i-maghrib"/></svg><span class="l">Maghrib<small>17:00, your mosque</small></span><span class="stepr"><b>−</b><span>+2 min</span><b>+</b></span><i class="tog on"></i></div>
+            <div class="srow"><svg class="pi"><use href="#i-isha"/></svg><span class="l">Isha<small>18:21</small></span><span class="stepr"><b>−</b><span>0 min</span><b>+</b></span><i class="tog on"></i></div>
+            <div class="srow"><svg class="pi"><use href="#i-sunrise"/></svg><span class="l">Sunrise (Fajr ends)<small>06:45, a reminder that Fajr's time is over</small></span><span class="stepr"><b>−</b><span>0 min</span><b>+</b></span><i class="tog"></i></div>
+            <div class="srow"><span class="l">Sunrise in the menu<small>A time only</small></span><i class="tog on"></i></div>
+          </div>
+          <h4 style="margin-top:14px">Fridays</h4>
+          <div class="srows">
+            <div class="srow"><span class="l">Call Friday's Dhuhr Jumu'ah</span><i class="tog on"></i></div>
+            <div class="srow"><span class="l">Heads-up before Jumu'ah<small>Minutes</small></span><span class="stepr"><b>−</b><span>30</span><b>+</b></span></div>
+          </div>
+          <h4 style="margin-top:14px">Not yet</h4>
+          <div class="srows">
+            <div class="srow"><span class="l">Ramadan: suhoor and iftar</span><span class="later">Later</span></div>
+            <div class="srow"><span class="l">Hijri date</span><span class="later">Later</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div></div>
+    <p class="cap">The switch and the "on" marks are twilight on this tab only, so the tab itself teaches the colour. Maghrib shows a +2 minute adjustment as an example of matching a local mosque. Far north or south of 48°, one more row appears for the high-latitude rule.</p>
+  </div>
+
+  <div class="pane" style="margin-top:14px"><div class="lab">GNOME · Preferences, "Prayer times" page</div>
+    <div class="fit" data-w="640"><div class="fit-in">
+    <div class="adw">
+      <div class="adw-head"><div class="sw"><span>Noodle</span><span>Settings</span><span class="on">Prayer times</span><span>Stats</span></div><span class="x">✕</span></div>
+      <div class="adw-body">
+        <div class="adw-group"><h5>Prayer times</h5><p>Worked out on this computer from the city you choose. Nothing is sent anywhere.</p><div class="adw-list">
+          <div class="adw-row"><span class="l">Prayer reminders<small>A quiet card at each prayer time</small></span><i class="tog on"></i></div>
+          <div class="adw-row"><span class="l">City<small>Cairo, Egypt</small></span><span class="val">Change</span></div>
+          <div class="adw-row"><span class="l">Calculation method<small>Suggested for Egypt</small></span><span class="val">Egyptian General Authority of Survey</span></div>
+          <div class="adw-row"><span class="l">Asr</span><div class="adw-toggle"><button type="button" aria-pressed="true">Standard</button><button type="button" aria-pressed="false">Hanafi</button></div></div>
+          <div class="adw-row"><span class="l">Heads-up before each prayer<small>Minutes</small></span><span class="spin"><b>−</b><span>10</span><b>+</b></span></div>
+        </div></div>
+        <div class="adw-group"><h5>Prayers</h5><p>Turn one off, or match your mosque by a few minutes.</p><div class="adw-list">
+          <div class="adw-row"><svg class="pi"><use href="#i-fajr"/></svg><span class="l">Fajr<small>05:12</small></span><span class="spin"><b>−</b><span>0 min</span><b>+</b></span><i class="tog on"></i></div>
+          <div class="adw-row"><svg class="pi"><use href="#i-dhuhr"/></svg><span class="l">Dhuhr<small>11:52</small></span><span class="spin"><b>−</b><span>0 min</span><b>+</b></span><i class="tog on"></i></div>
+          <div class="adw-row"><svg class="pi"><use href="#i-asr"/></svg><span class="l">Asr<small>14:39</small></span><span class="spin"><b>−</b><span>0 min</span><b>+</b></span><i class="tog on"></i></div>
+          <div class="adw-row"><svg class="pi"><use href="#i-maghrib"/></svg><span class="l">Maghrib<small>17:00</small></span><span class="spin"><b>−</b><span>+2 min</span><b>+</b></span><i class="tog on"></i></div>
+          <div class="adw-row"><svg class="pi"><use href="#i-isha"/></svg><span class="l">Isha<small>18:21</small></span><span class="spin"><b>−</b><span>0 min</span><b>+</b></span><i class="tog on"></i></div>
+          <div class="adw-row"><svg class="pi"><use href="#i-sunrise"/></svg><span class="l">Sunrise (Fajr ends)<small>06:45</small></span><span class="spin"><b>−</b><span>0 min</span><b>+</b></span><i class="tog"></i></div>
+        </div></div>
+        <div class="adw-group"><h5>How it reminds</h5><div class="adw-list">
+          <div class="adw-row"><span class="l">Sound at prayer time</span><span class="val">None</span></div>
+          <div class="adw-row"><span class="l">Prayer strictness<small>What happens when you don't answer</small></span><div class="adw-toggle"><button type="button" aria-pressed="false">Gentle</button><button type="button" aria-pressed="true">Ladder</button><button type="button" aria-pressed="false">Firm</button></div></div>
+          <div class="adw-row"><span class="l">Show the next prayer in the bar</span><span class="val">During the heads-up</span></div>
+          <div class="adw-row"><span class="l">Prayer names</span><span class="val">Both</span></div>
+          <div class="adw-row"><span class="l">Noodle on prayer cards</span><i class="tog on"></i></div>
+          <div class="adw-row"><span class="l">Sunrise in the menu</span><i class="tog on"></i></div>
+        </div></div>
+        <div class="adw-group"><h5>Fridays</h5><div class="adw-list">
+          <div class="adw-row"><span class="l">Call Friday's Dhuhr Jumu'ah</span><i class="tog on"></i></div>
+          <div class="adw-row"><span class="l">Heads-up before Jumu'ah<small>Minutes</small></span><span class="spin"><b>−</b><span>30</span><b>+</b></span></div>
+        </div></div>
+      </div>
+    </div>
+    </div></div>
+    <p class="cap">The same controls as plain libadwaita rows, in the system's own blue.</p>
+  </div>
+</section>
+
+</div>
+
+<!-- =============================================================== ARABIC -->
+<h2 id="arabic">The key screens in Arabic</h2>
+<p>These are fixed in Arabic whatever the switch above says, so you can read them in one place. Everything mirrors: Noodle stands on the left and faces right, the close button moves to the left, and the sky band runs the other way. A full Arabic interface is a later project for all of Fasla, not part of version 1 of prayer times. In version 1 the Arabic that ships is the prayer names, through the <b>Prayer names</b> setting. These screens show that the design holds when the rest follows.</p>
+<div class="duo">
+  <div class="pane"><div class="lab">The card at prayer time</div><div class="fit" data-w="600"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px" data-mock="card" data-lang="ar"></div></div></div></div>
+  <div class="pane"><div class="lab">The heads-up</div><div class="fit" data-w="560"><div class="fit-in"><div class="mockbg d" style="padding:26px 12px" data-mock="soon" data-lang="ar"></div></div></div>
+    <div style="height:10px"></div><div data-mock="bar" data-lang="ar" data-st="soon" data-mins="9" data-tray="soon"></div>
+    <p class="cap">In the bar the item mirrors too: the prayer first, then Noodle.</p></div>
+  <div class="pane"><div class="lab">The menu</div><div class="fit" data-w="480"><div class="fit-in"><div class="mockbg d" data-mock="pop" data-lang="ar"></div></div></div></div>
+  <div class="pane"><div class="lab">A break near a prayer, the late card, and back</div>
+    <div class="fit" data-w="600"><div class="fit-in"><div class="mockbg d" style="padding:22px 12px;flex-direction:column;gap:14px;align-items:center">
+      <div data-mock="merge" data-lang="ar" data-fh="150"></div><div data-mock="late" data-lang="ar" data-fh="150"></div><div data-mock="back" data-lang="ar"></div>
+    </div></div></div>
+    <p class="cap">The Arabic lines are a first draft in plain standard Arabic. You are the native reader here, so please correct anything that sounds stiff. The numerals are shown as they would be on a computer set to Arabic (Egypt).</p></div>
+</div>
+
+<!-- =============================================================== 4 WORDS -->
+<h2 id="words">4 · The words</h2>
+<p>Every line Fasla says about prayer. The rules: state the prayer and the time, in one short sentence. No exclamation marks. Never "don't miss", "hurry", "late" or "missed". No streaks and no counts. No jokes. The same line every time, because a familiar line is calmer than a clever one. The English wording matches the other page. The Arabic is mine, for the full Arabic interface that comes later.</p>
+<div class="tablewrap"><table class="words">
+  <thead><tr><th>Moment</th><th>English</th><th class="ar">العربية</th></tr></thead>
+  <tbody>
+    <tr><td>Heads-up</td><td>Asr in 10 minutes<br><span class="muted">A good moment to wrap up.</span></td><td class="ar">العصر بعد ١٠ دقائق<br><span class="muted">وقت مناسب لتُنهي ما في يدك.</span></td></tr>
+    <tr><td>Card label</td><td>Asr · <span class="ar">العصر</span> · 14:39</td><td class="ar">العصر · ١٤:٣٩</td></tr>
+    <tr><td>At the time</td><td>It's time for Asr.</td><td class="ar">حان وقت صلاة العصر.</td></tr>
+    <tr><td>Buttons</td><td>Going now · In 10 minutes · Dismiss <span class="muted">(the round button, for screen readers)</span></td><td class="ar">سأذهب الآن · بعد ١٠ دقائق · إغلاق</td></tr>
+    <tr><td>A break is close</td><td>This counts as your break too.</td><td class="ar">تُحسب هذه استراحتك أيضًا.</td></tr>
+    <tr><td>After "In 10 minutes", after a share, after a lock</td><td>Asr began at 14:39.</td><td class="ar">دخل وقت العصر الساعة ١٤:٣٩.</td></tr>
+    <tr><td>The last call</td><td>Asr ends in 20 minutes.</td><td class="ar">ينتهي وقت العصر بعد ٢٠ دقيقة.</td></tr>
+    <tr><td>After "Going now"</td><td><span class="muted">Nothing is said.</span></td><td class="ar"><span class="muted">لا يُقال شيء.</span></td></tr>
+    <tr><td>Back</td><td>Welcome back.</td><td class="ar">أهلًا بعودتك.</td></tr>
+    <tr><td>On a break screen</td><td>Asr in 8 minutes. <span class="muted">(small print)</span><br>Asr time began at 14:39.</td><td class="ar">العصر بعد ٨ دقائق.<br>دخل وقت العصر الساعة ١٤:٣٩.</td></tr>
+    <tr><td>Top bar</td><td>Asr 9m · Asr<br><span class="muted">Screen shared:</span> Asr 14:39<br><span class="muted">With "Always":</span> Asr 1h 12m</td><td class="ar">العصر ٩ د · العصر<br><span class="muted">أثناء مشاركة الشاشة:</span> العصر ١٤:٣٩<br><span class="muted">مع «دائمًا»:</span> العصر ١ س ١٢ د</td></tr>
+    <tr><td>Menu</td><td>Next prayer · Asr 14:39 · in 1 h 12 min<br>Sunrise (Fajr ends)<br>Cairo · Egyptian General Authority of Survey</td><td class="ar">الصلاة القادمة · العصر ١٤:٣٩ · بعد ١ س ١٢ د<br>الشروق (نهاية وقت الفجر)<br>القاهرة · الهيئة المصرية العامة للمساحة</td></tr>
+    <tr><td>Pause</td><td>Pause prayer reminders<br>For today · For 3 days · For 7 days · Until I turn them back on<br>Prayer reminders paused until Sunday · Turn back on</td><td class="ar">إيقاف تذكير الصلاة<br>اليوم · ٣ أيام · ٧ أيام · حتى أعيد تشغيله<br>تذكير الصلاة متوقف حتى الأحد · إعادة التشغيل</td></tr>
+    <tr><td>Friday</td><td>Jumu'ah in 30 minutes<br>Jumu'ah · <span class="ar">الجمعة</span> · 11:52<br>It's time for Jumu'ah.</td><td class="ar">الجمعة بعد ٣٠ دقيقة<br>الجمعة · ١١:٥٢<br>حان وقت صلاة الجمعة.</td></tr>
+    <tr><td>The clock changed zone</td><td>Your clock is now on Dubai time. Prayer times are still for Cairo.<br>Change city · Keep Cairo</td><td class="ar">ساعتك الآن بتوقيت دبي. مواقيت الصلاة ما زالت للقاهرة.<br>تغيير المدينة · إبقاء القاهرة</td></tr>
+    <tr><td>Ramadan <span class="tag">later</span></td><td>Fajr in 15 minutes <span class="muted">Suhoor ends then.</span><br>Maghrib. Time to break your fast.</td><td class="ar">الفجر بعد ١٥ دقيقة <span class="muted">ينتهي السحور عنده.</span><br>أذّن المغرب. حان وقت الإفطار.</td></tr>
+    <tr><td>The names</td><td>Fajr · Sunrise · Dhuhr · Asr · Maghrib · Isha · Jumu'ah</td><td class="ar">الفجر · الشروق · الظهر · العصر · المغرب · العشاء · الجمعة</td></tr>
+  </tbody>
+</table></div>
+<p class="why">"Asr began at 14:39." is the other page's wording for the card after a lock. I use the same line for every card that arrives after the time. Arabic uses the masculine form where it has to choose, as most Arabic software does. "سأذهب الآن" on the button works for anyone.</p>
+
+<!-- =============================================================== 5 DAY -->
+<h2 id="day">5 · A day in the life</h2>
+<p>One working day in Cairo, with the default rhythm of 50 minutes of work and a 5 minute break. Each prayer absorbs the break nearest to it. Dhuhr and Isha are answered with "Going now". Asr gets no answer, so it shows on every screen at 14:49 and fills the screen at 14:59. Maghrib begins during a call: its card is silent, and you go when the call ends.</p>
+<div class="pane"><div class="tlwrap" id="timeline"></div>
+  <div class="tl-legend"><span><i style="background:#ffc95c"></i>Working</span><span><i style="background:#7ef0c4"></i>Break</span><span><i style="background:#c3b8ff"></i>Away after "Going now"</span><span><i style="background:transparent;box-shadow:0 0 0 2px #c3b8ff inset;border-radius:50%;width:11px;height:11px"></i>A step of the ladder</span><span><i style="background:#1a0814;box-shadow:0 0 0 2px #8fd6ff inset;border-radius:50%;width:11px;height:11px"></i>Eye rest</span><span><i style="background:transparent;border:1.5px dashed #5c8f7d"></i>Call, breaks held</span><span><i style="background:transparent;border-left:2.5px dashed #7ef0c4;width:3px;border-radius:0"></i>A break that came due and waited</span></div>
+  <p class="cap">Scroll sideways on a phone. The bar across the top is the sky of each hour, the same colours the cards use.</p>
+</div>
+
+<!-- =============================================================== DECISIONS -->
+<h2 id="decide">Decisions for you</h2>
+<p>My pick is A each time. Answer with the number and a letter, for example "1A, 4B".</p>
+<div class="decisions">
+  <div class="decision"><h3>Noodle at prayer time</h3><p><b>A · Still</b>, upright with the sky light on the floor. B · Lantern. C · Steps aside, small and already looking away.</p></div>
+  <div class="decision"><h3>A switch for words only</h3><p><b>A · Yes</b>, "Noodle on prayer cards", on by default. B · No switch, Noodle always shows. C · Words only for everyone.</p></div>
+  <div class="decision"><h3>The prayer colour</h3><p><b>A · Twilight lilac</b> #c3b8ff, with five thin sky bands. B · Twilight only, no sky bands. C · A green, and move breaks off mint.</p></div>
+  <div class="decision"><h3>The list in the menu</h3><p><b>A · A list</b> with sunrise and both scripts. B · A strip of five. Either way there are no ticks and nothing is greyed out.</p></div>
+  <div class="decision"><h3>Turning it on</h3><p><b>A · The same short list for everyone at first run</b>, then the switch in Settings. B · Settings only, with no mention at first run.</p></div>
+
+  <div class="decision"><h3>Religious phrases from Noodle</h3><p><b>A · None.</b> He states times and nothing more. B · In Arabic only, "تقبّل الله" on the welcome back, which is what people say to each other after a prayer.</p></div>
+  <div class="decision"><h3>The Arabic font to ship</h3><p><b>A · Baloo Bhaijaan 2 for titles, Noto Sans Arabic for text.</b> B · Cairo for both. C · Ship none and use the system's.</p></div>
+</div>
+<p class="why">The questions about behaviour are on the other page: the heads-up, the bar's default, sound, Jumu'ah, the merge window, the Hijri date and the pause. This page follows its picks, except where <a href="film.html">the film</a> is newer: no answer, screen sharing, Do Not Disturb and "Done for today" are decided.</p>
+
+<footer>Design round i · prayer times. A proposal only: <code>core/</code>, <code>extension/</code> and <code>desktop/</code> are untouched. Figures are drawn by <code>../../core/noodle/</code>; the new poses, tray faces, lantern and motion numbers are in <code>prayer-poses.js</code>, and the wave is in <code>gesture.js</code>. The other half: <a href="how-it-works.html">How it works: calculation, rules and build plan</a>. Related: <a href="../h-integration/index.html">the integration proposal</a>, <a href="../h-integration/takeover.html">the break screen</a>. Sample times: Cairo, 17 December 2026, Egyptian preset, standard Asr, as computed on the other page.</footer>
+</main>
+</body>
+</html>
