@@ -2,21 +2,26 @@
 // times and the numbers are one level down, and "Make him yours" is his own page.
 // The groups, rows and words come from core/settings.js, as in extension/prefs.js. Every change is saved at once; the
 // native side writes the file and tells every window.
-import {invoke, emit, listen} from './bridge.js';
+import {invoke, emit, listen, now} from './bridge.js';
 import {fill, h, noodle, setLook} from './dom.js';
 import {icon} from './icons.js';
-import {ROWS, SCHEMA, normalize} from './settings-schema.js';
+import {SCHEMA, normalize, rows as rowsOf} from './settings-schema.js';
 import {PAGES, STRICTNESS, strictnessOf} from '../core/settings.js';
-import {LOOK_ROWS, choose, lookKey, normalizeLook} from '../core/cast.js';
-import {look as L, updates as U} from '../core/copy.js';
+import {Places, placeOf} from '../core/places.js';
+import {prayerToday} from '../core/surfaces.js';
+import {choose, chosen, lookKey, lookRows} from '../core/cast.js';
+import {whoOf, words as fillIn} from '../core/who.js';
+import {look as L, prayer as P, updates as U} from '../core/copy.js';
 import {calmMotion} from './actor.js';
 
 document.title = 'Fasla settings';
 let settings = normalize({});
 let tab = 'settings';      // 'settings' or 'look'
-let page = 'main';         // 'main', or one of PAGES
+let page = 'main';         // 'main', one of PAGES, or 'city'
 let version = '';
 let live = {};             // key -> {row, set(value), input}
+let who = whoOf(settings.look);
+let ROWS = rowsOf(who);    // in the words of whoever is here
 const tabs = h('nav', {class: 'tabs', role: 'tablist'}, [['settings', 'Settings'], ['look', L.title]].map(([id, text]) =>
     h('button', {role: 'tab', 'data-tab': id, text, onclick: () => go(id)})));
 const body = h('div', {class: 'page'});
@@ -37,7 +42,7 @@ function go(to, sub = 'main') {
 
 // ---- the short page
 
-const COLOUR = {'move-enabled': 'var(--pasta)', 'eye-enabled': 'var(--sky)', 'water-enabled': 'var(--sky)'};
+const COLOUR = {'move-enabled': 'var(--pasta)', 'eye-enabled': 'var(--sky)', 'water-enabled': 'var(--sky)', 'prayer-enabled': 'var(--lilac)'};
 
 function tile(r) {
     const under = h('small');
@@ -55,7 +60,7 @@ function strictness() {
     const him = noodle('balanced', 0, {stage: 'strict'});
     const say = h('p', {class: 't2'});
     const levels = STRICTNESS.map(s => h('button', {class: 'level', role: 'radio', 'data-level': s.id, text: s.label, onclick: () => save({strictness: s.id})}));
-    const box = h('div', {class: 'strict'}, h('div', {class: 'levels', role: 'radiogroup', 'aria-label': 'When you ignore him'}, levels), say, him.el);
+    const box = h('div', {class: 'strict'}, h('div', {class: 'levels', role: 'radiogroup', 'aria-label': ROWS.find(g => g.id === 'ignore').title}, levels), say, him.el);
     live.strictness = {row: box, input: box, set: () => {
         const now = strictnessOf(k => settings[k] ?? null);
         const s = STRICTNESS.find(x => x.id === now);
@@ -111,14 +116,78 @@ function introRow(r) {
     return live[r.key].row;
 }
 
-const row = r => r.kind === 'intro' ? introRow(r) : r.kind === 'spin' ? spin(r) : toggle(r);
+// One of a few, by name.
+function pick(r) {
+    const input = h('select', {name: r.key, 'aria-label': r.title}, r.options.map(([value, text]) => h('option', {value, text})));
+    input.addEventListener('change', () => save({[r.key]: input.value}));
+    const row = h('label', {class: 'set'}, words(r), input);
+    live[r.key] = {row, input, set: v => {
+        input.value = v;
+        if (r.only === 'high')
+            row.hidden = !prayerToday(settings, now())?.high;
+    }};
+    return row;
+}
+
+const KINDS = {intro: introRow, spin, pick, city: cityRow, switch: toggle};
+const row = r => KINDS[r.kind](r);
+
+// ---- prayer times: the city, and what today looks like with the settings as they are
+
+let places = null;
+async function cities() {
+    places ??= new Places(await (await fetch(new URL('../core/data/cities.json', import.meta.url))).json());
+    return places;
+}
+
+function cityRow(r) {
+    const name = h('span', {class: 'set-sub'}), day = h('div', {class: 'day-times'});
+    const btn = h('button', {class: 'set', name: r.key, onclick: () => go('settings', 'city')}, h('span', {class: 'set-text'}, h('span', {class: 'set-title', text: r.title}), name), icon('next'));
+    live[r.key] = {row: btn, input: btn, set: v => {
+        const p = placeOf(v);
+        name.textContent = p?.name ?? P.noCity;
+        if (p)
+            cities().then(all => { name.textContent = [p.name, all.country(p)].filter(Boolean).join(', '); });
+    }};
+    // follows every prayer setting, see sync()
+    live.day = {row: day, input: day, set: () => {
+        const t = prayerToday(settings, now());
+        day.hidden = !t;
+        if (t)
+            fill(day, h('h3', {text: t.title}), t.times.map(x => h('span', {}, h('small', {text: x.name}), h('b', {text: x.clock}))), h('small', {style: 'width:100%', text: t.method}));
+    }};
+    return [btn, day];
+}
+
+// The biggest cities on this computer's clock, and a search through all of them.
+function cityPage() {
+    const input = h('input', {class: 'search', type: 'search', name: 'city', placeholder: P.search, 'aria-label': P.search});
+    const title = h('h2'), none = h('p'), list = h('div', {class: 'group-rows'});
+    const show = async () => {
+        const all = await cities(), text = input.value.trim();
+        const found = text ? all.search(text) : all.suggest(new Intl.DateTimeFormat().resolvedOptions().timeZone, 6);
+        title.textContent = !text && found.length ? P.near : '';
+        none.textContent = text && !found.length ? P.none : '';
+        fill(list, found.map(p => h('button', {class: 'set', 'data-city': p.name, onclick: () => {
+            save({'prayer-place': JSON.stringify(p)});
+            go('settings', 'prayer');
+        }}, h('span', {class: 'set-text'}, h('span', {class: 'set-title', text: p.ar ? `${p.name} · ${p.ar}` : p.name}), h('span', {class: 'set-sub', text: all.country(p)})))));
+    };
+    input.addEventListener('input', show);
+    show();
+    setTimeout(() => input.focus());
+    return [
+        h('button', {class: 'back', onclick: () => go('settings', 'prayer')}, icon('back'), h('span', {text: PAGES.prayer})),
+        input, h('section', {class: 'group'}, title, none, list), h('p', {class: 'version', text: P.source}),
+    ];
+}
 
 function subPage() {
     return [
         h('button', {class: 'back', onclick: () => go('settings')}, icon('back'), h('span', {text: 'Settings'})),
         h('h1', {text: PAGES[page]}),
         ROWS.filter(g => g.page === page).map(g => h('section', {class: 'group'},
-            g.title !== PAGES[page] && h('h2', {text: g.title}), g.description && h('p', {text: g.description}), h('div', {class: 'group-rows'}, g.rows.map(row)))),
+            g.title !== PAGES[page] && h('h2', {text: g.title}), g.description && h('p', {text: g.description}), h('div', {class: 'group-rows'}, g.rows.map(row).flat()))),
         // the version that is running, for whoever reports a problem
         page === 'numbers' && version && h('p', {class: 'version', text: U.have(version)}),
     ];
@@ -135,17 +204,16 @@ function lookPage() {
             return;
         spinOnce(him, () => save({look: JSON.stringify(next)}));
     };
-    const rows = LOOK_ROWS.map(([field, values]) => h('div', {class: 'look-row', role: 'radiogroup', 'aria-label': L[field][0]}, h('div', {class: 'kick', text: L[field][0]}),
+    const rows = lookRows(settings.look).map(([field, values]) => h('div', {class: 'look-row', role: 'radiogroup', 'aria-label': L[field][0]}, h('div', {class: 'kick', text: L[field][0]}),
         h('div', {class: 'look-chips'}, values.map(v => {
             const b = h('button', {class: 'level', role: 'radio', 'data-look': `${field}-${v}`, text: L[field][1][v], onclick: () => pick(field, v)});
             chips.push([b, field, v]);
             return b;
         }))));
     live.look = {row: body, input: body, set: raw => {
-        const l = normalizeLook(raw);
         setLook(raw);
         for (const [b, field, v] of chips)
-            b.setAttribute('aria-checked', l[field] === v);
+            b.setAttribute('aria-checked', chosen(raw, field) === v);
     }};
     return h('div', {class: 'dressing'}, h('div', {class: 'dressing-stage'}, him.el), h('div', {class: 'dressing-rows'}, rows));
 }
@@ -169,12 +237,21 @@ function draw() {
     live = {};
     for (const b of tabs.children)
         b.setAttribute('aria-selected', b.dataset.tab === tab);
+    tabs.querySelector('[data-tab=look]').textContent = fillIn(L.title, who);
     document.body.dataset.tab = tab;
-    fill(body, ...[tab === 'look' ? lookPage() : page === 'main' ? mainPage() : subPage()].flat(3));
+    fill(body, ...[tab === 'look' ? lookPage() : page === 'main' ? mainPage() : page === 'city' ? cityPage() : subPage()].flat(3));
     sync();
 }
 
 function sync() {
+    // the other one was picked: every title that names them, and her own rows of clothes
+    if (whoOf(settings.look) !== who) {
+        who = whoOf(settings.look);
+        ROWS = rowsOf(who);
+        setLook(settings.look);
+        draw();
+        return;
+    }
     for (const [key, i] of Object.entries(live)) {
         if (document.activeElement !== i.input || i.input.type !== 'number')
             i.set(settings[key]);
@@ -196,8 +273,11 @@ listen('settings', show);
 listen('state', s => {
     if (s.tab && s.tab.n !== asked) {
         asked = s.tab.n;
-        if (s.tab.name !== tab)
-            go(s.tab.name);
+        const to = s.tab.page ?? 'main';
+        // nothing to set there before there is a city
+        const sub = to === 'prayer' && !placeOf(s.settings?.['prayer-place']) ? 'city' : to;
+        if (s.tab.name !== tab || (sub !== 'main' && sub !== page))
+            go(s.tab.name, sub);
     }
 });
 invoke('load').then(d => {

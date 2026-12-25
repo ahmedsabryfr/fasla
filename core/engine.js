@@ -93,13 +93,14 @@ export class Engine {
 
     // Pick up where a saved state left off: after the screen was locked, or the shell restarted.
     // Call it after connect(), it logs what happened while the engine was not running.
-    restore(s, now) {
+    // awayMin: how long counts as a break, when it is not the usual (he had gone to pray).
+    restore(s, now, awayMin = this.cfg.awayBreakMin) {
         const gap = now - s?.savedAt;
         if (!(gap >= 0) || gap >= 12 * 60 * MIN)
             return; // a new day or a broken file: start fresh
         // A pause outlives a lock: "done for today" should still be done after lunch.
         const paused = s.pausedUntil > now;
-        if (gap >= this.cfg.awayBreakMin * MIN || (s.pausedUntil && !paused)) {
+        if (gap >= awayMin * MIN || (s.pausedUntil && !paused)) {
             if (paused) {
                 this.pausedUntil = s.pausedUntil;
                 return;
@@ -135,7 +136,12 @@ export class Engine {
     // ---- the clock
 
     // waterDone: today's glasses are all drunk, so nobody asks for more.
-    tick(now, {quietReasons = [], idleMs = 0, waterDone = false} = {}) {
+    // The other three come from the prayer reminders (core/prayers.js), which go before a break:
+    //   defer    'new': a break that falls due now waits, one already asked for goes on. 'all': both wait. Nothing is
+    //            owed for it, the card simply comes later
+    //   mute     no eye breaks, posture or water either
+    //   awayMin  how long away counts as a break, when it is not the usual
+    tick(now, {quietReasons = [], idleMs = 0, waterDone = false, defer = null, mute = false, awayMin = this.cfg.awayBreakMin} = {}) {
         const c = this.cfg;
 
         // Paused: nothing counts, nothing fires. When the pause runs out, a fresh cycle starts.
@@ -149,7 +155,7 @@ export class Engine {
         }
 
         // A jump in time means the machine was suspended. Same rule as a locked screen.
-        if (now - this.lastTick >= c.awayBreakMin * MIN && this.mode === 'work') {
+        if (now - this.lastTick >= awayMin * MIN && this.mode === 'work') {
             const wasDue = this.lastTick >= this.dueAt;
             this._emit('log', {type: 'sit', start: this.sitStart, end: this.lastTick});
             this._emit('log', {type: 'move', t: now, result: 'away', counted: wasDue, snoozes: this.snoozes});
@@ -186,7 +192,7 @@ export class Engine {
         }
 
         // Away from the desk. Calls and films keep the keyboard idle too, so they don't count.
-        const awayMs = c.awayBreakMin * MIN;
+        const awayMs = awayMin * MIN;
         if (!quiet && idleMs >= awayMs) {
             this.awaySince ??= now - idleMs;
         } else if (this.awaySince !== null && idleMs < awayMs) {
@@ -201,8 +207,8 @@ export class Engine {
         }
         const away = this.awaySince !== null;
 
-        this._fireSmallStuff(now, quiet || away);
-        this._water(now, quiet || away || waterDone);
+        this._fireSmallStuff(now, quiet || away || mute);
+        this._water(now, quiet || away || mute || waterDone);
 
         // Breaks are switched off: the eyes and the water carry on, nothing is ever due.
         if (!c.moveEnabled) {
@@ -236,6 +242,12 @@ export class Engine {
             this.held = false;
             this.heldSince = null;
             this.graceUntil = now + c.graceSec * 1000;
+        }
+        if (defer === 'all' || (defer && this.ladderAt === null)) {
+            this.ladderAt = null;
+            this.waitStart = null;
+            this._setLevel(Level.HEADSUP);
+            return;
         }
         if (now < this.graceUntil || now < this.snoozeUntil) {
             this._setLevel(Level.HEADSUP);

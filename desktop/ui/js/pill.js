@@ -4,19 +4,21 @@
 import {CHIP, PALETTE as C} from '../core/palette.js';
 import {MOVES} from '../core/motion.js';
 import * as M from '../core/moves.js';
+import {DUR, NAME_AT, WAVE_W, gesture, waveSvg} from '../core/wave.js';
 import {calmMotion} from './actor.js';
 import {act, emit, invoke, listen} from './bridge.js';
-import {autoFit, h, head} from './dom.js';
+import {autoFit, currentLook, h, head} from './dom.js';
 import {wiggle} from './motion.js';
 
 const DRAG_PX = 4;
 
 const mini = head('fresh', 26);
+const waver = h('span', {class: 'pill-wave', hidden: true, style: `width:${26 * WAVE_W / 24}px`}); // his head and the glove, while he waves
 const text = h('span', {class: 'pill-text'});
 const fillBar = h('i');
 const line = h('span', {class: 'pill-line'}, fillBar);
 const dot = h('i', {class: 'pill-dot', hidden: true}); // a break that waits, or a newer version
-const pill = h('div', {class: 'pill', role: 'button', tabindex: '0', title: 'Fasla'}, mini.el, line, text, dot);
+const pill = h('div', {class: 'pill', role: 'button', tabindex: '0', title: 'Fasla'}, mini.el, waver, line, text, dot);
 const root = h('div', {id: 'root', class: 'pill-wrap'}, pill);
 document.body.append(root);
 autoFit(root);
@@ -60,6 +62,34 @@ function bounce() {
     pill.animate(frames, {duration: 900});
 }
 
+// The screen is shared and it is time for a prayer: a small wave, then its name (core/wave.js). With reduced motion the
+// name is simply there.
+let waved = 0, waving = 0;
+function wave() {
+    const t0 = performance.now();
+    cancelAnimationFrame(waving);
+    const frame = () => {
+        const t = (performance.now() - t0) / 1000, on = t < DUR;
+        mini.el.hidden = on;
+        waver.hidden = !on;
+        text.style.opacity = on ? M.at(t, NAME_AT, NAME_AT + .5) : '';
+        if (on) {
+            waver.innerHTML = waveSvg(gesture(t), currentLook());
+            waving = requestAnimationFrame(frame);
+        } else {
+            waving = 0;
+        }
+    };
+    frame();
+}
+function noWave() {
+    cancelAnimationFrame(waving);
+    waving = 0;
+    mini.el.hidden = false;
+    waver.hidden = true;
+    text.style.opacity = '';
+}
+
 let wiggled = 0, tone = null, busy = false;
 listen('state', s => {
     if (!s.bar) {
@@ -84,6 +114,13 @@ listen('state', s => {
     pill.dataset.tone = p.tone;
     text.textContent = p.text;
     text.hidden = !p.text;
+    if (p.wave && p.wave !== waved && !calmMotion()) {
+        pill.dataset.waves = Number(pill.dataset.waves ?? 0) + 1;
+        wave();
+    } else if (!p.wave && waving) {
+        noWave();
+    }
+    waved = p.wave;
     line.hidden = p.line === null || !!p.text;
     fillBar.style.width = `${100 * (p.line ?? 0)}%`;
     fillBar.style.background = fill ?? C.pasta;

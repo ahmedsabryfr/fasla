@@ -6,7 +6,8 @@ import {readFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {BY_KEY, settingsFor} from '../../core/settings.js';
-import {action, agrees, finish, frame, gone, launch, meet, mock, ok, openDesk, press, says, see, sel, setSetting, settle, shot, step, through, until, visible, warp} from './check-kit.mjs';
+import {prayerSteps} from './check-prayer.mjs';
+import {action, agrees, finish, frame, gone, launch, meet, mock, noPrayer, ok, openDesk, press, says, see, sel, setSetting, settle, shot, step, through, until, visible, warp} from './check-kit.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -64,10 +65,10 @@ await step('first run: hello, then what he should watch, water off', async () =>
     await press(page, 'card', 'Hi, Noodle');
     await agrees(page, 'card', 'watch');
     const on = await frame(page, 'card').getByRole('switch').evaluateAll(l => l.map(e => `${e.innerText.trim()} ${e.getAttribute('aria-checked')}`));
-    ok(on.join('|') === 'Breaks true|Eyes true|Water false', on.join('|'));
+    ok(on.join('|') === 'Breaks true|Eyes true|Water false|Prayer true', on.join('|'));
     await shot(page, '03-watch');
     await press(page, 'card', "That's it, go");
-    await gone(page, 'card');
+    await noPrayer(page);
 });
 
 await step('the tray has an icon and a tooltip', async () => {
@@ -381,5 +382,7 @@ await step('reduced motion: the panel only fades, and the seconds are written', 
     await shot(still, '24-reduced');
 });
 await still.close();
+
+await prayerSteps('windows');
 
 await finish();

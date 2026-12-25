@@ -4,7 +4,8 @@ import {os} from './bridge.js';
 
 export const platform = os; // 'windows' or 'mac'
 export const SCHEMA = Object.fromEntries(settingsFor(platform).map(s => [s.key, s]));
-export const ROWS = rowsFor(platform);
+// who: 'noodle' or 'sister' (core/who.js), whose name and pronouns the words use
+export const rows = who => rowsFor(platform, who);
 
 // Anything in, a full and valid settings object out. Unknown keys are dropped.
 export const normalize = raw => norm(raw, platform);

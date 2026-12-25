@@ -7,6 +7,7 @@ import GLib from 'gi://GLib';
 
 import {actorBox, actorKey, drawActor, drawTray, lookKey, normalizeLook, trayKey} from '../core/cast.js';
 import {svgIcon} from '../core/icons.js';
+import {PICTURES, waveSvg} from '../core/wave.js';
 
 const MAX_AGE_DAYS = 30;
 
@@ -89,6 +90,11 @@ export class Pictures {
     // The bare head for the top bar.
     tray(key) {
         return this._file(trayKey(key, this.look), () => drawTray(key, this.look));
+    }
+
+    // His head and a waving glove, one of core/wave.js PICTURES.
+    wave(name) {
+        return this._file(`wave|${name}|${lookKey(this.look)}`, () => waveSvg(PICTURES[name], this.look));
     }
 
     has(key, h, opts = {}) {

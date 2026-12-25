@@ -33,8 +33,8 @@ and 48 px) · `idp` (id prefix; default is a hash of the inputs) · `viewBox` ·
 `noHands` · `noUnion` · `debug` (spine, shoulder line, joints).
 
 `renderHead` opts: `turn` -1..1, `pitch`, `tilt` (deg), `blink`, `look`, `mirror`, `lod`, `acc`, `noFace`, `viewBox`, `idp`.
-`renderTray` opts: `mirror`, `idp`. Tray states: `TRAY_STATES` (fresh lean slump headsUp due late held snoozed brk away paused),
-or a TRAY-like entry `{expr: spec, tilt}` to draw any expression at tray size (the studio's check strip does this).
+`renderTray` opts: `mirror`, `idp`. Tray states: `TRAY_STATES` (fresh lean slump headsUp due late held snoozed brk away paused,
+and the calm praySoon prayStill prayWait prayBack), or a TRAY-like entry `{expr: spec, tilt}` to draw any expression at tray size (the studio's check strip does this).
 
 Registries (all plain objects, add an entry to extend): `POSES` (and `POSE_GROUPS`), `FACES` (each with its
 `EXPRESSIONS` and `TRAY`), `HEAD_TOPS`, `HATS`, `SKINS`, `OUTFITS`, `TOPS` (garment tops), `BOTTOMS`, `SHOES`,
@@ -79,7 +79,7 @@ Noodle and the cream isdal with lilac flowers for Noona. The other colours stay 
 `cap` (everyday clothes and the taqiyah); Noona `b` dusty rose, `c` plain grey-blue.
 Plain cloth: no trim, embroidery or symbols, socks and no shoes.
 
-They are for standing poses only (the prayer poses, `wave`). A robe does not fold: sitting, slumping, side stretches and
+They are for standing poses only (`poses/prayer.js` and `wave`). A robe does not fold: sitting, slumping, side stretches and
 arms overhead are not drawn right in one.
 
 - A top with `robe: true` runs on past the pelvis to a level hem at y = 225 (its `t1` is worked out from the pose, and its

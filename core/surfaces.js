@@ -5,12 +5,17 @@
 // A platform makes one Surfaces, feeds it the App's events and the user's actions, and on every update draws what
 // picture() returns. Nothing here touches a screen or reads a clock: time is the App's clock, so a test can move it.
 // The contract is in core/README.md; the panel's sizes are in core/panels.js, its moves in core/moves.js.
+import {choose} from './cast.js';
 import {Level} from './engine.js';
 import * as Copy from './copy.js';
 import {barState, ceilMin, headline, mmss} from './look.js';
 import {sizeOf} from './panels.js';
+import {placeOf} from './places.js';
+import {METHODS, clockIn, dayIn, isHigh, methodFor, offsetIn, timesFor, weekday} from './prayer.js';
+import {PRAYER_TIMES, prayerConfig} from './prayers.js';
 import {dayKey, fmtDuration, hills, lastDays} from './stats.js';
 import {quiet} from './updates.js';
+import {whoOf, words} from './who.js';
 
 // When things come and go, in seconds.
 export const TIMES = {
@@ -27,6 +32,8 @@ export const TIMES = {
     callMin: 30,      // "In a call": quiet for this long
     updateSec: 40,    // the update panel left alone this long goes away, and comes back tomorrow
     updateFailedSec: 20,
+    askSec: 60,       // someone who had Fasla before prayer times: asked for a city this long after a start, or later
+    zoneSec: 180,     // "Your clock has moved" waits this long
 };
 const WARNING = Level.PRESSURE + .5; // between the last call and the break screen
 const OUCH_MIN = 90;                 // a sit this long gets a word on the Today page
@@ -48,7 +55,13 @@ export class Surfaces {
         this._ladderStage = null; // the panel the whole ladder shares, so it grows instead of being replaced
         this._hang = null;
         this._note = null;     // done, away, eye
-        this._first = null;    // hello: {id, step: 'hello' | 'watch', on: {key: bool}, until}
+        this._first = null;    // hello: {stage, step: 'hello' | 'watch' | 'city' | 'times', on: {key: bool}, until}
+        this._pray = null;     // the prayer card up: {id, stage, ...}
+        // The biggest cities on this computer's clock, for the first run. loadCities() is called the first time they
+        // are needed; the platform reads core/data/cities.json and sets `cities` (core/places.js Places.suggest).
+        this.cities = null;
+        this.loadCities = null;
+        this._startedAt = null;
         this._take = null;
         this._eyeUntil = 0;
         this._drankUntil = 0;
@@ -107,6 +120,22 @@ export class Surfaces {
                     this._sounds.push('complete'); // you are standing somewhere else: tell your ears it is over
             }
             break;
+        case 'pray-soon': {
+            if (this._ladderCard || this._first)
+                break; // the chip says it
+            const P = Copy.prayer, p = this._name(data.name);
+            this._setNote(v.now, 'praysoon', P.soon.replace('{p}', p).replace('{n}', Copy.mins(data.min)), null, PRAYER_TIMES.noteSec, {cast: 'pray-soon'});
+            break;
+        }
+        case 'pray-back':
+            this._setNote(v.now, 'prayback', Copy.prayer.back, null, PRAYER_TIMES.backSec, {cast: 'pray-back'});
+            break;
+        case 'pray-zone': {
+            const P = Copy.prayer;
+            this._setNote(v.now, 'prayzone', P.zone[0], P.zone[1].replace('{c}', data.city), TIMES.zoneSec, {cast: 'pray-still'});
+            this._note.buttons = [{label: P.zoneChange, action: 'openPrayer', style: 'lilac'}, {label: P.zoneKeep(data.city), action: 'prayKeep', style: 'soft'}];
+            break;
+        }
         case 'welcome-back':
             this._setNote(v.now, 'away', Copy.away.title, null, TIMES.noteSec);
             break;
@@ -119,7 +148,7 @@ export class Surfaces {
         if (name.startsWith('update'))
             return this._actUpdate(app.view(), name);
         if (name.startsWith('first'))
-            return this._actFirst(name, arg);
+            return this._actFirst(app, name, arg);
         switch (name) {
         case 'hold':
             app.hold(Number(arg) || TIMES.callMin);
@@ -141,8 +170,20 @@ export class Surfaces {
         case 'nextStretch':
             this._next(app.view());
             return true;
-        case 'page': // the menu's own pages: 'main', 'today'
-            this._page = arg === 'today' ? 'today' : 'main';
+        case 'page': // the menu's own pages: 'main', 'today', 'prayer'
+            this._page = ['today', 'prayer'].includes(arg) ? arg : 'main';
+            return true;
+        case 'prayGo': case 'prayLater': case 'prayDismiss': case 'prayPause': case 'prayResume':
+            return app.pray(name, arg);
+        case 'prayKeep':
+            this._note = null;
+            return true;
+        case 'openPrayer': // the platform opens its settings on the prayer page after this
+            this._note = this._note?.kind === 'prayzone' ? null : this._note;
+            if (this._first) {
+                this._first = null;
+                app.prayers.setAsked();
+            }
             return true;
         case 'startBreak': case 'snooze': case 'skip': case 'releaseHold': case 'pause': case 'resume':
             app[name]();
@@ -168,23 +209,74 @@ export class Surfaces {
         if (v.mode !== 'work')
             return false;
         this._first = {stage: this._id('hello'), step: 'hello', on: {}, until: v.now + TIMES.introSec * 1000};
+        this._loadCities();
         return true;
     }
 
-    _actFirst(name, arg) {
+    _loadCities() {
+        if (!this.cities)
+            this.loadCities?.();
+    }
+
+    // Stores settings and uses them at once.
+    _put(app, values) {
+        this.settings = {...this.settings, ...values};
+        this.save?.(values);
+        app.setPrayers(this.settings);
+    }
+
+    _actFirst(app, name, arg) {
         const f = this._first;
         if (!f)
             return false;
+        f.until = app.view().now + TIMES.introSec * 1000;
         if (name === 'firstNext') {
             f.step = 'watch';
+        } else if (name === 'firstWho') {
+            // the other one says hello instead; both are one click away again in the settings
+            const look = JSON.stringify(choose(this.settings.look, 'who', this.who === 'sister' ? 'noodle' : 'sister'));
+            this._put(app, {look});
         } else if (name === 'firstToggle') {
             f.on[arg] = !this._watches(arg);
-        } else {
+        } else if (name === 'firstDone') {
             if (Object.keys(f.on).length)
-                this.save?.({...f.on});
+                this._put(app, {...f.on});
+            // prayer times need a city first, and no time is shown before there is one
+            if (this.settings['prayer-enabled'] !== false && !placeOf(this.settings['prayer-place']) && this._cityStep(app))
+                return true;
+            this._first = null;
+        } else if (name === 'firstCity') {
+            const place = this.cities?.[Number(arg)];
+            if (!place)
+                return false;
+            this._put(app, {'prayer-place': JSON.stringify(place)});
+            f.step = 'times';
+        } else if (name === 'firstNoPrayer') {
+            this._put(app, {'prayer-enabled': false});
+            this._first = null;
+        } else { // 'firstEnd'
             this._first = null;
         }
         return true;
+    }
+
+    // "Which city are you in?" It is asked once; after that it is a row in the menu.
+    _cityStep(app) {
+        if (!('prayer-enabled' in this.settings))
+            return false; // a platform without prayer times
+        this._loadCities();
+        const f = this._first ?? {stage: this._id('city'), on: {}};
+        this._first = {...f, step: 'city', until: app.view().now + TIMES.introSec * 1000};
+        app.prayers.setAsked();
+        return true;
+    }
+
+    // Someone who had Fasla before there were prayer times: once, at a quiet moment.
+    _askCity(app, v) {
+        if (this.settings['intro-shown'] !== true || !v.prayer.enabled || v.prayer.place || app.prayers.asked)
+            return;
+        if (v.now - this._startedAt >= TIMES.askSec * 1000 && v.mode === 'work' && quiet(v) && !this._ladderCard && !this._note && !this._first && !this._upd)
+            this._cityStep(app);
     }
 
     _watches(key) {
@@ -198,7 +290,7 @@ export class Surfaces {
     // Everything off the screen, as after a fresh start.
     reset() {
         this._fold();
-        this._note = this._take = this._upd = this._first = null;
+        this._note = this._take = this._upd = this._first = this._pray = null;
     }
 
     // ---- a new version (core/updates.js decides, this shows). The platform does the real work: when
@@ -265,7 +357,8 @@ export class Surfaces {
         if (!u)
             return;
         const offer = u.waiting();
-        const ladder = this._ladderCard || this._take || this._first;
+        const P = v.prayer, praying = P?.soon || P?.open || P?.gone || (P?.now && v.now - P.now.at < PRAYER_TIMES.clearMin * 60000);
+        const ladder = this._ladderCard || this._take || this._first || praying;
         const busy = ladder || this._note;
         const c = this._upd;
         if (c && v.now >= c.until)
@@ -312,11 +405,11 @@ export class Surfaces {
 
     // ---- small notes that leave by themselves
 
-    _setNote(now, kind, title, sub, seconds, {fuse = null} = {}) {
+    _setNote(now, kind, title, sub, seconds, {fuse = null, cast = kind} = {}) {
         const id = this._id(kind);
         // a second more: the panel needs that long to open
         const from = now + 1000;
-        this._note = {kind, id, stage: id, cast: kind, title, sub, buttons: [], until: from + seconds * 1000,
+        this._note = {kind, id, stage: id, cast, title, sub, buttons: [], until: from + seconds * 1000,
             fuse: fuse && {from, until: from + seconds * 1000, colour: fuse}};
     }
 
@@ -413,15 +506,100 @@ export class Surfaces {
         });
     }
 
+    // ---- prayer times. What is up and how far it has gone is core/prayers.js; this is only what it says.
+
+    // 'Asr', or 'العصر' for who prefers that.
+    _name(key) {
+        const [en, ar] = Copy.prayer.names[key];
+        return this.settings['prayer-names'] === 'ar' ? ar : en;
+    }
+
+    // For a line with a time in it. The mark after the Arabic keeps what follows on its right.
+    _names(key) {
+        const [en, ar] = Copy.prayer.names[key];
+        return this.settings['prayer-names'] === 'both' || !this.settings['prayer-names'] ? [en, `${ar}\u200e`] : [this._name(key)];
+    }
+
+    _prayCard(v) {
+        const c = v.prayer?.card;
+        if (!c || v.mode !== 'work')
+            return this._pray = null;
+        const P = Copy.prayer, p = this._name(c.name), put = (t, at) => t.map(x => x.replace('{p}', p).replace('{t}', at));
+        const words = c.last ? put(P.ends, clockIn(v.prayer.place.tz, c.end)) : c.late ? put(P.began, c.clock) : put(P.time, c.clock);
+        const stage = `pray-${c.id}-${c.turn}`, big = c.level >= 2;
+        this._pray = {
+            kind: big ? 'praybig' : 'pray', id: `${stage}-${c.level}${c.last ? '-last' : ''}`, stage, level: c.level, cast: 'pray-still', tone: 'lilac',
+            kicker: [...this._names(c.name), c.clock].join(' · '), title: words, sub: null, every: big,
+            buttons: [{label: P.going, action: 'prayGo', style: 'lilac'}, ...c.canLater ? [{label: P.later, action: 'prayLater', style: 'soft'}] : []],
+            link: {label: P.dismiss, name: P.dismissName, action: 'prayDismiss'},
+        };
+        return this._pray;
+    }
+
+    // The last step: the whole screen, calm, until it is answered. The break screen's window, without a break in it.
+    _prayStage(c) {
+        return {
+            id: c.stage, forced: true, prayer: true, light: 'lilac', clock: '', tease: null, companion: Copy.stage.companion,
+            step: {id: c.id, title: c.title, sub: c.kicker, cast: 'pray-still', ring: null, seconds: 0, colour: 'lilac', clock: null},
+            dock: [...c.buttons.map(b => ({id: b.action, label: b.label, action: b.action, style: b.style})),
+                {id: 'prayDismiss', label: c.link.label, name: c.link.name, action: 'prayDismiss', style: 'soft'}],
+            esc: {text: '', holdMs: 0},
+        };
+    }
+
+    // One quiet line on the break screen when a prayer is near or has begun.
+    _prayLine(v) {
+        const P = v.prayer, B = Copy.prayer.onBreak;
+        if (P?.now && v.now - P.now.at < PRAYER_TIMES.clearMin * 60000)
+            return B.began.replace('{p}', this._name(P.now.name)).replace('{t}', P.now.clock);
+        return P?.soon ? B.soon.replace('{p}', this._name(P.next.name)).replace('{n}', Copy.mins(ceilMin(P.next.inMs))) : null;
+    }
+
+    // The chip while a prayer is near or waits. null: nothing to say.
+    _prayChip(v) {
+        const P = v.prayer, C = Copy.prayer.chip;
+        if (!P?.ready || v.mode !== 'work')
+            return null;
+        const say = (tone, cast, text, about, o) => ({tone, cast, text, line: null, tally: false, about: `${this._name(about.name)}, ${about.clock}`, ...o});
+        if (P.wave)
+            return say('pray', 'pray-wait', C.at(this._name(P.open.name), P.open.clock), P.open, {wave: P.wave});
+        if (P.open)
+            return say(P.card ? 'pray' : 'prayNear', 'pray-wait', P.card ? this._name(P.open.name) : C.at(this._name(P.open.name), P.open.clock), P.open);
+        if (this.settings['prayer-bar'] === 'never' || v.level >= Level.NUDGE)
+            return null;
+        if (P.soon)
+            return say('prayNear', 'pray-soon', C.left(this._name(P.next.name), ceilMin(P.next.inMs)), P.next);
+        return null;
+    }
+
     _firstPanel() {
-        const f = this._first, base = {id: `${f.stage}-${f.step}`, stage: f.stage, sub: null};
+        const f = this._first, base = {id: `${f.stage}-${f.step}${f.step === 'hello' && this.who === 'sister' ? '-her' : ''}`, stage: f.stage, sub: null};
         if (f.step === 'hello') {
             return {...base, kind: 'hello', cast: 'intro', title: Copy.hello.title, sub: Copy.hello.sub.replace('{here}', Copy.home[this.caps.home]),
-                buttons: [{label: Copy.hello.go, action: 'firstNext', style: 'go'}]};
+                buttons: [{label: Copy.hello.go, action: 'firstNext', style: 'go'}], link: {label: Copy.hello.other, action: 'firstWho'}};
+        }
+        const P = Copy.prayer;
+        if (f.step === 'city') {
+            return {...base, kind: 'city', cast: 'watch', title: P.cityTitle, sub: P.citySub,
+                choices: // the ones whose name fits its button; the others are one search away
+                    (this.cities ?? []).map((c, i) => ({key: c.name, label: c.name, action: 'firstCity', arg: i})).filter(c => c.label.length <= 12).slice(0, 4),
+                buttons: [{label: P.other, action: 'openPrayer', style: 'soft'}], link: {label: P.notForMe, action: 'firstNoPrayer'}};
+        }
+        if (f.step === 'times') {
+            const c = prayerConfig(this.settings), day = dayIn(c.place.tz, this._now);
+            const at = c.place && timesFor(c.place, day, c.opts);
+            return {...base, kind: 'times', cast: 'pray-soon', tone: 'lilac', title: P.today(c.place.name), sub: this._method(c),
+                times: at && Object.entries(at).map(([k, ms]) => ({key: k, label: this._name(k), value: clockIn(c.place.tz, ms)})),
+                buttons: [{label: P.right, action: 'firstEnd', style: 'lilac'}], link: {label: P.adjust, action: 'openPrayer'}};
         }
         return {...base, kind: 'watch', cast: 'watch', title: Copy.watch.title,
             tiles: WATCH.map(t => ({...t, on: this._watches(t.key), action: 'firstToggle', arg: t.key})),
             buttons: [{label: Copy.watch.go, action: 'firstDone', style: 'go'}]};
+    }
+
+    // Whose tables the times follow.
+    _method(c) {
+        return METHODS[c.opts.method === 'auto' ? methodFor(c.place.country) : c.opts.method].name;
     }
 
     // ---- the picture
@@ -434,39 +612,50 @@ export class Surfaces {
             this._wigglePending = false;
             this._wiggleAt = v.now;
         }
+        this._startedAt ??= v.now;
+        this._now = v.now;
         this._ladder(v);
+        const pray = this._prayCard(v), screen = pray?.level === 3 ? pray : null;
+        if (pray)
+            this._note = null;
         if (this._note && v.now >= this._note.until)
             this._note = null;
         if (this._first && (v.now >= this._first.until || v.mode !== 'work'))
             this._first = null;
         this._update(v);
+        this._askCity(app, v);
 
         const sounds = this._sounds;
         this._sounds = [];
         const last = this._shown >= Level.PRESSURE;
-        return {
+        return words({
             now: v.now,
             bar: this._bar(v, day),
             menu: this._menu(app, v, day),
-            panel: this._panel(v),
+            panel: screen ? null : this._panel(v),
             hang: this._hang && {...this._hang},
             dim: last,
             grey: last && this.caps.grey === 'setting' && !!this.settings.grayscale,
-            take: this._take && v.mode === 'break' ? this._stage(v, day) : null,
+            take: this._take && v.mode === 'break' ? this._stage(v, day) : screen && this._prayStage(screen),
             sounds,
-        };
+        }, this.who);
+    }
+
+    // Who is here: 'noodle' or 'sister'. Every word of a picture is about them.
+    get who() {
+        return whoOf(this.settings.look);
     }
 
     // The panel on screen, or null: {kind, id, stage, cast, title, sub, buttons, ...}. Its shape is panels.js
     // PANELS[kind]. A new id with the same stage is the same panel: it grows, or its words turn. A new stage pours
     // out afresh.
     _panel(v) {
-        const p = this._ladderCard ?? (this._first ? this._firstPanel() : this._note ?? (this._upd ? this._updatePanel() : null));
+        const p = this._ladderCard ?? this._pray ?? (this._first ? this._firstPanel() : this._note ?? (this._upd ? this._updatePanel() : null));
         if (!p)
             return null;
         const shape = sizeOf(p.kind);
-        const out = {tone: null, kicker: null, link: null, tiles: null, notes: null, fuse: null, big: null, ...p,
-            calm: !!shape.calm, every: !!shape.every && v.cfg.strictness !== 'gentle', middle: shape.place === 'middle'};
+        const out = {tone: null, kicker: null, link: null, tiles: null, choices: null, times: null, notes: null, fuse: null, big: null, ...p,
+            calm: !!shape.calm, every: !!shape.every && (p.level > 1 || v.cfg.strictness !== 'gentle'), middle: shape.place === 'middle'};
         if (p.kind === 'warning')
             out.big = `${Math.max(1, Math.ceil((p.fuse.until - v.now) / 1000))}`;
         if (p.fuse?.until) {
@@ -489,19 +678,27 @@ export class Surfaces {
             s = {...s, tone: 'water', text: Copy.bar.water, line: null};
             click = 'water';
         }
+        const pr = v.prayer, next = pr?.next, chip = this._prayChip(v);
+        if (chip) {
+            s = chip;
+            click = null;
+        } else if (this.settings['prayer-bar'] === 'always' && next && !pr.paused && s.tone === 'rest' && !s.text) {
+            s = {...s, text: Copy.prayer.chip.at(this._name(next.name), next.clock), line: null};
+        }
         const wiggling = this._wiggleAt > 0 && v.now - this._wiggleAt < TIMES.wiggleHoldMs;
         const h = headline(v);
         const newer = !!this.updates?.waiting();
         return {
             ...s,
             cast: wiggling ? 'straighten' : s.cast,
-            // one dot: a break that waits, else a newer version
-            dot: s.tally ? 'pasta' : newer ? 'mint' : null,
+            // one dot: a break that waits, else a newer version (not on a prayer's chip)
+            dot: s.tally ? 'pasta' : newer && !chip ? 'mint' : null,
             click, // what a click does instead of opening the menu: 'water' counts the glass he asked for
             wiggle: this._wiggleAt, // a new number starts the posture wiggle
             wiggling,
-            spoken: click ? `Fasla. ${Copy.menu.plusOneName}` : Copy.bar.spoken(h.big, h.line),
-            tooltip: Copy.bar.tooltip(h.big, h.line),
+            wave: s.wave ?? 0, // a new number: a small wave, and the name of the prayer (core/wave.js)
+            spoken: click ? `Fasla. ${Copy.menu.plusOneName}` : s.about ? `Fasla. ${s.about}` : Copy.bar.spoken(h.big, h.line),
+            tooltip: s.about ? `Fasla · ${s.about}` : Copy.bar.tooltip(h.big, h.line),
         };
     }
 
@@ -509,6 +706,8 @@ export class Surfaces {
 
     _menu(app, v, day) {
         const M = Copy.menu, h = headline(v), s = barState(v);
+        if (this._page === 'prayer' && !v.prayer?.ready)
+            this._page = 'main';
         const working = v.mode === 'work' && !v.paused;
         const due = working && v.moveEnabled && v.leftMs <= 0 && !v.heldDue;
         const offer = this.updates?.waiting();
@@ -521,8 +720,15 @@ export class Surfaces {
             const e = v.eyeInMs;
             road.push({id: 'eyes', icon: 'eye', colour: 'sky', title: M.eyes, value: e === null ? M.after : M.min(ceilMin(e)), at: e ?? Math.max(0, v.leftMs) + 1});
         }
-        // prayer times slot in here: {id: 'pray', icon: 'pray', colour: 'lilac', title: the prayer, value: its time, at}
+        const P = v.prayer, W = Copy.prayer;
+        const pray = P?.enabled && {id: 'pray', icon: 'pray', colour: 'lilac', action: 'page', arg: 'prayer'};
+        if (P?.ready && !P.paused && (P.open ?? P.next))
+            road.push({...pray, title: this._name((P.open ?? P.next).name), value: P.open ? W.now : P.next.clock, at: P.open ? 0 : P.next.inMs});
         road.sort((a, b) => a.at - b.at);
+        if (P?.ready && P.paused)
+            road.push({...pray, title: W.row, value: W.pausedRow});
+        else if (P?.enabled && !P.ready)
+            road.push({...pray, title: W.row, value: W.choose, action: 'openPrayer', arg: null});
         if (v.cfg.waterEnabled && !v.paused)
             road.push({id: 'water', icon: 'water', colour: 'sky', title: M.water, value: M.of(day.water, day.waterGoal), button: {label: M.plusOne, name: M.plusOneName, action: 'water'}});
         if (offer)
@@ -552,6 +758,27 @@ export class Surfaces {
                 {id: 'settings', icon: 'gear', label: M.settings, name: M.settings, action: 'openSettings'},
             ],
             today: this._page === 'today' ? todayPage(app, v, day) : null,
+            prayer: this._page === 'prayer' ? this._prayerPage(v) : null,
+        };
+    }
+
+    // The prayer page of the menu: today in the city it is for, and the pause.
+    _prayerPage(v) {
+        const P = v.prayer, W = Copy.prayer, cfg = prayerConfig(this.settings);
+        const head = P.paused ? [W.pausedBig, W.pausedLine.replace('{d}', W.days[weekday(dayIn(P.place.tz, P.pausedUntil + 60 * 60000))])]
+            : P.open ? [this._name(P.open.name), W.nowLine.replace('{t}', P.open.clock)]
+                : P.next ? [this._name(P.next.name), W.next.replace('{n}', fmtDuration(Math.max(60000, P.next.inMs)))] : [W.row, ''];
+        // the city's clock is not the computer's: say whose time this is
+        const away = offsetIn(P.place.tz, v.now) !== -new Date(v.now).getTimezoneOffset();
+        return {
+            big: head[0], line: head[1], cast: P.paused ? 'pray-wait' : 'pray-soon',
+            rows: P.today.map(t => ({key: t.key, names: this._names(t.name), clock: t.clock, now: P.now?.id === `${t.key}@${P.day}`, next: t.next && !P.open, dim: t.past && P.now?.id !== `${t.key}@${P.day}` || !t.on, small: t.key === 'sunrise'})),
+            place: {id: 'place', icon: 'pin', label: away ? W.cityTime(P.place.name) : P.place.name, sub: away ? '' : this._method(cfg), action: 'openPrayer'},
+            pauseTitle: P.paused ? null : W.pauseTitle,
+            pause: P.paused ? [{id: 'resume', label: W.resume, action: 'prayResume', style: 'lilac'}]
+                : W.pauses.map(([label, days]) => ({id: `pause${days}`, label, name: `${W.pauseTitle}: ${label}`, action: 'prayPause', arg: days, style: 'soft'})),
+            back: {label: Copy.menu.backTo, action: 'page', arg: 'main'},
+            settings: {label: Copy.menu.settings, action: 'openPrayer'},
         };
     }
 
@@ -605,7 +832,9 @@ export class Surfaces {
         ];
         return {
             id: t.id, forced: t.forced, step, dock,
-            clock: ending || walking ? '' : mmss(v.breakLeftMs), // small, at the top
+            light: 'pasta', prayer: false,
+            // small, at the top
+            clock: [ending || walking ? null : mmss(v.breakLeftMs), ending ? null : this._prayLine(v)].filter(Boolean).join('  ·  '),
             esc: v.canLeave && !ending ? {text: S.esc, holdMs: TIMES.escHoldMs} : {text: ending ? '' : S.locked, holdMs: 0},
             tease: ending ? null : t.tease,
             companion: S.companion,
@@ -613,11 +842,12 @@ export class Surfaces {
     }
 }
 
-// The first run's switches. (Prayer times will be a fourth.)
+// The first run's switches.
 const WATCH = [
     {key: 'move-enabled', icon: 'stand', label: 'Breaks', colour: 'pasta'},
     {key: 'eye-enabled', icon: 'eye', label: 'Eyes', colour: 'sky'},
     {key: 'water-enabled', icon: 'water', label: 'Water', colour: 'sky'},
+    {key: 'prayer-enabled', icon: 'pray', label: 'Prayer', colour: 'lilac'},
 ];
 
 // ---- the stretches of a break this many seconds long
@@ -661,10 +891,23 @@ function todayPage(app, v, day) {
     };
 }
 
+// ---- the prayer page of a settings window: what today looks like with the settings as they are. null without a city.
+
+export function prayerToday(settings, now) {
+    const c = prayerConfig(settings);
+    if (!c.place)
+        return null;
+    const at = timesFor(c.place, dayIn(c.place.tz, now), c.opts), names = Copy.prayer.names, ar = settings['prayer-names'] === 'ar' ? 1 : 0;
+    return {
+        title: Copy.prayer.today(c.place.name), method: METHODS[c.opts.method === 'auto' ? methodFor(c.place.country) : c.opts.method].name, high: isHigh(c.place),
+        times: at ? Object.entries(at).map(([k, ms]) => ({key: k, name: names[k][ar], clock: clockIn(c.place.tz, ms)})) : [],
+    };
+}
+
 // ---- the history window
 
-// Its headline and tiles. sum is summarize() of today, open the running stretch.
-export function statsHead({sum, sits, firstDay, streak: run, waterGoal, clock}) {
+// Its headline and tiles. sum is summarize() of today, open the running stretch, who is here (core/who.js).
+export function statsHead({sum, sits, firstDay, streak: run, waterGoal, clock, who = 'noodle'}) {
     const S = Copy.stats;
     const ms = sum.longestSitMs;
     const cast = ms > 120 * 60000 ? 'sit-melt' : ms > 90 * 60000 ? 'sit-late' : ms > 55 * 60000 ? 'sit-slump' : 'sit-fresh';
@@ -677,7 +920,7 @@ export function statsHead({sum, sits, firstDay, streak: run, waterGoal, clock}) 
         quip = firstDay ? S.firstDay : S.quietToday;
     }
     return {
-        cast, kicker: S.kicker, big: fmtDuration(ms), when, quip,
+        cast, kicker: S.kicker, big: fmtDuration(ms), when, quip: words(quip, who),
         tiles: [
             {big: sum.total ? S.of(sum.taken, sum.total) : S.noneYet, cap: S.moves},
             {big: S.days(run), cap: S.streak},

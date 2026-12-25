@@ -1,4 +1,5 @@
-// Every line Noodle says. Few words: one line he says, one line that explains, one button. Early panels are Noodle,
+// Every line Noodle says, or his sister Noona when she is the one picked. {name}, {he}, {him} and {his} are whoever is
+// here (core/who.js words() fills them in). Few words: one line he says, one line that explains, one button. Early panels are Noodle,
 // needy and dramatic. At the last call he goes deadpan.
 //
 // A title with an accent is a list: the last part is the coloured one ("You look" "taller.").
@@ -35,7 +36,7 @@ export const eye = [
     {title: 'Look far away.', sub: 'Out of a window is best.'},
     {title: 'Eyes up.', sub: 'As far as you can see.'},
 ];
-export const hello = {title: ["Hi. I'm", 'Noodle.'], sub: 'I live {here}\nand copy your spine.', go: 'Hi, Noodle'};
+export const hello = {title: ["Hi. I'm", '{name}.'], sub: 'I live {here}\nand copy your spine.', go: 'Hi, {name}', other: 'Meet my {kin}'};
 export const watch = {title: 'What should I watch?', go: "That's it, go"};
 
 // the buttons
@@ -125,11 +126,63 @@ export const menu = {
     skip: 'Skip',
     snooze: min => `${min} min`,
     today: 'Today',
-    look: 'Noodle',
-    lookName: 'Make him yours',
+    look: '{name}',
+    lookName: 'Make {him} yours',
     settings: 'Settings',
     backTo: 'Back',
     history: 'All history',
+};
+
+// ---- prayer times. Plain words: no jokes, nothing about being late, nothing counted. {p} the prayer, {t} a time on
+// the city's clock, {n} minutes. Names in sentences follow the `prayer-names` setting.
+
+export const prayer = {
+    names: {
+        fajr: ['Fajr', 'الفجر'], sunrise: ['Sunrise', 'الشروق'], dhuhr: ['Dhuhr', 'الظهر'], jumuah: ["Jumu'ah", 'الجمعة'],
+        asr: ['Asr', 'العصر'], maghrib: ['Maghrib', 'المغرب'], isha: ['Isha', 'العشاء'],
+    },
+    soon: '{p} in {n}.',
+    time: ["It's time", 'for {p}.'],
+    began: ['{p} began', 'at {t}.'],
+    ends: ['{p} ends', 'at {t}.'],
+    back: 'Welcome back.',
+    going: 'Going now',
+    later: 'In 10 minutes',
+    dismiss: 'Dismiss',
+    dismissName: 'Dismiss, nothing more about this prayer',
+    zone: ['Your clock has moved.', 'Prayer times are still for {c}.'],
+    zoneChange: 'Change city',
+    zoneKeep: c => `Keep ${c}`,
+    onBreak: {soon: '{p} in {n}', began: '{p} began at {t}'},
+    chip: {left: (p, n) => `${p} ${n}m`, at: (p, t) => `${p} ${t}`},
+    row: 'Prayer times',
+    choose: 'choose a city',
+    now: 'now',
+    pausedRow: 'paused',
+    // the page inside the menu
+    next: 'next prayer, in {n}',
+    nowLine: 'since {t}',
+    pausedBig: 'Paused',
+    pausedLine: 'until {d}',
+    cityTime: c => `${c} time`,
+    pauseTitle: 'Pause reminders',
+    pauses: [['Today', 0], ['3 days', 3], ['7 days', 7]],
+    resume: 'Turn back on',
+    days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    // the first run
+    cityTitle: 'Which city are you in?',
+    citySub: 'For the prayer times. It stays on this computer.',
+    other: 'Another city',
+    notForMe: 'Not for me',
+    today: c => `Today in ${c}`,
+    right: 'Looks right',
+    adjust: 'Adjust',
+    // the settings
+    search: 'Search for a city',
+    near: 'On this computer\'s clock',
+    none: 'No city by that name. Try the nearest bigger one.',
+    noCity: 'Choose one to start',
+    source: 'City list: GeoNames, CC BY 4.0. Sums: adhan-js, MIT.',
 };
 
 // The Today page, inside the menu.
@@ -154,7 +207,7 @@ export const stage = {
     esc: 'Or hold Esc',
     locked: 'Strict: no early exit',
     end: {title: ['You look', 'taller.'], sub: 'Your screen is back.'},
-    companion: 'click to bring him here',
+    companion: 'click to bring {him} here',
 };
 
 // The stretches: [what to do, the coloured word], one line of coaching, seconds, and who Noodle plays (core/cast.js).
@@ -179,7 +232,7 @@ export const tease = [
 export const stats = {
     kicker: 'Longest sit today',
     firstDay: "Day one. I'm counting from now.",
-    quietToday: 'Nothing yet today. Fresh noodle.',
+    quietToday: 'Nothing yet today. Fresh {noodle}.',
     emptyWeek: 'No week to show yet. Take a few breaks first.',
     stillGoing: from => `${from} to now, still going`,
     fromTo: (from, to) => `${from} to ${to}`,
@@ -208,11 +261,12 @@ export const stats = {
     noData: 'no data',
 };
 
-// "Make him yours": the rows and their words. The keys are the rig's (core/cast.js LOOK_ROWS).
+// "Make him yours": the rows and their words. The keys are the rig's (core/cast.js lookRows).
 export const look = {
-    title: 'Make him yours',
+    title: 'Make {him} yours',
+    who: ['Who', {noodle: 'Noodle', sister: 'Noona'}],
     top: ['Head', {bare: 'Bare', bow: 'Bow', strands: 'Hair'}],
-    outfit: ['Outfit', {desk: 'Desk', hoodie: 'Hoodie', knit: 'Jumper', dungas: 'Dungarees', rain: 'Raincoat'}],
+    outfit: ['Outfit', {desk: 'Desk', hoodie: 'Hoodie', knit: 'Jumper', dungas: 'Dungarees', rain: 'Raincoat', own: 'Tunic'}],
     face: ['Eyes', {dots: 'Dots', eyes: 'Big'}],
 };
 

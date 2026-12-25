@@ -5,6 +5,7 @@ import stretch from './stretch.js';
 import grips from './grips.js';
 import extras from './extras.js';
 import shoulders from './shoulders.js';
+import prayer from './prayer.js';
 
-export const POSE_GROUPS = {states, stretch, grips, extras, shoulders};
-export const POSES = {...states, ...stretch, ...grips, ...extras, ...shoulders};
+export const POSE_GROUPS = {states, stretch, grips, extras, shoulders, prayer};
+export const POSES = {...states, ...stretch, ...grips, ...extras, ...shoulders, ...prayer};

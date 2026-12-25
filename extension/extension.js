@@ -8,6 +8,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {App} from './core/app.js';
+import {Places} from './core/places.js';
 import {engineConfig, settingsFor} from './core/settings.js';
 import {Surfaces, TIMES} from './core/surfaces.js';
 import {RELEASES_URL, Updates, offerFromText, releaseUrl} from './core/updates.js';
@@ -40,12 +41,16 @@ export default class NoodleExtension extends Extension {
         this._pictures = new Pictures(this._settings.get_string('look'));
         this._warp = 0;
         this._idleOverride = null;
+        this._zoneOverride = null;
 
         this._sensors = new Sensors(this._settings);
         this._storage = new FileStorage();
         this._app = new App({
             storage: this._storage,
-            sense: () => ({quietReasons: this._sensors.reasons(), idleMs: this._idleOverride ?? this._sensors.idleMs}),
+            sense: () => {
+                const reasons = this._sensors.all();
+                return {quietReasons: this._sensors.reasons(reasons), reasons, idleMs: this._idleOverride ?? this._sensors.idleMs, tz: this._zone()};
+            },
             clock: () => Date.now() + this._warp,
             config: this._cfg(),
             waterGoal: this._settings.get_int('water-goal'),
@@ -56,9 +61,16 @@ export default class NoodleExtension extends Extension {
         this._model.settings = this._values();
         // the first run's switches
         this._model.save = values => {
-            for (const [key, on] of Object.entries(values))
-                this._settings.set_boolean(key, on);
+            for (const [key, value] of Object.entries(values)) {
+                const type = this._settings.settings_schema.get_key(key).get_value_type().dup_string();
+                this._settings.set_value(key, new GLib.Variant(type, value));
+            }
         };
+        // The cities this computer's clock could mean, for the first run. The list is read the first time it is needed.
+        this._model.loadCities = () => {
+            this._model.cities = this._places()?.suggest(this._zone(), 8) ?? [];
+        };
+        this._app.setPrayers(this._model.settings);
         // What is known about newer versions (core/updates.js), kept in updates.json next to the log.
         // The version that runs is metadata.json's version-name; without one, nothing is ever checked.
         this._updates = new Updates(this.metadata['version-name']);
@@ -71,6 +83,7 @@ export default class NoodleExtension extends Extension {
             this._app.setConfig(this._cfg());
             this._app.waterGoal = this._settings.get_int('water-goal');
             this._model.settings = this._values();
+            this._app.setPrayers(this._model.settings);
             // a new look: every Noodle on screen is redrawn by Pictures
             this._pictures.setLook(this._settings.get_string('look'));
         });
@@ -93,6 +106,11 @@ export default class NoodleExtension extends Extension {
             openStats: () => this._openPrefs('stats'),
             openSettings: () => this._openPrefs('settings'),
             openLook: () => this._openPrefs('look'),
+            openPrayer: () => {
+                this._model.act(app, 'openPrayer');
+                this._render();
+                this._openPrefs('prayer');
+            },
             // the update panel. Its button opens the release page, nothing more.
             updateNow: () => {
                 const version = this._updates.waiting()?.version;
@@ -102,7 +120,8 @@ export default class NoodleExtension extends Extension {
             },
         };
         for (const name of ['startBreak', 'snooze', 'skip', 'hold', 'releaseHold', 'meeting', 'water', 'pause', 'resume', 'page', 'leaveBreak', 'nextStretch',
-            'firstNext', 'firstToggle', 'firstDone', 'updateShow', 'updateLater', 'updateSkip'])
+            'firstNext', 'firstWho', 'firstToggle', 'firstDone', 'firstCity', 'firstNoPrayer', 'firstEnd',
+            'prayGo', 'prayLater', 'prayDismiss', 'prayPause', 'prayResume', 'prayKeep', 'updateShow', 'updateLater', 'updateSkip'])
             actions[name] = act(name);
         this._indicator = new Indicator(this._pictures, actions);
         this._panels = new Panels(this._pictures, actions, {nx: () => this._indicator?.middle ?? null, gone: () => this._indicator?.bounce()});
@@ -189,6 +208,21 @@ export default class NoodleExtension extends Extension {
     // The engine's config, through the settings-to-engine map in core/settings.js.
     _cfg() {
         return engineConfig(key => this._settings.get_value(key).recursiveUnpack());
+    }
+
+    // The computer's time zone, asked again every time: people travel.
+    _zone() {
+        return this._zoneOverride ?? GLib.TimeZone.new_local().get_identifier();
+    }
+
+    _places() {
+        try {
+            const [, bytes] = GLib.file_get_contents(`${this.path}/core/data/cities.json`);
+            return new Places(JSON.parse(new TextDecoder().decode(bytes)));
+        } catch (e) {
+            console.error(`Fasla: could not read the cities: ${e.message}`);
+            return null;
+        }
     }
 
     // The App's clock, test warp included.
@@ -348,6 +382,14 @@ export default class NoodleExtension extends Extension {
             this._app.refresh();
             break;
         }
+        case 'at': // `at 2026-12-17T14:38:50`: the clock jumps there, as after a sleep or a change of the clock
+            this._warp = new Date(args[0]).getTime() - Date.now();
+            this._app.tick();
+            break;
+        case 'zone': // `zone Asia/Dubai`: as if the computer had moved there
+            this._zoneOverride = args[0] === 'real' ? null : args[0];
+            this._app.tick();
+            break;
         case 'idle':
             this._idleOverride = args[0] === 'real' ? null : Number(args[0]);
             break;

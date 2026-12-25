@@ -27,6 +27,9 @@ listen('state', s => {
             invoke('fit', {w: where.win.w, h: where.win.h});
         }
     }
+    // the same panel, now on every screen: the alert window grows it from here
+    if (!p && s.panel?.every && view.p?.p.stage === s.panel.stage)
+        view.clear();
     view.set(p, s.hang, at, s.take ? 'freeze' : null);
 });
 

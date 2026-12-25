@@ -55,6 +55,8 @@ export const emit = port.emit;
 export const listen = port.listen;
 // The clock the core runs on. The mock moves it forward on request.
 export const now = port.now;
+// The computer's time zone, when the native side says so (only the mock does); undefined asks the browser.
+export const zone = port.zone;
 
 // UI windows ask the brain to do something.
 export function act(name, arg) {

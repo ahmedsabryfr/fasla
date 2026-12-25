@@ -455,6 +455,11 @@ const TRAY = {
   brk:     {expr: 'celebrate', o: {marks: [], open: 5.6, mouthW: 4.8, mouthY: -.6, teethT: 0, tongue: 0, browY: [1.6, 1.6]}},
   away:    {expr: 'proud', o: {marks: ['tear'], shut: [1, 1], shutKind: 'happy', mouthW: 3.4, open: 0, curve: 1.8, wobble: 0, brow: 0}},
   paused:  {expr: 'sleepy', phones: true, tilt: 10, o: {shut: [1, 1], shutKind: 'calm', marks: ['zzz'], open: 0, mouthW: 1.6, curve: .3, asym: 0, brow: 0}},
+  // around prayer: calm, eyes open, a small closed smile
+  praySoon:  {expr: 'fresh', o: {marks: [], open: 0, mouthW: 2.8, curve: 1.2, teethT: 0, tongue: 0, pupil: [2, 2], gaze: [-.9, 0], user: 0, cheek: 0}},
+  prayStill: {expr: 'fresh', o: {marks: [], open: 0, mouthW: 2.6, curve: 1, teethT: 0, tongue: 0, pupil: [2, 2], gaze: [0, 0], user: 0, cheek: 0}},
+  prayWait:  {expr: 'fresh', tilt: 6, o: {marks: [], open: 0, mouthW: 2.6, curve: 1, teethT: 0, tongue: 0, pupil: [2, 2], gaze: [1, -.3], user: 0, cheek: 0}},
+  prayBack:  {expr: 'fresh', o: {marks: [], open: 3, mouthW: 4, teethT: 0, tongue: 0, pupil: [2.1, 2.1], gaze: [0, 0], user: 0, cheek: 0}},
 };
 function renderTray(state, fl, SK, opts = {}) {
   const S = state && typeof state === 'object' ? state : TRAY[state];   // a state name, or a TRAY-like entry

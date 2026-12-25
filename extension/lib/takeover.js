@@ -35,7 +35,7 @@ class Stage {
 
         this.bg = new St.Widget({reactive: false});
         this.light = new St.Widget({reactive: false});
-        this.light.style = `background-image: url("${take.pics.light(C.pasta, .34)}"); background-size: contain;`;
+        this.light.style = `background-image: url("${take.pics.light(C[take.colour], .34)}"); background-size: contain;`;
         this.ring = new St.DrawingArea({reactive: false});
         this.ring.connect('repaint', a => this._paintRing(a));
         for (const a of [this.bg, this.light, this.ring])
@@ -78,6 +78,7 @@ class Stage {
     show(t) {
         const s = t.step, walk = s.clock !== null;
         this.step = s;
+        this.ring.visible = s.ring !== null; // a prayer has no ring: nothing is being counted
         this.top.text = this.companion ? '' : t.clock;
         if (s.id !== this._step) {
             this._step = s.id;
@@ -89,7 +90,7 @@ class Stage {
         if (walk)
             this.title.text = s.clock;
         else if (this.fresh)
-            setTitle(this.title, s.title, s.id === 'end' ? 'mint' : 'pasta', ' ');
+            setTitle(this.title, s.title, s.id === 'end' ? 'mint' : t.light, ' ');
         for (const l of [this.top, this.title, this.sub]) {
             const [, w] = l.get_preferred_width(-1);
             l.x = Math.round((this.m.width - w) / 2);
@@ -105,7 +106,7 @@ class Stage {
 
     _paintRing(area) {
         const cr = area.get_context(), s = scale();
-        if (this.step) {
+        if (this.step && this.step.ring !== null) {
             const {w, h} = this.L.ring, k = w / 200;
             const ellipse = (a, b) => {
                 cr.save();
@@ -171,6 +172,7 @@ export class Takeover {
         this._onShut = shut;
         this.id = t.id;
         this._t = t;
+        this.colour = t.light;
         this.at = global.display.get_current_monitor();
 
         this.root = new St.Widget({reactive: true, can_focus: true, name: 'faslaBreak'});
@@ -193,7 +195,7 @@ export class Takeover {
         });
         // the stretches to come, drawn while he does the first
         const L = this._main.L;
-        pictures.warm([...STEPS, 'done'].map(key => [key, L.fig, {air: false, blink: 0}]));
+        pictures.warm((t.prayer ? [] : [...STEPS, 'done']).map(key => [key, L.fig, {air: false, blink: 0}]));
         this.t0 = Date.now();
         this.update(t);
         this.frames.start();
@@ -217,7 +219,7 @@ export class Takeover {
         });
 
         // the buttons, along the bottom of the main one
-        this.dock = hbox('noodle-dock', {reactive: true, opacity: 0});
+        this.dock = hbox('noodle-dock', {reactive: true, opacity: this._t.prayer ? 255 : 0});
         this.tease = label('', 'noodle-tease', {opacity: 0});
         this.root.add_child(this.tease);
         this.root.add_child(this.dock);
@@ -313,7 +315,7 @@ export class Takeover {
         if (b.value)
             box.add_child(this._values[b.id] = label(b.value, 'noodle-dock-value'));
         stack.add_child(box);
-        const el = button(stack, 'noodle-dock-btn', b.holdMs ? null : () => this._actions[b.action]());
+        const el = button(stack, b.style === 'lilac' ? 'noodle-dock-btn noodle-dock-lilac' : 'noodle-dock-btn', b.holdMs ? null : () => this._actions[b.action]());
         el.accessible_name = b.name ?? b.label;
         if (b.holdMs)
             el.connect('notify::pressed', () => el.pressed ? this._press(b.holdMs) : this._letGo());
@@ -340,7 +342,8 @@ export class Takeover {
     }
 
     _awake() {
-        if (this._closing)
+        // while a prayer waits for an answer the buttons stay
+        if (this._closing || this._t.prayer)
             return;
         const show = on => this.dock.ease({opacity: on ? 255 : 0, duration: MOTION.dock.ms, mode: Clutter.AnimationMode[MOTION.dock.ease]});
         if (!this._restId)
@@ -427,7 +430,7 @@ export class Takeover {
                 s.frame(k, z, on, all, fig, step, true);
             } else if (k < 1) {
                 const f = s.from.fig ?? {x: s.from.rect.x + s.from.rect.w / 2, floor: s.from.rect.y + s.from.rect.h, h: 20};
-                s.frame(k, z, on, all, {...M.glide(k, f, to, 24), opacity: s.from.fig ? 1 : k}, k < .5 && s.from.cast ? s.from.cast : 'step-stand', true);
+                s.frame(k, z, on, all, {...M.glide(k, f, to, 24), opacity: s.from.fig ? 1 : k}, k < .5 && s.from.cast ? s.from.cast : this._t.prayer ? step : 'step-stand', true);
             } else {
                 s.frame(1, z, on, all, still, step, false);
             }

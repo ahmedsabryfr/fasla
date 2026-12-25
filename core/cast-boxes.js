@@ -24,4 +24,57 @@ export const BOXES = {
     pinch: [30, 171, 10, -41],
     hip: [29, 155, 12, -39],
     behind: [34, 160, 12, -38],
+    praySoon: [-9, 162, 12, -38],
+    prayStill: [39, 159, 14, -37],
+    prayWait: [36, 156, 12, -38],
+    prayBack: [30, 187, 9, -44],
+};
+
+// Noona. Her own hair counts as her bare head.
+export const SISTER_BOXES = {
+    neutral: [36, 163, -37, -37],
+    fresh: [29, 168, -49, -50],
+    slump: [43, 197, -8, -8],
+    due: [23, 195, -51, -51],
+    late: [24, 177, -9, -40],
+    held: [20, 167, -39, -40],
+    brk: [3, 199, -48, -61],
+    neck: [-6, 182, -51, -51],
+    neckDown: [38, 162, -12, -17],
+    reachMid: [-16, 217, -27, -27],
+    reach: [28, 171, -31, -31],
+    side: [-41, 158, -45, -45],
+    look: [36, 207, -36, -36],
+    standing: [0, 207, -36, -37],
+    seated: [24, 200, -1, -4],
+    wrist: [8, 186, -44, -44],
+    shoulder: [-1, 161, -37, -37],
+    watch: [32, 171, -41, -44],
+    thumbs: [23, 167, -39, -40],
+    wave: [25, 192, -41, -45],
+    pinch: [30, 171, -42, -42],
+    hip: [29, 155, -36, -39],
+    behind: [34, 160, -39, -39],
+    praySoon: [-9, 162, -39, -39],
+    prayStill: [39, 159, -34, -37],
+    prayWait: [36, 158, -36, -38],
+    prayBack: [30, 187, -37, -44],
+};
+
+// In prayer clothes, for the poses they are worn in.
+export const PRAYER_BOXES = {
+    noodle: {
+    praySoon: [-9, 162, -15, -15],
+    prayStill: [41, 159, -13, -13],
+    prayWait: [37, 156, -14, -14],
+    prayBack: [42, 187, -17, -17],
+    wave: [42, 192, -19, -19],
+    },
+    sister: {
+    praySoon: [-9, 162, -24, -24],
+    prayStill: [36, 159, -21, -21],
+    prayWait: [32, 156, -23, -23],
+    prayBack: [38, 187, -27, -27],
+    wave: [34, 192, -29, -29],
+    },
 };

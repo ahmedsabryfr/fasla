@@ -335,7 +335,7 @@ test('the first run: hello, then the switches, and only what was changed is save
     const stage = r.p.panel.stage;
     r.act('firstNext');
     eq([r.p.panel.kind, r.p.panel.stage === stage, r.p.panel.tiles.map(t => [t.label, t.on])],
-        ['watch', true, [['Breaks', true], ['Eyes', true], ['Water', false]]]);
+        ['watch', true, [['Breaks', true], ['Eyes', true], ['Water', false], ['Prayer', true]]]);
     r.act('firstToggle', 'water-enabled');
     eq(r.p.panel.tiles[2].on, true);
     r.act('firstDone');

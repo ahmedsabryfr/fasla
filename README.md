@@ -11,6 +11,8 @@ A break reminder with a character. Fasla puts Noodle in your top bar, and his po
 - **Goes as far as you let him.** Gentle never covers your screen, Balanced does after 15 minutes, Strict takes no excuses.
 - **Looks after your eyes.** Every 20 minutes he asks you to look away for 20 seconds. If you want, he asks for a glass of water too.
 - **Stays out of the way.** He holds the break while you are on a call, sharing your screen, watching a video or in Do Not Disturb.
+- **Knows the prayer times.** Choose your city and he tells you ten minutes before, then shows a calm card that stays until you answer. It comes in calls and Do Not Disturb too; while you share your screen he only waves. The times are worked out on your computer, with the method your country uses. Not for you? Say so once.
+- **Has a sister.** Pick Noona instead of Noodle at the first hello, or later in the settings.
 - **Counts time away.** If you lock the screen for 5 minutes or more, that was your break.
 - **Keeps a history.** Breaks taken, breaks skipped, longest sit, water, and your streak.
 
@@ -110,4 +112,6 @@ Fasla is under the MIT licence. See [LICENSE](LICENSE).
 
 ## Credits
 
-The fonts are Fredoka and Nunito, both under the SIL Open Font License.
+The fonts are Fredoka, Nunito and Baloo Bhaijaan 2, all under the SIL Open Font License.
+
+Prayer times are calculated with [adhan-js](https://github.com/batoulapps/adhan-js) (MIT). The city list comes from [GeoNames](https://www.geonames.org/) (CC BY 4.0).

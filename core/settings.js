@@ -10,33 +10,45 @@
 //   group      which section of the settings window, see GROUPS
 //   on         platforms that have it ('gnome', 'windows', 'mac'); missing means all of them
 //   row        false: stored, never shown as a row. 'intro' is the "Meet Noodle again" button, 'choice' the three
-//              levels of STRICTNESS
+//              levels of STRICTNESS, 'pick' one of `options`, 'city' the city search
 //   values     for 's': what it may be
+//   options    for a 'pick': [[value, words], ...]
+//   only       'high': only for a city so far north or south that it matters (core/prayer.js isHigh)
 //   icon, tile for the "What he watches" switches: a drawing's name, and the words under it from all the settings
-//   title, sub the row's words. Either a string, or {gnome, windows, mac} with 'other' as the fallback
+//   title, sub the row's words. Either a string, or {gnome, windows, mac} with 'other' as the fallback. {he}, {him}
+//              and {name} are whoever the user picked (core/who.js)
 //   dependsOn  a switch this row only makes sense with
 //   summary    the gschema summary
+
+import {placeOf} from './places.js';
+import {METHODS} from './prayer.js';
+import {words} from './who.js';
 
 export const PLATFORMS = ['gnome', 'windows', 'mac'];
 const DESKTOP = ['windows', 'mac'];
 
 // page: 'main' is what a settings window opens on; the others are one level down.
 export const GROUPS = [
-    {id: 'watch', page: 'main', title: 'What he watches', description: null},
-    {id: 'ignore', page: 'main', title: 'When you ignore him', description: null},
+    {id: 'watch', page: 'main', title: 'What {he} watches', description: null},
+    {id: 'ignore', page: 'main', title: 'When you ignore {him}', description: null},
     {id: 'quiet', page: 'quiet', title: 'Stay quiet while', description: 'The break is held, not cancelled. You get it a minute after the reason ends.'},
     {id: 'rhythm', page: 'numbers', title: 'Times', description: null},
     {id: 'ladder', page: 'numbers', title: 'When you ignore a break', description: 'Minutes are counted from the first card.'},
     {id: 'other', page: 'numbers', title: 'Little things', description: null},
+    {id: 'prayer', page: 'prayer', title: 'Where you are', description: 'Worked out on this computer from the city you choose. Nothing is sent anywhere.'},
+    {id: 'prayer-remind', page: 'prayer', title: 'Reminders', description: 'They come during calls and Do Not Disturb too, and wait only while your screen is shared.'},
+    {id: 'prayer-which', page: 'prayer', title: 'Which prayers', description: null},
+    {id: 'prayer-adjust', page: 'prayer', title: 'Match your mosque', description: 'Minutes to add or take away.'},
     {id: 'updates', page: 'numbers', title: 'Updates', description: 'One small file from GitHub tells Fasla if there is a newer version. Nothing about you is sent.'},
 ];
-export const PAGES = {quiet: 'Quiet times', numbers: 'Times and numbers'};
+export const PAGES = {quiet: 'Quiet times', numbers: 'Times and numbers', prayer: 'Prayer times'};
 
 const MIN = 'Minutes';
 const IGNORED = 'Minutes ignored';
+const NAMES = {fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha'};
 
 export const SETTINGS = [
-    // What he watches: three switches. (Prayer times will be a fourth here, with its own group of numbers.)
+    // What he watches: four switches.
     {key: 'move-enabled', type: 'b', def: true, engine: 'moveEnabled', group: 'watch', icon: 'stand',
         title: 'Breaks', sub: 'Stand up now and then', tile: v => `every ${v['move-every-min']} min`, summary: 'Move breaks'},
     {key: 'eye-enabled', type: 'b', def: true, engine: 'eyeEnabled', group: 'watch', icon: 'eye',
@@ -44,10 +56,13 @@ export const SETTINGS = [
     {key: 'water-enabled', type: 'b', def: false, engine: 'waterEnabled', group: 'watch', icon: 'water',
         title: 'Water', sub: {gnome: 'A nudge in the bar, nothing more', windows: 'A nudge in the pill, nothing more', mac: 'A nudge in the menu bar, nothing more'},
         tile: v => `a nudge, ${v['water-goal']} a day`, summary: 'Ask for a glass of water in the bar'},
+    // On from the start, but silent until there is a city: no time is ever shown for a guessed one.
+    {key: 'prayer-enabled', type: 'b', def: true, group: 'watch', icon: 'pray',
+        title: 'Prayer', sub: 'The five daily prayers, for your city', tile: v => placeOf(v['prayer-place'])?.name ?? 'choose a city', summary: 'Prayer time reminders'},
 
     // One choice instead of six numbers. '' is "never chosen": strictnessOf() reads the old takeover switch then.
     {key: 'strictness', type: 's', def: '', values: ['', 'gentle', 'balanced', 'strict'], group: 'ignore', row: 'choice',
-        title: 'How far he goes', summary: 'When a break is ignored: gentle, balanced or strict'},
+        title: 'How far {he} goes', summary: 'When a break is ignored: gentle, balanced or strict'},
 
     {key: 'move-every-min', type: 'i', def: 50, min: 5, max: 180, engine: 'moveEveryMin', group: 'rhythm',
         title: 'Work before a break', sub: MIN, summary: 'Minutes of work before a move break'},
@@ -61,7 +76,7 @@ export const SETTINGS = [
         title: 'Glasses of water a day', sub: 'Spread over eight hours', summary: 'Glasses of water per day'},
 
     {key: 'heads-up-min', type: 'i', def: 2, min: 0, max: 15, engine: 'headsUpMin', group: 'ladder',
-        title: 'He looks out before a break', sub: MIN, summary: 'Minutes of warning in the bar before a break'},
+        title: '{He} looks out before a break', sub: MIN, summary: 'Minutes of warning in the bar before a break'},
     {key: 'nag-after-min', type: 'i', def: 3, min: 1, max: 60, engine: 'nagAfterMin', group: 'ladder',
         title: {other: 'Bigger card on every screen', mac: 'Bigger card on every display'}, sub: IGNORED,
         summary: 'Minutes ignored before the bigger card'},
@@ -75,7 +90,7 @@ export const SETTINGS = [
         title: 'Length of a snooze', sub: MIN, summary: 'Length of a snooze in minutes'},
     {key: 'grayscale', type: 'b', def: false, group: 'ladder', on: ['gnome', 'windows'],
         title: 'Drain the colour at the last call',
-        sub: {gnome: 'Your windows go grey until you stand up', windows: 'Greys everything, Noodle too, and can clash with your own colour filters'},
+        sub: {gnome: 'Your windows go grey until you stand up', windows: 'Greys everything, {name} too, and can clash with your own colour filters'},
         summary: 'Take the colour out of the windows at the last call'},
     // Replaced by strictness, which still reads it for people who switched the takeover off before there was a choice.
     {key: 'takeover-enabled', type: 'b', def: true, group: 'ladder', row: false,
@@ -103,34 +118,63 @@ export const SETTINGS = [
     {key: 'bar-number', type: 'b', def: false, group: 'other',
         title: 'Always show the minutes', sub: 'Off: only in the last ten', summary: 'Show the minutes left all the time, not only in the last ten'},
     {key: 'posture-enabled', type: 'b', def: true, engine: 'postureEnabled', group: 'other',
-        title: 'Posture wiggle', sub: 'He straightens up halfway between eye breaks', summary: 'Posture wiggle in the bar'},
+        title: 'Posture wiggle', sub: '{He} straightens up halfway between eye breaks', summary: 'Posture wiggle in the bar'},
     {key: 'sounds', type: 'b', def: true, group: 'other',
         title: 'Sound when a break is over', sub: 'You are standing away from the screen then',
         summary: 'Play a sound at the end of a break'},
     {key: 'sound-grow', type: 'b', def: false, group: 'other',
-        title: 'Knock when his card grows', summary: 'Play a sound when an ignored card gets bigger'},
+        title: 'Knock when {his} card grows', summary: 'Play a sound when an ignored card gets bigger'},
     // Not drawn any more: the panel folding away and the chip are the answer now. Kept because people have saved it.
     {key: 'feedback-toasts', type: 'b', def: true, group: 'other', row: false, summary: 'No longer used'},
     {key: 'autostart', type: 'b', def: true, group: 'other', on: DESKTOP,
         title: {windows: 'Start Fasla when you sign in', mac: 'Open Fasla when you log in'}},
     {key: 'intro-shown', type: 'b', def: false, group: 'other', row: 'intro',
-        title: 'Meet Noodle again',
-        sub: {gnome: 'He introduces himself the next time the extension starts', other: 'He introduces himself the next time Fasla starts'},
-        button: 'Ask him', summary: 'Noodle has introduced himself'},
-    // Noodle's look as JSON {face, top, skin, outfit, hat}: one key, so a bigger wardrobe adds no keys. The
+        title: 'Meet {name} again',
+        sub: {gnome: '{He} says hello the next time the extension starts', other: '{He} says hello the next time Fasla starts'},
+        button: 'Ask {him}', summary: 'Noodle has introduced himself'},
+    // Who is here and what they wear, as JSON {who, face, top, skin, outfit, hat}: one key, so a bigger wardrobe adds no keys. The
     // "Make him yours" screen writes it; core/cast.js normalizeLook() drops anything unknown.
     {key: 'look', type: 's', def: '{"face":"dots","top":"bare","outfit":"desk"}', group: 'other', row: false,
-        summary: "Noodle's look as JSON: face, head top, skin, outfit and hat"},
+        summary: "Noodle's look as JSON: who, face, head top, skin, outfit and hat"},
     {key: 'prefs-page', type: 's', def: 'settings', group: 'other', on: ['gnome'], row: false,
         summary: 'Page the preferences window opens on; the window clears it once shown'},
     {key: 'debug', type: 'b', def: false, group: 'other', on: ['gnome'], row: false,
         summary: 'Allow the test hooks on D-Bus'},
 
+    // ---- prayer times (core/prayers.js reads these through prayerConfig)
+    // {name, ar, country, lat, lon, tz} as JSON, '' until a city is chosen (core/places.js placeOf)
+    {key: 'prayer-place', type: 's', def: '', group: 'prayer', row: 'city', title: 'City', summary: 'City for the prayer times, as JSON'},
+    {key: 'prayer-method', type: 's', def: 'auto', values: ['auto', ...Object.keys(METHODS)], group: 'prayer', row: 'pick',
+        options: [['auto', "Your country's"], ...Object.entries(METHODS).map(([k, m]) => [k, m.name])],
+        title: 'Method', summary: 'How Fajr and Isha are worked out'},
+    {key: 'prayer-asr', type: 's', def: 'standard', values: ['standard', 'hanafi'], group: 'prayer', row: 'pick',
+        options: [['standard', 'Standard'], ['hanafi', 'Hanafi, later']], title: 'Asr', summary: 'Asr: standard or Hanafi'},
+    {key: 'prayer-high-lat', type: 's', def: 'auto', values: ['auto', 'middle', 'seventh', 'twilight'], group: 'prayer', row: 'pick', only: 'high',
+        options: [['auto', 'Suggested'], ['middle', 'Middle of the night'], ['seventh', 'A seventh of the night'], ['twilight', 'By the angle']],
+        title: 'Nights that stay light', sub: 'Fajr and Isha in summer', summary: 'Fajr and Isha where summer nights stay light'},
+
+    {key: 'prayer-strictness', type: 's', def: 'ladder', values: ['gentle', 'ladder', 'firm'], group: 'prayer-remind', row: 'pick',
+        options: [['gentle', 'Gentle'], ['ladder', 'Grows'], ['firm', 'Firm']], title: 'Until you answer',
+        sub: 'Gentle: a small card. Grows: every screen after 10 minutes, full screen after 20. Firm: full screen at once', summary: 'How far an unanswered prayer card goes: gentle, ladder or firm'},
+    {key: 'prayer-heads-up-min', type: 'i', def: 10, min: 0, max: 30, group: 'prayer-remind', title: 'A look before', sub: 'Minutes, 0 for none',
+        summary: 'Minutes of warning before a prayer'},
+    {key: 'prayer-jumuah', type: 'b', def: true, group: 'prayer-remind', title: "Jumu'ah on Fridays", sub: 'In place of Dhuhr', summary: "Call Friday's Dhuhr Jumu'ah"},
+    {key: 'prayer-jumuah-heads-up-min', type: 'i', def: 30, min: 0, max: 90, group: 'prayer-remind', title: "A look before Jumu'ah", sub: MIN,
+        dependsOn: 'prayer-jumuah', summary: "Minutes of warning before Jumu'ah"},
+    {key: 'prayer-bar', type: 's', def: 'soon', values: ['soon', 'always', 'never'], group: 'prayer-remind', row: 'pick',
+        options: [['soon', 'When it is near'], ['always', 'Always'], ['never', 'Never']],
+        title: {gnome: 'Next prayer in the bar', windows: 'Next prayer in the pill', mac: 'Next prayer in the menu bar'}, summary: 'When the bar shows the next prayer'},
+    {key: 'prayer-names', type: 's', def: 'both', values: ['both', 'en', 'ar'], group: 'prayer-remind', row: 'pick',
+        options: [['both', 'Asr · العصر'], ['en', 'Asr'], ['ar', 'العصر']], title: 'Names', summary: 'Prayer names in English, Arabic or both'},
+
+    ...Object.entries(NAMES).map(([k, name]) => ({key: `prayer-on-${k}`, type: 'b', def: true, group: 'prayer-which', title: name, summary: `Remind about ${name}`})),
+    ...Object.entries(NAMES).map(([k, name]) => ({key: `prayer-adjust-${k}`, type: 'i', def: 0, min: -30, max: 30, group: 'prayer-adjust', title: name, summary: `Minutes added to ${name}`})),
+
     // What is remembered between checks (the skipped version, the last check) is not a setting: it is the
     // `updates` document, see core/updates.js.
     {key: 'update-check', type: 'b', def: true, group: 'updates',
         title: 'Check for updates',
-        sub: {gnome: 'Once a day. He only tells you: nothing is downloaded or installed', other: 'Once a day. He asks before he installs anything'},
+        sub: {gnome: 'Once a day. {He} only tells you: nothing is downloaded or installed', other: 'Once a day. {He} asks before anything is installed'},
         summary: 'Look for a newer version once a day'},
 ];
 
@@ -167,16 +211,16 @@ export function settingsFor(platform) {
     return SETTINGS.filter(s => has(s, platform));
 }
 
-// What a settings window draws, in order: groups, each with its rows and their words.
-export function rowsFor(platform) {
-    return GROUPS.map(g => ({
+// What a settings window draws, in order: groups, each with its rows and their words. who: 'noodle' or 'sister'.
+export function rowsFor(platform, who = 'noodle') {
+    return words(GROUPS.map(g => ({
         ...g,
         rows: settingsFor(platform).filter(s => s.group === g.id && s.row !== false).map(s => ({
             key: s.key, type: s.type, min: s.min, max: s.max, kind: s.row ?? (s.type === 'b' ? 'switch' : 'spin'),
-            icon: s.icon ?? null, tile: s.tile ?? null,
+            options: s.options ?? null, only: s.only ?? null, icon: s.icon ?? null, tile: s.tile ?? null,
             title: say(s.title, platform), sub: say(s.sub, platform), button: s.button ?? null, dependsOn: s.dependsOn ?? null,
         })),
-    }));
+    })), who);
 }
 
 export function defaults(platform) {

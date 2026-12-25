@@ -356,6 +356,11 @@ const TRAY = {
   brk:     {expr: {expr: 'celebrate', ...NB, marks: []}},
   away:    {expr: {expr: 'proud', ...NB, arch: -1.7, wob: 0, smile: 1.6}},
   paused:  {expr: {expr: 'sleepy', ...NB, lidT: 1, marks: [], mo: 0, smile: .6, mw: 1.4}, phones: true, tilt: -10, mark: 'z'},
+  // around prayer: calm, no brows, no marks
+  praySoon:  {expr: {expr: 'neutral', ...NB, smile: 1.3, gaze: [-8, -2]}},
+  prayStill: {expr: {expr: 'neutral', ...NB, smile: 1.1, lidT: .16, lidTC: .2}},
+  prayWait:  {expr: {expr: 'neutral', ...NB, smile: 1, gaze: [9, -3]}, tilt: 6},
+  prayBack:  {expr: {expr: 'fresh', ...NB, marks: [], mo: 1.4, tongue: 0, teeth: 0}},
 };
 // topTray(mood, lw) -> {back, front}: the bare head's flat crown highlight (the icon never shows a head top)
 function renderTray(state, fl, SK, o = {}) {

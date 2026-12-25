@@ -5,6 +5,7 @@
     <key name="move-enabled" type="b"><default>true</default><summary>Move breaks</summary></key>
     <key name="eye-enabled" type="b"><default>true</default><summary>Eye breaks</summary></key>
     <key name="water-enabled" type="b"><default>false</default><summary>Ask for a glass of water in the bar</summary></key>
+    <key name="prayer-enabled" type="b"><default>true</default><summary>Prayer time reminders</summary></key>
 
     <key name="strictness" type="s"><default>''</default><summary>When a break is ignored: gentle, balanced or strict</summary></key>
 
@@ -35,9 +36,33 @@
     <key name="sound-grow" type="b"><default>false</default><summary>Play a sound when an ignored card gets bigger</summary></key>
     <key name="feedback-toasts" type="b"><default>true</default><summary>No longer used</summary></key>
     <key name="intro-shown" type="b"><default>false</default><summary>Noodle has introduced himself</summary></key>
-    <key name="look" type="s"><default>'{"face":"dots","top":"bare","outfit":"desk"}'</default><summary>Noodle's look as JSON: face, head top, skin, outfit and hat</summary></key>
+    <key name="look" type="s"><default>'{"face":"dots","top":"bare","outfit":"desk"}'</default><summary>Noodle's look as JSON: who, face, head top, skin, outfit and hat</summary></key>
     <key name="prefs-page" type="s"><default>'settings'</default><summary>Page the preferences window opens on; the window clears it once shown</summary></key>
     <key name="debug" type="b"><default>false</default><summary>Allow the test hooks on D-Bus</summary></key>
+
+    <key name="prayer-place" type="s"><default>''</default><summary>City for the prayer times, as JSON</summary></key>
+    <key name="prayer-method" type="s"><default>'auto'</default><summary>How Fajr and Isha are worked out</summary></key>
+    <key name="prayer-asr" type="s"><default>'standard'</default><summary>Asr: standard or Hanafi</summary></key>
+    <key name="prayer-high-lat" type="s"><default>'auto'</default><summary>Fajr and Isha where summer nights stay light</summary></key>
+
+    <key name="prayer-strictness" type="s"><default>'ladder'</default><summary>How far an unanswered prayer card goes: gentle, ladder or firm</summary></key>
+    <key name="prayer-heads-up-min" type="i"><default>10</default><range min="0" max="30"/><summary>Minutes of warning before a prayer</summary></key>
+    <key name="prayer-jumuah" type="b"><default>true</default><summary>Call Friday's Dhuhr Jumu'ah</summary></key>
+    <key name="prayer-jumuah-heads-up-min" type="i"><default>30</default><range min="0" max="90"/><summary>Minutes of warning before Jumu'ah</summary></key>
+    <key name="prayer-bar" type="s"><default>'soon'</default><summary>When the bar shows the next prayer</summary></key>
+    <key name="prayer-names" type="s"><default>'both'</default><summary>Prayer names in English, Arabic or both</summary></key>
+
+    <key name="prayer-on-fajr" type="b"><default>true</default><summary>Remind about Fajr</summary></key>
+    <key name="prayer-on-dhuhr" type="b"><default>true</default><summary>Remind about Dhuhr</summary></key>
+    <key name="prayer-on-asr" type="b"><default>true</default><summary>Remind about Asr</summary></key>
+    <key name="prayer-on-maghrib" type="b"><default>true</default><summary>Remind about Maghrib</summary></key>
+    <key name="prayer-on-isha" type="b"><default>true</default><summary>Remind about Isha</summary></key>
+
+    <key name="prayer-adjust-fajr" type="i"><default>0</default><range min="-30" max="30"/><summary>Minutes added to Fajr</summary></key>
+    <key name="prayer-adjust-dhuhr" type="i"><default>0</default><range min="-30" max="30"/><summary>Minutes added to Dhuhr</summary></key>
+    <key name="prayer-adjust-asr" type="i"><default>0</default><range min="-30" max="30"/><summary>Minutes added to Asr</summary></key>
+    <key name="prayer-adjust-maghrib" type="i"><default>0</default><range min="-30" max="30"/><summary>Minutes added to Maghrib</summary></key>
+    <key name="prayer-adjust-isha" type="i"><default>0</default><range min="-30" max="30"/><summary>Minutes added to Isha</summary></key>
 
     <key name="update-check" type="b"><default>true</default><summary>Look for a newer version once a day</summary></key>
   </schema>

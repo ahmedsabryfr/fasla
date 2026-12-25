@@ -1,5 +1,5 @@
 // The menu: the same panel, hanging from the menu bar item (macOS) or standing on the pill (Windows). What is next,
-// one button, and the Today page behind a turn. Every word and row comes from the menu in the core/surfaces.js picture.
+// one button, and the Today and prayer pages behind a turn. Every word and row comes from the menu in the core/surfaces.js picture.
 // It opens fast and he does not flip: a thing done often should not perform.
 import {PALETTE as C} from '../core/palette.js';
 import {MOVES} from '../core/motion.js';
@@ -24,11 +24,13 @@ let menu = null, geo = null, built = '', click = null;
 let shape = null;            // {from, to, t0}: the panel's height, moving when the rows or the page change
 let openT = -Infinity, open = false, fitted = '';
 let pageT = -Infinity;       // since when this page is up
+let castNow = null, castBefore = null; // who he is on this page, and on the one before
 let raf = 0;
 
-// Close first, then do it, like the GNOME menu. The page switch, the glass and the water stay in the menu.
+const STAY = ['page', 'water', 'prayPause', 'prayResume'];
+// Close first, then do it, like the GNOME menu. The page switch, the glass and the prayer pause stay in the menu.
 function run(name, arg) {
-    if (!['page', 'water'].includes(name))
+    if (!STAY.includes(name))
         close();
     act(name, arg);
 }
@@ -68,7 +70,7 @@ function road(r, i) {
     const kids = [h('b', {style: `color:${C[r.colour]}`}, icon(r.icon)), h('span', {text: r.title}), h('small', {text: r.value}),
         r.button && h('button', {class: 'plus', text: r.button.label, 'aria-label': r.button.name, onclick: () => run(r.button.action)})];
     return h(r.action ? 'button' : 'div', {class: `road ${r.first ? 'first' : ''}`, 'data-id': r.id, style: `top:${MENU.rows + i * MENU.row}px`,
-        onclick: r.action ? () => run(r.action) : null}, kids);
+        onclick: r.action ? () => run(r.action, r.arg) : null}, kids);
 }
 
 const foot = (y, list) => at(y, h('div', {class: 'mfoot'}, list.map(f =>
@@ -112,17 +114,31 @@ function todayPage(m) {
         foot(l.foot, [{...t.back, id: 'back', name: t.back.label}, {...t.history, id: 'history', name: t.history.label}])];
 }
 
+// Today's prayer times in the city they are for, and the pause.
+function prayerPage(m) {
+    const p = m.prayer, l = Panels.menuLayout(m);
+    const time = (r, i) => h('div', {class: `ptime ${r.now ? 'now' : r.next ? 'next' : ''} ${r.dim || r.small ? 'dim' : ''} ${r.small ? 'small' : ''}`, 'data-prayer': r.key,
+        style: `top:${MENU.rows + i * MENU.time}px`}, h('span', {text: r.names[0]}), h('span', {class: 'ar', text: r.names[1] ?? ''}), h('b', {text: r.clock}));
+    return [heading(p.big, p.line), p.rows.map(time),
+        h('button', {class: 'place', 'data-id': 'place', style: `top:${MENU.place}px`, onclick: () => run(p.place.action)}, icon(p.place.icon), h('b', {text: p.place.label}), h('span', {text: p.place.sub})),
+        p.pauseTitle && h('div', {class: 'line pause-title', style: `left:24px;top:${MENU.pause}px`, text: p.pauseTitle}),
+        at(MENU.pause + (p.pauseTitle ? 22 : 12), h('div', {class: 'quick'}, p.pause.map(b => pill(b, run)))),
+        foot(l.foot, [{...p.back, id: 'back', name: p.back.label}, {...p.settings, id: 'settings', name: p.settings.label}])];
+}
+
 function build() {
     const m = menu, turned = page.dataset.page && page.dataset.page !== m.page;
+    if (turned)
+        castBefore = castNow;
     page.dataset.page = m.page;
     const focused = document.activeElement?.closest?.('[data-action], [data-id]');
     const keep = focused && (focused.dataset.action ? `[data-action="${focused.dataset.action}"]` : `[data-id="${focused.dataset.id}"]`);
-    fill(page, ...(m.page === 'today' ? todayPage(m) : mainPage(m)).flat());
+    fill(page, ...(m.page === 'today' ? todayPage(m) : m.page === 'prayer' ? prayerPage(m) : mainPage(m)).flat());
     if (keep)
         page.querySelector(keep)?.focus();
     if (turned) {
         pageT = performance.now();
-        page.classList.toggle('from-right', m.page === 'today');
+        page.classList.toggle('from-right', m.page !== 'main');
     }
 }
 
@@ -132,7 +148,7 @@ listen('state', s => {
     // there from the start, so it asks first.
     if (!geo && !fitted) {
         fitted = 'first';
-        invoke('fit', {w: Panels.PANELS.menu.w, h: MENU.today});
+        invoke('fit', {w: Panels.PANELS.menu.w, h: MENU.prayer});
     }
     if (!s.menu || !geo)
         return;
@@ -152,7 +168,7 @@ listen('state', s => {
     wake();
 });
 
-const where = () => spot('menu', os === 'mac' ? geo.anchor : homeMonitor(geo), geo, Panels, {h: shape.to, room: Math.max(MENU.today, shape.to)});
+const where = () => spot('menu', os === 'mac' ? geo.anchor : homeMonitor(geo), geo, Panels, {h: shape.to, room: Math.max(MENU.prayer, shape.to)});
 
 function fit() {
     const {win} = where(), key = `${win.w}x${win.h}`;
@@ -183,7 +199,7 @@ function frame() {
     const r = M.mixRect(M.closedRect({nx: panel.nx, edge: home.edge, home: home.home}), box, k);
     const floor = box.y + MENU.floor;
     sheet.set(r, {opacity: calm ? M.at(t, 0, MOVES.reducedMs) : k > .01 ? 1 : 0, joined: home.joined ? 1 : 0, loose: up,
-        light: {x: panel.nx - r.x, y: MENU.floor - 2, r: 120, colour: C.pasta, k}});
+        light: {x: panel.nx - r.x, y: MENU.floor - 2, r: 120, colour: menu.prayer ? C.lilac : C.pasta, k}});
     // the words belong to the open panel, whatever size the sheet has on the way
     page.style.transform = `translate(${(box.x - r.x).toFixed(1)}px, ${(box.y - r.y).toFixed(1)}px)`;
     page.style.width = `${box.w}px`;
@@ -193,10 +209,10 @@ function frame() {
     for (const el of page.children)
         el.style.translate = turn < 1 ? `${((page.classList.contains('from-right') ? 26 : -26) * (1 - turn)).toFixed(1)}px 0` : '';
     page.style.setProperty('--turn', turn.toFixed(3));
-    const today = menu.page === 'today';
+    castNow = menu.today?.cast ?? menu.prayer?.cast ?? menu.cast;
     actor.set({x: panel.nx, y: M.mix(home.edge, floor, calm ? 1 : M.at(t, 60, 320, 'back')), h: Panels.PANELS.menu.fig, rot: 0,
         sx: turn < 1 ? Math.abs(1 - 2 * turn) * .9 + .1 : 1, sy: idle(now).sy, opacity: k},
-    (turn < .5) !== today ? today ? menu.today.cast : menu.cast : today ? menu.cast : menu.today?.cast ?? menu.cast, currentLook(), {blink: idle(now).blink});
+    turn < .5 ? castBefore ?? castNow : castNow, currentLook(), {blink: idle(now).blink});
     if (open)
         wake();
 }

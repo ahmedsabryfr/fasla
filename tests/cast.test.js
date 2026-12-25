@@ -4,7 +4,7 @@ import GLib from 'gi://GLib';
 import {App} from '../core/app.js';
 import {ALL_ANIMS} from '../core/acting/takeover-anims.js';
 import * as Cast from '../core/cast.js';
-import {BOXES} from '../core/cast-boxes.js';
+import {BOXES, PRAYER_BOXES, SISTER_BOXES} from '../core/cast-boxes.js';
 import * as Copy from '../core/copy.js';
 import * as Rig from '../core/noodle/index.js';
 import {BY_KEY} from '../core/settings.js';
@@ -14,7 +14,8 @@ import {done, eq, ok, test} from './harness.js';
 
 const root = GLib.path_get_dirname(GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]));
 const MIN = 60000;
-const LOOKS = [null, {face: 'eyes', top: 'bow'}, {face: 'dots', top: 'strands', outfit: 'knit'}, {face: 'eyes', hat: 'beanie', skin: 'tomato'}];
+const LOOKS = [null, {face: 'eyes', top: 'bow'}, {face: 'dots', top: 'strands', outfit: 'knit'}, {face: 'eyes', hat: 'beanie', skin: 'tomato'},
+    {who: 'sister'}, {who: 'sister', face: 'eyes', outfit: 'rain'}];
 
 print('cast');
 
@@ -125,13 +126,46 @@ test('the actor: one frame for every moment, no shadow in the air, everything in
 test('make him yours: one choice at a time, and an outfit never hides the head he picked', () => {
     for (const [field, values] of Cast.LOOK_ROWS) {
         for (const v of values) {
-            eq(Cast.choose(null, field, v)[field], v);
+            eq(Cast.chosen(Cast.choose(null, field, v), field), v);
             ok(Copy.look[field][1][v], `${field} ${v} has no word`);
         }
     }
     let l = Cast.choose({face: 'eyes'}, 'top', 'bow');
     l = Cast.choose(l, 'outfit', 'hoodie');
     eq([l.face, l.top, l.outfit, l.hat], ['eyes', 'bow', 'hoodie', 'none']);
+});
+
+test('him or her: she gets her own clothes, and going back gives him his', () => {
+    const his = Cast.normalizeLook({face: 'eyes', top: 'bow', outfit: 'knit'});
+    const hers = Cast.choose(his, 'who', 'sister');
+    eq([Cast.chosen(hers, 'who'), Cast.normalizeLook(JSON.stringify(hers))], ['sister', hers]);
+    eq(Cast.chosen(Cast.choose(hers, 'who', 'noodle'), 'who'), 'noodle');
+    ok(!('who' in his) && !('who' in Cast.choose(hers, 'who', 'noodle')), 'a look saved before there was a choice changed');
+    ok(!Cast.lookRows(hers).some(([f]) => f === 'top'), 'a head top over her hair');
+    for (const [field, values] of Cast.lookRows(hers)) {
+        for (const v of values) {
+            eq(Cast.chosen(Cast.choose(hers, field, v), field), v, `her ${field}`);
+            ok(Copy.look[field][1][v], `${field} ${v} has no word`);
+        }
+    }
+    ok(Cast.figureKey('fresh', his, 160) !== Cast.figureKey('fresh', hers, 160), 'one picture for both');
+});
+
+test('her hair and both robes stay inside every frame', () => {
+    const [x, y, w] = Cast.ACTOR.viewBox.split(' ').map(Number);
+    eq(Object.keys(SISTER_BOXES).sort(), Object.keys(BOXES).sort());
+    for (const [who, boxes] of [['sister', SISTER_BOXES], ['noodle', PRAYER_BOXES.noodle], ['sister', PRAYER_BOXES.sister]]) {
+        for (const [name, b] of Object.entries(boxes)) {
+            const [vx, vy, vw] = Cast.viewBoxOf(name, 'full', {who}, boxes !== SISTER_BOXES);
+            ok(vx <= b[0] && vx + vw >= b[1] && vy <= b[2], `${who} ${name} cut in a window`);
+        }
+    }
+    for (const [key, c] of Object.entries(Cast.CAST)) {
+        for (const who of ['noodle', 'sister']) {
+            const b = c.prayer ? PRAYER_BOXES[who][c.pose] : who === 'sister' ? SISTER_BOXES[c.pose] : BOXES[c.pose];
+            ok(b[0] >= x && b[1] <= x + w && b[2] >= y, `${who} ${key} is cut`);
+        }
+    }
 });
 
 test('the look: anything in, a valid look out, the stored default is the default', () => {

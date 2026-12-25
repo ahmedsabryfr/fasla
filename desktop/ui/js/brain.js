@@ -9,11 +9,14 @@ import {engineConfig, normalize} from './settings-schema.js';
 import {trayIcon} from './tray-icon.js';
 import {trayKey} from '../core/cast.js';
 import {menubarItem} from './menubar-item.js';
+import {NAME_AT, STEP, STILLS} from '../core/wave.js';
+import {calmMotion} from './actor.js';
 import {wiggleAngle, wiggleMs} from '../core/motion.js';
 import * as Panels from '../core/panels.js';
 import {MOVES} from '../core/motion.js';
 import {homeMonitor, place} from './placement.js';
 import {Updates} from '../core/updates.js';
+import {Places} from '../core/places.js';
 
 const WIGGLE_FRAMES = 14; // the menu bar item draws the posture wiggle as this many pictures
 const mac = bridge.os === 'mac';
@@ -31,6 +34,7 @@ let esc = false;
 let lastWant = '';
 let lastTray = '';
 let wiggled = 0;
+let waved = 0;
 let drawing = Promise.resolve();
 let introTimer = 0;
 let geo = null;          // the screens as the native side last measured them
@@ -44,7 +48,7 @@ let checking = false;
 
 // ---- the platform contract for core/app.js
 
-// The core reads synchronously, so the two documents are loaded once and kept here.
+// The core reads synchronously, so the documents are loaded once and kept here.
 const storage = {
     read: name => docs[name] ? JSON.parse(JSON.stringify(docs[name])) : null,
     write: (name, data) => {
@@ -55,8 +59,26 @@ const storage = {
 
 const sense = () => ({
     quietReasons: sensed.reasons.filter(r => settings[`pause-on-${r}`]),
+    reasons: sensed.reasons,
     idleMs: sensed.idleMs,
+    tz: zone(),
 });
+
+// The computer's time zone. A new formatter every time: people travel.
+const zone = () => bridge.zone?.() || new Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+// The cities this computer's clock could mean, for the first run. Read once, when it is needed.
+async function loadCities() {
+    try {
+        const places = new Places(await (await fetch(new URL('../core/data/cities.json', import.meta.url))).json());
+        model.cities = places.suggest(zone(), 8);
+    } catch (e) {
+        console.error('Fasla: could not read the cities', e);
+        model.cities = [];
+    }
+    if (app)
+        render();
+}
 
 // ---- life cycle
 
@@ -72,6 +94,8 @@ function boot() {
     model.settings = settings;
     model.updates = updates;
     model.save = changes => saveSettings(changes);
+    model.loadCities = loadCities;
+    app.setPrayers(settings);
     app.connect(onApp);
     // Back within minutes of a lock in the middle of a break: start() reopens it.
     app.start();
@@ -116,7 +140,7 @@ async function main() {
     bridge.invoke('place_all');
 
     const loaded = await bridge.invoke('load') ?? {};
-    docs = {log: loaded.log ?? null, state: loaded.state ?? null};
+    docs = {log: loaded.log ?? null, state: loaded.state ?? null, prayer: loaded.prayer ?? null};
     settings = normalize(loaded.settings);
     updates = new Updates(loaded.version);
     updates.load(loaded.updates, bridge.now());
@@ -143,6 +167,7 @@ async function main() {
         if (app) {
             model.settings = settings;
             app.setConfig(engineConfig(settings));
+            app.setPrayers(settings);
             app.waterGoal = settings['water-goal'];
             app.refresh();
         }
@@ -170,8 +195,10 @@ function onAction(name, arg) {
         return;
     if (name === 'menuOpened') {
         model.menuOpened();
-    } else if (name === 'openLook' || name === 'openSettings') {
-        tab = {name: name === 'openLook' ? 'look' : 'settings', n: tab.n + 1};
+    } else if (['openLook', 'openSettings', 'openPrayer'].includes(name)) {
+        if (name === 'openPrayer')
+            model.act(app, name);
+        tab = {name: name === 'openLook' ? 'look' : 'settings', page: name === 'openPrayer' ? 'prayer' : 'main', n: tab.n + 1};
         bridge.invoke('open_window', {name: 'settings'});
     } else if (name === 'openStats') {
         bridge.invoke('open_window', {name: 'stats'});
@@ -297,7 +324,7 @@ function publish(force = false) {
 
     const want = {
         // 'toast' is the native side's word for "clicks go through": him hanging there, and the panels nobody answers
-        card: card && (['hang', 'eye', 'done', 'away'].includes(card) ? 'toast' : card),
+        card: card && (['hang', 'eye', 'done', 'away', 'praysoon', 'prayback'].includes(card) ? 'toast' : card),
         alert,
         glow: !!glow,
         // macOS cannot grey other apps
@@ -342,6 +369,14 @@ function updateItem(bar) {
     }
     if (bar.wiggling)
         return;
+    // the small wave while the screen is shared: ten pictures, and the prayer's name comes in with the last ones
+    if (bar.wave && bar.wave !== waved) {
+        waved = bar.wave;
+        if (!calmMotion()) {
+            draw(STILLS.length, i => ({cast: bar.cast, look: settings.look, bar, wave: STILLS[i], quiet: i * STEP < NAME_AT}), tooltip, STEP * 1000, 'wave');
+            return;
+        }
+    }
     const look = {cast: bar.cast, look: settings.look, bar: {tone: bar.tone, text: bar.text, line: bar.line === null ? null : Math.round(bar.line * 26) / 26, dot: bar.dot}};
     const key = JSON.stringify([look, tooltip]);
     if (key === lastTray)
@@ -351,15 +386,15 @@ function updateItem(bar) {
 }
 
 // Draw in order, so a slow picture never lands after a newer one.
-function draw(frames, lookAt, tooltip) {
+function draw(frames, lookAt, tooltip, ms = wiggleMs() / frames, name = 'wiggle') {
     drawing = drawing.then(async () => {
         for (let i = 0; i < frames; i++) {
             const look = lookAt(i);
             const icon = await menubarItem(look);
             // title: the words in the picture, for VoiceOver (and for the checks)
-            await bridge.invoke('set_tray', {tooltip, icon, title: look.bar.text, ...frames > 1 ? {frame: 'wiggle'} : {}});
+            await bridge.invoke('set_tray', {tooltip, icon, title: look.bar.text, ...frames > 1 ? {frame: name} : {}});
             if (frames > 1)
-                await new Promise(r => setTimeout(r, wiggleMs() / frames));
+                await new Promise(r => setTimeout(r, ms));
         }
         if (frames > 1)
             lastTray = '';

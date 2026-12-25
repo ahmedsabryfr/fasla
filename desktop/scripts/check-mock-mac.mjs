@@ -3,6 +3,7 @@
 // the Dock, and a display showing another app's fullscreen Space. Placement follows mock/mac.js.
 //   cd desktop && node scripts/check-mock-mac.mjs [--shots <dir>] [--headed]
 import {agrees, finish, frame, gone, launch, meet, mock, ok, openDesk, press, says, see, sel, setSetting, settle, shot, step, through, until, visible, warp} from './check-kit.mjs';
+import {prayerSteps} from './check-prayer.mjs';
 
 const VIEW = {width: 2800, height: 1100};
 const near = (a, b, what, tol = 1.5) => ok(Math.abs(a - b) <= tol, `${what}: ${Math.round(a)} vs ${Math.round(b)}`);
@@ -351,5 +352,7 @@ await step('one display, no notch, an app full screen: the panel still comes, th
     near((await sheet(notchless, 'popover')).y, s.y + 24, 'menu top');
 });
 await notchless.close();
+
+await prayerSteps('mac', VIEW);
 
 await finish();

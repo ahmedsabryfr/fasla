@@ -10,8 +10,7 @@
 //   light     the warm light on his floor, a PALETTE name; edge: a coloured rim and how strong; ground: its colour
 //   every     on every screen, not only the one with his home
 //
-// Prayer: a card for it is one more line here (calm, light 'lilac'), a kind in core/surfaces.js picture(), and the
-// prayer clothes as the look it is drawn in.
+// The prayer panels are calm and lilac. He wears his prayer clothes on them: the cast key says so (core/cast.js).
 export const PANELS = Object.freeze({
     due: {w: 440, h: 184, fig: 160, text: [24, 24, 260]},
     owed: {w: 420, h: 168, fig: 148, text: [24, 24, 240]},
@@ -25,6 +24,13 @@ export const PANELS = Object.freeze({
     watch: {w: 440, h: 300, fig: 236, text: [24, 22, 270]},
     update: {w: 500, h: 166, fig: 144, text: [24, 26, 260], calm: true, light: 'mint'},
     notes: {w: 500, h: 240, fig: 144, text: [24, 26, 290], calm: true, light: 'mint'},
+    praysoon: {w: 360, h: 150, fig: 128, text: [24, 34, 210], calm: true, light: 'lilac'},
+    pray: {w: 500, h: 172, fig: 148, text: [24, 24, 340], calm: true, light: 'lilac'},
+    praybig: {w: 560, h: 228, fig: 200, text: [28, 34, 380], size: 'big', calm: true, light: 'lilac', every: true},
+    prayback: {w: 330, h: 150, fig: 128, text: [24, 44, 190], calm: true, light: 'lilac'},
+    prayzone: {w: 480, h: 172, fig: 148, text: [24, 24, 300], calm: true, light: 'lilac'},
+    city: {w: 440, h: 300, fig: 236, text: [24, 22, 270], light: 'lilac'},
+    times: {w: 440, h: 300, fig: 236, text: [24, 26, 270], light: 'lilac'},
     menu: {w: 380, h: 500, fig: 142, text: [24, 34, 214]},
 });
 
@@ -79,11 +85,14 @@ export function stageLayout(m, companion = false) {
 
 // The menu, top to bottom: his line of words and himself, the rows, one button, the quick ones, the foot. It is as
 // tall as its rows need; the Today page has one height. menu: core/surfaces.js picture().menu. Every y is from the top.
-export const MENU = Object.freeze({head: 34, floor: 160, rows: 170, row: 44, go: 50, quick: 50, foot: 46, side: 18, hills: 214, week: 352, today: 500});
+export const MENU = Object.freeze({head: 34, floor: 160, rows: 170, row: 44, go: 50, quick: 50, foot: 46, side: 18, hills: 214, week: 352, today: 500,
+    time: 34, place: 380, pause: 414, prayer: 530});
 export function menuLayout(menu) {
     const M = MENU;
     if (menu.page === 'today')
         return {h: M.today, foot: M.today - M.foot};
+    if (menu.page === 'prayer')
+        return {h: M.prayer, foot: M.prayer - M.foot};
     let y = M.rows + menu.rows.length * M.row + 8;
     const go = menu.go ? y : null;
     y += menu.go ? M.go : 0;

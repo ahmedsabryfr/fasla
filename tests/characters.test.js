@@ -1,5 +1,5 @@
-// Noodle and his sister, and their prayer clothes (core/noodle/characters.js): both draw in everything they wear, no hair
-// shows under the hood, and nothing here has become a choice in the look settings yet.
+// Noodle and his sister, and their prayer clothes (core/noodle/characters.js): both draw in everything they wear, and no
+// hair shows under the hood. Prayer clothes are never a choice in the look settings: the moment decides (core/cast.js).
 import * as Cast from '../core/cast.js';
 import * as Rig from '../core/noodle/index.js';
 import {arm, leg} from '../core/noodle/pose.js';
@@ -8,7 +8,7 @@ import {done, eq, ok, test} from './harness.js';
 const FACES = Object.keys(Rig.FACES);
 const CLEAN = /NaN|undefined|Infinity/;
 // the standing poses prayer clothes are for: arms at the sides, hands behind the back, one hand up, one hand out.
-// (the prayer poses themselves are still a design file, design/i-prayer/prayer-poses.js, not part of the app)
+// (the four the app uses are in core/noodle/poses/prayer.js)
 const base = {spine: [[100, 64], [100, 96], [100, 130], [100, 160]], head: [100, 41], pelvis: {tilt: 0}, shoulders: {tilt: 0},
     legs: [leg('L', [92, 200], [91, 233]), leg('R', [109, 200], [110, 233])], face: 'neutral'};
 const STANDING = {
@@ -87,11 +87,11 @@ test('an unknown character is Noodle, unknown prayer clothes are the default one
     eq(Rig.resolveLook({who: 'sister', prayer: 'cap'}).outfit, Rig.CHARACTERS.sister.prayer.a);
 });
 
-test('the look settings offer what they did before', () => {
+test('the look settings: the clothes they had, and no prayer clothes among them', () => {
     eq(Cast.LOOK_CHOICES.outfit, ['desk', 'hoodie', 'knit', 'rain', 'dungas']);
     eq(Cast.LOOK_CHOICES.top, ['bare', 'bow', 'strands']);
     eq(Cast.LOOK_CHOICES.hat, ['none', 'beanie', 'chef']);
-    ok(!('who' in Cast.LOOK_CHOICES) && !('prayer' in Cast.LOOK_CHOICES), 'the picker is a later pass');
+    ok(!('prayer' in Cast.LOOK_CHOICES), 'prayer clothes as a choice');
 });
 
 done();

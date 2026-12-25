@@ -11,12 +11,14 @@ const root = h('div', {class: 'scene'});
 document.body.append(root);
 const view = new PanelView(root);
 const {i} = roleOf(label);
-let fitted = '', middle = false;
+let fitted = '', middle = false, small = null;
 
 listen('state', s => {
     if (!s.geo?.monitors[i])
         return;
     const p = s.panel?.every ? s.panel : null;
+    if (s.panel && !p)
+        small = s.panel; // it may grow into this window in a moment
     let at = null, how = s.take ? 'freeze' : null;
     if (p) {
         const where = spot(p.kind, i, s.geo, Panels);
@@ -38,6 +40,13 @@ listen('state', s => {
     // he was hanging from his home on this screen already
     if (p && !view.p && !p.middle && s.panel.kind === 'late' && at.home.nx !== null)
         view.hang = {at};
+    // a prayer card that was up where he lives goes on from its own size
+    if (p && !view.p && small?.stage === p.stage && at.home.nx !== null) {
+        const was = spot(small.kind, i, s.geo, Panels), {win} = spot(p.kind, i, s.geo, Panels);
+        view.set(small, null, local({...was, win}));
+        view._go('hold');
+        view._frame();
+    }
     view.set(p, null, at, how);
 });
 

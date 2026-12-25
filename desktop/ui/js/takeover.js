@@ -91,6 +91,9 @@ listen('state', s => {
     take = s.take;
     at = performance.now();
     companion = take.at !== i;
+    // while a prayer waits for an answer the buttons stay, and nothing is counted
+    root.classList.toggle('prayer', !!take.prayer);
+    ring.style.display = take.step.ring === null ? 'none' : '';
     layout();
     if (step?.id !== take.step.id) {
         step = take.step;
@@ -111,6 +114,7 @@ listen('state', s => {
 function words() {
     const s = take.step, walk = s.clock !== null;
     line.classList.toggle('mint', s.id === 'end');
+    line.classList.toggle('lilac', take.light === 'lilac');
     fill(line, walk ? s.clock : [...title(s.title).childNodes]);
     fill(sub, companion && !walk ? '' : walk ? `${s.title.join(' ')} ${companion ? '' : s.sub}` : s.sub);
 }
@@ -127,7 +131,7 @@ function drawDock() {
     buttons = {};
     fill(dock, take.dock.map(b => {
         const hold = b.holdMs ? h('i', {class: 'hold'}) : null;
-        const el = h('button', {class: 'b b-soft', 'data-id': b.id, 'aria-label': b.name},
+        const el = h('button', {class: `b ${b.style === 'lilac' ? 'b-lilac' : 'b-soft'}`, 'data-id': b.id, 'aria-label': b.name},
             hold, h('span', {text: b.label}), b.value && h('small', {text: b.value}));
         if (hold)
             holdDown(el, b);
@@ -236,17 +240,17 @@ function frame() {
     const fig = {x: L.x, floor: L.floor, h: L.fig};
     sheet.set(rect, {
         opacity: gone ? 0 : appear, joined: 0, colour: k < .5 ? from.colour : C.stage, alpha: M.mix(1, .95, k),
-        light: {x: M.mix(f0.x - rect.x, L.x, k), y: M.mix(f0.floor - rect.y, L.floor, k), r: M.mix(f0.h * .85, innerHeight * .62, k), colour: C.pasta, k: 1 - z},
+        light: {x: M.mix(f0.x - rect.x, L.x, k), y: M.mix(f0.floor - rect.y, L.floor, k), r: M.mix(f0.h * .85, innerHeight * .62, k), colour: C[take.light], k: 1 - z},
     });
     // he is somewhere between two states of the clock: the ring moves on by itself
-    const ringNow = step.id === 'end' ? 1 : M.clamp(step.ring + (now - at) / 1000 / step.seconds);
+    const ringNow = step.id === 'end' || step.ring === null ? 1 : M.clamp(step.ring + (now - at) / 1000 / step.seconds);
     if (gone)
         actor.hide();
     else if (shutT)
         actor.set(calm ? {x: L.x, y: L.floor, h: L.fig, rot: 0, sx: 1, sy: 1, opacity: appear}
             : M.leave(now - shutT, {...fig, edge: homed ? homeEdge() : innerHeight, home: homed ? spot('hang', i, geo, Panels).home.home : 'pill', tox: homed ? homeRect().x + 29 : L.x}), step.cast, look, {ground: 1 - z});
     else if (k < 1)
-        actor.set({...M.glide(k, f0, fig, 24), opacity: from.fig ? 1 : k}, k < .5 && take.from ? take.from.kind : 'step-stand', look, {ground: 1 - Math.sin(k * Math.PI)});
+        actor.set({...M.glide(k, f0, fig, 24), opacity: from.fig ? 1 : k}, k < .5 && take.from ? take.prayer ? step.cast : take.from.kind : take.prayer ? step.cast : 'step-stand', look, {ground: 1 - Math.sin(k * Math.PI)});
     else
         actor.set({x: L.x, y: L.floor, h: L.fig, rot: 0, sx: 1, sy: idle(now).sy, opacity: appear}, step.cast, look, {ms: now - stepT + 200, blink: idle(now).blink});
 

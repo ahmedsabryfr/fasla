@@ -45,6 +45,7 @@ drawn() {
 helpers="const d=JSON.parse(require('fs').readFileSync('$T/drawn.json','utf8'));
   const flat=t=>(Array.isArray(t)?t.join(' '):t).replaceAll('\n',' ');
   const words=p=>[p.kicker,p.title,p.sub,p.big,p.line,p.link?.label,p.go?.label,...(p.notes??[]),...(p.tiles??[]).map(t=>t.label),
+    ...(p.choices??[]).map(c=>c.label),...(p.times??[]).flatMap(t=>[t.label,t.value]),
     ...(p.buttons??[]).map(b=>b.label),...(p.quick??[]).map(b=>b.label),...(p.rows??[]).flatMap(r=>[r.title,r.value]),...(p.foot??[]).map(f=>f.label)].filter(Boolean).map(flat);
   const said=(p,t)=>words(p).every(w=>t.includes(w));
   const panel=k=>d.panel?.kind===k&&d.texts.panels.some(t=>said(d.panel,t));
@@ -67,16 +68,21 @@ setting() {
 }
 fasla() { setting --schemadir "$schemas" set org.gnome.shell.extensions.fasla "$@"; }
 
-c overview hide; c idle 4000
+# the computer is in Cairo, whatever TZ says, so the first run has cities to offer
+c overview hide; c idle 4000; c zone Africa/Cairo
 
 echo "0 first run: hello, then what to watch"
 c intro; shot 00-hello 1.8
 drawn "hello, word for word" "panel('hello') && flat(d.panel.title)==='Hi. I\\'m Noodle.'"
 c act firstNext; shot 01-watch 1.4
-drawn "three things to watch, water off" "panel('watch') && d.panel.tiles.map(t=>t.on).join()==='true,true,false'"
+drawn "four things to watch, water off" "panel('watch') && d.panel.tiles.map(t=>t.on).join()==='true,true,false,true'"
 c act firstToggle water-enabled
 drawn "a click on water turns it on" "d.panel.tiles[2].on===true"
-c act firstToggle water-enabled; c act firstDone; sleep 1
+c act firstToggle water-enabled; c act firstDone; shot 01-city 1.4
+drawn "prayer times ask for a city, and guess none in silence" "panel('city') && d.panel.choices[0].label==='Cairo' && d.menu.rows.find(r=>r.id==='pray').value==='choose a city'"
+# the rest of this walk is about the breaks; the prayers have their own, at the end
+c act firstNoPrayer; sleep 1
+drawn "Not for me is the end of it" "!d.panel && !d.menu.rows.some(r=>r.id==='pray')"
 
 echo "1 minute 31: his face and a line, no number"
 c warp 1860 60; c clear
@@ -234,6 +240,54 @@ c break; sleep 1; off_on
 expect "the break is still there" "s.mode==='break'"
 drawn "and its screen" "d.take && d.texts.take.length>2"
 c leave; sleep 1
+
+echo "22 the other one: Noona, everywhere"
+c reset; c zone Africa/Cairo; c clear
+c intro; shot 30-hello 1.8; c act firstWho; shot 31-hello-noona 1.8
+drawn "she says hello instead, with her own words" "panel('hello') && flat(d.panel.title)==='Hi. I\\'m Noona.' && !/Noodle|\\b(he|him|his)\\b/i.test(JSON.stringify([d.menu.rows,d.menu.foot,d.menu.line,d.bar.tooltip,d.texts]))"
+
+echo "23 a day of prayer times in Cairo: 16 December 2026, Asr at 14:39 there"
+fasla prayer-enabled true; c at 2026-12-16T12:20:00Z; c act firstNext; c act firstDone; c act firstCity 0; shot 32-today-in-cairo 1.4
+drawn "today in Cairo, by its own clock" "panel('times') && flat(d.panel.title)==='Today in Cairo' && d.panel.times.find(t=>t.key==='asr').value==='14:39'"
+c act firstEnd; c at 2026-12-16T12:28:58Z; c at 2026-12-16T12:29:20Z; sleep .8
+drawn "ten minutes before: a line, and a countdown in the bar" "panel('praysoon') && chip('Asr 10m')"
+shot 33-heads-up .8
+sleep 9; c at 2026-12-16T12:39:10Z; shot 34-card 1.8
+drawn "at the time: the card, on one screen" "panel('pray') && !everywhere() && chip('Asr') && d.panel.buttons.length===2"
+c warp 300 10
+drawn "it stays" "panel('pray')"
+c warp 320 10; shot 35-every-screen 1.8
+drawn "after 10 minutes on both" "panel('praybig') && everywhere()"
+c warp 600 10; shot 36-full-screen 2.4
+drawn "after 20 the whole screen, with its buttons and no ring" "d.take?.prayer && d.take.step.ring===null && d.texts.take.slice(0,2).every(t=>t.includes(flat(d.take.step.title))) && d.take.dock.every(b=>d.texts.take[2].includes(b.label))"
+c act prayGo; sleep 1.5
+drawn "Going now takes it all away" "!d.take && !d.panel && d.texts.take===null"
+c idle 200000; c warp 240 20; c idle 0; c warp 1 1; sleep .4
+# the step of a second is what sees him back. It is up for five seconds: checked first, the picture after
+drawn "a short welcome" "panel('prayback')"
+shot 37-welcome-back .8
+c idle 4000; c quiet share; c at 2026-12-16T14:58:00Z; shot 38-wave .9; shot 39-wave-name 1.6
+drawn "a shared screen: a wave and the name, no card" "d.bar.wave>0 && !d.panel && chip('Maghrib 16:57')"
+c quiet dnd; c warp 2 1; shot 40-card-after-sharing 1.8
+drawn "the card once it is over, Do Not Disturb or not" "panel('pray')"
+c act prayLater; sleep 1
+drawn "later: it folds, the name stays in the bar" "!d.panel && chip('Maghrib 16:57')"
+c quiet none; c at 2026-12-16T16:00:00Z; c warp 5 1
+drawn "never answered: the last call" "panel('pray') && flat(d.panel.title)==='Maghrib ends at 18:20.' && d.panel.buttons.length===1"
+shot 41-last-call 2
+c act prayDismiss; c menu open; shot 42-menu 1.4
+drawn "the menu has the next prayer" "d.menu.rows.some(r=>r.id==='pray'&&r.title==='Isha'&&r.value==='18:20') && said(d.menu,d.texts.menu)"
+c act page prayer; shot 43-menu-prayer 1.4
+drawn "and a page with today" "d.menu.prayer.rows.length===6 && d.menu.prayer.rows.every(r=>d.texts.menu.includes(r.clock)) && d.texts.menu.includes(d.menu.prayer.place.label)"
+c act prayPause 3
+drawn "a pause says until when" "d.menu.prayer.line==='until Saturday'"
+c act prayResume; c menu close
+c zone Asia/Dubai; shot 44-trip 1.6
+drawn "a trip: whose times are these" "panel('prayzone') && d.panel.sub==='Prayer times are still for Cairo.'"
+c act prayKeep; c prefs prayer; shot 45-prayer-settings 2.5
+c prefs look; shot 46-look-noona 2
+fasla prayer-place "''"; c prefs prayer; shot 47-city-search 2.5
+drawn "without a city no time is shown" "d.menu.rows.find(r=>r.id==='pray').value==='choose a city' && !d.menu.prayer"
 
 # Shut down first: some problems only show while the shell tears Noodle down.
 "$here/tests/ctl.sh" "$T" down >/dev/null 2>&1

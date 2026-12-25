@@ -1,9 +1,11 @@
 /* Fasla's desktop windows. Warm aubergine, cooked-pasta yellow, mint for breaks, tomato for trouble, sky for eyes and
-   water. The colours are core/palette.js, kept by hand; tests/palette.test.js checks them.
+   water, lilac for prayer. The colours are core/palette.js, kept by hand; tests/palette.test.js checks them.
    Sizes and places of the panel come from core/panels.js, its moves from core/moves.js: js/panel.js sets both. */
 
 @font-face { font-family: Fredoka; src: url("core/fonts/Fredoka.ttf"); font-weight: 300 700; }
 @font-face { font-family: Nunito; src: url("core/fonts/Nunito.ttf"); font-weight: 200 1000; }
+/* the prayer names in Arabic */
+@font-face { font-family: "Baloo Bhaijaan 2"; src: url("core/fonts/BalooBhaijaan2.ttf"); font-weight: 400 800; }
 
 :root {
   --bg: #231320;
@@ -19,10 +21,13 @@
   --mint-deep: #2fb98a;
   --tomato: #ff6f61;
   --sky: #8fd6ff;
+  --lilac: #c3b8ff;
+  --lilac-deep: #8d80e0;
+  --lilac-ink: #1d1440;
   --sunk: rgba(18, 6, 14, .42);
   --soft: rgba(255, 242, 224, .1);
-  --display: Fredoka, "Segoe UI", sans-serif;
-  --text: Nunito, "Segoe UI", sans-serif;
+  --display: Fredoka, "Baloo Bhaijaan 2", "Segoe UI", sans-serif;
+  --text: Nunito, "Baloo Bhaijaan 2", "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 
@@ -76,12 +81,14 @@ em, i { font-style: normal; }
 .t1.pasta { color: var(--pasta); }
 .t1 em { color: var(--pasta); display: block; }
 .t1.mint em { color: var(--mint); }
+.t1.lilac em { color: var(--lilac); }
 .t2 { font: 600 15px/1.35 var(--text); color: var(--muted); margin-top: 5px; white-space: pre-line; }
 .w-final .t2, .w-hello .t2 { font-size: 17px; }
 .w-warning .t1 { font-size: 24px; }
 .count { font: 600 96px/1.05 var(--display); color: var(--pasta); font-variant-numeric: tabular-nums; }
 .kick { font: 500 13px var(--display); margin-bottom: 5px; color: var(--muted); }
 .w-update .kick, .w-notes .kick { color: var(--mint); }
+.kick.lilac { color: var(--lilac); }
 .bs { display: flex; gap: 9px; margin-top: 13px; align-items: center; }
 .w-warning .bs { margin-top: 6px; }
 .b { position: relative; font: 600 15px/1.27 var(--display); border-radius: 99px; padding: 9px 17px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
@@ -91,6 +98,9 @@ em, i { font-style: normal; }
 .b-mint { background: var(--mint); color: #08321f; box-shadow: 0 3px 0 var(--mint-deep); }
 .b-mint:hover { background: #a2f6d7; }
 .b-mint:active { box-shadow: 0 1px 0 var(--mint-deep); }
+.b-lilac { background: var(--lilac); color: var(--lilac-ink); box-shadow: 0 3px 0 var(--lilac-deep); }
+.b-lilac:hover { background: #d9d2ff; }
+.b-lilac:active { box-shadow: 0 1px 0 var(--lilac-deep); }
 .b-soft { background: var(--soft); }
 .b-soft:hover { background: rgba(255, 242, 224, .18); }
 .b:disabled { opacity: .45; cursor: default; }
@@ -117,11 +127,20 @@ em, i { font-style: normal; }
 .watch { display: grid; grid-template-columns: 126px 126px; gap: 10px; margin-top: 16px; }
 .watch .kind { height: 78px; }
 
+.watch .choice { height: 46px; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+.choice .ico { width: 17px; height: 17px; flex: none; color: var(--lilac); }
+.choice strong { font-size: 15px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.times { display: grid; grid-template-columns: repeat(3, 84px); gap: 8px 4px; margin-top: 14px; }
+.times small { display: block; font: 700 13px var(--text); color: var(--muted); }
+.times b { font: 600 20px var(--display); font-variant-numeric: tabular-nums; }
+
 /* ---------- the pill ---------- */
 .pill-wrap { padding: 2px 8px 12px; }
 .pill { display: flex; align-items: center; gap: 7px; height: 40px; min-width: 46px; padding: 0 14px 0 10px; border-radius: 99px; cursor: pointer;
   box-shadow: 0 0 0 1px var(--line), 0 3px 8px rgba(10, 2, 8, .5); font: 600 16px var(--display); transition: background var(--chip-ms), color var(--chip-ms); }
 .pill .noodle { pointer-events: none; }
+.pill-wave { height: 26px; flex: none; }
+.pill-wave svg { display: block; height: 100%; }
 .pill-line { width: 34px; height: 6px; border-radius: 6px; background: rgba(255, 242, 224, .22); overflow: hidden; }
 .pill-line i { display: block; height: 100%; border-radius: 6px; transition: width .6s; }
 .pill-dot { width: 9px; height: 9px; border-radius: 99px; flex: none; }
@@ -157,6 +176,20 @@ button.road:hover { background: rgba(255, 242, 224, .14); }
 .days i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; margin-bottom: 4px; font: 600 16px var(--display); box-shadow: inset 0 0 0 2px rgba(255, 242, 224, .25); }
 .days i.met { background: var(--mint); color: #08321f; box-shadow: none; }
 
+/* the prayer page */
+.ptime { left: 14px; right: 14px; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 11px; font: 500 16px var(--display); }
+.ptime .ar { flex: 1; font-size: 15px; color: var(--muted); }
+.ptime b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.ptime.next { background: rgba(195, 184, 255, .14); }
+.ptime.now { background: rgba(195, 184, 255, .26); }
+.ptime.dim > * { opacity: .6; }
+.ptime.small { font-size: 14px; }
+.place { left: 14px; right: 14px; height: 26px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px; font: 700 13px var(--text); color: var(--muted); text-align: left; }
+.place:hover { background: rgba(255, 242, 224, .08); }
+.place b { color: var(--ink); }
+.place .ico { width: 16px; height: 16px; }
+.pause-title { font: 700 13px var(--text); color: var(--muted); }
+
 /* ---------- the room at the last call (js/glow.js) ---------- */
 .room { position: fixed; inset: 0; pointer-events: none; background: rgba(29, 15, 26, var(--room-opacity)); opacity: 0; transition: opacity var(--room-in-ms) ease-in-out; }
 .room::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 12vw rgba(255, 111, 97, .75); animation: warm var(--room-ms) var(--room-ease) infinite; }
@@ -172,15 +205,20 @@ button.road:hover { background: rgba(255, 242, 224, .14); }
 .take-title { font-family: var(--display); font-weight: 600; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .take-title em { color: var(--pasta); }
 .take-title.mint em { color: var(--mint); }
+.take-title.lilac em { color: var(--lilac); }
 .take-sub { font-weight: 700; color: var(--muted); }
 .take-top { font-family: var(--display); font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 .take { cursor: none; }
 .take.awake, .take.companion.awake { cursor: auto; }
 .take.companion.awake { cursor: pointer; }
 .dock { position: absolute; left: 0; right: 0; bottom: 3.2vh; z-index: 4; display: flex; gap: 10px; justify-content: center; align-items: center; opacity: 0; transition: opacity var(--dock-ms); pointer-events: none; }
-.awake .dock, .dock:focus-within { opacity: var(--on, 0); pointer-events: auto; }
-.dock .b { overflow: hidden; background: rgba(255, 242, 224, .12); }
-.dock .b:hover { background: rgba(255, 242, 224, .2); }
+.take.prayer { cursor: auto; }
+.awake .dock, .prayer .dock, .dock:focus-within { opacity: var(--on, 0); pointer-events: auto; }
+.dock .b { overflow: hidden; }
+.dock .b-soft { background: rgba(255, 242, 224, .12); }
+.dock .b-lilac { background: var(--lilac); }
+.dock .b-lilac:hover { background: #d9d2ff; }
+.dock .b-soft:hover { background: rgba(255, 242, 224, .2); }
 .dock .b span, .dock .b small { position: relative; }
 .dock small { font: 700 13px var(--text); color: var(--muted); }
 .dock-hint { font: 700 14px var(--text); color: var(--muted); margin-left: 6px; }
@@ -231,6 +269,14 @@ button.road:hover { background: rgba(255, 242, 224, .14); }
 .set-sub { font-weight: 600; font-size: 12.5px; color: var(--muted); }
 .set.off { opacity: .45; }
 .set input[type="number"] { width: 84px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink); font: 600 15px var(--text); text-align: right; }
+.set select, .search { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--pop); color: var(--ink); font: 600 14.5px var(--text); max-width: 250px; }
+.search { width: 100%; max-width: none; padding: 11px 14px; font-size: 16px; }
+button.set { width: 100%; text-align: left; }
+button.set:hover { background: rgba(255, 242, 224, .06); }
+.day-times { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.day-times h3 { width: 100%; font: 500 15.5px var(--display); }
+.day-times small { display: block; font: 700 12.5px var(--text); color: var(--muted); }
+.day-times b { font: 600 17px var(--display); font-variant-numeric: tabular-nums; }
 .switch { position: relative; width: 46px; height: 26px; flex: none; }
 .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .switch span { position: absolute; inset: 0; border-radius: 99px; background: rgba(255, 242, 224, .16); transition: background .15s; pointer-events: none; }

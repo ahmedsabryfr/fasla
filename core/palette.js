@@ -29,6 +29,11 @@ export const PALETTE = {
     water: '#16384f',     // he asks for a glass
     skyInk: '#0d2a3d',
     stage: '#2b1424',     // the break screen
+    lilac: '#c3b8ff',     // prayer times
+    lilacDeep: '#8d80e0', // its button's edge
+    lilacInk: '#1d1440',
+    pray: '#3a3157',      // a prayer is near, or put off
+    prayInk: '#d9d2ff',
 };
 
 // Noodle's home in each tone (core/look.js barState): [background, ink, the line's colour].
@@ -43,6 +48,8 @@ export const CHIP = {
     water: [P.water, P.eyeInk],
     held: [P.held, P.heldInk],
     off: [P.chip, P.dim],
+    pray: [P.lilac, P.lilacInk],
+    prayNear: [P.pray, P.prayInk],
 };
 
 // Pairs that are close on purpose: two names, two roles. The check does not call them drift.

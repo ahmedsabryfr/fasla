@@ -10,6 +10,8 @@ export const DRAWINGS = {
     gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
     up: '<path d="M12 20V6M6 11l6-6 6 6"/>',
     back: '<path d="M14 6l-6 6 6 6"/>',
+    pray: '<path d="M3 20h18M8 20V7M8 20l10-5"/><circle cx="8" cy="4.6" r="1.4"/>',
+    pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>',
     next: '<path d="M10 6l6 6-6 6"/>',
 };
 

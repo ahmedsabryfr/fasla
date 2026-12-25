@@ -5,6 +5,7 @@ import {fill, h, noodle} from './dom.js';
 import {stats as S} from '../core/copy.js';
 import {dayKey, lastDays, streak, summarize} from '../core/stats.js';
 import {statsHead} from '../core/surfaces.js';
+import {whoOf} from '../core/who.js';
 
 document.title = 'Fasla · all history';
 const REDRAW_MS = 5000;
@@ -79,7 +80,7 @@ function draw(log, live) {
         sum.water = live.day.water;
     const run = streak(days, dayKey(now));
     const goal = live?.settings?.['water-goal'] ?? 8;
-    const top = statsHead({sum, sits: sitsOf(today, open), firstDay: Object.keys(days).length === 0, streak: run, waterGoal: goal, clock: clockOf});
+    const top = statsHead({sum, sits: sitsOf(today, open), firstDay: Object.keys(days).length === 0, streak: run, waterGoal: goal, clock: clockOf, who: whoOf(live?.settings?.look)});
     const tile = ({big, cap}) => h('div', {class: 'tile'}, h('div', {class: 'tile-big', text: big}), h('div', {class: 'tile-cap', text: cap}));
     const week7 = lastDays(days, now, 7);
 

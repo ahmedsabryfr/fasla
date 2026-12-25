@@ -21,7 +21,7 @@ const native = {
     os: OS,
     offset: 0,
     locked: false,
-    docs: {log: null, state: null, settings: null, updates: null},
+    docs: {log: null, state: null, settings: null, updates: null, prayer: null},
     version: '0.1.2',        // the version this pretend app is; "offer an update" offers a later one
     update: null,            // what update_check finds: {version, notes} or null
     wins: new Map(),         // label -> {el, frame, role, m, w, h, visible}
@@ -31,6 +31,7 @@ const native = {
     pillPos: null,
     popoverHiddenAt: 0,
     after: new Map(),        // label -> 'show' or 'focus', done once the brain has placed it
+    zone: null,              // the computer's time zone, for a trip; null is the browser's own
     lastState: null,
     log: [],
     monitors: MONITORS,
@@ -58,6 +59,7 @@ native.port = (label, win) => ({
         return Promise.resolve(() => native.listeners.splice(native.listeners.indexOf(l), 1));
     },
     now: () => Date.now() + native.offset,
+    zone: () => native.zone,
 });
 
 // json in, a fresh copy per window, made in that window's own realm
@@ -377,6 +379,13 @@ native.warp = (seconds, step = 20) => {
         left -= d;
         tick();
     }
+    clock();
+};
+
+// Put the clock at a time (ms), forward or back, in one jump: what a clock change or a sleep looks like.
+native.at = ms => {
+    native.offset = ms - Date.now();
+    tick();
     clock();
 };
 

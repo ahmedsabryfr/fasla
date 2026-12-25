@@ -1,4 +1,4 @@
-// The menu that hangs from the chip: what is next, one button, and the Today page behind a turn. It is the same panel
+// The menu that hangs from the chip: what is next, one button, and the Today and prayer pages behind a turn. It is the same panel
 // as the others (lib/sheet.js) inside the shell's own popup menu, which brings the grab, Esc and the arrow keys.
 // It opens fast and he does not flip: a thing done often should not perform.
 // Every word and row comes from the menu in the core/surfaces.js picture, its places from core/panels.js.
@@ -17,6 +17,7 @@ import {Sheet} from './sheet.js';
 import {animate, button, hbox, icon, label, pill, px, rgb, scale, text, vbox, wordsOn} from './ui.js';
 
 const S = PANELS.menu, F = PANEL.fillet;
+const STAY = ['page', 'water', 'prayPause', 'prayResume'];
 const HILL_W = 332, HILL_H = 88, HILLS = 112;
 
 export class Menu {
@@ -40,7 +41,7 @@ export class Menu {
         this.actor = new Figure(pictures, this.root);
         this.actor.size(S.fig);
         this.frames = new Frames(this.root, () => this._frame());
-        this.root.set_size(px(S.w + 2 * F), px(MENU.today));
+        this.root.set_size(px(S.w + 2 * F), px(MENU.prayer));
 
         // it draws its own way in: the shell's would scale and fade the whole of it
         const open = menu.open.bind(menu);
@@ -64,7 +65,7 @@ export class Menu {
         this.openT = Date.now();
         this.pageT = 0;
         this._page = 'main';
-        this._shape = null;
+        this._shape = this._was = null;
         this._draw();
         this.frames.start();
     }
@@ -74,9 +75,9 @@ export class Menu {
         this.actor.rest(false);
     }
 
-    // Close first, then do it. The page switch, the glass and the water stay in the menu.
+    // Close first, then do it. The page switch, the glass and the prayer pause stay in the menu.
     _run(name, arg) {
-        if (!['page', 'water'].includes(name))
+        if (!STAY.includes(name))
             this._menu.close(animate() ? 1 : 0);
         this._actions[name](arg);
     }
@@ -89,9 +90,10 @@ export class Menu {
         if (key !== this._built) {
             this._built = key;
             if (m.page !== this._page) {
+                this._was = this._cast;
                 this._page = m.page;
                 this.pageT = Date.now();
-                this._side = m.page === 'today' ? 1 : -1;
+                this._side = m.page === 'main' ? -1 : 1;
             }
             this._build(m);
         }
@@ -114,7 +116,7 @@ export class Menu {
         const focus = global.stage.key_focus, id = focus && this.page.contains(focus) ? focus.name : null;
         this.page.destroy_all_children();
         const l = menuLayout(m), today = m.today;
-        const head = today ?? m;
+        const head = today ?? m.prayer ?? m;
         const top = vbox('');
         top.set_position(px(24), px(MENU.head - 6));
         top.add_child(text(head.big, 'noodle-menu-big', 214));
@@ -148,6 +150,21 @@ export class Menu {
             });
             at(week, MENU.week, HILL_W, 24);
             at(this._foot([{...today.back, id: 'back'}, {...today.history, id: 'history'}], run), l.foot);
+        } else if (m.prayer) {
+            const p = m.prayer;
+            p.rows.forEach((r, i) => at(this._time(r), MENU.rows + i * MENU.time, S.w - 28, 14));
+            const box = hbox('noodle-road-box', {x_expand: true});
+            box.add_child(icon(this._pics, p.place.icon, C.muted, 16));
+            box.add_child(label(p.place.label, 'noodle-foot-title noodle-place'));
+            box.add_child(label(p.place.sub, 'noodle-small', {x_expand: true}));
+            at(button(box, 'noodle-place-btn', () => run(p.place.action), {name: 'place', accessible_name: `${p.place.label}, ${p.place.sub}`}), MENU.place, S.w - 28, 14);
+            if (p.pauseTitle)
+                at(label(p.pauseTitle, 'noodle-small'), MENU.pause, w - 12, 24);
+            const row = hbox('noodle-quick');
+            for (const b of p.pause)
+                row.add_child(pill(b, run, {props: {x_expand: true, name: b.id}}));
+            at(row, MENU.pause + (p.pauseTitle ? 22 : 12));
+            at(this._foot([{...p.back, id: 'back'}, {...p.settings, id: 'settings'}], run), l.foot);
         } else {
             m.rows.forEach((r, i) => at(this._road(r, run), MENU.rows + i * MENU.row, S.w - 28, 14));
             if (m.go)
@@ -164,6 +181,18 @@ export class Menu {
             this.page.get_children().flatMap(c => [c, ...c.get_children()]).find(c => c.name === id)?.grab_key_focus();
     }
 
+    // one line of the prayer page: the name, in Arabic too, and its time
+    _time(r) {
+        const box = hbox('noodle-road-box', {x_expand: true});
+        box.add_child(label(r.names[0], 'noodle-road-title'));
+        box.add_child(label(r.names[1] ?? '', 'noodle-road-value noodle-ar', {x_expand: true}));
+        box.add_child(label(r.clock, 'noodle-road-title noodle-num'));
+        const line = new St.Bin({child: box, style_class: `noodle-ptime ${r.now ? 'noodle-ptime-now' : r.next ? 'noodle-ptime-next' : ''}`});
+        if (r.dim || r.small)
+            box.opacity = 150;
+        return line;
+    }
+
     _road(r, run) {
         const box = hbox('noodle-road-box', {x_expand: true});
         box.add_child(icon(this._pics, r.icon, C[r.colour], 20));
@@ -175,7 +204,7 @@ export class Menu {
             box.add_child(plus);
         }
         const cls = `noodle-road ${r.first ? 'noodle-road-first' : ''}`;
-        const el = r.action ? button(box, `${cls} noodle-road-go`, () => run(r.action), {name: r.id}) : new St.Bin({child: box, style_class: cls});
+        const el = r.action ? button(box, `${cls} noodle-road-go`, () => run(r.action, r.arg), {name: r.id}) : new St.Bin({child: box, style_class: cls});
         if (r.action)
             el.accessible_name = `${r.title}, ${r.value}`;
         return el;
@@ -252,13 +281,13 @@ export class Menu {
         const k = calm ? 1 : M.at(t, 0, MOVES.menu.ms), all = calm ? M.at(t, 0, MOVES.reducedMs) : 1;
         const box = {x: F, y: 0, w: S.w, h: tall, r: PANEL.radius}, r = M.mixRect(M.closedRect({nx, edge: 0}), box, k);
         this.root.set_clip(-px(40), 0, px(S.w + 2 * F + 80), Math.round(px(tall)) + px(60));
-        this.sheet.set(r, {opacity: k > .01 ? all : 0, light: {x: nx - r.x, y: MENU.floor - 2 - r.y, r: 120, colour: C.pasta, k}});
+        this.sheet.set(r, {opacity: k > .01 ? all : 0, light: {x: nx - r.x, y: MENU.floor - 2 - r.y, r: 120, colour: m.prayer ? C.lilac : C.pasta, k}});
         // the words belong to the open panel, whatever size the sheet has on the way
         const turn = calm ? 1 : M.at(now - this.pageT, 0, 300, 'inOut');
         this.page.set_position(px(box.x - r.x), px(-r.y));
         this.page.opacity = Math.round((calm ? 1 : M.at(t, 120, 300)) * turn * 255);
         this.page.translation_x = px(26 * this._side * (1 - turn)) || 0;
-        const page = m.page === 'today', cast = m.today?.cast ?? m.cast, before = page ? m.cast : 'pleased';
+        const cast = this._cast = m.today?.cast ?? m.prayer?.cast ?? m.cast, before = this._was ?? cast;
         this.actor.set({
             x: nx, y: M.mix(0, MENU.floor, calm ? 1 : M.at(t, 60, 320, 'back')), h: S.fig, rot: 0, act: 'stand',
             sx: turn < 1 ? Math.abs(1 - 2 * turn) * .9 + .1 : 1, sy: 1, opacity: Math.min(1, k) * all,

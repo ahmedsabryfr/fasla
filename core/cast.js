@@ -3,16 +3,18 @@
 // hang.cast, take.step.cast, menu.cast, statsHead().cast); each app draws it with the rig in ./noodle/
 // (drawActor where he moves, drawFigure where he stands still, drawTray for the bare head).
 //
-// The look (face, head top, skin, outfit, hat) is one stored setting, `look`, a JSON string. normalizeLook() turns
-// anything into a valid look; unknown values fall back to the default.
-import {BOXES} from './cast-boxes.js';
+// The look (who, face, head top, skin, outfit, hat) is one stored setting, `look`, a JSON string. normalizeLook() turns
+// anything into a valid look; unknown values fall back to the default. who: 'sister' is Noona; a look without it is Noodle.
+import {BOXES, PRAYER_BOXES, SISTER_BOXES} from './cast-boxes.js';
 import * as Rig from './noodle/index.js';
+import {whoOf} from './who.js';
 
 // ---- the cast
 //
 // pose: a key of Rig.POSES. expr: the face, when it differs from the pose's own. tray: a Rig.TRAY_STATES key for the
 // top bar / tray / menu bar head. kind: 'full' (whole body) unless 'bust' is wanted at every size.
 // blink: false for a face whose eyes are shut already.
+// prayer: true when it is worn in prayer clothes, whatever the everyday outfit is. Only around a prayer.
 // anim: the moving version, where the app can draw one (core/acting/, the desktop only for now).
 // The comments say where a pose is a stand-in for one not made yet (Noodle Studio work, see the integration proposal).
 export const CAST = {
@@ -60,6 +62,11 @@ export const CAST = {
     'sit-slump': {pose: 'slump', expr: 'slump', tray: 'slump'},
     'sit-late': {pose: 'late', expr: 'panic', tray: 'late'},
     'sit-melt': {pose: 'slump', expr: 'ouch', tray: 'slump'},          // stand-in: melting is missing
+    // around a prayer
+    'pray-soon': {pose: 'praySoon', tray: 'praySoon', prayer: true},
+    'pray-still': {pose: 'prayStill', tray: 'prayStill', prayer: true},
+    'pray-wait': {pose: 'prayWait', tray: 'prayWait', prayer: true},
+    'pray-back': {pose: 'prayBack', tray: 'prayBack', prayer: true},
 };
 
 // The steps of the break (copy.js stretches[].cast and walk) and their figures.
@@ -105,7 +112,11 @@ export const LOOK_CHOICES = Object.freeze({
     hat: ['none', ...Object.keys(HAT_LOOKS).filter(k => k in Rig.HATS)],
 });
 
+const FIELDS = ['face', 'top', 'skin', 'outfit', 'hat'];
+
 // Anything in (an object, a JSON string, garbage), a valid look out, fields in a fixed order.
+// Noona's own hair and clothes are what she has when the look names none, so top and outfit may be missing for her.
+// `other` holds what the one who is not here was wearing, so going back and forth loses nothing.
 export function normalizeLook(raw) {
     let o = raw;
     if (typeof o === 'string') {
@@ -117,37 +128,75 @@ export function normalizeLook(raw) {
     }
     if (!o || typeof o !== 'object' || Array.isArray(o))
         o = {};
-    const out = {};
-    for (const k of ['face', 'top', 'skin', 'outfit', 'hat']) {
+    const who = whoOf(o), out = {};
+    for (const k of FIELDS) {
         if (LOOK_CHOICES[k].includes(o[k]))
             out[k] = o[k];
-        else if (k in DEFAULT_LOOK)
+        else if (k in DEFAULT_LOOK && (k === 'face' || who === 'noodle'))
             out[k] = DEFAULT_LOOK[k];
+    }
+    if (who !== 'noodle')
+        out.who = who;
+    if (o.other && typeof o.other === 'object') {
+        const kept = clothes(o.other);
+        if (Object.keys(kept).length)
+            out.other = kept;
     }
     return out;
 }
 
-// "Make him yours": the rows of choices, in order. core/copy.js look has their words.
-export const LOOK_ROWS = [['top', ['bare', 'bow', 'strands']], ['outfit', ['desk', 'hoodie', 'knit', 'dungas', 'rain']], ['face', ['dots', 'eyes']]];
+const clothes = o => Object.fromEntries(FIELDS.filter(k => k !== 'face' && LOOK_CHOICES[k].includes(o[k])).map(k => [k, o[k]]));
+
+// "Make him yours": the rows of choices, in order. core/copy.js look has their words. 'own' is Noona's own hair and
+// clothes (core/noodle/characters.js).
+export const LOOK_ROWS = [['who', ['noodle', 'sister']], ['top', ['bare', 'bow', 'strands']], ['outfit', ['desk', 'hoodie', 'knit', 'dungas', 'rain']], ['face', ['dots', 'eyes']]];
+// Her hair stays: a bow or a strand on her bare head looks like she lost it.
+const SISTER_ROWS = LOOK_ROWS.filter(([f]) => f !== 'top').map(([f, v]) => [f, f === 'outfit' ? ['own', ...v.filter(x => x !== 'desk')] : v]);
+export const lookRows = raw => whoOf(raw) === 'sister' ? SISTER_ROWS : LOOK_ROWS;
+
+// Which choice of a row a look has.
+export function chosen(raw, field) {
+    const l = normalizeLook(raw);
+    return field === 'who' ? whoOf(l) : l[field] ?? 'own';
+}
 
 // The look after one choice. Some outfits bring their own hat, which would hide the head the user picks in the row
 // above, so an outfit picked here comes without it; the skin is his own.
 export function choose(raw, field, value) {
     const look = normalizeLook(raw);
+    if (field === 'who') {
+        if (value === whoOf(look))
+            return look;
+        return normalizeLook({...look.other, face: look.face, who: value, other: clothes(look)});
+    }
+    if (value === 'own') {
+        const next = {...look};
+        for (const k of field === 'outfit' ? ['outfit', 'skin', 'hat'] : [field])
+            delete next[k];
+        return normalizeLook(next);
+    }
     return normalizeLook(field === 'outfit' ? {...look, outfit: value, skin: 'egg', hat: 'none'} : {...look, [field]: value});
 }
 
 // The stored form, and a cache key: the same look always gives the same string.
 export const lookKey = raw => JSON.stringify(normalizeLook(raw));
 
-// The look as the rig takes it.
-export function rigLook(raw) {
+// The look as the rig takes it. moment: a cast key, which may ask for prayer clothes.
+export function rigLook(raw, moment = null) {
     const l = normalizeLook(raw);
-    const out = {face: l.face, top: l.top, outfit: l.outfit};
+    const out = {face: l.face};
+    if (l.who)
+        out.who = l.who;
+    if (l.top)
+        out.top = l.top;
+    if (l.outfit)
+        out.outfit = l.outfit;
     if (l.skin)
         out.skin = l.skin;
     if (l.hat)
         out.hat = l.hat === 'none' ? null : HAT_LOOKS[l.hat];
+    if (moment !== null && castOf(moment).prayer)
+        out.prayer = 'a';
     return out;
 }
 
@@ -164,18 +213,20 @@ const r1 = n => Math.round(n * 10) / 10;
 function headwear(look) {
     const L = rigLook(look);
     const hat = L.hat !== undefined ? L.hat : Rig.OUTFITS[L.outfit]?.hat;
-    return L.top !== 'bare' || !!hat;
+    return !!L.top && L.top !== 'bare' || !!hat;
 }
 
-// The viewBox for a pose: [x, y, w, h]. pose: a POSES name (or a pose object: the whole canvas then).
-export function viewBoxOf(pose, frame = 'full', look = DEFAULT_LOOK) {
+// The viewBox for a pose: [x, y, w, h]. pose: a POSES name (or a pose object: the whole canvas then). dressed: in
+// prayer clothes.
+export function viewBoxOf(pose, frame = 'full', look = DEFAULT_LOOK, dressed = false) {
     const p = typeof pose === 'string' ? Rig.POSES[pose] : pose;
     if (frame === 'bust')
         return [r1(p.head[0] - 44), r1(p.head[1] - 34), 88, 88];
-    const b = typeof pose === 'string' ? BOXES[pose] : null;
+    const who = whoOf(look);
+    const b = typeof pose === 'string' ? (dressed && PRAYER_BOXES[who][pose]) || (who === 'sister' ? SISTER_BOXES : BOXES)[pose] : null;
     if (!b)
         return [-10, VB_Y, 220, VB_BOTTOM - VB_Y];
-    const top = Math.min(VB_Y, (headwear(look) ? b[3] : b[2]) - PAD);
+    const top = Math.min(VB_Y, (headwear(look) || dressed ? b[3] : b[2]) - PAD);
     return [b[0] - PAD, top, b[1] - b[0] + 2 * PAD, VB_BOTTOM - top];
 }
 
@@ -184,7 +235,7 @@ export function viewBoxOf(pose, frame = 'full', look = DEFAULT_LOOK) {
 // Everything a picture depends on: the rig's pose, its options and the look. Equal specs draw equal pictures.
 function spec(key, look, height, opts) {
     const f = figure(key, height, opts);
-    const vb = viewBoxOf(f.pose, f.frame, look);
+    const vb = viewBoxOf(f.pose, f.frame, look, !!castOf(key).prayer);
     if (opts.side === 'R')
         vb[0] = r1(200 - vb[0] - vb[2]); // mirrored about the canvas middle
     const ro = {viewBox: vb.join(' ')};
@@ -198,7 +249,7 @@ function spec(key, look, height, opts) {
         ro.noGround = true;
     if (height / vb[3] < 0.6)
         ro.lod = 'small'; // fatter lines, fewer details: a whole figure under about 150 px
-    return {f, vb, ro, L: rigLook(look)};
+    return {f, vb, ro, L: rigLook(look, key)};
 }
 
 // A moment as an SVG string: {svg, ratio (width / height), frame, figure}. look: anything normalizeLook takes.
@@ -212,7 +263,7 @@ export function drawFigure(key, look, height = 200, opts = {}) {
 // width / height of drawFigure's picture, without drawing it.
 export function ratioOf(key, look, height = 200, opts = {}) {
     const f = figure(key, height, opts);
-    const vb = viewBoxOf(f.pose, f.frame, look);
+    const vb = viewBoxOf(f.pose, f.frame, look, !!castOf(key).prayer);
     return vb[2] / vb[3];
 }
 
@@ -249,17 +300,17 @@ function actorSpec(key, h, {blink = 0, side, air = false} = {}) {
         ro.side = side;
     if (air)
         ro.noGround = true;
-    if (h <= 170)
+    if (h <= (c.prayer ? 120 : 170)) // the flowers on her isdal go with the small drawing
         ro.lod = 'small';
     return {pose: c.pose, ro};
 }
 export function drawActor(key, look, h, opts = {}) {
     const s = actorSpec(key, h, opts);
-    return Rig.render(s.pose, rigLook(look), opts.idp ? {...s.ro, idp: opts.idp} : s.ro);
+    return Rig.render(s.pose, rigLook(look, key), opts.idp ? {...s.ro, idp: opts.idp} : s.ro);
 }
 export const actorKey = (key, look, h, opts = {}) => {
     const s = actorSpec(key, h, opts);
-    return JSON.stringify(['actor', s.pose, s.ro, rigLook(look)]);
+    return JSON.stringify(['actor', s.pose, s.ro, rigLook(look, key)]);
 };
 
 // ---- where he stands in the windows that do not move
@@ -278,7 +329,9 @@ export const STAGES = Object.freeze({
 // The figure for a surface: {height, width, frame}. Draw him at `height` with `frame` and centre him in `width`.
 export function stage(name, look = DEFAULT_LOOK) {
     const s = STAGES[name];
-    const {height, width} = slot(s.keys, look, s.height, s.maxWidth);
+    // her hair stands higher than his bare head: a taller picture then, not a smaller girl
+    const room = whoOf(look) === 'sister' ? Math.max(...s.keys.map(k => viewBoxOf(castOf(k).pose, 'full', look)[3])) / (VB_BOTTOM - VB_Y) : 1;
+    const {height, width} = slot(s.keys, look, Math.round(s.height * room), s.maxWidth);
     return {height, width, frame: 'full'};
 }
 

@@ -1,6 +1,7 @@
 // Noodle's home in the top bar: his face, a line that fills through the hour, and a few letters only when they
 // matter. A click opens the menu (lib/menu.js), or counts the glass when he asks for one.
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
@@ -8,6 +9,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 import * as M from '../core/moves.js';
 import {CHIP, PALETTE as C} from '../core/palette.js';
+import {NAME_AT, STEP, STILLS, WAVE_W} from '../core/wave.js';
 import {Menu} from './menu.js';
 import {Head} from './noodle.js';
 import {Frames} from './panel.js';
@@ -19,11 +21,16 @@ class NoodleIndicator extends PanelMenu.Button {
         super._init(Menu.ALIGN, 'Fasla');
         this._wiggled = 0;
         this._tone = null;
+        this._waved = 0;
+        this._pics = pictures;
 
         this._box = hbox('noodle-ind', {y_align: Clutter.ActorAlign.CENTER});
         this._box.set_pivot_point(.5, .5);
         this._mini = new Head(pictures, 'fresh', 20);
         this._box.add_child(this._mini.actor);
+        // the small wave, in place of his head while it plays
+        this._wave = new St.Widget({y_align: Clutter.ActorAlign.CENTER, visible: false});
+        this._box.add_child(this._wave);
         this._line = new St.Widget({style_class: 'noodle-ind-line', y_align: Clutter.ActorAlign.CENTER, visible: false});
         this._fill = new St.Widget({x: 0, y: 0});
         this._line.add_child(this._fill);
@@ -79,6 +86,11 @@ class NoodleIndicator extends PanelMenu.Button {
         }
         this._text.text = b.text;
         this._text.visible = !!b.text;
+        if (b.wave && b.wave !== this._waved)
+            this._waveNow();
+        else if (!b.wave)
+            this._waveOver();
+        this._waved = b.wave;
         // Seconds that count down keep their widest width, so the bar does not shift as the digits change.
         if (b.tone === 'eye') {
             const [, w] = this._text.clutter_text.get_preferred_width(-1);
@@ -93,6 +105,46 @@ class NoodleIndicator extends PanelMenu.Button {
         if (b.dot)
             this._dot.style = `background-color: ${C[b.dot]};`;
         this._menuView.update(p.menu);
+    }
+
+    // The screen is shared and it is time for a prayer: a wave, and then its name. Ten finished pictures, a fifth of a
+    // second each (core/wave.js). With animations off the name is simply there.
+    _waveNow() {
+        this._waveOver();
+        if (!animate())
+            return;
+        let i = 0;
+        const show = () => {
+            this._wave.style = `background-image: url("${this._pics.wave(STILLS[i])}"); background-size: contain; width: ${20 * WAVE_W / 24}px; height: 20px;`;
+        };
+        show();
+        this._mini.actor.hide();
+        this._wave.show();
+        this._text.opacity = 0;
+        this._waveId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, STEP * 1000, () => {
+            i++;
+            if (i * STEP >= NAME_AT && this._text.opacity === 0)
+                this._text.ease({opacity: 255, duration: 500, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            if (i < STILLS.length) {
+                show();
+                return GLib.SOURCE_CONTINUE;
+            }
+            this._waveId = 0;
+            this._wave.hide();
+            this._mini.actor.show();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _waveOver() {
+        if (!this._waveId)
+            return;
+        GLib.source_remove(this._waveId);
+        this._waveId = 0;
+        this._wave.hide();
+        this._mini.actor.show();
+        this._text.remove_all_transitions();
+        this._text.opacity = 255;
     }
 
     // Something came home.
@@ -116,6 +168,9 @@ class NoodleIndicator extends PanelMenu.Button {
     }
 
     _onDestroy() {
+        if (this._waveId)
+            GLib.source_remove(this._waveId);
+        this._waveId = 0;
         this._frames?.destroy();
         this._frames = null;
         this._menuView.destroy();

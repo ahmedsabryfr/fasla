@@ -51,9 +51,9 @@ class Words {
         const el = this.actor = vbox(`noodle-words noodle-words-${p.kind}`);
         el.set_position(px(left), px(top));
         if (p.kicker)
-            el.add_child(label(p.kicker, 'noodle-kick', {x_align: Clutter.ActorAlign.START}));
+            el.add_child(label(p.kicker, `noodle-kick ${s.light === 'lilac' ? 'noodle-kick-lilac' : ''}`, {x_align: Clutter.ActorAlign.START}));
         const title = text('', `noodle-title ${s.size ? `noodle-title-${s.size}` : ''} ${p.tone === 'pasta' ? 'noodle-pasta' : ''}`, width);
-        setTitle(title, p.title, s.light === 'mint' ? 'mint' : 'pasta');
+        setTitle(title, p.title, ['mint', 'lilac'].includes(s.light) ? s.light : 'pasta');
         el.add_child(title);
         if (p.sub !== null)
             el.add_child(this.sub = text(p.sub, 'noodle-sub', width));
@@ -71,12 +71,19 @@ class Words {
         }
         if (p.tiles)
             el.add_child(this._tiles(p.tiles, pictures, run));
+        if (p.choices)
+            el.add_child(this._choices(p.choices, pictures, run));
+        if (p.times)
+            el.add_child(this._times(p.times));
         if (p.buttons.length || p.link) {
             const row = hbox('noodle-buttons', {x_align: Clutter.ActorAlign.START});
             for (const b of p.buttons)
                 row.add_child(pill(b, run));
-            if (p.link)
-                row.add_child(button(p.link.label, 'noodle-link', () => run(p.link.action), {y_align: Clutter.ActorAlign.CENTER}));
+            if (p.link) {
+                const link = button(p.link.label, 'noodle-link', () => run(p.link.action), {y_align: Clutter.ActorAlign.CENTER});
+                link.accessible_name = p.link.name ?? p.link.label;
+                row.add_child(link);
+            }
             el.add_child(row);
         }
         el.add_child(this.left = label('', 'noodle-left', {x_align: Clutter.ActorAlign.START, visible: false}));
@@ -105,6 +112,36 @@ class Words {
             b.accessible_name = t.label;
             row.add_child(b);
             this.tiles[t.key] = {b, sw, knob, colour: C[t.colour]};
+        });
+        return grid;
+    }
+
+    // "Which city are you in?": a button each, two in a row
+    _choices(list, pictures, run) {
+        const grid = vbox('noodle-watch');
+        let row = null;
+        list.forEach((c, i) => {
+            if (i % 2 === 0)
+                grid.add_child(row = hbox('noodle-watch-row'));
+            const box = hbox('noodle-choice-box');
+            box.add_child(icon(pictures, 'pin', C.lilac, 18));
+            box.add_child(label(c.label, 'noodle-btn-label'));
+            row.add_child(button(box, 'noodle-kind noodle-choice', () => run(c.action, c.arg), {accessible_name: c.label}));
+        });
+        return grid;
+    }
+
+    // the day's prayer times, three in a row
+    _times(list) {
+        const grid = vbox('noodle-times');
+        let row = null;
+        list.forEach((t, i) => {
+            if (i % 3 === 0)
+                grid.add_child(row = hbox(''));
+            const box = vbox('noodle-time');
+            box.add_child(label(t.label, 'noodle-small', {x_align: Clutter.ActorAlign.START}));
+            box.add_child(label(t.value, 'noodle-time-at', {x_align: Clutter.ActorAlign.START}));
+            row.add_child(box);
         });
         return grid;
     }
@@ -359,7 +396,7 @@ export class PanelView {
         this.sheet.set(rect, {
             opacity, joined, colour, rim: (s.edge ?? 0) * light,
             light: {x: fig.x - rect.x, y: rect.h - PANEL.floor + 2, r: g.h * .85, colour: C[s.light ?? 'pasta'], k: light},
-            clicks: this.mode !== 'out' && (p.buttons.length > 0 || !!p.tiles),
+            clicks: this.mode !== 'out' && (p.buttons.length > 0 || !!p.tiles || !!p.choices),
         });
         this.actor.set(fig, cast);
         if (done) {

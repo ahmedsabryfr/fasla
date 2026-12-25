@@ -30,6 +30,11 @@ const SHIPPED = {
     // added with the redesign: three switches, one choice, and the small ones
     'move-enabled': ['b', true], 'water-enabled': ['b', false], 'strictness': ['s', ''], 'bar-number': ['b', false],
     'sound-grow': ['b', false], 'grayscale': ['b', false],
+    // added with the prayer times
+    'prayer-enabled': ['b', true], 'prayer-place': ['s', ''], 'prayer-method': ['s', 'auto'], 'prayer-asr': ['s', 'standard'],
+    'prayer-high-lat': ['s', 'auto'], 'prayer-strictness': ['s', 'ladder'], 'prayer-heads-up-min': ['i', 10, 0, 30],
+    'prayer-jumuah': ['b', true], 'prayer-jumuah-heads-up-min': ['i', 30, 0, 90], 'prayer-bar': ['s', 'soon'], 'prayer-names': ['s', 'both'],
+    ...Object.fromEntries(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].flatMap(k => [[`prayer-on-${k}`, ['b', true]], [`prayer-adjust-${k}`, ['i', 0, -30, 30]]])),
 };
 
 test('every GNOME key keeps its name, type, default and range', () => {
@@ -79,10 +84,10 @@ test('rows follow the platform and its words', () => {
     eq(row('gnome', 'intro-shown').kind, 'intro');
     ok(!row('gnome', 'debug') && !row('mac', 'grayscale') && !row('gnome', 'takeover-enabled'), 'hidden rows drawn');
     eq(row('gnome', 'eye-sec').dependsOn, 'eye-enabled');
-    // three switches and one choice up front, the numbers one level down
+    // four switches and one choice up front, the numbers one level down
     for (const p of ['gnome', 'windows', 'mac']) {
         eq(rowsFor(p).filter(g => g.page === 'main').flatMap(g => g.rows).map(r => [r.key, r.kind]),
-            [['move-enabled', 'switch'], ['eye-enabled', 'switch'], ['water-enabled', 'switch'], ['strictness', 'choice']], p);
+            [['move-enabled', 'switch'], ['eye-enabled', 'switch'], ['water-enabled', 'switch'], ['prayer-enabled', 'switch'], ['strictness', 'choice']], p);
         ok(rowsFor(p).every(g => g.page === 'main' || g.page in PAGES), `${p}: a group on no page`);
     }
 });

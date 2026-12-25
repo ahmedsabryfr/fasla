@@ -4,7 +4,9 @@
 // The chip has its own background, so it reads on a light or a dark menu bar alike.
 // Its colours are core/palette.js CHIP, as on the pill and in the GNOME bar.
 import {drawTray, trayKey} from '../core/cast.js';
+import {lookKey} from '../core/cast.js';
 import {CHIP, PALETTE} from '../core/palette.js';
+import {PICTURES, WAVE_W, waveSvg} from '../core/wave.js';
 import {svgImage} from './tray-icon.js';
 
 const SCALE = 2;
@@ -24,18 +26,27 @@ function headImage(key, look) {
     return heads.get(k);
 }
 
-// {cast, look, bar: {tone, text, line, dot}, angle} -> {w, h, rgba}. cast: a core/cast.js moment, look: the stored
+// a picture of the wave (core/wave.js PICTURES)
+function waveImage(name, look) {
+    const k = `wave|${name}|${lookKey(look)}`;
+    if (!heads.has(k))
+        heads.set(k, svgImage(waveSvg(PICTURES[name], look)));
+    return heads.get(k);
+}
+
+// {cast, look, bar: {tone, text, line, dot}, angle, wave, quiet} -> {w, h, rgba}. wave: his head waves, one of PICTURES.
+// quiet: the words keep their place but are not there yet. cast: a core/cast.js moment, look: the stored
 // look, bar: what core/look.js barState says. angle (degrees) tips his head for the posture wiggle.
-export async function menubarItem({cast, look, bar, angle = 0}) {
+export async function menubarItem({cast, look, bar, angle = 0, wave = null, quiet = false}) {
     const [bg, ink, lineColour] = CHIP[bar.tone] ?? CHIP.rest;
-    const font = `600 ${12.5 * SCALE}px Fredoka, sans-serif`;
-    await document.fonts.load(font);
-    const img = await headImage(cast, look);
+    const font = `600 ${12.5 * SCALE}px Fredoka, "Baloo Bhaijaan 2", sans-serif`;
+    await document.fonts.load(font, bar.text || undefined);
+    const img = await (wave ? waveImage(wave, look) : headImage(cast, look));
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     ctx.font = font;
-    const nw = NOODLE_H, line = !bar.text && bar.line !== null;
+    const nw = NOODLE_H, iw = wave ? nw * WAVE_W / 24 : nw, line = !bar.text && bar.line !== null;
     const words = bar.text ? Math.ceil(ctx.measureText(bar.text).width / SCALE) + 4 : line ? LINE_W + 5 : 0;
     const w = Math.ceil(4 + nw + words + (bar.dot ? 9 : 0) + (words || bar.dot ? 7 : 4));
     canvas.width = w * SCALE;
@@ -62,10 +73,10 @@ export async function menubarItem({cast, look, bar, angle = 0}) {
     ctx.save();
     ctx.translate(4 + nw / 2, top + NOODLE_H);
     ctx.rotate(angle * Math.PI / 180);
-    ctx.drawImage(img, -nw / 2, -NOODLE_H, nw, NOODLE_H);
+    ctx.drawImage(img, -nw / 2, -NOODLE_H, iw, NOODLE_H);
     ctx.restore();
 
-    if (bar.text) {
+    if (bar.text && !quiet) {
         ctx.font = font.replace(`${12.5 * SCALE}px`, '12.5px');
         ctx.fillStyle = ink;
         ctx.textBaseline = 'middle';

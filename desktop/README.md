@@ -35,7 +35,7 @@ desktop/
     mock.js           the shared part: commands, events, clock, sensors
     win.js  mac.js    each desktop and what it measures for placement.js
   scripts/serve.mjs   static server for the mock
-  scripts/check-mock.mjs  check-mock-mac.mjs   the repeatable UI checks (check-kit.mjs is shared)
+  scripts/check-mock.mjs  check-mock-mac.mjs   the repeatable UI checks (check-kit.mjs and check-prayer.mjs are shared)
   scripts/make-icon.mjs    the app icon source
 ```
 
@@ -106,7 +106,7 @@ The menu bar item is the tray icon: `set_tray` gets the chip at 2x, shown 18 pt 
 
 ### Files
 
-`%APPDATA%\app.fasla.breakreminder\` on Windows, `~/Library/Application Support/app.fasla.breakreminder/` on macOS: `settings.json`, `log.json`, `state.json` (same shapes as on GNOME), and on Windows `place.json` (the pill position). Writes go to a `.tmp` file, then a rename.
+`%APPDATA%\app.fasla.breakreminder\` on Windows, `~/Library/Application Support/app.fasla.breakreminder/` on macOS: `settings.json`, `log.json`, `state.json`, `prayer.json` (same shapes as on GNOME), and on Windows `place.json` (the pill position). Writes go to a `.tmp` file, then a rename.
 
 ## Build on Windows
 

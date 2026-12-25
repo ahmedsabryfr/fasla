@@ -74,7 +74,7 @@ export class Sheet {
 // ---- the words, one layer per panel. Its size is fixed, so nothing re-flows while the panel grows
 
 const DOTS = d => d && h('em', {'aria-hidden': 'true'}, Array.from({length: d.total}, (_, i) => h('i', {class: i < d.left ? '' : 'used'})));
-const BUTTON = {go: 'b-go', soft: 'b-soft', mint: 'b-go b-mint'};
+const BUTTON = {go: 'b-go', soft: 'b-soft', mint: 'b-go b-mint', lilac: 'b-go b-lilac'};
 
 export function pill(b, run = act) {
     return h('button', {class: `b ${BUTTON[b.style] ?? 'b-soft'}`, 'aria-label': b.name, 'data-action': b.action, disabled: b.enabled === false,
@@ -90,15 +90,18 @@ function words(p) {
     const s = sizeOf(p.kind), [left, top, width] = s.text;
     const live = {};
     const el = h('div', {class: `words w-${p.kind}`, style: `left:${left}px;top:${top}px;width:${width}px`},
-        p.kicker && h('div', {class: 'kick', text: p.kicker}),
-        title(p.title, `${s.size ?? ''} ${p.tone ?? ''} ${s.light === 'mint' ? 'mint' : ''}`),
+        p.kicker && h('div', {class: `kick ${p.tone === 'lilac' ? 'lilac' : ''}`, text: p.kicker}),
+        title(p.title, `${s.size ?? ''} ${p.tone ?? ''} ${['mint', 'lilac'].includes(s.light) ? s.light : ''}`),
         p.sub !== null && (live.sub = h('div', {class: 't2', text: p.sub})),
         p.big && (live.big = h('div', {class: 'count', text: p.big})),
         p.notes && h('ul', {class: 'notes'}, p.notes.map(n => h('li', {text: n}))),
         p.tiles && h('div', {class: 'watch'}, p.tiles.map(t => (live[t.key] = h('button', {class: 'kind', role: 'switch', 'aria-checked': t.on, 'aria-label': t.label,
             style: `--on:${C[t.colour]}`, onclick: () => act(t.action, t.arg)}, icon(t.icon), h('i', {class: 'sw'}, h('i')), h('strong', {text: t.label}))))),
+        p.choices && h('div', {class: 'watch'}, p.choices.map(c => h('button', {class: 'kind choice', 'data-action': c.action, onclick: () => act(c.action, c.arg)},
+            icon('pin'), h('strong', {text: c.label})))),
+        p.times && h('div', {class: 'times'}, p.times.map(t => h('span', {}, h('small', {text: t.label}), h('b', {text: t.value})))),
         (p.buttons.length > 0 || p.link) && h('div', {class: 'bs'}, p.buttons.map(b => pill(b)),
-            p.link && h('button', {class: 'lk', text: p.link.label, 'data-action': p.link.action, onclick: () => act(p.link.action)})),
+            p.link && h('button', {class: 'lk', text: p.link.label, 'aria-label': p.link.name, 'data-action': p.link.action, onclick: () => act(p.link.action)})),
         live.left = h('div', {class: 'left-over', hidden: true}));
     return {el, live, id: p.id};
 }

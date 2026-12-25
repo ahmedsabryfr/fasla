@@ -52,8 +52,8 @@ export async function launch() {
     browser = await chromium.launch({headless: !argv.includes('--headed')});
 }
 
-export async function openDesk(query = '', viewport = {width: 2720, height: 1000}) {
-    const page = await browser.newPage({viewport, timezoneId: zoneWhereItIs(HOUR)});
+export async function openDesk(query = '', viewport = {width: 2720, height: 1000}, timezoneId = zoneWhereItIs(HOUR)) {
+    const page = await browser.newPage({viewport, timezoneId});
     page.on('console', m => {
         if (m.type() === 'error' || m.type() === 'warning')
             errors.push(`${m.type()}: ${m.text()} (${m.location().url})`);
@@ -110,14 +110,22 @@ export async function agrees(page, label, kind) {
 export const press = (page, label, name) => frame(page, label).getByRole('button', {name, exact: true}).click();
 export const through = (page, label) => page.locator(sel(label)).evaluate(e => e.classList.contains('through'));
 
-// First run: hello, then what he should watch.
+// First run: hello, then what he should watch, then the city for the prayer times. The runs that are not about them say
+// no there (check-prayer.mjs says yes).
 export async function meet(page) {
     await says(page, 'card', "Hi. I'm Noodle.", 6000);
     await press(page, 'card', 'Hi, Noodle');
     await says(page, 'card', 'What should I watch?');
     await press(page, 'card', "That's it, go");
-    await gone(page, 'card');
+    await noPrayer(page);
     ok(await mock(page, m => m.docs.settings?.['intro-shown']) === true, 'intro-shown not saved');
+}
+
+export async function noPrayer(page) {
+    await says(page, 'card', 'Which city are you in?');
+    await press(page, 'card', 'Not for me');
+    await gone(page, 'card');
+    ok(await mock(page, m => m.docs.settings?.['prayer-enabled']) === false, 'prayer-enabled not saved');
 }
 
 export async function setSetting(page, key, value) {

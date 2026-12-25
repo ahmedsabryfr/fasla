@@ -79,7 +79,7 @@ export function icon(pictures, name, colour, size) {
 }
 
 // A button of the core/surfaces.js picture: {label, name, style, action, arg, dots, icon, enabled}.
-const STYLE = {go: 'noodle-go', mint: 'noodle-go noodle-go-mint', soft: 'noodle-soft'};
+const STYLE = {go: 'noodle-go', mint: 'noodle-go noodle-go-mint', soft: 'noodle-soft', lilac: 'noodle-go noodle-go-lilac'};
 export function pill(b, run, {pictures = null, props = {}} = {}) {
     const box = hbox('noodle-btn-box', {x_align: Clutter.ActorAlign.CENTER});
     if (b.icon && pictures)
