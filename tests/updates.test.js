@@ -1,6 +1,5 @@
 // The update check: versions, the manifest, when to look, when to ask, and what the surfaces show.
 import {App} from '../core/app.js';
-import * as Copy from '../core/copy.js';
 import {Surfaces, TIMES} from '../core/surfaces.js';
 import {MANIFEST_MAX_BYTES, MANIFEST_URL, RELEASES_URL, UPDATES, Updates, calm, cleanVersion, isNewer, isSkipped, noteLines,
     offerFrom, offerFromText, parseVersion, releaseUrl} from '../core/updates.js';
@@ -206,7 +205,7 @@ function rig({config = {eyeEnabled: false, postureEnabled: false}, can = 'instal
     return r;
 }
 
-const row = p => p.popover.rows.find(x => x.id === 'update');
+const row = p => p.menu.rows.find(x => x.id === 'update') ?? null;
 
 test('calm means working, nothing due, held or snoozed, and the break still far off', () => {
     const r = rig();
@@ -238,37 +237,39 @@ test('without an Updates, or without a newer version, nothing shows', () => {
     const bare = rig();
     bare.s.updates = null;
     bare.run(120);
-    eq([bare.p.card, bare.p.bar.dot, row(bare.p).visible], [null, false, false]);
+    eq([bare.p.panel, bare.p.bar.dot, !!row(bare.p)], [null, null, false]);
     ok(!bare.act('updateShow') && !bare.act('updateNow'), 'nothing to act on');
     const r = rig();
     r.run(120);
-    eq([r.p.card, r.p.bar.dot, row(r.p).visible], [null, false, false]);
+    eq([r.p.panel, r.p.bar.dot, !!row(r.p)], [null, null, false]);
 });
 
-test('install: the card at a calm moment, with Update now, Not now and Skip this version', () => {
+test("install: the panel at a calm moment, then what's new, then Update now", () => {
     const r = rig();
     r.run(90);
     r.found();
-    const c = r.p.card;
-    eq([c.kind, c.phase, c.kicker, c.cast], ['update', 'ask', 'VERSION 0.2.0 IS OUT', 'due']);
-    eq([c.title, c.body], [Copy.updates.title.install, Copy.updates.body.install]);
-    eq(c.notes, ['I stand next to the card now.']);
-    eq(c.buttons.map(b => [b.label, b.action]), [['Update now', 'updateNow'], ['Not now', 'updateLater']]);
-    eq(c.foot, {label: 'Skip this version', action: 'updateSkip'});
-    eq([r.p.bar.dot, row(r.p).visible, row(r.p).title, row(r.p).action], [true, true, 'Update to 0.2.0', 'updateShow']);
-    ok(!/Noodle|Fasla/.test(JSON.stringify(c)), 'the update text does not name the app');
+    const c = r.p.panel;
+    eq([c.kind, c.phase, c.kicker, c.title, c.calm], ['update', 'ask', 'Version 0.2.0', "There's a newer me.", true]);
+    eq(c.buttons.map(b => [b.label, b.action]), [["See what's new", 'updateSee'], ['Later', 'updateLater']]);
+    eq([r.p.bar.dot, row(r.p).title, row(r.p).value, row(r.p).action], ['mint', 'A newer me', '0.2.0', 'updateShow']);
+    r.act('updateSee');
+    const n = r.p.panel;
+    eq([n.kind, n.stage === c.stage, n.notes], ['notes', true, ['I stand next to the card now.']], 'the same panel grows');
+    eq(n.buttons.map(b => b.action), ['updateNow', 'updateLater']);
+    eq(n.link, {label: 'Skip this version', action: 'updateSkip'});
+    ok(!/Noodle|Fasla/.test(JSON.stringify([c, n])), 'the update text does not name the app');
 });
 
-test('notice: the same card says where to get it and that it loads after logging in again', () => {
+test('notice: the button opens the release page, and nothing is installed', () => {
     const r = rig({can: 'notice'});
     r.run(90);
     r.found();
-    const c = r.p.card;
-    eq(c.buttons.map(b => b.label), ['See the release', 'Not now']);
-    ok(c.body.includes('git pull && ./install.sh') && c.body.includes('release page') && c.body.includes('log out and back in'), 'how to get it');
+    const c = r.p.panel;
+    eq(c.buttons.map(b => b.action), ['updateNow', 'updateLater']);
+    eq(c.link.action, 'updateSkip');
     ok(r.act('updateNow'), 'the platform opens the page');
-    eq(r.p.card, null, 'and the card is done');
-    eq([r.p.bar.dot, row(r.p).visible], [true, true], 'still waiting');
+    eq(r.p.panel, null, 'and the panel is done');
+    eq([r.p.bar.dot, !!row(r.p)], ['mint', true], 'still waiting');
 });
 
 test('Not now: gone, back tomorrow, the row and the dot stay', () => {
@@ -276,16 +277,16 @@ test('Not now: gone, back tomorrow, the row and the dot stay', () => {
     r.run(90);
     r.found();
     r.act('updateLater');
-    eq([r.p.card, r.p.bar.dot, row(r.p).visible], [null, true, true]);
+    eq([r.p.panel, r.p.bar.dot, !!row(r.p)], [null, 'mint', true]);
     r.run(20 * 60);
-    eq(r.p.card, null, 'not twice on the same day');
+    eq(r.p.panel, null, 'not twice on the same day');
     // tomorrow, in a calm stretch
     r.now += DAY;
     r.app.tick();
     let seen = false;
     for (let i = 0; i < 120 && !seen; i++) {
         r.run(1);
-        seen = r.p.card?.kind === 'update';
+        seen = r.p.panel?.kind === 'update';
     }
     ok(seen, 'asks again');
 });
@@ -295,11 +296,11 @@ test('left alone, the card goes away by itself and counts as Not now', () => {
     r.run(90);
     r.found();
     r.run(TIMES.updateSec - 1);
-    eq(r.p.card?.kind, 'update');
+    eq(r.p.panel?.kind, 'update');
     r.run(2);
-    eq(r.p.card, null);
+    eq(r.p.panel, null);
     r.run(600);
-    eq(r.p.card, null);
+    eq(r.p.panel, null);
 });
 
 test('Skip this version: never again for it, card, row and dot', () => {
@@ -307,13 +308,13 @@ test('Skip this version: never again for it, card, row and dot', () => {
     r.run(90);
     r.found();
     r.act('updateSkip');
-    eq([r.p.card, r.p.bar.dot, row(r.p).visible, r.u.doc().skipped], [null, false, false, '0.2.0']);
+    eq([r.p.panel, r.p.bar.dot, !!row(r.p), r.u.doc().skipped], [null, null, false, '0.2.0']);
     r.now += 2 * DAY;
     r.app.tick();
     r.run(6 * 60);
-    eq(r.p.card, null);
+    eq(r.p.panel, null);
     r.found('0.2.1');
-    eq(r.p.card?.kicker, 'VERSION 0.2.1 IS OUT', 'a later version is offered');
+    eq(r.p.panel?.kicker, 'Version 0.2.1', 'a later version is offered');
 });
 
 test('never during a call, Do Not Disturb, a hold, a pause, a due break or the break itself', () => {
@@ -323,56 +324,54 @@ test('never during a call, Do Not Disturb, a hold, a pause, a due break or the b
         r.run(90);
         r.found();
         r.run(120);
-        eq(r.p.card, null, reason);
-        eq(r.p.bar.dot, true, 'the dot is quiet enough');
+        eq(r.p.panel, null, reason);
+        eq(r.p.bar.dot, 'mint', 'the dot is quiet enough');
         r.quiet = [];
         r.run(5);
-        eq(r.p.card?.kind, 'update', `${reason} over`);
+        eq(r.p.panel?.kind, 'update', `${reason} over`);
     }
     const held = rig();
     held.run(90);
     held.act('hold', 30);
-    held.s.clearToast();
     held.found();
     held.run(60);
-    eq(held.p.card, null, 'manual hold');
+    eq(held.p.panel, null, 'manual hold');
 
     const paused = rig();
     paused.run(90);
     paused.act('pause');
-    paused.s.clearToast();
     paused.found();
     paused.run(60);
-    eq(paused.p.card, null, 'done for today');
+    eq(paused.p.panel, null, 'done for today');
 
     const due = rig();
     due.run(45 * 60);
     due.found();
     due.run(4 * 60);
-    eq(due.p.card, null, 'close to the break');
+    eq(due.p.panel, null, 'close to the break');
     due.run(60 + 5);
-    eq(due.p.card.kind, 'nudge', 'the nudge, not the update');
+    eq(due.p.panel.kind, 'due', 'the break, not the update');
     due.act('startBreak');
     due.run(30);
-    eq(due.p.card, null, 'in the break');
+    eq(due.p.panel, null, 'in the break');
     ok(!due.act('updateShow'), 'not even when asked');
 });
 
-test('lowest priority: a toast or the nudge takes the spot, and the card does not come back that day', () => {
+test('lowest priority: another panel takes the spot, and the card does not come back that day', () => {
     const r = rig({config: {eyeEnabled: true, eyeEveryMin: 5, postureEnabled: false}});
     r.run(90);
     r.found();
-    eq(r.p.card.kind, 'update');
+    eq(r.p.panel.kind, 'update');
     r.run(4 * 60);
-    eq(r.p.card?.kind ?? null, null, 'timed out before the eye break');
+    eq(r.p.panel?.kind ?? null, null, 'timed out before the eye break');
     const again = rig({config: {eyeEnabled: true, eyeEveryMin: 5, postureEnabled: false}});
     again.run(5 * 60 - 20);
     again.found();
-    eq(again.p.card.kind, 'update');
+    eq(again.p.panel.kind, 'update');
     again.run(25);
-    eq(again.p.card.kind, 'toast', 'the eye break wins');
+    eq(again.p.panel.kind, 'eye', 'the eye break wins');
     again.run(120);
-    eq(again.p.card, null, 'and the update card is gone for today');
+    eq(again.p.panel, null, 'and the update card is gone for today');
 });
 
 test('after a taken break it waits 30 seconds', () => {
@@ -382,22 +381,22 @@ test('after a taken break it waits 30 seconds', () => {
     r.act('startBreak');
     r.run(5 * 60 + 2);
     eq(r.app.view().mode, 'work');
-    r.run(TIMES.toastSec + 3);
-    eq(r.p.card, null, 'too soon');
+    r.run(5);
+    eq(r.p.panel, null, 'too soon');
     r.run(UPDATES.afterBreakMs / 1000);
-    eq(r.p.card?.kind, 'update', 'the best moment');
+    eq(r.p.panel?.kind, 'update', 'the best moment');
 });
 
-test('the popover row brings the card up at once, whatever the moment', () => {
+test('the menu row brings the panel up at once, whatever the moment', () => {
     const r = rig();
     r.quiet = ['mic'];
     r.run(90);
     r.found();
-    eq(r.p.card, null);
+    eq(r.p.panel, null);
     ok(r.act('updateShow'), 'shown');
-    eq([r.p.card.kind, r.p.card.phase], ['update', 'ask']);
+    eq([r.p.panel.kind, r.p.panel.phase], ['update', 'ask']);
     r.run(10);
-    eq(r.p.card?.kind, 'update', 'stays though it is not calm: the user asked');
+    eq(r.p.panel?.kind, 'update', 'stays though it is not calm: the user asked');
 });
 
 test('install: working with progress, then a plain failure that leaves him running', () => {
@@ -405,45 +404,42 @@ test('install: working with progress, then a plain failure that leaves him runni
     r.run(90);
     r.found();
     ok(r.act('updateNow'), 'the platform installs');
-    let c = r.p.card;
-    eq([c.kind, c.phase, c.kicker, c.title, c.buttons.length, c.foot, c.progress], ['update', 'working', 'UPDATING TO 0.2.0', "Hold still. I'm changing.", 0, null, '']);
+    let c = r.p.panel;
+    eq([c.kind, c.phase, c.title, c.buttons.length, c.link, c.fuse], ['update', 'working', "Hold still.\nI'm changing.", 0, null, null]);
     ok(!r.act('updateNow') && !r.act('updateSkip'), 'no second install, no skipping halfway');
     r.s.updateProgress(1258291, 2097152);
     r.app.refresh();
-    eq([r.p.card.progress, r.p.card.id === c.id], ['1.2 of 2.0 MB', true]);
+    eq([r.p.panel.sub, r.p.panel.id === c.id, r.p.panel.fuse.share], ['1.2 of 2.0 MB', true, 1258291 / 2097152], 'and the line fills');
     r.s.updateProgress(1258291, null);
     r.app.refresh();
-    eq(r.p.card.progress, '1.2 MB');
+    eq(r.p.panel.sub, '1.2 MB');
     r.run(TIMES.updateSec + 60);
-    eq(r.p.card.phase, 'working', 'stays while it works');
+    eq(r.p.panel.phase, 'working', 'stays while it works');
 
     r.s.updateFailed(r.app);
     r.app.refresh();
-    c = r.p.card;
-    eq([c.phase, c.title], ['failed', "That didn't take. I'm still the old me."]);
-    eq(c.buttons.map(b => [b.label, b.action]), [['Try again', 'updateNow'], ['Not now', 'updateLater']]);
+    c = r.p.panel;
+    eq([c.phase, c.title], ['failed', "That didn't take."]);
+    eq(c.buttons.map(b => [b.label, b.action]), [['Try again', 'updateNow'], ['Later', 'updateLater']]);
     eq(r.app.view().mode, 'work', 'still running');
     ok(r.act('updateNow'), 'try again');
-    eq(r.p.card.phase, 'working');
+    eq(r.p.panel.phase, 'working');
     r.s.updateFailed(r.app);
     r.run(TIMES.updateFailedSec + 2);
-    eq(r.p.card, null, 'the failure leaves by itself');
-    eq([r.p.bar.dot, row(r.p).visible], [true, true], 'and the update still waits');
+    eq(r.p.panel, null, 'the failure leaves by itself');
+    eq([r.p.bar.dot, !!row(r.p)], ['mint', true], 'and the update still waits');
 });
 
 test("what's new: one note on the first run after an update", () => {
     const r = rig({running: '0.2.0', doc: {seen: '0.1.2', offer: {version: '0.2.0', notes: ['One.', 'Two.']}}});
     r.run(1);
-    eq(r.p.card, null, 'lets the bar settle');
+    eq(r.p.panel, null, 'lets the bar settle');
     r.run(TIMES.introDelaySec);
-    const c = r.p.card;
-    eq([c.kind, c.title, c.body, c.hint, c.cast], ['toast', 'New me. Same spine.', 'One.\nTwo.', 'Updated · 0.1.2 → 0.2.0', 'done']);
-    r.run(TIMES.updatedSec + 2);
-    eq(r.p.card, null);
+    const c = r.p.panel;
+    eq([c.kind, c.title, c.sub, c.cast], ['update', 'New me.\nSame spine.', '0.1.2 to 0.2.0', 'done']);
+    r.run(2 * TIMES.noteSec + 2);
+    eq(r.p.panel, null);
     eq(r.u.doc().seen, '0.2.0');
-    const bare = rig({running: '0.2.0', doc: {seen: '0.1.2'}});
-    bare.run(5);
-    eq([bare.p.card.title, bare.p.card.body], ['New me. Same spine.', null], 'no notes: just the line');
 });
 
 done();

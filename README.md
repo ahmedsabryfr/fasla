@@ -6,16 +6,19 @@ A break reminder with a character. Fasla puts Noodle in your top bar, and his po
 
 ## What he does
 
-- **Counts your sitting time.** By default you work for 50 minutes, then take a 5 minute break.
-- **Escalates if you ignore him.** First a heads-up, then a small card, then a card on every screen, then a red glow, then a full-screen break.
-- **Looks after your eyes.** Every 20 minutes he asks you to look away for 20 seconds.
+- **Counts your sitting time.** By default you work for 50 minutes, then take a 5 minute break. A thin line next to his face fills up; the minutes show in the last ten.
+- **Comes out of the bar.** He looks out two minutes before a break, then drops down with a small panel. Ignore it and he stays there, hanging. Then he comes back bigger, on every screen, then the room goes dim, then the break takes the whole screen.
+- **Goes as far as you let him.** Gentle never covers your screen, Balanced does after 15 minutes, Strict takes no excuses.
+- **Looks after your eyes.** Every 20 minutes he asks you to look away for 20 seconds. If you want, he asks for a glass of water too.
 - **Stays out of the way.** He holds the break while you are on a call, sharing your screen, watching a video or in Do Not Disturb.
+- **Knows the prayer times.** Choose your city and he tells you ten minutes before, then shows a calm card that stays until you answer. It comes in calls and Do Not Disturb too; while you share your screen he only waves. The times are worked out on your computer, with the method your country uses. Not for you? Say so once.
+- **Has a sister.** Pick Noona instead of Noodle at the first hello, or later in the settings.
 - **Counts time away.** If you lock the screen for 5 minutes or more, that was your break.
 - **Keeps a history.** Breaks taken, breaks skipped, longest sit, water, and your streak.
 
-| Pressure | The break |
+| The last call | The break |
 | --- | --- |
-| ![The red glow](docs/06-pressure.png) | ![The full-screen break](docs/07-takeover.png) |
+| ![The room goes dim and Noodle stands in the middle of the screen](docs/06-pressure.png) | ![The full-screen break](docs/07-takeover.png) |
 
 ## Where it runs
 
@@ -81,7 +84,7 @@ The Windows and Mac apps are a beta. They are built and checked by CI, but nobod
 The core tests need only gjs.
 
 ```sh
-for t in engine stats app look settings surfaces updates cast palette placement poses; do gjs -m tests/$t.test.js; done
+for t in engine stats app look settings moves surfaces updates cast characters palette placement poses; do gjs -m tests/$t.test.js; done
 ```
 
 The same tests run on every push. See [CONTRIBUTING.md](CONTRIBUTING.md) for the headless acceptance run.
@@ -99,7 +102,7 @@ git push origin main v0.2.0
 
 The tag starts `.github/workflows/release.yml`. It stops at once if the tag and the files disagree. Otherwise it opens a draft release with the GNOME package, adds the signed Windows installer and the signed Mac app, then adds `latest.json` and publishes the release. Both apps read `latest.json` to learn that a new version is out. If a build fails, the release stays a draft and nobody is told about an update: fix the problem and run the failed jobs again, or delete the draft and the tag.
 
-To say what changed, add `docs/releases/v0.2.0.md` before you tag ([how](docs/releases/README.md)). The update card shows those lines.
+To say what changed, add `docs/releases/v0.2.0.md` before you tag ([how](docs/releases/README.md)). The update panel shows those lines.
 
 Signing needs two repository secrets, `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep the key safe: without it, installed apps can no longer be updated.
 
@@ -109,4 +112,6 @@ Fasla is under the MIT licence. See [LICENSE](LICENSE).
 
 ## Credits
 
-The fonts are Fredoka and Nunito, both under the SIL Open Font License.
+The fonts are Fredoka, Nunito and Baloo Bhaijaan 2, all under the SIL Open Font License.
+
+Prayer times are calculated with [adhan-js](https://github.com/batoulapps/adhan-js) (MIT). The city list comes from [GeoNames](https://www.geonames.org/) (CC BY 4.0).

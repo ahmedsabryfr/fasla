@@ -1,9 +1,8 @@
-// The settings window, and the stats page that lives in it.
+// The settings window: what he watches and how far he goes on one short page, "Make him yours", and all history.
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 import PangoCairo from 'gi://PangoCairo';
@@ -11,12 +10,16 @@ import Rsvg from 'gi://Rsvg?version=2.0';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {drawFigure, stage} from './core/cast.js';
-import {stats as S, updates as U} from './core/copy.js';
-import {rowsFor} from './core/settings.js';
-import {statsHead} from './core/surfaces.js';
+import {STAGES, choose, chosen, drawFigure, lookRows, stage} from './core/cast.js';
+import {look as L, prayer as P, stats as S, updates as U} from './core/copy.js';
+import {svgIcon} from './core/icons.js';
+import {PALETTE} from './core/palette.js';
+import {Places, placeOf} from './core/places.js';
+import {GROUPS, PAGES, STRICTNESS, rowsFor, settingsFor, strictnessOf} from './core/settings.js';
+import {prayerToday, statsHead} from './core/surfaces.js';
 import {dayKey, lastDays, streak, summarize} from './core/stats.js';
 import {Store} from './core/store.js';
+import {whoOf, words} from './core/who.js';
 import {FileStorage} from './lib/storage.js';
 
 const CSS = `
@@ -36,6 +39,12 @@ const CSS = `
 .noodle-dot.taken { background: #7ef0c4; }
 .noodle-dot.snoozed { background: #f09a3d; }
 .noodle-dot.skipped { background: #ff6f61; }
+.noodle-card { background: linear-gradient(160deg, #3a1a30, #1d0f1a); border-radius: 18px; padding: 18px 22px; color: #fff2e0; font-family: Nunito, "Ubuntu Sans", sans-serif; }
+.noodle-dressing { padding: 30px; }
+.noodle-say { font-weight: 600; font-size: 15px; color: #d4b3bf; }
+.noodle-chip { font-family: Fredoka, "Ubuntu Sans", sans-serif; font-weight: 600; font-variation-settings: "wght" 600; font-size: 15px; min-height: 22px; padding: 7px 16px; border-radius: 99px; color: #fff2e0; background: rgba(255, 242, 224, .1); }
+.noodle-chip:hover { background: rgba(255, 242, 224, .18); }
+.noodle-chip:checked { background: #ffc95c; color: #3b1609; }
 .noodle-dot.eye { min-width: 7px; min-height: 7px; background: #8fd6ff; }
 `;
 
@@ -61,75 +70,340 @@ function sitsOf(day, open) {
     return sits;
 }
 
+// Noodle in a window that does not move: a moment of core/cast.js on one of its STAGES, drawn by the rig and painted by
+// librsvg at the window's own scale, centred in the stage's slot with his feet on its floor.
+function figure(on, key, look) {
+    const area = new Gtk.DrawingArea({valign: Gtk.Align.END});
+    let s, fw, handle, turn = 1;
+    const him = {
+        area, key: null,
+        set(k, l) {
+            if (k === him.key && l === him.look)
+                return;
+            him.key = k;
+            him.look = l;
+            s = stage(on, l);
+            const fig = drawFigure(k, l, s.height, {frame: s.frame});
+            handle = Rsvg.Handle.new_from_data(new TextEncoder().encode(fig.svg));
+            fw = Math.round(s.height * fig.ratio);
+            area.content_width = STAGES[on].maxWidth; // the same room for every look, so nothing moves over
+            area.content_height = s.height;
+            area.queue_draw();
+        },
+        // A turn on his heel: thin in the middle, where change() dresses him. With animations off it changes at once.
+        spin(change) {
+            let changed = false;
+            him.anim?.skip();
+            him.anim = new Adw.TimedAnimation({
+                widget: area, value_from: 0, value_to: 1, duration: 360, easing: Adw.Easing.LINEAR,
+                target: Adw.CallbackAnimationTarget.new(v => {
+                    if (v >= .5 && !changed) {
+                        changed = true;
+                        change();
+                    }
+                    turn = Math.max(.06, Math.abs(Math.cos(Math.PI * v)));
+                    area.queue_draw();
+                }),
+            });
+            him.anim.play();
+        },
+    };
+    area.set_draw_func((_a, cr, w, h) => {
+        cr.translate(w / 2, 0);
+        cr.scale(turn, 1);
+        handle.render_document(cr, new Rsvg.Rectangle({x: -Math.round(fw / 2), y: h - s.height, width: fw, height: s.height}));
+        cr.$dispose();
+    });
+    him.set(key, look);
+    return him;
+}
+
+// One of a few: a line of buttons where one is down. pick(value) is called for a click, never for set().
+function choices(list, name, pick, cls = 'noodle-chip') {
+    const box = new Gtk.FlowBox({
+        selection_mode: Gtk.SelectionMode.NONE, column_spacing: 6, row_spacing: 6, max_children_per_line: 3, min_children_per_line: 1,
+        halign: Gtk.Align.START,
+    });
+    box.update_property([Gtk.AccessibleProperty.LABEL], [name]);
+    const buttons = {};
+    let first = null, quiet = false;
+    for (const [value, label] of list) {
+        const b = buttons[value] = new Gtk.ToggleButton({label, css_classes: [cls]});
+        if (first)
+            b.group = first;
+        first ??= b;
+        b.connect('toggled', () => {
+            if (b.active && !quiet)
+                pick(value);
+        });
+        box.append(b);
+        b.get_parent().focusable = false;
+    }
+    return {box, set(value) {
+        quiet = true;
+        if (buttons[value])
+            buttons[value].active = true;
+        quiet = false;
+    }};
+}
+
 export default class NoodlePrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        window.set_default_size(760, 860);
+        this._window = window;
+        window.set_default_size(760, 760);
 
         const provider = new Gtk.CssProvider();
         provider.load_from_string(CSS);
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-        const stats = this._statsPage(settings, window);
-        const prefs = this._settingsPage(settings);
-        window.add(prefs);
-        window.add(stats);
-        // The top bar asks for a page by writing 'prefs-page'. Follow it while the window is open too,
-        // so "Today's stats" works when Settings is already showing. Clearing it makes the next ask a change.
+        // what the pages listen to on the settings, let go when the window closes
+        const ids = [];
+        this._on = (key, f) => ids.push(settings.connect(`changed::${key}`, f));
+        // Titles that name whoever is here ({he}, {him}, {name}) follow when the other one is picked.
+        const named = [];
+        this._who = () => whoOf(settings.get_string('look'));
+        this._named = (object, title) => {
+            named.push([object, title]);
+            object.title = words(title, this._who());
+            return object;
+        };
+        let was = this._who();
+        this._on('look', () => {
+            if (this._who() === was)
+                return;
+            was = this._who();
+            for (const [object, title] of named)
+                object.title = words(title, was);
+        });
+        window.add(this._settingsPage(settings, window));
+        window.add(this._lookPage(settings));
+        window.add(this._statsPage(settings, window));
+        // The menu in the bar asks for a page by writing 'prefs-page'. Follow it while the window is open too, so
+        // "Make him yours" works when Settings is already showing. Clearing it makes the next ask a change.
         // By name: set_visible_page() trips a GI type warning in gjs.
         const follow = () => {
             const want = settings.get_string('prefs-page');
             if (!want)
                 return;
-            window.set_visible_page_name(want === 'stats' ? 'stats' : 'settings');
+            window.pop_subpage();
+            window.set_visible_page_name(['stats', 'look'].includes(want) ? want : 'settings');
+            if (want in PAGES)
+                window.push_subpage(this._subPage(settings, want, PAGES[want]));
+            // nothing to set there before there is a city
+            if (want === 'prayer' && !placeOf(settings.get_string('prayer-place')))
+                window.push_subpage(this._cityPage(settings, rowsFor('gnome').flatMap(g => g.rows).find(r => r.kind === 'city')));
             settings.set_string('prefs-page', '');
         };
         follow();
-        const pageId = settings.connect('changed::prefs-page', follow);
+        this._on('prefs-page', follow);
         window.connect('close-request', () => {
-            settings.disconnect(pageId);
+            for (const id of ids)
+                settings.disconnect(id);
             return false;
         });
     }
 
-    // ---- settings
+    // ---- settings: one short page, and two more one level down. Groups, rows and words come from core/settings.js
 
-    _settingsPage(settings) {
+    _settingsPage(settings, window) {
         const page = new Adw.PreferencesPage({title: 'Settings', icon_name: 'emblem-system-symbolic', name: 'settings'});
-        const made = {};
-        // The rows, their order and their words come from core/settings.js.
-        for (const g of rowsFor('gnome')) {
-            const group = new Adw.PreferencesGroup({title: g.title, description: g.description});
+        const values = () => Object.fromEntries(settingsFor('gnome').map(s => [s.key, settings.get_value(s.key).recursiveUnpack()]));
+        const groups = rowsFor('gnome').filter(g => g.page === 'main');
+        for (const g of groups) {
+            const group = this._named(new Adw.PreferencesGroup(), GROUPS.find(x => x.id === g.id).title);
+            page.add(group);
+            for (const r of g.rows)
+                group.add(r.kind === 'choice' ? this._strictness(settings, values) : this._watch(settings, r, values));
+        }
+        const more = new Adw.PreferencesGroup();
+        page.add(more);
+        for (const [id, title] of Object.entries(PAGES)) {
+            const row = new Adw.ActionRow({title, activatable: true});
+            row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
+            row.connect('activated', () => window.push_subpage(this._subPage(settings, id, title)));
+            more.add(row);
+        }
+        return page;
+    }
+
+    // A thing he watches: its drawing, a switch, and how often under it.
+    _watch(settings, r, values) {
+        const row = this._switch(settings, r);
+        const size = 26, handle = Rsvg.Handle.new_from_data(new TextEncoder().encode(svgIcon(r.icon, PALETTE[{'move-enabled': 'pasta', 'prayer-enabled': 'lilac'}[r.key] ?? 'sky'], size)));
+        const area = new Gtk.DrawingArea({content_width: size, content_height: size, valign: Gtk.Align.CENTER});
+        area.set_draw_func((_a, cr, w, h) => {
+            handle.render_document(cr, new Rsvg.Rectangle({x: 0, y: 0, width: w, height: h}));
+            cr.$dispose();
+        });
+        row.add_prefix(area);
+        const say = () => {
+            row.subtitle = r.tile(values());
+        };
+        say();
+        for (const key of ['move-every-min', 'eye-every-min', 'water-goal', 'prayer-place'])
+            this._on(key, say);
+        return row;
+    }
+
+    // Three levels, and Noodle shows what each one means.
+    _strictness(settings, values) {
+        const now = () => STRICTNESS.find(s => s.id === strictnessOf(key => values()[key] ?? null));
+        const card = new Gtk.Box({spacing: 20, css_classes: ['noodle-card']});
+        const col = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 14, hexpand: true, valign: Gtk.Align.CENTER});
+        const levels = choices(STRICTNESS.map(s => [s.id, s.label]), words(GROUPS.find(g => g.id === 'ignore').title, this._who()), id => settings.set_string('strictness', id));
+        const say = new Gtk.Label({css_classes: ['noodle-say'], xalign: 0, wrap: true});
+        const him = figure('strict', now().cast, settings.get_string('look'));
+        col.append(levels.box);
+        col.append(say);
+        card.append(col);
+        card.append(him.area);
+        const show = () => {
+            levels.set(now().id);
+            say.label = now().say(values());
+            him.set(now().cast, settings.get_string('look'));
+        };
+        show();
+        for (const key of ['strictness', 'takeover-enabled', 'takeover-after-min', 'look'])
+            this._on(key, show);
+        return card;
+    }
+
+    _subPage(settings, id, title) {
+        const page = new Adw.PreferencesPage();
+        for (const g of rowsFor('gnome', this._who()).filter(x => x.page === id)) {
+            const group = new Adw.PreferencesGroup({title: g.title === title ? '' : g.title, description: g.description ?? ''});
             page.add(group);
             for (const r of g.rows) {
-                const row = r.kind === 'intro' ? this._introRow(settings, r) : r.kind === 'spin' ? this._spin(settings, r) : this._switch(settings, r);
+                const row = r.kind === 'intro' ? this._introRow(settings, r) : r.kind === 'spin' ? this._spin(settings, r) : r.kind === 'pick' ? this._pick(settings, r) : r.kind === 'city' ? this._cityRow(settings, r) : this._switch(settings, r);
                 group.add(row);
-                made[r.key] = row;
                 // a row that only makes sense while its switch is on
                 if (r.dependsOn)
-                    made[r.dependsOn].bind_property('active', row, 'sensitive', GObject.BindingFlags.SYNC_CREATE);
+                    settings.bind(r.dependsOn, row, 'sensitive', Gio.SettingsBindFlags.GET);
             }
+            if (g.id === 'prayer')
+                this._todayRow(settings, group);
             // the version that is running, for whoever reports a problem
             const version = this.metadata['version-name'];
             if (g.id === 'updates' && version)
                 group.add(new Adw.ActionRow({title: U.have(version)}));
         }
-        return page;
+        const view = new Adw.ToolbarView({content: page});
+        view.add_top_bar(new Adw.HeaderBar());
+        return new Adw.NavigationPage({title, child: view});
     }
 
     _spin(settings, r) {
         const row = new Adw.SpinRow({
-            title: r.title, subtitle: r.sub,
+            title: r.title, subtitle: r.sub ?? '',
             adjustment: new Gtk.Adjustment({lower: r.min, upper: r.max, step_increment: 1, page_increment: 5}),
         });
-        settings.bind(r.key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+        settings.bind(r.key, row, 'value', Gio.SettingsBindFlags.NO_SENSITIVITY);
         return row;
     }
 
     _switch(settings, r) {
-        const row = new Adw.SwitchRow({title: r.title, subtitle: r.sub});
-        settings.bind(r.key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
+        const row = new Adw.SwitchRow({title: r.title, subtitle: r.sub ?? ''});
+        settings.bind(r.key, row, 'active', Gio.SettingsBindFlags.NO_SENSITIVITY);
         return row;
+    }
+
+    // One of a few, by name.
+    _pick(settings, r) {
+        const row = new Adw.ComboRow({title: r.title, subtitle: r.sub ?? '', model: Gtk.StringList.new(r.options.map(o => o[1]))});
+        const show = () => {
+            row.selected = Math.max(0, r.options.findIndex(o => o[0] === settings.get_string(r.key)));
+        };
+        show();
+        row.connect('notify::selected', () => {
+            const value = r.options[row.selected]?.[0];
+            if (value !== undefined && value !== settings.get_string(r.key))
+                settings.set_string(r.key, value);
+        });
+        this._on(r.key, show);
+        if (r.only === 'high') {
+            const see = () => {
+                row.visible = !!this._today(settings)?.high;
+            };
+            see();
+            this._on('prayer-place', see);
+        }
+        return row;
+    }
+
+    // ---- prayer times: the city, and what today looks like with the settings as they are
+
+    _today(settings) {
+        const v = Object.fromEntries(settingsFor('gnome').filter(s => s.key.startsWith('prayer-')).map(s => [s.key, settings.get_value(s.key).recursiveUnpack()]));
+        return prayerToday(v, Date.now());
+    }
+
+    _todayRow(settings, group) {
+        const row = new Adw.ActionRow({subtitle_lines: 0});
+        const show = () => {
+            const t = this._today(settings);
+            row.visible = !!t;
+            row.title = GLib.markup_escape_text(t?.title ?? '', -1);
+            row.subtitle = GLib.markup_escape_text(t ? `${t.times.map(x => `${x.name} ${x.clock}`).join('   ')}\n${t.method}` : '', -1);
+        };
+        show();
+        group.add(row);
+        for (const s of settingsFor('gnome').filter(x => x.key.startsWith('prayer-')))
+            this._on(s.key, show);
+    }
+
+    _cities() {
+        if (!this._places) {
+            const [, bytes] = GLib.file_get_contents(`${this.path}/core/data/cities.json`);
+            this._places = new Places(JSON.parse(new TextDecoder().decode(bytes)));
+        }
+        return this._places;
+    }
+
+    _cityRow(settings, r) {
+        const row = new Adw.ActionRow({title: r.title, activatable: true});
+        const show = () => {
+            const p = placeOf(settings.get_string(r.key));
+            row.subtitle = GLib.markup_escape_text(p ? [p.name, this._cities().country(p)].filter(Boolean).join(', ') : P.noCity, -1);
+        };
+        show();
+        this._on(r.key, show);
+        row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
+        row.connect('activated', () => this._window.push_subpage(this._cityPage(settings, r)));
+        return row;
+    }
+
+    // The biggest cities on this computer's clock, and a search through all of them.
+    _cityPage(settings, r) {
+        const page = new Adw.PreferencesPage(), top = new Adw.PreferencesGroup(), found = new Adw.PreferencesGroup();
+        const entry = new Gtk.SearchEntry({placeholder_text: P.search});
+        top.add(entry);
+        page.add(top);
+        page.add(found);
+        let rows = [];
+        const show = () => {
+            for (const x of rows)
+                found.remove(x);
+            const text = entry.text.trim(), places = this._cities();
+            const list = text ? places.search(text) : places.suggest(GLib.TimeZone.new_local().get_identifier(), 6);
+            found.title = text ? '' : list.length ? P.near : '';
+            found.description = text && !list.length ? P.none : '';
+            rows = list.map(p => {
+                const row = new Adw.ActionRow({title: GLib.markup_escape_text(p.ar ? `${p.name} · ${p.ar}` : p.name, -1), subtitle: GLib.markup_escape_text(places.country(p), -1), activatable: true});
+                row.connect('activated', () => {
+                    settings.set_string(r.key, JSON.stringify(p));
+                    this._window.pop_subpage();
+                });
+                found.add(row);
+                return row;
+            });
+        };
+        show();
+        entry.connect('search-changed', show);
+        page.add(new Adw.PreferencesGroup({description: P.source}));
+        const view = new Adw.ToolbarView({content: page});
+        view.add_top_bar(new Adw.HeaderBar());
+        return new Adw.NavigationPage({title: r.title, child: view});
     }
 
     // "Meet Noodle again". A plain ActionRow, not Adw.ButtonRow, because ButtonRow has no subtitle to explain the timing.
@@ -144,10 +418,54 @@ export default class NoodlePrefs extends ExtensionPreferences {
         return row;
     }
 
-    // ---- stats
+    // ---- make him yours: he stands on his own stage and turns on his heel into whatever you pick
+
+    _lookPage(settings) {
+        const page = this._named(new Adw.PreferencesPage({icon_name: 'preferences-desktop-appearance-symbolic', name: 'look'}), L.title);
+        const group = new Adw.PreferencesGroup();
+        page.add(group);
+        const look = () => settings.get_string('look');
+        const card = new Gtk.Box({spacing: 26, css_classes: ['noodle-card', 'noodle-dressing']});
+        const him = figure('look', 'watch', look());
+        him.area.hexpand = true;
+        card.append(him.area);
+        const rows = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 8, valign: Gtk.Align.CENTER, hexpand: true});
+        card.append(rows);
+        // the rows depend on who it is: Noona keeps her own hair
+        let sets = [], who = null;
+        const show = () => {
+            if (who !== whoOf(look())) {
+                who = whoOf(look());
+                let child;
+                while ((child = rows.get_first_child()))
+                    rows.remove(child);
+                sets = lookRows(look()).map(([field, list]) => {
+                    const [title, names] = L[field];
+                    const row = choices(list.map(v => [v, names[v]]), title, v => settings.set_string('look', JSON.stringify(choose(look(), field, v))));
+                    rows.append(new Gtk.Label({label: title, css_classes: ['noodle-kicker'], xalign: 0, margin_top: 8}));
+                    rows.append(row.box);
+                    return () => row.set(chosen(look(), field));
+                });
+            }
+            sets.forEach(f => f());
+        };
+        show();
+        this._on('look', () => {
+            // not while the click that changed it is still being handled: its button may be about to go
+            GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                show();
+                return GLib.SOURCE_REMOVE;
+            });
+            him.spin(() => him.set(him.key === 'watch' ? 'intro' : 'watch', look()));
+        });
+        group.add(card);
+        return page;
+    }
+
+    // ---- all history
 
     _statsPage(settings, window) {
-        const page = new Adw.PreferencesPage({title: 'Stats', icon_name: 'utilities-system-monitor-symbolic', name: 'stats'});
+        const page = new Adw.PreferencesPage({title: 'All history', icon_name: 'x-office-calendar-symbolic', name: 'stats'});
         const group = new Adw.PreferencesGroup();
         page.add(group);
 
@@ -188,8 +506,8 @@ export default class NoodlePrefs extends ExtensionPreferences {
             refresh();
             return GLib.SOURCE_CONTINUE;
         });
-        const goalId = settings.connect('changed::water-goal', soon);
-        const lookId = settings.connect('changed::look', soon);
+        this._on('water-goal', soon);
+        this._on('look', soon);
 
         window.connect('close-request', () => {
             monitor?.cancel();
@@ -197,23 +515,9 @@ export default class NoodlePrefs extends ExtensionPreferences {
             if (pending)
                 GLib.source_remove(pending);
             pending = 0;
-            settings.disconnect(goalId);
-            settings.disconnect(lookId);
             return false;
         });
         return page;
-    }
-
-    // Noodle for a moment of core/cast.js on one of its STAGES, drawn by the rig and painted by librsvg at the
-    // window's own scale: centred in the stage's slot, feet on its floor.
-    _figure(key, on, look) {
-        const s = stage(on, look);
-        const fig = drawFigure(key, look, s.height, {frame: s.frame});
-        const handle = Rsvg.Handle.new_from_data(new TextEncoder().encode(fig.svg));
-        const fw = Math.round(s.height * fig.ratio);
-        const area = new Gtk.DrawingArea({content_width: s.width, content_height: s.height, valign: Gtk.Align.END});
-        area.set_draw_func((_a, cr, w, h) => handle.render_document(cr, new Rsvg.Rectangle({x: Math.round((w - fw) / 2), y: 0, width: fw, height: h})));
-        return area;
     }
 
     _fillStats(root, store, settings) {
@@ -234,10 +538,10 @@ export default class NoodlePrefs extends ExtensionPreferences {
 
         // headline and tiles, as core/surfaces.js has them
         const sits = sitsOf(today, open);
-        const top = statsHead({sum, sits, firstDay, streak: run, waterGoal: goal, clock});
+        const top = statsHead({sum, sits, firstDay, streak: run, waterGoal: goal, clock, who: this._who()});
         const head = new Gtk.Box({spacing: 22});
         // he stands beside the longest sit, his feet level with its last line
-        head.append(this._figure(top.cast, 'stats', settings.get_string('look')));
+        head.append(figure('stats', top.cast, settings.get_string('look')).area);
         const hcol = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 4, valign: Gtk.Align.END, hexpand: true, margin_bottom: 14});
         hcol.append(lbl(top.kicker, 'noodle-kicker'));
         hcol.append(lbl(top.big, 'noodle-huge'));

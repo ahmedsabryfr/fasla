@@ -7,10 +7,10 @@
 // and the brain answers with put. desktop/mock/ plays this side and asks the same way.
 //
 //   pill        always on top, above the taskbar corner (or where it was dragged)
-//   popover     opens above the pill, hides when it loses focus
-//   card        the eye toast (clicks go through) or the nudge, above the pill
-//   alert-<i>   the nag or the pressure card, one per monitor
-//   glow-<i>    the red edge for pressure, whole monitor, clicks go through
+//   popover     the menu, on the pill; hides when it loses focus
+//   card        the panel on the pill: a break is due, eyes, hello; or only Noodle looking out (clicks go through)
+//   alert-<i>   the panel on every monitor: you ignored it, the last call, the ten seconds before the break
+//   glow-<i>    the room at the last call (dim, warm at the edges), whole monitor, clicks go through
 //   take-<i>    the break itself, whole monitor
 //   settings, stats   ordinary windows
 //
@@ -50,8 +50,8 @@ const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreen
 
 #[derive(Deserialize, Default, Clone, PartialEq)]
 pub struct Want {
-    card: Option<String>,  // "toast" or "nudge"
-    alert: Option<String>, // "nag" or "pressure"
+    card: Option<String>,  // "toast" (clicks go through), or the panel's kind in core/panels.js
+    alert: Option<String>, // "late", "final" or "warning"
     #[serde(default)]
     glow: bool,
     #[serde(default)]
@@ -113,7 +113,7 @@ fn build(app: &AppHandle, label: &str, role: &str, kind: Option<&str>) -> tauri:
     };
     let b = match role {
         "settings" | "stats" => b
-            .title(if role == "stats" { "Fasla · today's stats" } else { "Fasla settings" })
+            .title(if role == "stats" { "Fasla · all history" } else { "Fasla settings" })
             .inner_size(760.0, 780.0)
             .min_inner_size(520.0, 480.0)
             .center(),
@@ -341,7 +341,7 @@ pub async fn surfaces(app: AppHandle, want: Want) {
         let label = format!("alert-{i}");
         if want.alert.is_some() {
             match app.get_webview_window(&label) {
-                // nag to pressure: same window, new spot (the page refits too)
+                // from the bar to the middle: same window, new spot (the page refits too)
                 Some(_) if was.alert != want.alert => place(&app, &label),
                 Some(_) => {}
                 None => drop(build(&app, &label, "alert", None)),

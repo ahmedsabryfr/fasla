@@ -2,6 +2,7 @@
 // A platform gives it storage, sensors and a clock, calls tick() once a second, and draws what it reports.
 // Nothing here knows which desktop it runs on. The contract is in core/README.md.
 import {Engine} from './engine.js';
+import {PRAYER_TIMES, Prayers} from './prayers.js';
 import {dayKey, streak, summarize} from './stats.js';
 import {Store} from './store.js';
 
@@ -19,7 +20,8 @@ export function endOfDay(now) {
 
 export class App {
     // storage: {read(name), write(name, data)}
-    // sense:   () => ({quietReasons: [...], idleMs})
+    // sense:   () => ({quietReasons: [...], idleMs, reasons, tz}). quietReasons are the ones the user lets hold a
+    //          break; reasons are all of them, for the prayer times; tz is the computer's time zone
     // clock:   () => milliseconds since the epoch
     constructor({storage, sense, clock = () => Date.now(), config = {}, waterGoal = 8}) {
         this._sense = sense;
@@ -28,6 +30,8 @@ export class App {
         this._ticks = 0;
         this.waterGoal = waterGoal;
         this.store = new Store(storage);
+        this.prayers = new Prayers({storage, clock});
+        this.prayers.connect((name, data) => this._emit(name, data));
         this._newEngine(config);
     }
 
@@ -51,19 +55,21 @@ export class App {
             this.store.append(data, this._clock());
         else if (name === 'break-start')
             data = this._breakContext();
+        else if (name === 'welcome-back' && this.prayers.justBack(this._clock()))
+            return; // he has just been welcomed back from praying
         this._emit(name, data);
     }
 
     _breakContext() {
         const b = this.engine.brk;
-        return {forced: b.forced, early: b.early, owed: this.engine.debt, lateMin: Math.floor(b.lateMs / 60000)};
+        return {start: b.start, forced: b.forced, early: b.early, owed: this.engine.debt, lateMin: Math.floor(b.lateMs / 60000)};
     }
 
     // ---- life cycle
 
     // Call once the UI is connected. Picks up the saved timer, and reopens a break that was running.
     start() {
-        this.engine.restore(this.store.loadState(), this._clock());
+        this.engine.restore(this.store.loadState(), this._clock(), this.prayers.doc.gone ? PRAYER_TIMES.backMin : undefined);
         if (this.engine.mode === 'break')
             this._emit('break-start', this._breakContext());
         this.tick();
@@ -76,6 +82,7 @@ export class App {
 
     save() {
         this.store.saveState(this.engine.serialize(this._clock()));
+        this.prayers.save();
     }
 
     // Throws the current cycle away and starts a fresh one with the same config.
@@ -88,11 +95,20 @@ export class App {
         this.engine.setConfig(config);
     }
 
+    // The `prayer-*` settings, as one object.
+    setPrayers(settings) {
+        this.prayers.set(settings);
+    }
+
     // ---- the clock
 
     // Moves the engine to now without telling the UI.
     step() {
-        this.engine.tick(this._clock(), this._sense());
+        const now = this._clock();
+        const {quietReasons = [], idleMs = 0, reasons = quietReasons, tz = null} = this._sense();
+        const held = now < this.engine.manualHoldUntil ? ['manual'] : [];
+        const prayer = this.prayers.tick(now, {reasons: [...reasons, ...held], idleMs, mode: this.engine.mode, tz});
+        this.engine.tick(now, {quietReasons, idleMs, ...prayer, waterDone: this.store.day(now).water >= this.waterGoal});
     }
 
     refresh() {
@@ -133,6 +149,11 @@ export class App {
         this._do(() => this.engine.releaseHold());
     }
 
+    // From the break screen: a meeting started. The break folds away, owed.
+    fold(minutes) {
+        this._do(now => this.engine.fold(now, minutes));
+    }
+
     leaveBreak() {
         this._do(now => this.engine.leaveBreak(now));
     }
@@ -149,7 +170,19 @@ export class App {
     }
 
     water(delta = 1) {
-        this._do(now => this.store.addWater(now, delta));
+        this._do(now => {
+            this.store.addWater(now, delta);
+            if (delta > 0)
+                this.engine.drank(now);
+        });
+    }
+
+    // 'prayGo', 'prayLater', 'prayDismiss', 'prayPause' (days), 'prayResume'
+    pray(name, arg) {
+        const done = this.prayers.act(name, arg);
+        this.step();
+        this.refresh();
+        return done;
     }
 
     // ---- what to draw
@@ -159,6 +192,7 @@ export class App {
         const v = this.engine.view(now);
         v.now = now;
         v.cfg = this.engine.cfg;
+        v.prayer = this.prayers.view(now);
         return v;
     }
 
@@ -176,6 +210,7 @@ export class App {
     status() {
         const v = this.view();
         delete v.cfg;
+        delete v.prayer.place;
         return {...v, day: this.day()};
     }
 }

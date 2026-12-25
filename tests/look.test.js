@@ -30,58 +30,68 @@ test('time formats', () => {
     eq([ceilMin(1), ceilMin(60000), ceilMin(-5)], [1, 1, 0]);
 });
 
-test('Noodle slumps as the cycle goes on', () => {
-    const r = rig({eyeEnabled: false, postureEnabled: false});
-    const poses = [], casts = [];
-    for (const m of [1, 25, 15, 10]) {
+const bare = {eyeEnabled: false, postureEnabled: false};
+const chip = (r, o) => {
+    const s = barState(r.app.view(), o);
+    return [s.tone, s.cast, s.text];
+};
+
+test('Noodle slumps as the cycle goes on, and the line fills', () => {
+    const r = rig(bare);
+    const casts = [], lines = [];
+    for (const m of [1, 24, 16, 10]) {
         r.run(m);
-        poses.push(barState(r.app.view()).pose);
         casts.push(barState(r.app.view()).cast);
+        lines.push(barState(r.app.view()).line);
     }
-    eq(poses, ['upright', 'lean', 'slump', 'question']);
     eq(casts, ['fresh', 'lean', 'slump', 'due']);
+    eq(lines, [.02, .5, .82, null]);
 });
 
-test('the ladder shows in the pose and the text', () => {
-    const r = rig({eyeEnabled: false, postureEnabled: false});
-    r.run(50.1);
-    eq(barState(r.app.view()).text, 'now');
+test('the ladder shows in his face, the tone and the text', () => {
+    const r = rig(bare);
+    r.run(48.5);
+    eq(chip(r), ['soon', 'headsUp', '2m']);
+    r.run(1.6);
+    eq(chip(r), ['due', 'due', 'now']);
     r.run(4);
-    const s = barState(r.app.view());
-    eq([s.pose, s.cast, s.cls], ['knot', 'late', 'late']);
-    eq(headline(r.app.view()).title, 'Stand up. Now is good.');
+    eq(chip(r), ['late', 'late', '4m late']);
+    eq(headline(r.app.view()), {big: '4 min late', line: 'I am still hanging here'});
 });
 
 test('a held break and a break in progress', () => {
-    const r = rig({eyeEnabled: false, postureEnabled: false});
+    const r = rig(bare);
     r.quiet = ['mic'];
     r.run(51);
-    eq(barState(r.app.view()).text, 'held');
-    eq(headline(r.app.view()).kicker, 'HELD · MIC IS LIVE');
+    eq([chip(r), barState(r.app.view()).tally], [['held', 'held', ''], true]);
+    eq(headline(r.app.view()), {big: 'Shh.', line: 'Your mic is live. One break is waiting.'});
     r.quiet = [];
     r.app.startBreak();
     r.run(1);
-    const v = r.app.view();
-    eq([barState(v).pose, barState(v).text], ['stretch', '4:00']);
-    eq(headline(v).kicker, 'ON A BREAK');
+    eq(chip(r), ['brk', 'brk', '']);
+    eq(headline(r.app.view()).big, '4:00');
 });
 
-test('the popover headline counts down the work time', () => {
+test('the headline counts down', () => {
     const r = rig();
     r.run(31);
-    eq(headline(r.app.view()), {kicker: 'MINUTE 31 OF 55', title: '19 min till\nyou stand up'});
+    eq(headline(r.app.view()), {big: '19 min', line: 'then we both stand up'});
 });
 
 test('a paused Noodle is off duty', () => {
     const r = rig();
     r.run(10);
     r.app.pause();
-    const v = r.app.view();
-    eq([barState(v).text, barState(v).pose], ['off', 'held']);
-    eq(headline(v).kicker.startsWith('PAUSED'), true);
+    eq(chip(r), ['off', 'paused', '']);
     r.app.resume();
     r.app.pause(30);
-    eq(headline(r.app.view()).title, 'Back on duty\nin 30 min');
+    eq(headline(r.app.view()), {big: '30 min', line: 'till I am back'});
+});
+
+test('nothing to watch: he says what is left', () => {
+    const r = rig({...bare, moveEnabled: false});
+    r.run(1);
+    eq(headline(r.app.view()).big, 'Hi.');
 });
 
 done();

@@ -7,11 +7,13 @@ export const Level = {CALM: 0, HEADSUP: 1, NUDGE: 2, NAG: 3, PRESSURE: 4, TAKEOV
 // The ones a user can change come from core/settings.js; the rest are fixed here.
 export const DEFAULTS = {
     ...engineDefaults(),
+    takeoverEnabled: true,
     typingGapSec: 3,
     typingWaitSec: 30,
     awayBreakMin: 5,
     graceSec: 60,
     holdCeilingMin: 90,
+    waterAskMin: 5,     // the chip asks for water this long, then lets it go till the next round
 };
 
 const MIN = 60000;
@@ -37,7 +39,11 @@ export class Engine {
     }
 
     setConfig(config) {
+        const was = this.cfg;
         this.cfg = {...DEFAULTS, ...config};
+        // Breaks switched back on: the hour starts now, not back when they were switched off.
+        if (this.cfg.moveEnabled && !was.moveEnabled && this.mode === 'work')
+            this._resetCycle(this.lastTick);
     }
 
     // ---- state
@@ -49,6 +55,8 @@ export class Engine {
         this.brk = null;
         this.manualHoldUntil = 0;
         this.pausedUntil = 0;
+        this.waterAt = now;     // the last glass, or the last time he asked for one
+        this.waterAskUntil = 0; // he is asking now, until then
         this.quietSince = null;
         this.quietReasons = [];
         this.awaySince = null;
@@ -78,20 +86,21 @@ export class Engine {
     serialize(now) {
         const s = {savedAt: now};
         for (const k of ['mode', 'sitStart', 'workStart', 'snoozes', 'snoozeUntil', 'ladderAt', 'held', 'heldSince',
-            'debt', 'graceUntil', 'fired', 'manualHoldUsed', 'manualHoldUntil', 'brk', 'pausedUntil'])
+            'debt', 'graceUntil', 'fired', 'manualHoldUsed', 'manualHoldUntil', 'brk', 'pausedUntil', 'waterAt', 'waterAskUntil'])
             s[k] = this[k];
         return s;
     }
 
     // Pick up where a saved state left off: after the screen was locked, or the shell restarted.
     // Call it after connect(), it logs what happened while the engine was not running.
-    restore(s, now) {
+    // awayMin: how long counts as a break, when it is not the usual (he had gone to pray).
+    restore(s, now, awayMin = this.cfg.awayBreakMin) {
         const gap = now - s?.savedAt;
         if (!(gap >= 0) || gap >= 12 * 60 * MIN)
             return; // a new day or a broken file: start fresh
         // A pause outlives a lock: "done for today" should still be done after lunch.
         const paused = s.pausedUntil > now;
-        if (gap >= this.cfg.awayBreakMin * MIN || (s.pausedUntil && !paused)) {
+        if (gap >= awayMin * MIN || (s.pausedUntil && !paused)) {
             if (paused) {
                 this.pausedUntil = s.pausedUntil;
                 return;
@@ -111,6 +120,8 @@ export class Engine {
         }
         this.fired = this.fired ?? {};
         this.pausedUntil = this.pausedUntil ?? 0;
+        this.waterAt = this.waterAt ?? now;
+        this.waterAskUntil = this.waterAskUntil ?? 0;
         this.lastTick = now;
     }
 
@@ -124,7 +135,13 @@ export class Engine {
 
     // ---- the clock
 
-    tick(now, {quietReasons = [], idleMs = 0} = {}) {
+    // waterDone: today's glasses are all drunk, so nobody asks for more.
+    // The other three come from the prayer reminders (core/prayers.js), which go before a break:
+    //   defer    'new': a break that falls due now waits, one already asked for goes on. 'all': both wait. Nothing is
+    //            owed for it, the card simply comes later
+    //   mute     no eye breaks, posture or water either
+    //   awayMin  how long away counts as a break, when it is not the usual
+    tick(now, {quietReasons = [], idleMs = 0, waterDone = false, defer = null, mute = false, awayMin = this.cfg.awayBreakMin} = {}) {
         const c = this.cfg;
 
         // Paused: nothing counts, nothing fires. When the pause runs out, a fresh cycle starts.
@@ -138,7 +155,7 @@ export class Engine {
         }
 
         // A jump in time means the machine was suspended. Same rule as a locked screen.
-        if (now - this.lastTick >= c.awayBreakMin * MIN && this.mode === 'work') {
+        if (now - this.lastTick >= awayMin * MIN && this.mode === 'work') {
             const wasDue = this.lastTick >= this.dueAt;
             this._emit('log', {type: 'sit', start: this.sitStart, end: this.lastTick});
             this._emit('log', {type: 'move', t: now, result: 'away', counted: wasDue, snoozes: this.snoozes});
@@ -175,7 +192,7 @@ export class Engine {
         }
 
         // Away from the desk. Calls and films keep the keyboard idle too, so they don't count.
-        const awayMs = c.awayBreakMin * MIN;
+        const awayMs = awayMin * MIN;
         if (!quiet && idleMs >= awayMs) {
             this.awaySince ??= now - idleMs;
         } else if (this.awaySince !== null && idleMs < awayMs) {
@@ -190,8 +207,18 @@ export class Engine {
         }
         const away = this.awaySince !== null;
 
-        this._fireSmallStuff(now, quiet || away);
+        this._fireSmallStuff(now, quiet || away || mute);
+        this._water(now, quiet || away || mute || waterDone);
 
+        // Breaks are switched off: the eyes and the water carry on, nothing is ever due.
+        if (!c.moveEnabled) {
+            this.held = false;
+            this.heldSince = null;
+            this.debt = false;
+            this.ladderAt = null;
+            this._setLevel(Level.CALM);
+            return;
+        }
         if (now < this.dueAt) {
             this._setLevel(this.dueAt - now <= c.headsUpMin * MIN ? Level.HEADSUP : Level.CALM);
             return;
@@ -216,6 +243,12 @@ export class Engine {
             this.heldSince = null;
             this.graceUntil = now + c.graceSec * 1000;
         }
+        if (defer === 'all' || (defer && this.ladderAt === null)) {
+            this.ladderAt = null;
+            this.waitStart = null;
+            this._setLevel(Level.HEADSUP);
+            return;
+        }
         if (now < this.graceUntil || now < this.snoozeUntil) {
             this._setLevel(Level.HEADSUP);
             return;
@@ -233,6 +266,11 @@ export class Engine {
         }
 
         const e = now - this.ladderAt;
+        // Gentle: a card, twice, and never the screen.
+        if (c.strictness === 'gentle') {
+            this._setLevel(e >= c.nagAfterMin * MIN ? Level.NAG : Level.NUDGE);
+            return;
+        }
         if (c.takeoverEnabled && e >= c.takeoverAfterMin * MIN) {
             this.startBreak(now, true);
             return;
@@ -249,7 +287,8 @@ export class Engine {
         const c = this.cfg;
         const offset = now - this.workStart;
         const every = c.eyeEveryMin * MIN;
-        const limit = c.moveEveryMin * MIN - MIN;
+        // no eye break in the last minute before a move break; without move breaks they just go on
+        const limit = c.moveEnabled ? c.moveEveryMin * MIN - MIN : offset + every;
         for (let i = 1; i * every <= limit; i++) {
             const at = i * every;
             if (c.eyeEnabled && offset >= at && !this.fired[`eye${i}`]) {
@@ -269,15 +308,70 @@ export class Engine {
         }
     }
 
+    // Water: he asks in the bar when the last glass is a while ago. Never on top of a break that is near, and
+    // never in a call: it just comes a little later then.
+    _water(now, muted) {
+        const c = this.cfg;
+        const near = c.moveEnabled && now >= this.dueAt - c.headsUpMin * MIN;
+        if (this.waterAskUntil) {
+            if (!c.waterEnabled || muted || near) {
+                this.waterAskUntil = 0; // waterAt stays: he asks again as soon as it is quiet
+            } else if (now >= this.waterAskUntil) {
+                this.waterAskUntil = 0;
+                this.waterAt = now;
+            }
+            return;
+        }
+        if (c.waterEnabled && !muted && !near && now - this.waterAt >= c.waterEveryMin * MIN) {
+            this.waterAskUntil = now + c.waterAskMin * MIN;
+            this._emit('water');
+        }
+    }
+
     // ---- what the user can do
+
+    // A glass, asked for or not: the next question is a full round away.
+    drank(now) {
+        this.waterAt = now;
+        this.waterAskUntil = 0;
+    }
+
+    // "I'm in a meeting", from the break screen: it folds away and the break stays owed, quiet for `minutes`.
+    canFold() {
+        return this.mode === 'break' && !this.manualHoldUsed;
+    }
+
+    fold(now, minutes) {
+        if (!this.canFold())
+            return false;
+        const early = this.brk.early;
+        this.mode = 'work';
+        this.brk = null;
+        this.manualHoldUsed = true;
+        this.manualHoldUntil = now + minutes * MIN;
+        this.ladderAt = null;
+        if (!early) {
+            this.held = true;
+            this.heldSince = now;
+            this.debt = true;
+        }
+        this._setLevel(Level.CALM);
+        this._emit('fold');
+        return true;
+    }
+
+    // Strict has no early exit, except from a break that was not due: that one was a favour.
+    get canLeave() {
+        return this.mode === 'break' && (this.cfg.strictness !== 'strict' || this.brk.early);
+    }
 
     startBreak(now, forced = false) {
         if (this.mode === 'break')
             return;
         this.resume(now); // a break wins over a pause, or the paused tick would never end it
-        const lateMs = Math.max(0, now - this.dueAt);
+        const lateMs = this.cfg.moveEnabled ? Math.max(0, now - this.dueAt) : 0;
         this.mode = 'break';
-        this.brk = {start: now, end: now + this.cfg.moveMin * MIN, forced, lateMs, early: now < this.dueAt};
+        this.brk = {start: now, end: now + this.cfg.moveMin * MIN, forced, lateMs, early: !this.cfg.moveEnabled || now < this.dueAt};
         this.ladderAt = null;
         this.held = false;
         this._setLevel(forced ? Level.TAKEOVER : Level.CALM);
@@ -300,7 +394,7 @@ export class Engine {
 
     // Leaving a break before it ends. Past the halfway mark it still counts.
     leaveBreak(now) {
-        if (this.mode !== 'break')
+        if (!this.canLeave)
             return null;
         const b = this.brk;
         const done = (now - b.start) / (b.end - b.start);
@@ -321,8 +415,12 @@ export class Engine {
         return 'skipped';
     }
 
+    get snoozesAllowed() {
+        return this.cfg.strictness === 'strict' ? 0 : this.cfg.maxSnoozes;
+    }
+
     canSnooze(now) {
-        return this.mode === 'work' && now >= this.dueAt && this.snoozes < this.cfg.maxSnoozes &&
+        return this.mode === 'work' && now >= this.dueAt && this.snoozes < this.snoozesAllowed &&
             (this.level === Level.NUDGE || this.level === Level.NAG);
     }
 
@@ -338,7 +436,7 @@ export class Engine {
     }
 
     skip(now) {
-        if (this.mode !== 'work' || now < this.dueAt)
+        if (this.mode !== 'work' || !this.cfg.moveEnabled || now < this.dueAt)
             return false;
         this._emit('log', {type: 'move', t: now, result: 'skipped', counted: true, snoozes: this.snoozes});
         this._resetCycle(now);
@@ -388,6 +486,18 @@ export class Engine {
         return true;
     }
 
+    // Milliseconds to the next eye break of this cycle, or null when none is left before the move break.
+    _nextEye(now) {
+        const c = this.cfg;
+        if (!c.eyeEnabled || this.mode !== 'work' || this.pausedUntil)
+            return null;
+        const every = c.eyeEveryMin * MIN;
+        const at = (Math.floor((now - this.workStart) / every) + 1) * every;
+        if (c.moveEnabled && at > c.moveEveryMin * MIN - MIN)
+            return null;
+        return this.workStart + at - now;
+    }
+
     // ---- a read-only picture of the state, for the UI
 
     view(now) {
@@ -401,7 +511,9 @@ export class Engine {
             quietReasons: this.quietReasons,
             debt: this.debt,
             away: this.awaySince !== null,
-            snoozesLeft: c.maxSnoozes - this.snoozes,
+            moveEnabled: c.moveEnabled,
+            snoozesAllowed: this.snoozesAllowed,
+            snoozesLeft: Math.max(0, this.snoozesAllowed - this.snoozes),
             snoozedUntil: now < this.snoozeUntil ? this.snoozeUntil : 0,
             canSnooze: this.canSnooze(now),
             canHold: this.canHold(now),
@@ -412,6 +524,11 @@ export class Engine {
             paused: this.pausedUntil > 0,
             pausedUntil: this.pausedUntil,
             canPause: this.canPause(),
+            canFold: this.canFold(),
+            canLeave: this.canLeave,
+            waterAsk: now < this.waterAskUntil,
+            waterInMs: c.waterEnabled ? Math.max(0, this.waterAt + c.waterEveryMin * MIN - now) : null,
+            eyeInMs: this._nextEye(now),
         };
         if (this.mode === 'break') {
             v.breakLeftMs = Math.max(0, this.brk.end - now);
@@ -422,12 +539,16 @@ export class Engine {
             v.progress = Math.min(1, (c.moveEveryMin * MIN + (now - this.brk.start)) / cycleMs);
             return v;
         }
+        if (!c.moveEnabled) {
+            // nothing is coming: no countdown, no progress
+            return {...v, leftMs: Infinity, overdueMs: 0, minute: 0, progress: 0, workFraction: 0};
+        }
         v.leftMs = this.dueAt - now;
         v.overdueMs = Math.max(0, -v.leftMs);
         v.minute = Math.min(c.moveEveryMin, Math.floor((now - this.workStart) / MIN));
         v.progress = Math.min(c.moveEveryMin * MIN, now - this.workStart) / cycleMs;
         v.workFraction = Math.min(1, (now - this.workStart) / (c.moveEveryMin * MIN));
-        if (this.ladderAt !== null && c.takeoverEnabled)
+        if (this.ladderAt !== null && c.takeoverEnabled && c.strictness !== 'gentle')
             v.takeoverInMs = Math.max(0, this.ladderAt + c.takeoverAfterMin * MIN - now);
         return v;
     }

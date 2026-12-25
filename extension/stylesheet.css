@@ -1,142 +1,128 @@
-/* Noodle. Warm aubergine, cooked-pasta yellow, mint for breaks, tomato for trouble. */
+/* Fasla on GNOME. Warm aubergine, cooked-pasta yellow, mint for breaks, tomato for trouble, sky for eyes and water,
+   lilac for prayer.
+   The colours are core/palette.js, kept by hand; tests/palette.test.js checks them.
+   A family list is one quoted string: the 2 in the Arabic font's name is not a word to the shell's own CSS reader.
+   Sizes and places of the panel come from core/panels.js, its moves from core/moves.js, its shape from lib/sheet.js. */
 
-/* ---------- the bar ---------- */
-.noodle-ind { spacing: 5px; padding: 0 9px 0 5px; margin: 3px 0; border-radius: 99px; }
-.noodle-ind-text { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 14px; }
-.noodle-ind-warn { background-color: rgba(255, 175, 60, 0.24); color: #ffd88f; }
-.noodle-ind-due { background-color: #3a1a0c; color: #ffc95c; box-shadow: inset 0 0 0 2px #ffc95c; }
-.noodle-ind-late { background-color: #ff6f61; color: #2e0703; }
-.noodle-ind-held { background-color: rgba(126, 240, 196, 0.14); color: #c9f8e6; }
-.noodle-ind-brk { background-color: #7ef0c4; color: #08321f; }
-.noodle-ind-eye { background-color: rgba(143, 214, 255, 0.16); color: #bfe6ff; }
+/* ---------- the chip in the bar ---------- */
+.noodle-ind { spacing: 6px; padding: 0 9px 0 6px; margin: 0; height: 24px; border-radius: 99px; transition-duration: 260ms; }
+.noodle-ind-text { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 14px; }
+.noodle-ind-line { width: 30px; height: 5px; border-radius: 5px; background-color: rgba(255, 242, 224, 0.22); }
+.noodle-ind-dot { width: 7px; height: 7px; border-radius: 99px; }
 
-/* ---------- shared pieces ---------- */
-.noodle-kicker { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 500; font-size: 12px; letter-spacing: 1.4px; color: #d4b3bf; }
-.noodle-kicker-hot { color: #ff9a8f; }
-.noodle-kicker-mint { color: #7ef0c4; }
-.noodle-dim { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 700; font-size: 12.5px; color: #9c7a89; }
-.noodle-mint { color: #7ef0c4; }
+/* ---------- words and buttons ---------- */
+.noodle-kick { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 500; font-size: 13px; color: #7ef0c4; padding-bottom: 5px; }
+.noodle-kick-lilac { color: #c3b8ff; }
+.noodle-title { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 23px; color: #fff2e0; }
+.noodle-title-big { font-size: 30px; }
+.noodle-title-huge { font-size: 38px; }
+.noodle-pasta { color: #ffc95c; }
+.noodle-sub { font-family: "Nunito, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 15px; color: #d4b3bf; }
+.noodle-words-final .noodle-sub, .noodle-words-hello .noodle-sub { font-size: 17px; }
+.noodle-words-warning .noodle-title { font-size: 24px; }
+.noodle-count { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 92px; color: #ffc95c; font-feature-settings: "tnum"; }
+.noodle-left { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 13px; color: #d4b3bf; padding-top: 7px; }
+.noodle-small { font-family: "Nunito, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 700; font-size: 13px; color: #d4b3bf; }
+.noodle-notes { padding-top: 6px; spacing: 3px; }
+.noodle-note { spacing: 8px; }
+.noodle-note .noodle-sub { font-size: 14px; }
+.noodle-note-dot { width: 6px; height: 6px; border-radius: 99px; background-color: #7ef0c4; margin-top: 8px; }
 
-.noodle-btn { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 15.5px; border-radius: 99px; padding: 10px 20px; }
-.noodle-go { background-color: #ffc95c; color: #3b1609; box-shadow: 0 4px 0 0 #ef9a3c; margin-bottom: 4px; }
+.noodle-btn { border-radius: 99px; color: #fff2e0; }
+.noodle-btn:focus { box-shadow: inset 0 0 0 2px #fff2e0; }
+.noodle-btn-box { spacing: 7px; }
+.noodle-btn-label { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 15px; }
+.noodle-buttons { spacing: 9px; padding-top: 13px; }
+.noodle-words-warning .noodle-buttons { padding-top: 0; }
+.noodle-go { background-color: #ffc95c; color: #3b1609; padding: 8px 17px; box-shadow: 0 3px 0 0 #ef9a3c; margin-bottom: 3px; }
 .noodle-go:hover { background-color: #ffd67e; }
 .noodle-go:active { box-shadow: 0 1px 0 0 #ef9a3c; }
-.noodle-ghost { background-color: rgba(255, 242, 224, 0.08); color: #fff2e0; box-shadow: inset 0 0 0 2px rgba(255, 242, 224, 0.18); margin-bottom: 4px; }
-.noodle-ghost:hover { background-color: rgba(255, 242, 224, 0.16); }
-.noodle-bad { background-color: rgba(255, 111, 97, 0.06); color: #ffb2a8; box-shadow: inset 0 0 0 2px rgba(255, 111, 97, 0.5); margin-bottom: 4px; }
-.noodle-bad:hover { background-color: rgba(255, 111, 97, 0.18); }
-.noodle-btn:focus { box-shadow: inset 0 0 0 2px #fff2e0; }
-.noodle-chip-btn { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 800; font-size: 12.5px; padding: 3px 11px; background-color: rgba(255, 242, 224, 0.10); color: #fff2e0; }
-.noodle-chip-btn:hover { background-color: rgba(255, 201, 92, 0.32); }
-.noodle-chip-btn:focus { box-shadow: inset 0 0 0 2px #fff2e0; }
-.noodle-chip-small { padding: 1px 10px; font-size: 12px; }
+.noodle-go:focus { box-shadow: inset 0 0 0 2px #3b1609; }
+.noodle-go-mint { background-color: #7ef0c4; color: #08321f; box-shadow: 0 3px 0 0 #2fb98a; }
+.noodle-go-mint:hover { background-color: #a2f6d7; }
+.noodle-go-mint:active { box-shadow: 0 1px 0 0 #2fb98a; }
+.noodle-go-lilac { background-color: #c3b8ff; color: #1d1440; box-shadow: 0 3px 0 0 #8d80e0; }
+.noodle-go-lilac:hover { background-color: #d9d2ff; }
+.noodle-go-lilac:active { box-shadow: 0 1px 0 0 #8d80e0; }
+.noodle-soft { background-color: rgba(255, 242, 224, 0.10); padding: 8px 17px; margin-bottom: 3px; }
+.noodle-soft:hover { background-color: rgba(255, 242, 224, 0.18); }
+.noodle-dots { spacing: 3px; }
+.noodle-dot { width: 6px; height: 6px; border-radius: 99px; background-color: #ffc95c; }
+.noodle-dot-used { background-color: rgba(255, 242, 224, 0.25); }
+.noodle-link { font-family: "Nunito, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 700; font-size: 13.5px; color: #d4b3bf; text-decoration: underline; padding: 6px 4px; }
+.noodle-link:hover { color: #fff2e0; }
+.noodle-fuse { background-color: rgba(255, 242, 224, 0.10); border-radius: 4px; }
 
-.noodle-tiles { spacing: 9px; }
-.noodle-tile { background-color: rgba(18, 6, 14, 0.42); border-radius: 18px; padding: 12px 12px 12px 14px; spacing: 2px; }
-.noodle-tile-top { spacing: 4px; }
-.noodle-tile-big { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 21px; color: #ffc95c; }
-.noodle-tile-cap { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 700; font-size: 12px; color: #d4b3bf; }
+/* "What should I watch?" */
+.noodle-watch { spacing: 10px; padding-top: 14px; }
+.noodle-watch-row { spacing: 10px; }
+.noodle-kind { width: 102px; height: 56px; border-radius: 18px; background-color: rgba(18, 6, 14, 0.28); padding: 11px 12px; }
+.noodle-kind:hover { background-color: rgba(18, 6, 14, 0.42); }
+.noodle-kind-name { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 17px; padding-top: 6px; }
+.noodle-switch { width: 38px; height: 22px; border-radius: 22px; transition-duration: 160ms; }
+.noodle-knob { width: 16px; height: 16px; border-radius: 99px; background-color: #fff2e0; margin: 0 3px; }
 
-/* ---------- popover ---------- */
-.noodle-pop { background-color: #3d2136; border-radius: 26px; border: 1px solid rgba(255, 214, 170, 0.16); padding: 6px; color: #fff2e0; }
-.noodle-pop-item { padding: 0; margin: 0; border-radius: 22px; background-color: transparent; }
-.noodle-pop-item:hover, .noodle-pop-item:focus, .noodle-pop-item:selected { background-color: transparent; }
-.noodle-pop-root { width: 372px; padding: 14px 14px 10px 14px; spacing: 11px; }
-.noodle-pop-head { spacing: 14px; }
-.noodle-pop-headcol { spacing: 3px; padding-bottom: 10px; }
-/* the stage he stands on: a lit floor, his head rising above it (the floor's height is set by indicator.js) */
-.noodle-stage { min-width: 116px; }
-.noodle-stage-floor { border-radius: 22px; background-color: rgba(18, 6, 14, 0.42); border: 1px solid rgba(255, 201, 92, 0.22); }
-.noodle-pop-title { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 26px; color: #ffc95c; }
-.noodle-pop-quip { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 14px; color: #d4b3bf; }
-.noodle-cycle { height: 18px; }
-.noodle-cycle-labels { margin-top: 0; }
-.noodle-rows { spacing: 1px; margin-top: 2px; }
-.noodle-row { border-radius: 14px; padding: 9px 10px; font-size: 15px; text-align: left; }
-.noodle-row:hover, .noodle-row:focus { background-color: rgba(255, 242, 224, 0.08); }
-.noodle-row-static { padding: 6px 10px; }
-.noodle-row-box { spacing: 11px; }
-.noodle-row-icon { icon-size: 17px; color: #d4b3bf; }
-.noodle-row-title { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 500; font-size: 15.5px; color: #fff2e0; }
-/* the footer: Stats, Make him yours, Settings */
-.noodle-foot { spacing: 8px; border-top: 1px solid rgba(255, 214, 170, 0.16); padding-top: 10px; margin-top: 2px; }
-.noodle-fb { border-radius: 14px; padding: 8px 8px; background-color: rgba(255, 242, 224, 0.05); }
-.noodle-fb:hover, .noodle-fb:focus { background-color: rgba(255, 242, 224, 0.12); }
-.noodle-fb-box { spacing: 6px; }
-.noodle-fb-icon { icon-size: 16px; color: #d4b3bf; }
-.noodle-fb-title { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 500; font-size: 14px; color: #fff2e0; }
+/* the first run's city and its times */
+.noodle-choice { height: 26px; }
+.noodle-choice-box { spacing: 6px; }
+.noodle-choice .noodle-btn-label { font-size: 15px; }
+.noodle-times { padding-top: 12px; spacing: 8px; }
+.noodle-time { width: 88px; }
+.noodle-time-at { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 20px; color: #fff2e0; font-feature-settings: "tnum"; }
 
-/* ---------- cards ---------- */
-.noodle-card { background-color: #43243b; border-radius: 26px; border: 1px solid rgba(255, 214, 170, 0.18); box-shadow: 0 18px 44px 0 rgba(10, 2, 8, 0.6); color: #fff2e0; }
-.noodle-nudge { spacing: 4px; padding: 12px 12px 30px 30px; }
-.noodle-card-nudge { width: 332px; padding: 18px 20px 14px 20px; spacing: 8px; }
-.noodle-card-title { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 21px; color: #fff2e0; }
-.noodle-card-title-big { font-size: 27px; color: #ffc95c; }
-.noodle-card-body { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 15px; color: #d4b3bf; }
-.noodle-card-btns { spacing: 10px; margin-top: 8px; }
-.noodle-card-foot { spacing: 8px; }
-.noodle-card-foot-line { border-top: 1px solid rgba(255, 214, 170, 0.14); padding-top: 10px; margin-top: 4px; }
-.noodle-card-hint { font-size: 12.5px; }
-.noodle-foot-icon { icon-size: 16px; color: #9c7a89; }
-.noodle-card-nag { padding: 22px 26px 22px 10px; spacing: 6px; margin: 0 0 40px 40px; }
-.noodle-card-col { spacing: 7px; width: 400px; }
-/* the final notice: he stands on the card's top edge, at its right */
-.noodle-pressure { padding: 0 40px 50px 40px; }
-.noodle-card-pressure { width: 540px; margin-top: 150px; padding: 30px 30px 26px 30px; spacing: 10px; background-color: #2a1524; border: 2px solid #ff6f61; }
-.noodle-pressure-fig { margin-right: 56px; }
-.noodle-loud { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 700; font-size: 40px; letter-spacing: -0.5px; color: #fff2e0; }
-.noodle-counter { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 30px; color: #ff6f61; margin-top: 4px; }
-.noodle-toast { padding: 12px 22px 12px 12px; spacing: 12px; margin: 0 14px 40px 40px; }
-.noodle-toast .noodle-card-col { width: 290px; spacing: 3px; }
-/* a note that celebrates: the whole figure, standing on the card's floor */
-.noodle-toast-whole { padding: 8px 22px 0 8px; }
-.noodle-toast-whole .noodle-card-col { padding: 6px 0 12px 0; }
-.noodle-toast-count { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 19px; color: #8fd6ff; }
+/* ---------- the menu ---------- */
+.noodle-menu { -arrow-rise: 0; -boxpointer-gap: 0; -arrow-border-width: 0; -arrow-border-radius: 0; -arrow-base: 0; margin: 0; }
+.noodle-menu-box { background-color: transparent; border: none; box-shadow: none; border-radius: 0; padding: 0; margin: 0; color: #fff2e0; }
+.noodle-menu-item { padding: 0; margin: 0; border-radius: 0; background-color: transparent; spacing: 0; }
+.noodle-menu-item:hover, .noodle-menu-item:focus, .noodle-menu-item:selected { background-color: transparent; }
+.noodle-menu-big { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 42px; color: #ffc95c; }
+.noodle-menu-line { font-size: 16px; }
+.noodle-road { height: 42px; padding: 0 10px; border-radius: 13px; }
+.noodle-road-first { background-color: rgba(255, 242, 224, 0.08); }
+.noodle-road-go:hover { background-color: rgba(255, 242, 224, 0.14); }
+.noodle-road-box { spacing: 11px; }
+.noodle-road-title { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 500; font-size: 16px; color: #fff2e0; }
+.noodle-road-value { font-family: "Nunito, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 700; font-size: 14px; color: #d4b3bf; }
+.noodle-plus { font-family: "Nunito, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 800; font-size: 13px; background-color: rgba(143, 214, 255, 0.20); color: #bfe6ff; padding: 3px 11px; }
+.noodle-plus:hover { background-color: rgba(143, 214, 255, 0.34); }
+.noodle-quick { spacing: 8px; }
+.noodle-quick .noodle-soft { padding: 8px 6px; }
+.noodle-quick .noodle-btn-label { font-size: 14px; }
+.noodle-menu-foot { border-top: 1px solid rgba(255, 214, 170, 0.16); padding-top: 5px; }
+.noodle-foot-btn { padding: 5px 8px; border-radius: 10px; color: #d4b3bf; }
+.noodle-foot-btn:hover { background-color: rgba(255, 242, 224, 0.08); color: #fff2e0; }
+.noodle-foot-box { spacing: 6px; }
+.noodle-foot-title { font-family: "Nunito, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 13.5px; }
+.noodle-hill-say { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 14px; color: #d4b3bf; }
+.noodle-hill-hot { color: #ffb2a8; }
+.noodle-day { spacing: 4px; }
+.noodle-day-n { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 16px; color: #fff2e0; text-align: center; width: 34px; height: 27px; padding-top: 7px; border-radius: 99px; border: 2px solid rgba(255, 242, 224, 0.25); }
+.noodle-day-met { background-color: #7ef0c4; border-color: #7ef0c4; color: #08321f; }
 
-/* ---------- takeover ---------- */
-.noodle-take { background-gradient-direction: vertical; background-gradient-start: #3a1a30; background-gradient-end: #1d0f1a; color: #fff2e0; }
-.noodle-take-main { spacing: 14px; }
-.noodle-take-shout { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 700; font-size: 150px; letter-spacing: -4px; color: #ffc95c; }
-.noodle-take-title { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 72px; letter-spacing: -1px; color: #ffc95c; }
-.noodle-take-sub { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 20px; color: #d4b3bf; }
-.noodle-take-clockrow { spacing: 44px; margin-top: 26px; }
-.noodle-ring { width: 250px; height: 250px; }
-.noodle-take-clock { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 64px; color: #fff2e0; }
-.noodle-take-clockcap { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 700; font-size: 14px; color: #d4b3bf; }
-.noodle-take-side { spacing: 10px; }
-.noodle-water { spacing: 14px; }
-.noodle-glasses { spacing: 4px; }
-.noodle-glass { width: 11px; height: 17px; border-radius: 0 0 4px 4px; border: 2px solid #8fd6ff; }
-.noodle-glass-full { background-color: #8fd6ff; }
-.noodle-take-watertext { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 16px; color: #8fd6ff; }
-.noodle-esc { spacing: 14px; margin-top: 22px; padding: 12px 16px; border-radius: 20px; background-color: rgba(18, 6, 14, 0.5); }
-.noodle-keycap-btn { padding: 0; border-radius: 12px; }
-.noodle-keycap-btn:hover .noodle-keycap { background-color: #ffffff; }
-.noodle-keycap-btn:active .noodle-keycap { box-shadow: 0 1px 0 0 #ff6f61; }
-.noodle-esc-col { spacing: 4px; }
-.noodle-keycap { width: 58px; padding: 8px 6px 6px 6px; border-radius: 12px; background-color: #fff2e0; box-shadow: 0 4px 0 0 #ff6f61; spacing: 5px; margin-bottom: 4px; }
-.noodle-keycap-text { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 16px; color: #2b1010; }
-.noodle-esc-track { height: 5px; border-radius: 5px; background-color: rgba(43, 16, 16, 0.2); }
-.noodle-esc-fill { border-radius: 5px; background-color: #ff6f61; }
-.noodle-esc-text { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 14.5px; color: #d4b3bf; width: 330px; }
-.noodle-tease { spacing: 12px; margin-top: 16px; padding: 10px 20px 10px 10px; border-radius: 22px; background-color: #47263f; }
-.noodle-tease-text { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 500; font-size: 18px; color: #fff2e0; }
+/* the prayer page */
+.noodle-ptime { height: 32px; padding: 0 12px; border-radius: 11px; }
+.noodle-ptime-next { background-color: rgba(195, 184, 255, 0.14); }
+.noodle-ptime-now { background-color: rgba(195, 184, 255, 0.26); }
+.noodle-ar { font-size: 15px; }
+.noodle-num { font-feature-settings: "tnum"; }
+.noodle-place-btn { height: 26px; padding: 0 12px; border-radius: 10px; }
+.noodle-place-btn:hover { background-color: rgba(255, 242, 224, 0.08); }
+.noodle-place { color: #fff2e0; }
 
-.noodle-take-stretch { spacing: 22px; }
-.noodle-stretch-top { spacing: 10px; }
-.noodle-stretch-words { spacing: 0; margin-top: 30px; }
-.noodle-stretch-line { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 58px; letter-spacing: -1px; color: #fff2e0; }
-.noodle-stretch-line.noodle-mint { color: #7ef0c4; }
-.noodle-steps { spacing: 9px; }
-.noodle-step { spacing: 14px; padding: 13px 18px 13px 13px; border-radius: 18px; background-color: rgba(18, 6, 14, 0.42); border: 2px solid transparent; }
-.noodle-step-n { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 15px; color: #fff2e0; background-color: rgba(255, 242, 224, 0.12); border-radius: 9px; padding: 3px 10px; }
-.noodle-step-text { font-family: Fredoka, Ubuntu Sans, sans-serif; font-weight: 500; font-size: 18px; color: #fff2e0; }
-.noodle-step-on { border-color: #7ef0c4; background-color: rgba(126, 240, 196, 0.13); }
-.noodle-step-on .noodle-step-n { background-color: #7ef0c4; color: #08321f; }
-.noodle-step-done .noodle-step-text { color: #9c7a89; }
+/* ---------- the room at the last call ---------- */
+.noodle-room { background-color: rgba(29, 15, 26, 0.5); }
 
-/* a newer version: the dot in the bar, and the update card (the nudge's layout) */
-.noodle-ind-dot { width: 7px; height: 7px; border-radius: 99px; background-color: #7ef0c4; }
-.noodle-update-note { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 600; font-size: 14px; color: #fff2e0; }
-.noodle-btn.noodle-link { font-family: Nunito, Ubuntu Sans, sans-serif; font-weight: 700; font-size: 12.5px; color: #9c7a89; padding: 2px 0; text-decoration: underline; }
-.noodle-btn.noodle-link:hover { color: #d4b3bf; }
+/* ---------- the break screen ---------- */
+.noodle-take-top { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 500; color: #d4b3bf; font-feature-settings: "tnum"; }
+.noodle-take-title { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; color: #fff2e0; font-feature-settings: "tnum"; }
+.noodle-take-sub { font-family: "Nunito, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 700; color: #d4b3bf; }
+.noodle-dock { spacing: 10px; }
+.noodle-dock-btn { background-color: rgba(255, 242, 224, 0.12); }
+.noodle-dock-btn:hover { background-color: rgba(255, 242, 224, 0.20); }
+.noodle-dock-lilac { background-color: #c3b8ff; color: #1d1440; }
+.noodle-dock-lilac:hover { background-color: #d9d2ff; }
+.noodle-dock-label { padding: 9px 17px; spacing: 7px; }
+.noodle-dock-value { font-family: "Nunito, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 700; font-size: 13px; color: #d4b3bf; }
+.noodle-dock-hint { font-family: "Nunito, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 700; font-size: 14px; color: #d4b3bf; padding-left: 6px; }
+.noodle-hold { background-color: rgba(255, 111, 97, 0.55); border-radius: 99px; }
+.noodle-tease { font-family: "Fredoka, Baloo Bhaijaan 2, Ubuntu Sans, sans-serif"; font-weight: 600; font-size: 17px; background-color: #fff2e0; color: #2b1010; border-radius: 18px; padding: 11px 16px; }

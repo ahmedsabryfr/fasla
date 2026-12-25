@@ -8,15 +8,17 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {App} from './core/app.js';
+import {Places} from './core/places.js';
 import {engineConfig, settingsFor} from './core/settings.js';
 import {Surfaces, TIMES} from './core/surfaces.js';
 import {RELEASES_URL, Updates, offerFromText, releaseUrl} from './core/updates.js';
-import {Cards} from './lib/cards.js';
 import {Indicator} from './lib/indicator.js';
+import {Panels} from './lib/panel.js';
 import {Pictures} from './lib/pictures.js';
 import {Sensors} from './lib/sensors.js';
 import {FileStorage} from './lib/storage.js';
 import {Takeover} from './lib/takeover.js';
+import {scale} from './lib/ui.js';
 import {UpdateCheck} from './lib/updates.js';
 
 const DBUS_PATH = '/org/gnome/Shell/Extensions/Fasla';
@@ -39,20 +41,36 @@ export default class NoodleExtension extends Extension {
         this._pictures = new Pictures(this._settings.get_string('look'));
         this._warp = 0;
         this._idleOverride = null;
+        this._zoneOverride = null;
 
         this._sensors = new Sensors(this._settings);
         this._storage = new FileStorage();
         this._app = new App({
             storage: this._storage,
-            sense: () => ({quietReasons: this._sensors.reasons(), idleMs: this._idleOverride ?? this._sensors.idleMs}),
+            sense: () => {
+                const reasons = this._sensors.all();
+                return {quietReasons: this._sensors.reasons(reasons), reasons, idleMs: this._idleOverride ?? this._sensors.idleMs, tz: this._zone()};
+            },
             clock: () => Date.now() + this._warp,
             config: this._cfg(),
             waterGoal: this._settings.get_int('water-goal'),
         });
-        // What every surface shows is decided in core/surfaces.js. GNOME greys the windows itself.
+        // What every surface shows is decided in core/surfaces.js.
         // A newer version: he only says so and shows where to get it (update: 'notice').
-        this._model = new Surfaces({home: 'bar', grey: 'always', update: 'notice'});
+        this._model = new Surfaces({home: 'bar', grey: 'setting', update: 'notice'});
         this._model.settings = this._values();
+        // the first run's switches
+        this._model.save = values => {
+            for (const [key, value] of Object.entries(values)) {
+                const type = this._settings.settings_schema.get_key(key).get_value_type().dup_string();
+                this._settings.set_value(key, new GLib.Variant(type, value));
+            }
+        };
+        // The cities this computer's clock could mean, for the first run. The list is read the first time it is needed.
+        this._model.loadCities = () => {
+            this._model.cities = this._places()?.suggest(this._zone(), 8) ?? [];
+        };
+        this._app.setPrayers(this._model.settings);
         // What is known about newer versions (core/updates.js), kept in updates.json next to the log.
         // The version that runs is metadata.json's version-name; without one, nothing is ever checked.
         this._updates = new Updates(this.metadata['version-name']);
@@ -65,37 +83,35 @@ export default class NoodleExtension extends Extension {
             this._app.setConfig(this._cfg());
             this._app.waterGoal = this._settings.get_int('water-goal');
             this._model.settings = this._values();
+            this._app.setPrayers(this._model.settings);
             // a new look: every Noodle on screen is redrawn by Pictures
             this._pictures.setLook(this._settings.get_string('look'));
         });
 
         const app = this._app;
-        // The buttons on every surface. The model runs the action and answers it with a one-liner.
+        // The buttons on every surface, by the names the picture gives them.
         const act = name => arg => {
             this._model.act(app, name, arg);
             this._render();
         };
-        const actions = {
-            startBreak: act('startBreak'),
-            snooze: act('snooze'),
-            skip: act('skip'),
-            hold: act('hold'),
-            releaseHold: act('releaseHold'),
-            pause: act('pause'),
-            resume: act('resume'),
-            leaveBreak: act('leaveBreak'),
-            water: act('water'),
+        const actions = this._actions = {
+            menuOpened: () => {
+                this._model.menuOpened();
+                this._render();
+            },
             key: () => {
                 this._model.key(app);
                 this._render();
             },
-            sound: name => this._sound(name),
             openStats: () => this._openPrefs('stats'),
             openSettings: () => this._openPrefs('settings'),
-            // the update card and its popover row. "See the release" opens the release page, nothing more.
-            updateShow: act('updateShow'),
-            updateLater: act('updateLater'),
-            updateSkip: act('updateSkip'),
+            openLook: () => this._openPrefs('look'),
+            openPrayer: () => {
+                this._model.act(app, 'openPrayer');
+                this._render();
+                this._openPrefs('prayer');
+            },
+            // the update panel. Its button opens the release page, nothing more.
             updateNow: () => {
                 const version = this._updates.waiting()?.version;
                 if (this._model.act(app, 'updateNow') && version)
@@ -103,9 +119,12 @@ export default class NoodleExtension extends Extension {
                 this._render();
             },
         };
-        this._actions = actions;
-        this._cards = new Cards(this._pictures, actions);
+        for (const name of ['startBreak', 'snooze', 'skip', 'hold', 'releaseHold', 'meeting', 'water', 'pause', 'resume', 'page', 'leaveBreak', 'nextStretch',
+            'firstNext', 'firstWho', 'firstToggle', 'firstDone', 'firstCity', 'firstNoPrayer', 'firstEnd',
+            'prayGo', 'prayLater', 'prayDismiss', 'prayPause', 'prayResume', 'prayKeep', 'updateShow', 'updateLater', 'updateSkip'])
+            actions[name] = act(name);
         this._indicator = new Indicator(this._pictures, actions);
+        this._panels = new Panels(this._pictures, actions, {nx: () => this._indicator?.middle ?? null, gone: () => this._indicator?.bounce()});
         // The shell can tear the panel down before disable() runs (at shutdown). A tick after
         // that must not touch the dead indicator, so forget it the moment it goes.
         this._indicator.connect('destroy', () => {
@@ -126,13 +145,13 @@ export default class NoodleExtension extends Extension {
             return GLib.SOURCE_CONTINUE;
         });
 
-        // The pictures the menu and the cards are most likely to need, drawn while the shell is idle.
+        // The pictures he is most likely to need, drawn while the shell is idle.
         this._pictures.warm([
-            ['fresh', 104], ['lean', 104], ['slump', 104], ['headsUp', 104], ['due', 104],
-            ['due', 160], ['late', 150], ['eye', 86], ['done', 86],
+            ['hang', 160, {air: true}], ['due', 160, {air: true}], ['due', 160, {air: false}], ['wait', 160, {air: true}],
+            ['eye', 128, {air: false}], ['fresh', 142, {air: false}],
         ]);
 
-        // First run: he says hello once, pointing at himself.
+        // First run: he says hello once, then asks what he should watch.
         this._introId = 0;
         if (!this._settings.get_boolean('intro-shown')) {
             this._introId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, TIMES.introDelaySec, () => {
@@ -171,8 +190,8 @@ export default class NoodleExtension extends Extension {
         this._takeover = null;
         this._fadingTakeover?.destroy();
         this._fadingTakeover = null;
-        this._cards.destroy();
-        this._cards = null;
+        this._panels.destroy();
+        this._panels = null;
         this._indicator?.destroy();
         this._indicator = null;
         this._sensors.destroy();
@@ -188,10 +207,22 @@ export default class NoodleExtension extends Extension {
 
     // The engine's config, through the settings-to-engine map in core/settings.js.
     _cfg() {
-        return engineConfig(key => {
-            const v = this._settings.get_value(key);
-            return v.get_type_string() === 'b' ? v.get_boolean() : v.get_int32();
-        });
+        return engineConfig(key => this._settings.get_value(key).recursiveUnpack());
+    }
+
+    // The computer's time zone, asked again every time: people travel.
+    _zone() {
+        return this._zoneOverride ?? GLib.TimeZone.new_local().get_identifier();
+    }
+
+    _places() {
+        try {
+            const [, bytes] = GLib.file_get_contents(`${this.path}/core/data/cities.json`);
+            return new Places(JSON.parse(new TextDecoder().decode(bytes)));
+        } catch (e) {
+            console.error(`Fasla: could not read the cities: ${e.message}`);
+            return null;
+        }
     }
 
     // The App's clock, test warp included.
@@ -242,7 +273,7 @@ export default class NoodleExtension extends Extension {
     _render() {
         if (!this._indicator)
             return;
-        const p = this._model.picture(this._app, {screens: Main.layoutManager.monitors.length});
+        const p = this._model.picture(this._app);
         for (const name of p.sounds)
             this._sound(name);
         // what the update check remembers, saved when it changes (a check, Not now, Skip)
@@ -252,14 +283,23 @@ export default class NoodleExtension extends Extension {
             this._storage.write('updates', this._updates.doc());
         }
         this._indicator.update(p);
-        this._cards.draw(p, this._indicator);
-        if (p.takeover && this._takeover?.id !== p.takeover.id) {
+        if (p.take && this._takeover?.id !== p.take.id) {
+            // the break screen opens out of whatever was up
+            this._indicator.menu.close();
+            const from = this._panels.handOver();
             this._takeover?.destroy();
-            this._takeover = new Takeover(this._pictures, this._actions, p.takeover);
-        } else if (!p.takeover) {
+            this._takeover = new Takeover(this._pictures, this._actions, p.take, {from, home: () => this._home(), shut: () => this._indicator?.bounce()});
+        } else if (!p.take) {
             this._closeTakeover();
         }
-        this._takeover?.update(p.takeover);
+        this._panels.draw(p);
+        this._takeover?.update(p.take);
+    }
+
+    // His chip, for the break screen to come out of and go back into: logical px from the primary monitor's corner.
+    _home() {
+        const m = Main.layoutManager.primaryMonitor, bar = Main.layoutManager.panelBox, s = scale();
+        return {edge: Math.max(0, bar.y + bar.height - m.y) / s, nx: ((this._indicator?.middle ?? m.x + m.width - 100 * s) - m.x) / s};
     }
 
     _onApp(name, data) {
@@ -269,7 +309,7 @@ export default class NoodleExtension extends Extension {
             this._model.event(name, data, this._app);
     }
 
-    // Fades the break screen out. Kept until it is gone so disable() can still destroy it.
+    // The break screen goes back into the bar. Kept until it is gone so disable() can still destroy it.
     _closeTakeover() {
         if (!this._takeover)
             return;
@@ -342,6 +382,14 @@ export default class NoodleExtension extends Extension {
             this._app.refresh();
             break;
         }
+        case 'at': // `at 2026-12-17T14:38:50`: the clock jumps there, as after a sleep or a change of the clock
+            this._warp = new Date(args[0]).getTime() - Date.now();
+            this._app.tick();
+            break;
+        case 'zone': // `zone Asia/Dubai`: as if the computer had moved there
+            this._zoneOverride = args[0] === 'real' ? null : args[0];
+            this._app.tick();
+            break;
         case 'idle':
             this._idleOverride = args[0] === 'real' ? null : Number(args[0]);
             break;
@@ -366,16 +414,26 @@ export default class NoodleExtension extends Extension {
             this._render();
             break;
         case 'drawn': {
-            // what the model says and what the cards show, as JSON in a file, for tests/acceptance.sh
-            const p = this._model.picture(this._app, {screens: Main.layoutManager.monitors.length});
+            // what the model says and what is on the screen, as JSON in a file, for tests/acceptance.sh
             this._render();
-            const json = JSON.stringify({card: p.card, alert: p.alert, bar: p.bar, texts: this._cards.texts(), bartext: this._indicator._text.text});
+            const p = this._model.picture(this._app);
+            const json = JSON.stringify({bar: p.bar, menu: p.menu, panel: p.panel, hang: p.hang, dim: p.dim, take: p.take,
+                texts: {panels: this._panels.texts(), take: this._takeover?.texts() ?? null, ...this._indicator.texts()}});
             GLib.file_set_contents(args.join(' '), json);
             break;
         }
-        case 'untoast':
-            this._model.clearToast();
+        case 'clear': // a note on the screen goes
+            this._model.clearNote();
             this._render();
+            break;
+        case 'act': // `act page today`: as if the button with that action was clicked
+            this._actions[args[0]]?.(args[1]);
+            break;
+        case 'awake': // as if the mouse moved on the break screen
+            this._takeover?._awake();
+            break;
+        case 'monitor': // the break screen's main part goes to that monitor
+            this._takeover?.moveTo(Number(args[0]));
             break;
         case 'intro':
             this._intro();

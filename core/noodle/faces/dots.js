@@ -143,7 +143,7 @@ function eyeGeom(E, i, os, blink) {
   const thick = Math.max(...T.map((q, k) => B[k][1] - q[1]));
   return {W, H, T, B, thick, plain: open > .99 && !E.arch[i] && !lT && !lB && !E.lidB[i] && !cheek, at: u => { let k = 0; while (k < EYE_K - 1 && T[k + 1][0] < u) k++; const w = (u - T[k][0]) / ((T[k + 1][0] - T[k][0]) || 1); return [T[k][1] + (T[k + 1][1] - T[k][1]) * w, B[k][1] + (B[k + 1][1] - B[k][1]) * w]; }};
 }
-function eyeSvg(E, i, os, g, blink, lod) {
+function eyeSvg(E, i, os, g, blink, lod, lash) {
   const G0 = eyeGeom(E, i, os, blink), {W, T, B, thick} = G0;
   const X = u => os * u * W;
   const pts = [...T.map(q => [X(q[0]), q[1]]), ...B.slice(1, -1).reverse().map(q => [X(q[0]), q[1]])];
@@ -173,6 +173,12 @@ function eyeSvg(E, i, os, g, blink, lod) {
         if (sh > .5) s += `<circle cx="${f(hx * W + r * 1.5)}" cy="${f(y + r * 1.35)}" r="${f(r * .34)}" fill="#fff"/>`;
       }
     }
+  }
+  // two short lashes at the outer corner. They stand on the top edge, so they come down with a blink. Small sizes get one,
+  // low and nearly level: higher or steeper it runs into the brow and she looks cross
+  if (lash) {
+    const tray = lod === 'tray';
+    s += (small ? [[.97, 2.3, .5]] : [[.9, 2.2, .9], [.58, 1.6, 1.7]]).map(([u, dx, dy]) => { const y = G0.at(u)[0] - lw * .3, x = os * u * W; return `<path d="M${f(x)} ${f(y)}Q${f(x + os * dx * .7)} ${f(y - dy * .3)} ${f(x + os * dx)} ${f(y - dy)}" fill="none" stroke="${EYE}" stroke-width="${tray ? 1.8 : small ? 1.5 : 1.15}" stroke-linecap="round"/>`; }).join('');
   }
   return {svg: s, geom: G0};
 }
@@ -302,7 +308,7 @@ function faceSvg(E, fl, yaw, pitch, o = {}) {
     // looking down the top lids follow the eyes down; looking up the eyes open a touch
     const dn = Math.max(0, g[1]), upk = Math.max(0, -g[1]);
     const Ei = {...E, ew: E.ew.map(v => Math.max(floor, v) * big), eh: E.eh.map(v => Math.max(floor, v) * big * (1 + .06 * upk - .08 * dn)), lidT: E.lidT.map(v => v + (.62 - v) * .4 * dn * (E.open[i] > .5 ? 1 : 0))};
-    const ey = eyeSvg(Ei, i, os, g, blink, lod);
+    const ey = eyeSvg(Ei, i, os, g, blink, lod, o.lash);
     // the bean leans towards where it looks
     const rot = -os * E.erot[i], sk = -g[0] * 9 * gs * clamp(E.open[i] * 2);
     let s = rot || Math.abs(sk) > .5 ? `<g transform="${rot ? `rotate(${f(rot)})` : ''}${Math.abs(sk) > .5 ? `skewX(${f(sk)})` : ''}">${ey.svg}</g>` : ey.svg;
@@ -350,6 +356,11 @@ const TRAY = {
   brk:     {expr: {expr: 'celebrate', ...NB, marks: []}},
   away:    {expr: {expr: 'proud', ...NB, arch: -1.7, wob: 0, smile: 1.6}},
   paused:  {expr: {expr: 'sleepy', ...NB, lidT: 1, marks: [], mo: 0, smile: .6, mw: 1.4}, phones: true, tilt: -10, mark: 'z'},
+  // around prayer: calm, no brows, no marks
+  praySoon:  {expr: {expr: 'neutral', ...NB, smile: 1.3, gaze: [-8, -2]}},
+  prayStill: {expr: {expr: 'neutral', ...NB, smile: 1.1, lidT: .16, lidTC: .2}},
+  prayWait:  {expr: {expr: 'neutral', ...NB, smile: 1, gaze: [9, -3]}, tilt: 6},
+  prayBack:  {expr: {expr: 'fresh', ...NB, marks: [], mo: 1.4, tongue: 0, teeth: 0}},
 };
 // topTray(mood, lw) -> {back, front}: the bare head's flat crown highlight (the icon never shows a head top)
 function renderTray(state, fl, SK, o = {}) {
@@ -357,7 +368,7 @@ function renderTray(state, fl, SK, o = {}) {
   if (!S) throw new Error('no tray state ' + state);
   const E = exprOf(S.expr), s = 9 / 14, lw = 1.4 / s;
   let h = `<circle r="${f(14 + lw)}" fill="${OUT}"/><circle r="14" fill="${SK.core}"/><circle cx="-1.8" cy="-2.2" r="11.8" fill="${SK.base}"/><ellipse cx="-5.6" cy="-7.8" rx="3.4" ry="2" transform="rotate(-32 -5.6 -7.8)" fill="${SK.spec}"/>`;
-  const F = faceSvg(E, fl, 0, 0, {lod: 'tray', SK});
+  const F = faceSvg(E, fl, 0, 0, {lod: 'tray', SK, lash: o.lash});
   h += F.under + F.over;
   const sq = clamp(E.squash, -.2, .2) * .6;
   if (Math.abs(sq) > .004) h = `<g transform="matrix(${f((1 + sq) * 1000) / 1000} 0 0 ${f((1 - sq) * 1000) / 1000} 0 ${f(12 * sq)})">${h}</g>`;
@@ -380,7 +391,7 @@ export default {
   draw(ctx, E, o) {
     // forehead marks would land on a hat brim
     if (o.hatted) E = {...E, marks: E.marks.filter(k => k !== 'pale')};
-    return faceSvg(E, o.fl, o.yaw, o.pitch || 0, {lod: o.lod, blink: o.blink || 0, SK: o.SK, glasses: !!o.glasses});
+    return faceSvg(E, o.fl, o.yaw, o.pitch || 0, {lod: o.lod, blink: o.blink || 0, SK: o.SK, glasses: !!o.glasses, lash: !!o.lash});
   },
   // squash and stretch of the head (sphere, face and top together) about the chin: an SVG transform or ''
   squash(E) {

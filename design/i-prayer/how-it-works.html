@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prayer times in Fasla: how it works</title>
+<meta name="description" content="How prayer time reminders work in Fasla: research, calculation, the library test, behaviour rules, collisions with the break engine, settings, privacy, language, the code plan and the decisions to make.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../h-integration/page.css">
+<script>try { const t = localStorage.getItem('noodle-h-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Only what this page adds to page.css. */
+.facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+.fact { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; min-width:0; }
+.fact h4 { margin:0 0 4px; font-size:15.5px; }
+.fact p { margin:0; font-size:14.5px; color:var(--muted); }
+.fact .tag { margin-bottom:6px; display:inline-block; }
+.rules { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 22px; padding:0; list-style:none; margin:10px 0 0; }
+.rules li { padding-left:24px; position:relative; font-size:15px; }
+.rules li::before { content:""; position:absolute; left:3px; top:7px; width:10px; height:10px; border-radius:50%; background:var(--good); }
+.rules li.no::before { background:var(--gap); border-radius:2px; transform:rotate(45deg); }
+.rules.one { grid-template-columns:1fr; }
+pre { background:var(--code); border-radius:10px; padding:12px 14px; overflow-x:auto; font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; margin:8px 0 14px; max-width:100%; white-space:pre; }
+details .in { min-width:0; overflow-wrap:anywhere; }
+.links li { overflow-wrap:anywhere; margin:3px 0; }
+.experience-link { display:inline-flex; gap:8px; align-items:center; margin-top:6px; font-weight:700; text-decoration:none; background:var(--soft); border:1px solid var(--line); padding:7px 14px; border-radius:99px; }
+.experience-link:hover { background:var(--accent); color:var(--accent-ink); }
+.diagram { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; margin:14px 0; overflow-x:auto; }
+.diagram svg { display:block; min-width:720px; width:100%; height:auto; }
+.diagram .cap { font-size:13.5px; color:var(--muted); margin:6px 4px 0; }
+svg text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; fill:var(--ink); }
+svg .muted { fill:var(--muted); }
+svg .acc { fill:var(--accent); }
+svg .good { fill:var(--good); }
+svg .line { stroke:var(--line); }
+svg .ink { stroke:var(--ink); }
+svg .accs { stroke:var(--accent); }
+svg .goods { stroke:var(--good); }
+svg .soft { fill:var(--soft); }
+.ok { color:var(--good); font-weight:700; } .bad { color:var(--gap); font-weight:700; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+td.t { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.disagree { border:2px dashed var(--gap); border-radius:16px; padding:16px 18px; background:color-mix(in srgb, var(--gap) 7%, var(--card)); margin:16px 0; }
+.disagree h3 { color:var(--gap); font-size:18px; }
+.disagree ul { margin:6px 0 0; padding-left:20px; }
+.decision .opts { margin:6px 0 0; padding-left:0; list-style:none; font-size:15px; }
+.decision .opts li { margin:3px 0; color:var(--muted); }
+.decision .opts li b { color:var(--ink); }
+.decision .opts li.rec b::after { content:" (recommended)"; color:var(--accent); font-weight:700; }
+.ar { font-family:"Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro","Segoe UI",serif; font-size:1.08em; }
+.steps { counter-reset:s; list-style:none; padding:0; margin:10px 0 0; display:grid; gap:8px; }
+.steps li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px 12px 50px; position:relative; font-size:15px; }
+.steps li::before { counter-increment:s; content:counter(s); position:absolute; left:14px; top:12px; width:24px; height:24px; border-radius:8px; background:var(--accent); color:var(--accent-ink); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:13px; }
+.steps li b { display:block; }
+.steps li span { color:var(--muted); font-size:14.5px; }
+.kbd { font:700 13px system-ui,sans-serif; background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:1px 8px; white-space:nowrap; }
+@media (max-width:480px) { .experience-link { font-size:14px; } .hero-figs { display:none; } }
+</style>
+</head>
+<body>
+<main>
+
+<!-- =============================================================== HERO -->
+<div class="hero">
+  <div>
+    <div class="eyebrow">Fasla · Proposal · Prayer times · How it works</div>
+    <h1>Prayer times in Fasla: how it works</h1>
+    <p class="lead">Fasla grows from a break reminder into a desktop reminder for a few things that matter. Prayer times are the first new kind. This page is the research, the rules, the calculation, the settings and the build plan. Nothing in the apps has been changed.</p>
+    <a class="experience-link" href="index.html">The experience and mockups →</a>
+  </div>
+  <div class="hero-figs" aria-hidden="true" style="padding:14px 18px">
+    <svg width="210" height="120" viewBox="0 0 210 120">
+      <line x1="10" y1="80" x2="200" y2="80" class="ink" stroke-width="2" stroke-linecap="round"/>
+      <g class="acc">
+        <circle cx="22" cy="80" r="7"/><circle cx="84" cy="80" r="7"/><circle cx="120" cy="80" r="7"/><circle cx="158" cy="80" r="7"/><circle cx="182" cy="80" r="7"/>
+      </g>
+      <text x="22" y="62" text-anchor="middle" font-size="12" font-weight="700">Fajr</text>
+      <text x="84" y="62" text-anchor="middle" font-size="12" font-weight="700">Dhuhr</text>
+      <text x="120" y="48" text-anchor="middle" font-size="12" font-weight="700">Asr</text>
+      <text x="158" y="62" text-anchor="middle" font-size="12" font-weight="700">Maghrib</text>
+      <text x="190" y="104" text-anchor="middle" font-size="12" font-weight="700">Isha</text>
+      <text x="105" y="112" text-anchor="middle" font-size="11" class="muted">one quiet card each, never a takeover</text>
+    </svg>
+  </div>
+</div>
+
+<div class="note warn" style="margin:18px 0"><b>The film is the current version. <a href="film.html">Watch it, 6 minutes.</a></b> This page is out of date on four points:
+<ul style="margin:6px 0 0;padding-left:20px">
+<li><b>No answer:</b> the card stays, shows on every screen after 10 minutes, fills the screen calmly after 20, and calls once more before the next prayer.</li>
+<li><b>Screen sharing:</b> Noodle gives a small wave in the bar and the prayer's name and time stay beside him.</li>
+<li><b>Do Not Disturb:</b> prayer shows anyway. Breaks still wait.</li>
+<li><b>"Done for today":</b> it stops breaks only. Prayer reminders go on.</li>
+</ul></div>
+
+<div class="summary">
+  <div class="box rec">
+    <h3>What I recommend</h3>
+    <ul>
+      <li><b>Use adhan-js 4.4.6, copied into <code>core/</code> as one readable file.</b> MIT licence, 39 KB unminified, no dependencies, no Node or browser APIs. I ran it in Node and in GJS 1.88. Against official tables it matched Diyanet (Istanbul) to the minute, Kemenag (Jakarta) to the minute once its 2 minute safety margin is added, and Egypt within 0 to 2 minutes.</li>
+      <li><b>A "method" is really an authority preset.</b> Picking a city suggests the country's preset: angles, Asr school and the fixed offsets that authority adds (Indonesia +2 minutes, Umm al-Qura +30 minutes for Isha in Ramadan). The per-prayer adjustment then covers the local mosque.</li>
+      <li><b>One prayer, one quiet card.</b> A heads-up toast 10 minutes before, a card at the time with <span class="kbd">Going now</span> and <span class="kbd">In 10 minutes</span>, and at most one gentle repeat 20 minutes later if the card got no answer. Then silence until the next prayer. No sound unless chosen, no glow, no takeover, no tracking.</li>
+      <li><b>The prayer wins, then gets out of the way.</b> A break due within 15 minutes of a prayer waits for it, and going to pray counts as that break. Nothing about prayer ever shows while the screen is shared.</li>
+      <li><b>No prayer record anywhere.</b> Fasla never stores whether anyone prayed. Stepping away is logged as an ordinary break. A pause for a few days needs no reason.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>The short version</h3>
+    <ol>
+      <li>What exists, and what to copy or avoid.</li>
+      <li>How the times are calculated, and the library tested for real.</li>
+      <li>One prayer from heads-up to silence, and every collision with breaks.</li>
+      <li>Bar, menu, edge cases, settings, privacy, language.</li>
+      <li>Where it lands in the code, the plan, tests, risks and 14 decisions.</li>
+    </ol>
+    <div class="nums">
+      <div><b>0</b>network calls for prayer times</div>
+      <div><b>5 KB</b>the library, minified and gzipped</div>
+      <div><b>±2 min</b>worst gap to an official table I checked</div>
+      <div><b>1</b>repeat at most per prayer</div>
+    </div>
+  </div>
+</div>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#exists">What exists</a><a href="#calc">Calculation</a><a href="#lib">Library test</a><a href="#cities">Cities</a><a href="#etiquette">Etiquette</a><a href="#one">One prayer</a><a href="#collide">Collisions</a><a href="#bar">Bar and menu</a><a href="#edges">Edge cases</a><a href="#settings">Settings</a><a href="#privacy">Privacy</a><a href="#lang">Language</a><a href="#code">Code</a><a href="#plan">Plan</a><a href="#tests">Tests</a><a href="#risks">Risks</a><a href="#later">Not in v1</a><a href="#decide">Decisions</a><a href="#sources">Sources</a>
+  <button class="themebtn" type="button" id="themebtn">Theme: auto</button>
+</nav>
+
+<div class="disagree" id="disagree">
+  <h3>Where I disagree with the fixed decisions</h3>
+  <p>No hard conflict. All seven decisions hold up against the research. Three of them need a small amendment so they work as intended:</p>
+  <ul>
+    <li><b>Decision 3, "method suggested from the country":</b> the angles alone are not enough. Indonesia's official tables are the 20°/18° angles <i>plus</i> 2 minutes on every prayer; Umm al-Qura adds 30 minutes to Isha in Ramadan. So the setting should be an authority preset that carries its own offsets, and the user's per-prayer adjustment sits on top. Without this, Jakarta is 2 minutes early on every prayer (measured below).</li>
+    <li><b>Decision 3, heads-up of 10 minutes:</b> right for the five daily prayers, too short for Jumu'ah, where people drive to a mosque. I suggest a separate Friday heads-up, default 30 minutes (decision 8).</li>
+    <li><b>Decision 6, "stepping away to pray counts as a break":</b> agreed, but only when the person was actually away (3 minutes of no input or a lock), and it is logged as a plain break with no prayer label. Otherwise the history becomes a prayer record by the back door.</li>
+  </ul>
+</div>
+
+<!-- =============================================================== EXISTS -->
+<h2 id="exists">1 · What already exists</h2>
+<p>I looked at desktop prayer apps on GNOME, Windows and macOS, the big phone apps, and their issue trackers. The short reading: the times are the product. When people complain, it is about wrong times, no control over the adhan, and privacy.</p>
+
+<h3>On the desktop</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>App</th><th>Where</th><th>How it reminds</th><th>Worth noting</th></tr></thead>
+<tbody>
+<tr><td><a href="https://extensions.gnome.org/extension/3602/azan-islamic-prayer-times">Azan Islamic Prayer Times</a> and its forks (<a href="https://extensions.gnome.org/extension/1344/azan">1344</a>, <a href="https://extensions.gnome.org/extension/1510/azan-islamic-prayer-times">1510</a>, <a href="https://extensions.gnome.org/extension/6538/xazantimes">xAzanTimes</a>)</td><td>GNOME</td><td>Countdown in the top bar, a GNOME notification at the time</td><td>The original uses PrayTimes.js and automatic location; the forks add Hijri adjustment and iqamah. Several are abandoned on newer GNOME (<a href="https://github.com/fahrinh/azan-gnome-shell-extension/issues">issues</a>: "Not compatible", "Not enough timezones", "Ability to choose which times to display", a request for a counter after each adhan).</td></tr>
+<tr><td><a href="https://extensions.gnome.org/extension/8920/prayer-times">Prayer Times</a> (mocab)</td><td>GNOME</td><td>Highlights the next prayer, notification with a shorter adhan</td><td>Ships an Arabic translation.</td></tr>
+<tr><td><a href="https://github.com/apitlekays/Sajda">Sajda</a></td><td>macOS, Tauri</td><td>Menu bar countdown; per prayer: adhan, chime or mute</td><td>Same stack as Fasla's desktop app. Uses Malaysia's JAKIM API with calculation as fallback, so it needs the network.</td></tr>
+<tr><td><a href="https://apps.apple.com/us/app/ipray/id998146819?mt=12">iPray</a>, <a href="https://apps.apple.com/us/app/guidance/id412759995">Guidance</a></td><td>macOS</td><td>Menu bar next prayer, adhan audio</td><td>Guidance reviewers praise accuracy and simplicity, and report it stopped working on newer macOS.</td></tr>
+<tr><td><a href="https://apps.apple.com/app/id6826543445">Prayer Reminder: Adhan &amp; Qibla</a></td><td>macOS 14+</td><td>Adhan with a pre-prayer reminder and "full-screen pause" options</td><td>The only one I found that blocks the screen. Fasla decided against that (decision 4).</td></tr>
+<tr><td><a href="https://github.com/DBChoco/Muezzin/issues">Muezzin</a></td><td>Windows, macOS, Linux (Electron)</td><td>Notification plus adhan</td><td>Its issues are the clearest list of complaints: wrong Fajr and Isha (and a high-latitude setting that changed nothing), "Option to turn off Adhan", "Mute option", "option to remember before athan", settings that reset, and "Does this app collect any personal or identifiable data?".</td></tr>
+<tr><td><a href="https://sourceforge.net/projects/adhanbox-windows/">AdhanBox</a>, <a href="https://www.mintlify.com/agnanp/praydo/features/notifications">Praydo</a></td><td>Windows</td><td>A window that appears at adhan time; per-prayer adhan or soft tone</td><td>Praydo's docs say plainly that a sleeping computer gets no notification. Fasla needs a rule for that (the wake rule below).</td></tr>
+</tbody></table></div>
+
+<h3>On the phone</h3>
+<div class="facts">
+  <div class="fact"><span class="tag gap">avoid</span><h4>Muslim Pro and location data</h4><p>In November 2020 Motherboard reported that Muslim Pro passed location data to the broker X-Mode, whose data reached US military contractors; the app was said to have 98 million downloads. Muslim Pro denied selling personal data, confirmed sharing "anonymised" data with X-Mode, and ended that relationship (<a href="https://www.vice.com/en/article/muslim-pro-location-data-military-xmode">Vice</a>, <a href="https://www.aljazeera.com/news/2020/11/17/report-us-military-buying-location-data-on-popular-muslim-apps">Al Jazeera</a>, <a href="https://www.aljazeera.com/news/2020/11/18/muslim-pro-app-denies-selling-user-data-to-us-military">denial</a>). The lesson for Fasla: a prayer app's audience has a specific, documented reason to distrust location access. Not asking for it at all is the strongest answer.</p></div>
+  <div class="fact"><span class="tag ok">copy</span><h4>Pillars: privacy as the pitch</h4><p><a href="https://apps.apple.com/us/app/-/id1559086853">Pillars</a> sells itself on no ads and collecting as little as possible. Its own App Store privacy labels disagree between versions (one says no data collected, another lists identifiers and usage data). Fasla can make a stronger claim because it makes no network call for prayer at all.</p></div>
+  <div class="fact"><span class="tag gap">avoid</span><h4>Streaks and scores for prayer</h4><p>A new wave of tracker apps scores prayer: <a href="https://apps.apple.com/us/app/-/id6745764531">Mizan</a> grows a "Mizan Score" for five on-time prayers; <a href="https://apps.apple.com/us/app/-/id6747736982">Salah Journal</a> adds every unticked prayer to a make-up list by default. Others sell the opposite: <a href="https://apps.apple.com/mx/app/iman-track/id6759482832">Iman Track</a> promises "no guilt-inducing UI". These are listings, not user research, so treat them as signals of a live debate, not proof.</p></div>
+  <div class="fact"><span class="tag ok">copy</span><h4>Pausing without a reason</h4><p><a href="https://apps.apple.com/app/id6746480579">The Confident Muslim</a> lets women pause reminders during menstruation, when salah is not prayed. Fasla should offer a pause of a few days with no reason asked and no word about why (decision 14).</p></div>
+</div>
+
+<h3>What to copy and what to avoid</h3>
+<ul class="rules">
+  <li>Exact times from the user's own authority, with per-prayer minute adjustments.</li>
+  <li>Choice per prayer: on or off, sound or silent.</li>
+  <li>A heads-up before the time, not only at the time.</li>
+  <li>The next prayer visible at a glance in the bar or menu.</li>
+  <li class="no">Location permission, accounts, ads, analytics.</li>
+  <li class="no">Full-screen blocking, repeated alarms, red warnings.</li>
+  <li class="no">Scores, streaks, "missed" lists, any record of prayers.</li>
+  <li class="no">Notifications while the screen is shared.</li>
+</ul>
+
+<!-- =============================================================== CALC -->
+<h2 id="calc">2 · How prayer times are calculated</h2>
+<p>Dhuhr, Asr, Maghrib and sunrise come from the sun's position and agree everywhere to within a minute or two. Fajr and Isha depend on how dark the sky must be, given as an angle of the sun below the horizon, and that is where authorities differ. adhan-js implements the common ones (<a href="https://github.com/batoulapps/adhan-js/blob/master/METHODS.md">METHODS.md</a>; the angles below are read from its source, version 4.4.6).</p>
+
+<div class="tablewrap"><table>
+<thead><tr><th>Preset (adhan name)</th><th class="num">Fajr</th><th>Isha</th><th>Built-in offsets</th><th>Suggest for (my mapping, editable)</th></tr></thead>
+<tbody>
+<tr><td>Egyptian General Authority of Survey (<code>Egyptian</code>)</td><td class="num">19.5°</td><td>17.5°</td><td>Dhuhr +1</td><td>Egypt; also Sudan, Libya, Syria, Lebanon, Palestine, Iraq (Sunni), Jordan until checked</td></tr>
+<tr><td>Umm al-Qura, Makkah (<code>UmmAlQura</code>)</td><td class="num">18.5°</td><td>90 min after Maghrib; 120 in Ramadan</td><td>none (Ramadan +30 is ours to add)</td><td>Saudi Arabia, Yemen, Bahrain, Oman</td></tr>
+<tr><td>Qatar (<code>Qatar</code>)</td><td class="num">18°</td><td>90 min after Maghrib</td><td>none</td><td>Qatar</td></tr>
+<tr><td>Kuwait (<code>Kuwait</code>)</td><td class="num">18°</td><td>17.5°</td><td>none</td><td>Kuwait</td></tr>
+<tr><td>Dubai (<code>Dubai</code>)</td><td class="num">18.2°</td><td>18.2°</td><td>Sunrise −3, Dhuhr/Asr/Maghrib +3</td><td>UAE. <a href="https://aladhan.com/calculation-methods">AlAdhan</a> notes this is not an official calculation.</td></tr>
+<tr><td>Diyanet, Turkey (<code>Turkey</code>)</td><td class="num">18°</td><td>17°</td><td>Sunrise −7, Dhuhr +5, Asr +4, Maghrib +7</td><td>Turkey (adhan calls it an approximation; it matched Istanbul exactly, below)</td></tr>
+<tr><td>Karachi (<code>Karachi</code>)</td><td class="num">18°</td><td>18°</td><td>Dhuhr +1</td><td>Pakistan, India, Bangladesh, Afghanistan, with Hanafi Asr</td></tr>
+<tr><td>Singapore / JAKIM / Kemenag (<code>Singapore</code>)</td><td class="num">20°</td><td>18°</td><td>Dhuhr +1, rounds up</td><td>Singapore, Malaysia, Brunei. Indonesia: same angles <b>plus 2 minutes on every prayer</b> (Kemenag's <i>ihtiyat</i>, see the test)</td></tr>
+<tr><td>Tehran (<code>Tehran</code>)</td><td class="num">17.7°</td><td>14°</td><td>Maghrib at 4.5° below the horizon</td><td>Iran</td></tr>
+<tr><td>Jafari, Leva Institute Qum (not in adhan; build it)</td><td class="num">16°</td><td>14°</td><td>Maghrib at 4°</td><td>Shia users anywhere. Parameters from <a href="https://praytimes.org/docs/calculation">PrayTimes</a>; in adhan: <code>new CalculationParameters('Other', 16, 14, 0, 4)</code>, tested below.</td></tr>
+<tr><td>Moonsighting Committee (<code>MoonsightingCommittee</code>)</td><td class="num">18°</td><td>18° with seasonal rules</td><td>Dhuhr +5, Maghrib +3</td><td>UK, Ireland, USA, Canada (adhan recommends it over ISNA)</td></tr>
+<tr><td>ISNA (<code>NorthAmerica</code>)</td><td class="num">15°</td><td>15°</td><td>Dhuhr +1</td><td>Offered, not suggested</td></tr>
+<tr><td>Muslim World League (<code>MuslimWorldLeague</code>)</td><td class="num">18°</td><td>17°</td><td>Dhuhr +1</td><td>Everywhere else</td></tr>
+<tr><td>France UOIF, Russia, Morocco, Algeria, Tunisia</td><td class="num" colspan="2">listed by <a href="https://aladhan.com/calculation-methods">AlAdhan</a>; France 12°/12°, Russia 16°/15° per <a href="https://praytimes.org/docs/calculation">PrayTimes</a></td><td>unverified</td><td>Not in v1 presets. Each needs its own check against an official table first.</td></tr>
+</tbody></table></div>
+
+<div class="facts" style="margin-top:14px">
+  <div class="fact"><h4>Asr: two schools</h4><p>Shafi'i, Maliki, Hanbali and Ja'fari start Asr when a shadow equals the object's height plus its noon shadow; Hanafi when it is twice the height (<a href="https://praytimes.org/docs/calculation">PrayTimes</a>). In Cairo today that is 14:39 or 15:21. Label them "Standard" and "Hanafi", not by country. Diyanet's own Istanbul time used the standard shadow.</p></div>
+  <div class="fact"><h4>High latitudes</h4><p>Above about 48° the sky may never get dark enough in summer. adhan offers middle of the night, one seventh of the night and twilight angle, and <code>HighLatitudeRule.recommended()</code> picks one seventh above 48°. Its default is middle of the night, which put Fajr and Isha both at 01:02 in London in June. Always use the recommended rule unless the user picks another.</p></div>
+  <div class="fact"><h4>Umm al-Qura in Ramadan</h4><p>Isha moves from 90 to 120 minutes after Maghrib (<a href="https://praytimes.org/docs/calculation">PrayTimes</a>; adhan's docs say to add +30 yourself). Fasla adds it automatically for this preset only, using the Umm al-Qura calendar that both GJS and webviews provide through <code>Intl</code>. That is Saudi Arabia's own calendar, so there is no off-by-one problem here.</p></div>
+  <div class="fact"><h4>Rounding</h4><p>adhan rounds to the nearest minute by default (Singapore rounds up). Published tables also round, often with a safety margin of 1 to 3 minutes on Dhuhr and Maghrib (<a href="https://praytimes.org/docs/calculation">PrayTimes</a>). That margin, plus the exact coordinates an authority uses for a city, is why one table can sit 1 or 2 minutes from another.</p></div>
+  <div class="fact"><h4>Why the mosque differs</h4><p>The mosque's printed table may use another authority, a margin of its own, or the adhan time rather than the astronomical start. Some show iqamah (when the congregation stands), which can be 10 to 20 minutes later. The per-prayer adjustment of −30 to +30 minutes covers all of it; the settings say "Match your mosque" next to it.</p></div>
+  <div class="fact"><h4>Time zones and DST</h4><p>adhan returns exact instants (JavaScript <code>Date</code>s). It picks the calendar day from the date's local fields, so Fasla must pass the city's local date, worked out with <code>Intl.DateTimeFormat</code> in the city's time zone. Daylight saving is then handled by the platform's time zone data. Egypt has observed summer time again since 2023, from the last Friday of April to the last Thursday of October (<a href="https://www.timeanddate.com/time/change/egypt?year=2026">timeanddate</a>), and <a href="https://techcommunity.microsoft.com/blog/dstblog/interim-guidance-for-egypt-dst-changes-2026/4512409">Microsoft reported a Windows bug</a> with Egypt's 2026 change, so DST days need their own tests.</p></div>
+</div>
+
+<!-- =============================================================== LIB -->
+<h2 id="lib">3 · The library, tested for real</h2>
+<p>I downloaded <code>adhan</code> from npm into a scratch folder (not the repository) and ran it with Node 24 and GJS 1.88 on 17 December 2026.</p>
+<div class="facts">
+  <div class="fact"><span class="tag ok">ok</span><h4>Licence and upkeep</h4><p>MIT. Version 4.4.6, released 31 August 2026; 4.4.4 (June 2026) fixed a circular dependency and an edge case near the date line. Before that, nothing from May 2022. Maintained by Batoul Apps, who also make the Swift, Kotlin and Dart versions (<a href="https://www.npmjs.com/package/adhan">npm</a>, <a href="https://github.com/batoulapps/adhan-js">GitHub</a>).</p></div>
+  <div class="fact"><span class="tag ok">ok</span><h4>Size and shape</h4><p><code>lib/bundles/adhan.esm.js</code> is one ES module of 39 KB, 15 KB minified, 5 KB gzipped. No dependencies. A search of the bundle finds no <code>require</code>, <code>process</code>, <code>window</code>, <code>document</code>, <code>fetch</code> or timers. It exports <code>Coordinates</code>, <code>CalculationMethod</code>, <code>PrayerTimes</code>, <code>HighLatitudeRule</code>, <code>Madhab</code> and the rest.</p></div>
+  <div class="fact"><span class="tag ok">ok</span><h4>Runs in GJS</h4><p><code>gjs -m</code> imported both the bundle and the unbundled <code>lib/esm/</code> files and gave the same Cairo times as Node. <code>Intl</code> time zones, Arabic digits and the <code>islamic-umalqura</code> calendar also worked there. GNOME 46 ships an older GJS (1.80); I did not test that version.</p></div>
+  <div class="fact"><span class="tag">note</span><h4>Copy the readable file</h4><p>GNOME's review rules say "JavaScript code must not be minified or obfuscated" and allow MIT code (<a href="https://gjs.guide/extensions/review-guidelines/review-guidelines.html">guidelines</a>). So vendor the 39 KB unminified bundle as <code>core/vendor/adhan.js</code> with its licence. Fasla's core stays free of package managers.</p></div>
+</div>
+
+<h3>Computed against published timetables</h3>
+<p>Times are local, 24 hour. A difference is adhan minus the table, in minutes. Coordinates: GeoNames city centres unless noted.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>City, date, preset</th><th>Source</th><th class="num">Fajr</th><th class="num">Sunrise</th><th class="num">Dhuhr</th><th class="num">Asr</th><th class="num">Maghrib</th><th class="num">Isha</th></tr></thead>
+<tbody>
+<tr class="mapgroup"><td colspan="8">Istanbul · 17 Dec 2026 · Turkey</td></tr>
+<tr><td>Diyanet (official)</td><td><a href="https://namazvakitleri.diyanet.gov.tr/tr-TR/9541/istanbul-icin-namaz-vakti">namazvakitleri.diyanet.gov.tr</a></td><td class="num">06:44</td><td class="num">08:16</td><td class="num">13:05</td><td class="num">15:23</td><td class="num">17:44</td><td class="num">19:11</td></tr>
+<tr><td>adhan</td><td>41.008, 28.978</td><td class="num">06:44</td><td class="num">08:16</td><td class="num">13:05</td><td class="num">15:23</td><td class="num">17:44</td><td class="num">19:11</td></tr>
+<tr><td>difference</td><td></td><td class="num ok">0</td><td class="num ok">0</td><td class="num ok">0</td><td class="num ok">0</td><td class="num ok">0</td><td class="num ok">0</td></tr>
+<tr class="mapgroup"><td colspan="8">Jakarta · 17 Dec 2026 · Singapore angles</td></tr>
+<tr><td>Kemenag via Liputan6</td><td><a href="https://www.liputan6.com/jadwal-sholat/kota-jakarta/2026/12">liputan6.com (source: Bimas Islam, Kemenag)</a></td><td class="num">04:11</td><td class="num">n/a</td><td class="num">11:52</td><td class="num">15:18</td><td class="num">18:06</td><td class="num">19:22</td></tr>
+<tr><td>adhan, angles only</td><td>−6.209, 106.846</td><td class="num">04:09</td><td class="num">05:35</td><td class="num">11:50</td><td class="num">15:16</td><td class="num">18:04</td><td class="num">19:20</td></tr>
+<tr><td>adhan, +2 on each prayer</td><td>the Indonesia preset</td><td class="num ok">0</td><td class="num"></td><td class="num ok">0</td><td class="num ok">0</td><td class="num ok">0</td><td class="num ok">0</td></tr>
+<tr class="mapgroup"><td colspan="8">Cairo · Egyptian · tables published by Al-Ahram's site (no source named; Egyptian newspapers usually take them from the General Survey Authority)</td></tr>
+<tr><td>18 Nov 2026, Al-Ahram</td><td><a href="https://gate.ahram.org.eg/News/5981868.aspx">gate.ahram.org.eg</a></td><td class="num">04:52</td><td class="num">06:22</td><td class="num">11:40</td><td class="num">14:37</td><td class="num">16:57</td><td class="num">18:18</td></tr>
+<tr><td>18 Nov 2026, adhan</td><td>30.063, 31.250</td><td class="num">04:52</td><td class="num">06:22</td><td class="num">11:41</td><td class="num">14:37</td><td class="num">16:58</td><td class="num">18:18</td></tr>
+<tr><td>difference</td><td></td><td class="num ok">0</td><td class="num ok">0</td><td class="num">+1</td><td class="num ok">0</td><td class="num">+1</td><td class="num ok">0</td></tr>
+<tr><td>17 Jun 2026 (summer time), Al-Ahram</td><td><a href="https://gate.ahram.org.eg/News/5673606.aspx">gate.ahram.org.eg</a></td><td class="num">04:07</td><td class="num">05:53</td><td class="num">12:55</td><td class="num">16:31</td><td class="num">19:57</td><td class="num">21:31</td></tr>
+<tr><td>17 Jun 2026, adhan</td><td>30.063, 31.250</td><td class="num">04:07</td><td class="num">05:54</td><td class="num">12:57</td><td class="num">16:32</td><td class="num">19:58</td><td class="num">21:32</td></tr>
+<tr><td>difference</td><td></td><td class="num ok">0</td><td class="num">+1</td><td class="num bad">+2</td><td class="num">+1</td><td class="num">+1</td><td class="num">+1</td></tr>
+<tr><td>17 Dec 2026, adhan (today)</td><td>no official table found online for today</td><td class="num">05:12</td><td class="num">06:45</td><td class="num">11:52</td><td class="num">14:39</td><td class="num">16:58</td><td class="num">18:21</td></tr>
+<tr class="mapgroup"><td colspan="8">London · 17 Dec 2026 · Moonsighting Committee</td></tr>
+<tr><td>East London Mosque (begin times)</td><td><a href="https://www.eastlondonmosque.org.uk/prayer-times">eastlondonmosque.org.uk</a> ("London Salah Times")</td><td class="num">06:17</td><td class="num">07:58</td><td class="num">12:02</td><td class="num">13:37</td><td class="num">15:55</td><td class="num">17:32</td></tr>
+<tr><td>adhan</td><td>51.507, −0.128</td><td class="num">06:20</td><td class="num">08:01</td><td class="num">12:02</td><td class="num">13:36</td><td class="num">15:55</td><td class="num">17:30</td></tr>
+<tr><td>difference</td><td></td><td class="num bad">+3</td><td class="num bad">+3</td><td class="num ok">0</td><td class="num">−1</td><td class="num ok">0</td><td class="num">−2</td></tr>
+<tr class="mapgroup"><td colspan="8">Riyadh · 17 Dec 2026 · Umm al-Qura</td></tr>
+<tr><td>Makkah Live (a calculator, not an official table)</td><td><a href="https://makkahlive.net/en/prayer-times/saudi-arabia/riyadh">makkahlive.net</a></td><td class="num">05:07</td><td class="num">06:31</td><td class="num">11:49</td><td class="num">14:48</td><td class="num">17:08</td><td class="num">18:38</td></tr>
+<tr><td>adhan</td><td>24.714, 46.675</td><td class="num">05:07</td><td class="num">06:31</td><td class="num">11:49</td><td class="num">14:48</td><td class="num">17:08</td><td class="num">18:38</td></tr>
+</tbody></table></div>
+<p class="note"><b>Honest reading.</b> Two official tables match exactly (Istanbul, and Jakarta once Kemenag's documented 2 minute margin is added; <a href="https://jurnal.umsu.ac.id/index.php/almarshad/article/download/21077/12434">a UMSU paper</a> describes 2 minutes on every prayer, with 3 on Dhuhr in some ephemerides). Cairo runs 0 to 2 minutes late against the newspaper tables, mostly on Dhuhr, where adhan adds 1 minute of its own; I have only two Cairo dates, so I would not bake an Egypt correction in until more dates are compared. London's mosque uses its own Fajr and sunrise rules, 3 minutes earlier; that is the per-prayer adjustment's job. Riyadh matches a calculator, which proves only that both implement the same method. The official Umm al-Qura site did not load from here. I could not find an official table for Cairo today.</p>
+
+<h3>High latitudes, today and in June</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>City, preset, rule</th><th>Date</th><th class="num">Fajr</th><th class="num">Sunrise</th><th class="num">Dhuhr</th><th class="num">Asr</th><th class="num">Maghrib</th><th class="num">Isha</th></tr></thead>
+<tbody>
+<tr><td>Oslo · MWL · adhan default (middle of night)</td><td>21 Jun</td><td class="num">01:19</td><td class="num">03:54</td><td class="num">13:20</td><td class="num">18:00</td><td class="num">22:44</td><td class="num bad">01:19</td></tr>
+<tr><td>Oslo · MWL · one seventh (recommended)</td><td>21 Jun</td><td class="num">03:09</td><td class="num">03:54</td><td class="num">13:20</td><td class="num">18:00</td><td class="num">22:44</td><td class="num">23:28</td></tr>
+<tr><td>Oslo · MWL · one seventh</td><td>17 Dec</td><td class="num">06:40</td><td class="num">09:15</td><td class="num">12:14</td><td class="num">13:05</td><td class="num">15:11</td><td class="num">17:46</td></tr>
+<tr><td>London · MWL · adhan default</td><td>21 Jun</td><td class="num">01:02</td><td class="num">04:43</td><td class="num">13:03</td><td class="num">17:25</td><td class="num">21:22</td><td class="num bad">01:02</td></tr>
+<tr><td>Reykjavik · MWL · one seventh</td><td>21 Jun</td><td class="num">02:31</td><td class="num">02:55</td><td class="num">13:31</td><td class="num">18:23</td><td class="num bad">00:04</td><td class="num bad">00:29</td></tr>
+<tr><td>Tromsø (69.6° N) · MWL · one seventh</td><td>21 Jun</td><td class="num">none</td><td class="num">none</td><td class="num">12:47</td><td class="num">17:58</td><td class="num">none</td><td class="num">none</td></tr>
+<tr><td>Tromsø · same, nearest-city polar fix</td><td>17 Dec</td><td class="num">07:45</td><td class="num">10:59</td><td class="num">11:41</td><td class="num bad">11:36</td><td class="num">12:21</td><td class="num">15:35</td></tr>
+</tbody></table></div>
+<ul class="rules">
+  <li><b>Oslo and London need the recommended rule.</b> With adhan's default, Fajr and Isha land on the same minute in June. With one seventh they are sensible.</li>
+  <li><b>Reykjavik in June: Maghrib after midnight.</b> Maghrib for 21 June is at 00:04 on 22 June. The schedule must be a running list of instants, never "today's five".</li>
+  <li class="no"><b>Inside the polar circle the library breaks down.</b> In Tromsø in December, its polar fixes put Asr before Dhuhr. Version 1 should not offer cities above 65° N or S; it says why and suggests a southern city plus adjustments.</li>
+  <li class="no"><b>Published Oslo times disagree by hours.</b> Search results for Oslo in June 2026 gave Fajr anywhere from about 01:16 to 03:49 depending on the site's rule (from search snippets, not opened). High-latitude users must be able to pick the rule and adjust.</li>
+</ul>
+
+<h3>Alternatives</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>For</th><th>Against</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td><b>adhan-js</b></td><td>MIT, maintained in 2026, tested, ES module, polar and high-latitude options, sister libraries in other languages</td><td>No Jafari preset (one line to build). Approximate Diyanet. Polar fixes misbehave.</td><td class="ok">Pick</td></tr>
+<tr><td>PrayTimes.js (<a href="https://praytimes.org/manual">praytimes.org</a>)</td><td>Small, well documented, has Jafari, used by the original GNOME Azan extension</td><td>LGPL v3 in its v2.3 header (forks relicense inconsistently); one global object, not an ES module; old</td><td>No: licence friction and age, for no gain</td></tr>
+<tr><td>AlAdhan API</td><td>Many presets, including Morocco, Tunisia, Algeria</td><td>A network call that reveals the user's city every day</td><td class="bad">No: breaks decision 2</td></tr>
+<tr><td>Write our own</td><td>Full control</td><td>Astronomy code is easy to get subtly wrong; years of others' tests lost</td><td>No</td></tr>
+</tbody></table></div>
+
+<!-- =============================================================== CITIES -->
+<h2 id="cities">4 · The city list</h2>
+<p><a href="https://download.geonames.org/export/dump/readme.txt">GeoNames</a> publishes city files under Creative Commons Attribution 4.0: <code>cities15000</code> (population above 15,000 or a capital), <code>cities5000</code> and <code>cities1000</code>. Each row has the name, an ASCII name, alternate names, latitude, longitude, country, region and the IANA time zone. Attribution is required, so "City data: GeoNames (CC BY 4.0)" goes in the about box. I downloaded them today and measured a trimmed list:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th class="num">Cities</th><th class="num">Raw</th><th class="num">Trimmed JSON</th><th class="num">Gzipped</th></tr></thead>
+<tbody>
+<tr><td>cities15000</td><td class="num">34,295</td><td class="num">8.6 MB</td><td class="num">1.34 MB</td><td class="num">0.54 MB</td></tr>
+<tr><td>cities15000, population 50,000 or more</td><td class="num">12,423</td><td class="num"></td><td class="num">0.48 MB</td><td class="num">0.19 MB</td></tr>
+<tr><td>cities5000 (name only, for comparison)</td><td class="num">70,246</td><td class="num">15.3 MB</td><td class="num">about 2.7 MB</td><td class="num">about 1 MB</td></tr>
+</tbody></table></div>
+<p>Trimmed means: name, an Arabic name only for Arab League countries, country code, latitude and longitude to 2 decimals (about 1 km, under 5 seconds of prayer time), and a time zone index into a list of 356 zones, sorted by population so the search finds Cairo before a village called Cairo. The Arabic name is the first Arabic-script alternate name, which can be Persian or Urdu outside Arab countries; that is why it is limited. For comparison, today's GNOME package is 280 KB, so 0.54 MB more is noticeable but acceptable; the smaller list is the fallback (decision 11).</p>
+<ul class="rules">
+  <li><b>Search:</b> type-ahead over name, ASCII name and Arabic name, accents and case ignored; shows "Cairo, Egypt" with the country name from a small bundled table.</li>
+  <li><b>First suggestion, still offline:</b> the computer's time zone (for example <code>Africa/Cairo</code>) suggests the biggest cities in that zone. No geolocation.</li>
+  <li><b>Manual entry:</b> "Enter coordinates" takes latitude, longitude and a time zone (defaulting to the computer's), for villages and for people who want their mosque's exact spot.</li>
+  <li class="no"><b>Not in the repo as raw data:</b> a script <code>tools/make_cities.py</code> builds <code>core/data/cities.json</code> from the GeoNames file, so the trimming is reviewable and repeatable.</li>
+</ul>
+
+<!-- =============================================================== ETIQUETTE -->
+<h2 id="etiquette">5 · Etiquette and sensitivity</h2>
+<p>Where a line below is a judgement rather than a sourced fact, it says so. Fiqh varies; Fasla should pick the most widely acceptable default and never rule on anything.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Topic</th><th>What I found</th><th>Version 1</th><th>Later</th></tr></thead>
+<tbody>
+<tr><td>Noodle, humour, drama</td><td>No study found. Judgement: a mascot is tolerated by most when it stays out of worship; the risk is jokes or cartoon worship.</td><td>Noodle calm and still on prayer surfaces. No jokes, no guilt lines, no "late" words, never a salah posture (decision 7). The prayer card can drop Noodle entirely if Ahmed prefers (the other page's call).</td><td>Test the copy with a few practising users before launch.</td></tr>
+<tr><td>Music and sound</td><td>Many scholars dislike music; the adhan itself is accepted. Egypt's Dar al-Ifta calls the adhan as a ringtone "improper" because it suggests prayer time when it is not (<a href="https://dar-alifta.org/en/fatwa/details/5979/using-the-quran-or-adhan-as-ringtones-for-mobile-phones">fatwa</a>); Islamweb allows it as a reminder of the time (<a href="https://islamweb.net/en/fatwa/137195/making-athaan-as-a-ringtone-in-mobile-phone-or-computer">fatwa</a>).</td><td>Default silent. Optional adhan only at the actual time, never for the heads-up, never in tests or previews longer than a few seconds. A non-musical soft chime as the other option. No break sounds on prayer cards.</td><td>A choice of reciters, a shorter Fajr adhan.</td></tr>
+<tr><td>Images</td><td>Judgement: avoid images of the Kaaba, mosques or people praying on cards; they look like decoration of something sacred.</td><td>Plain card, prayer name, time. Arabic name as text.</td><td></td></tr>
+<tr><td>Sunni schools</td><td>Asr differs (Hanafi later). Other daily differences are covered by authority presets.</td><td>Asr choice, suggested by country.</td><td></td></tr>
+<tr><td>Shia practice</td><td>Jafari angles differ (Fajr 16°, Isha 14°, Maghrib 4° after sunset); combining Dhuhr with Asr and Maghrib with Isha is common practice (<a href="https://al-islam.org/tags/combining-prayers">al-islam.org</a>).</td><td>Jafari preset. Per-prayer on/off lets someone who combines turn Asr and Isha reminders off.</td><td>A "combine" option that shows one card for two prayers.</td></tr>
+<tr><td>Travel</td><td>Sunni rulings also allow shortening and combining on journeys (<a href="https://islamqa.info/en/answers/147381">IslamQA</a>, from search).</td><td>Nothing automatic. The city stays what the user chose (see edge cases).</td><td></td></tr>
+<tr><td>Jumu'ah</td><td>General knowledge: replaces Dhuhr on Friday for those who attend; the khutbah time is set by each mosque, not by the sun.</td><td>Friday's Dhuhr card says Jumu'ah; its own heads-up, default 30 minutes.</td><td>"My mosque's khutbah is at 12:30" as a fixed time.</td></tr>
+<tr><td>Ramadan</td><td>Iftar is at Maghrib; imsak is a precaution some authorities print about 10 minutes before Fajr (Kemenag's table shows 04:01 for a 04:11 Subuh).</td><td>Only the Umm al-Qura Isha rule. No Ramadan labels, because the start of Ramadan differs by country and calendar.</td><td>Suhoor and iftar reminders, with the user confirming the first day.</td></tr>
+<tr><td>Forbidden times</td><td>Voluntary prayer is disliked at sunrise, at the zenith and at sunset (<a href="https://sunnah.com/muslim:831">Sahih Muslim 831</a>, <a href="https://sunnah.com/nasai:565">an-Nasa'i 565</a>).</td><td>Nothing to show: Fasla offers no voluntary prayer features. "Sunrise" is labelled "Sunrise (Fajr ends)", never as a prayer.</td><td></td></tr>
+<tr><td>Tracking "prayed or not"</td><td>Tracker apps split between scores and "no guilt" (section 1). Religious belief is special-category data under <a href="https://gdpr-info.eu/art-9-gdpr/">GDPR article 9</a>.</td><td>Never. Not stored, not counted, not asked.</td><td>Only if users ask for it, opt-in, local, and with its own privacy review.</td></tr>
+<tr><td>Menstruation and other reasons not to pray</td><td>One app pauses reminders for it (section 1).</td><td>"Pause prayer reminders: today, 3 days, 7 days, until I turn them on". No reason asked, no symbol.</td><td></td></tr>
+</tbody></table></div>
+
+<!-- =============================================================== ONE PRAYER -->
+<h2 id="one">6 · One prayer, from heads-up to silence</h2>
+<p>Asr in Cairo today, 14:39, with the defaults. Every minute below is a default the user can change, except the fold and the repeat, which are fixed.</p>
+<div class="diagram" role="img" aria-label="Timeline of one prayer: heads-up toast at 14:29, card at 14:39, card folds into the bar at 14:42, one repeat at 14:59 if unanswered, then silence until Maghrib. Going now: quiet while away, the absence counts as a break, a short welcome back.">
+<svg viewBox="0 0 960 300">
+  <line x1="40" y1="90" x2="930" y2="90" class="ink" stroke-width="2"/>
+  <!-- marks -->
+  <g font-size="13">
+    <circle cx="80" cy="90" r="7" class="soft" stroke="var(--accent)" stroke-width="2"/>
+    <text x="80" y="60" text-anchor="middle" font-weight="700">14:29</text>
+    <text x="80" y="118" text-anchor="middle">Heads-up toast</text>
+    <text x="80" y="134" text-anchor="middle" class="muted" font-size="12">"Asr in 10 minutes"</text>
+    <text x="80" y="149" text-anchor="middle" class="muted" font-size="12">8 s, no buttons</text>
+
+    <circle cx="290" cy="90" r="10" class="acc"/>
+    <text x="290" y="60" text-anchor="middle" font-weight="700">14:39 Asr</text>
+    <text x="290" y="118" text-anchor="middle">The card</text>
+    <text x="290" y="134" text-anchor="middle" class="muted" font-size="12">three choices</text>
+
+    <circle cx="440" cy="90" r="6" class="soft" stroke="var(--ink)" stroke-width="1.5"/>
+    <text x="440" y="60" text-anchor="middle" font-weight="700">14:42</text>
+    <text x="440" y="118" text-anchor="middle">Folds into</text>
+    <text x="440" y="134" text-anchor="middle">the bar</text>
+    <text x="440" y="149" text-anchor="middle" class="muted" font-size="12">if untouched</text>
+
+    <circle cx="600" cy="90" r="7" class="soft" stroke="var(--accent)" stroke-width="2"/>
+    <text x="600" y="60" text-anchor="middle" font-weight="700">14:59</text>
+    <text x="600" y="118" text-anchor="middle">One repeat</text>
+    <text x="600" y="134" text-anchor="middle" class="muted" font-size="12">only if no answer, at the</text>
+    <text x="600" y="149" text-anchor="middle" class="muted" font-size="12">desk, not in a call</text>
+
+    <rect x="650" y="84" width="230" height="12" rx="6" class="soft"/>
+    <text x="765" y="60" text-anchor="middle" font-weight="700">silence</text>
+    <text x="765" y="118" text-anchor="middle" class="muted" font-size="12">nothing more about Asr</text>
+    <circle cx="910" cy="90" r="10" class="acc"/>
+    <text x="910" y="60" text-anchor="middle" font-weight="700">16:58</text>
+    <text x="910" y="118" text-anchor="middle">Maghrib</text>
+  </g>
+  <!-- going now branch -->
+  <path d="M282 150 C 282 195, 320 210, 380 210" fill="none" class="accs" stroke-width="2"/>
+  <rect x="380" y="194" width="250" height="32" rx="10" class="soft" stroke="var(--accent)"/>
+  <text x="505" y="215" text-anchor="middle" font-size="13">Going now: everything quiet, up to 30 min</text>
+  <line x1="630" y1="210" x2="680" y2="210" class="accs" stroke-width="2"/>
+  <rect x="680" y="194" width="250" height="32" rx="10" class="soft" stroke="var(--good)"/>
+  <text x="805" y="215" text-anchor="middle" font-size="13">Back: "Welcome back." Break counted</text>
+  <text x="505" y="246" text-anchor="middle" font-size="12" class="muted">counts as a break once there are 3 minutes with no input, or a lock</text>
+  <!-- in 10 branch -->
+  <path d="M298 150 L298 270 L420 270" fill="none" class="ink" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="430" y="275" font-size="12" class="muted">In 10 minutes: the card once more at 14:49, then no repeat. Offered once per prayer.</text>
+</svg>
+<p class="cap">What the user can do on the card, and what happens next. The menu row for the prayer stays the same whatever they do: no tick, no "missed".</p>
+</div>
+
+<ol class="steps">
+  <li><b>Heads-up, 10 minutes before.</b><span>A toast-sized note, 8 seconds, no buttons: "Asr in 10 minutes". The bar shows <code>Asr 10m</code> counting down. No sound. Skipped if a call, share, video or Do Not Disturb is on, or if a card for the previous prayer is still up.</span></li>
+  <li><b>At the time: the card.</b><span>Kicker <code>Asr · <bdi>العصر</bdi> · 14:39</code>, one plain line ("It's time for Asr."), and if a break is close: "This counts as your break too." Buttons: <span class="kbd">Going now</span> (primary), <span class="kbd">In 10 minutes</span>, and a close ✕ labelled "Dismiss" for screen readers. The chosen sound plays once, if any. If the user is idle (not at the desk), the card waits for them to come back, as long as Asr's time has not ended.</span></li>
+  <li><b>Going now.</b><span>The card closes with no toast. Breaks, eye rest and the posture wiggle are held for up to 30 minutes. Noodle stands still in the bar. Nothing covers the screen. When the user is back after 3 minutes or more without input, or after a lock, the absence counts as a move break and the sitting timer starts again. A 4 second "Welcome back." No question about the prayer.</span></li>
+  <li><b>In 10 minutes.</b><span>The card comes back once, 10 minutes later. The second time it has only <span class="kbd">Going now</span> and ✕.</span></li>
+  <li><b>Dismiss.</b><span>The card closes. Nothing more about this prayer.</span></li>
+  <li><b>No answer.</b><span>After 3 minutes the card folds into the bar (<code>Asr</code> with a small dot for up to 15 minutes). One repeat 20 minutes after the time, only if the user is at the desk and not in a call, and at least 15 minutes of Asr remain. After that, silence until the next prayer.</span></li>
+</ol>
+<p class="note"><b>Testing the "one gentle repeat" lean against the research.</b> Users of existing apps ask for less noise (mute, turn off the adhan) and for a reminder before the time; one issue asks for a counter after the adhan. Nobody I found asks to be reminded repeatedly. A card that folds after 3 minutes and one repeat at +20 keeps the reminder useful for someone who was deep in work, without becoming a nag. The repeat can be turned off (decision 2).</p>
+
+<div class="diagram" role="img" aria-label="A day in Cairo on 17 December: the five prayers on a line from 4:00 to 21:00, a work day from 9:00 to 18:00 with breaks every 55 minutes; the 11:40 break waits for Dhuhr at 11:52, and the 14:45 break is replaced by Asr at 14:39.">
+<svg viewBox="0 0 940 228">
+  <rect x="290" y="96" width="450" height="28" rx="8" class="soft"/>
+  <text x="515" y="146" text-anchor="middle" font-size="12" class="muted">work 09:00 to 18:00 · breaks every 50 + 5 minutes</text>
+  <line x1="40" y1="110" x2="890" y2="110" class="ink" stroke-width="1.5"/>
+  <g font-size="11" class="muted">
+    <text x="40" y="190" text-anchor="middle">04:00</text><text x="190" y="190" text-anchor="middle">07:00</text><text x="340" y="190" text-anchor="middle">10:00</text><text x="490" y="190" text-anchor="middle">13:00</text><text x="640" y="190" text-anchor="middle">16:00</text><text x="790" y="190" text-anchor="middle">19:00</text><text x="890" y="190" text-anchor="middle">21:00</text>
+  </g>
+  <g class="line" stroke-width="1"><line x1="40" y1="170" x2="40" y2="176"/><line x1="190" y1="170" x2="190" y2="176"/><line x1="340" y1="170" x2="340" y2="176"/><line x1="490" y1="170" x2="490" y2="176"/><line x1="640" y1="170" x2="640" y2="176"/><line x1="790" y1="170" x2="790" y2="176"/><line x1="890" y1="170" x2="890" y2="176"/></g>
+  <!-- prayers -->
+  <g font-size="12.5" font-weight="700">
+    <line x1="100" y1="40" x2="100" y2="110" class="accs" stroke-width="2"/><text x="100" y="32" text-anchor="middle">Fajr 05:12</text>
+    <line x1="178" y1="62" x2="178" y2="110" class="ink" stroke-width="1" stroke-dasharray="3 3"/><text x="178" y="56" text-anchor="middle" class="muted" font-weight="400">sunrise 06:45</text>
+    <line x1="433" y1="40" x2="433" y2="110" class="accs" stroke-width="2"/><text x="433" y="32" text-anchor="middle">Dhuhr 11:52</text>
+    <line x1="573" y1="40" x2="573" y2="110" class="accs" stroke-width="2"/><text x="573" y="32" text-anchor="middle">Asr 14:39</text>
+    <line x1="688" y1="56" x2="688" y2="110" class="accs" stroke-width="2"/><text x="688" y="50" text-anchor="middle">Maghrib 16:58</text>
+    <line x1="758" y1="40" x2="758" y2="110" class="accs" stroke-width="2"/><text x="770" y="32" text-anchor="middle">Isha 18:21</text>
+  </g>
+  <!-- breaks -->
+  <g class="good">
+    <rect x="331" y="100" width="5" height="20" rx="2"/><rect x="377" y="100" width="5" height="20" rx="2"/>
+    <rect x="487" y="100" width="5" height="20" rx="2"/><rect x="533" y="100" width="5" height="20" rx="2"/>
+    <rect x="623" y="100" width="5" height="20" rx="2"/><rect x="669" y="100" width="5" height="20" rx="2"/>
+  </g>
+  <!-- merged -->
+  <rect x="423" y="100" width="10" height="20" rx="2" fill="none" stroke="var(--good)" stroke-dasharray="2 2"/>
+  <rect x="433" y="100" width="11" height="20" rx="2" class="acc"/>
+  <rect x="573" y="100" width="10" height="20" rx="2" class="acc"/>
+  <rect x="577" y="128" width="5" height="10" rx="2" fill="none" stroke="var(--good)" stroke-dasharray="2 2"/>
+  <rect x="688" y="100" width="9" height="20" rx="2" class="acc"/>
+  <g font-size="11.5">
+    <text x="415" y="164" text-anchor="end">11:40 break waits 12 min for Dhuhr</text>
+    <text x="586" y="164">14:45 break: Asr at 14:39 took its place</text>
+  </g>
+  <g font-size="11.5" class="muted"><text x="40" y="218">green: move break · orange: away to pray, counted as a break</text></g>
+</svg>
+<p class="cap">Cairo, Thursday 17 December 2026, Egyptian preset, default rhythm. Fajr and Isha fall outside the work day, so with the computer off they simply never show.</p>
+</div>
+
+<!-- =============================================================== COLLISIONS -->
+<h2 id="collide">7 · Every collision with the break engine</h2>
+<p>The engine today has one rhythm: work, heads-up, nudge, nag, pressure, takeover, break; it holds the break for <code>mic</code>, <code>camera</code>, <code>share</code>, <code>video</code> and <code>dnd</code>, counts 5 minutes away or locked as a break, drops eye breaks it cannot show on time, and has snooze, a once-per-cycle manual hold, and pause ("done for today"). The prayer kind sits next to it with these rules.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>A move break comes due from 15 minutes before a prayer to 15 minutes after</td><td>Merge. The break ladder waits for the prayer time (shown as a normal heads-up in the bar). The prayer card says "This counts as your break too." Going now credits the break. Dismiss: the break ladder starts at the nudge 2 minutes later. In 10 minutes: the break waits too, once.</td><td>Two cards ten minutes apart is the noise Fasla exists to avoid. 15 minutes of extra sitting is less than a call already holds a break.</td></tr>
+<tr><td>The break ladder is already at nudge, nag or pressure when the prayer time comes</td><td>The ladder steps aside: nag cards and the red glow go, the takeover countdown stops. If the user goes, the break is credited. If not, the ladder comes back at the nudge, not at the level it had reached, once the prayer card is gone.</td><td>A red glow next to a prayer card is exactly the drama decision 7 rules out.</td></tr>
+<tr><td>Prayer time during a takeover (a move break on screen)</td><td>The takeover stays. It shows one quiet line: "Asr time began at 14:39." When the break ends, the prayer card replaces the "break done" toast.</td><td>The user is already standing; the line lets them combine the two. A second takeover-sized thing would be wrong.</td></tr>
+<tr><td>Heads-up during a takeover</td><td>No toast. The takeover's small print says "Asr in 8 minutes."</td><td></td></tr>
+<tr><td>Microphone or camera live (a call)</td><td>No toast, no card. The bar shows <code>Asr</code>. The card appears once when the call ends, if the prayer's time has not ended.</td><td>Same rule as breaks.</td></tr>
+<tr><td>Screen shared or recorded</td><td>Nothing about prayer anywhere, bar included: the bar shows the break timer only. The card appears after sharing ends, if the time has not ended.</td><td>Faith is private. A colleague should never learn it from a shared screen.</td></tr>
+<tr><td>Full-screen video, game or presentation</td><td>Card held, bar shows <code>Asr</code>. Card when it ends, if the time has not ended.</td><td>Same as breaks.</td></tr>
+<tr><td>Do Not Disturb or a Focus</td><td>Bar only (<code>Asr</code>), no toast or card. The card after it ends, if the time has not ended.</td><td>The user asked for no interruptions; the bar still answers "is it time?" (decision 4)</td></tr>
+<tr><td>Screen locked</td><td>Both apps stop while locked, so nothing can show. On unlock: if the lock began after this prayer's heads-up or card, say nothing (they probably went to pray; a lock of 5 minutes already counts as a break). If the lock began earlier and the prayer's time is still open, one card: "Asr began at 14:39." If the time has ended, nothing.</td><td>No "missed" message ever. Information only while it is still useful.</td></tr>
+<tr><td>Laptop asleep</td><td>Same as a lock (the engine already treats a jump in time like one).</td><td></td></tr>
+<tr><td>An eye break or posture wiggle near a prayer</td><td>Both are suppressed from the heads-up until 15 minutes after the time, and while the card is up. The eye break is dropped, as the engine already does for one it cannot show on time.</td><td>Nothing playful next to a prayer.</td></tr>
+<tr><td>Break snoozed</td><td>Snooze is unchanged. If the snooze ends inside the merge window, the merge rule applies.</td><td></td></tr>
+<tr><td>Manual hold ("not now" for 30 minutes)</td><td>Applies to breaks only. The prayer card still shows.</td><td>The hold answers a break. A prayer the user turned on is a different promise.</td></tr>
+<tr><td>Paused ("done for today")</td><td>Breaks only. Prayer reminders go on (decision 3). The menu says so under the pause.</td><td>People stop working and still want Maghrib.</td></tr>
+<tr><td>Prayer reminders paused (today, 3 days, 7 days)</td><td>Nothing about prayer, bar included. Breaks unchanged.</td><td></td></tr>
+<tr><td>The update card or any toast</td><td>The prayer card wins. The update card also never shows from a prayer's heads-up until 15 minutes after it.</td><td>Add the rule to <code>calm()</code> in <code>core/updates.js</code>.</td></tr>
+<tr><td>Two prayers close together (Reykjavik in June: Maghrib 00:04, Isha 00:29)</td><td>Each gets its card. The second one's heads-up is skipped if the first card was shown in the last 30 minutes.</td><td></td></tr>
+<tr><td>The user is idle at the time (not at the desk)</td><td>The card waits and shows on return if the time is still open. If they return after 5 minutes or more, the engine's "welcome back" toast is replaced by the prayer card.</td><td></td></tr>
+</tbody></table></div>
+
+<!-- =============================================================== BAR -->
+<h2 id="bar">8 · The bar, tray and menu</h2>
+<div class="ba">
+  <div class="box"><h3>The bar (GNOME top bar, Windows pill, Mac menu bar)</h3>
+    <ul class="rules one">
+      <li><b>Default, "During the heads-up":</b> the break timer as today, except from the heads-up until the card is answered or 15 minutes pass: <code>Asr 9m</code>, then <code>Asr</code>.</li>
+      <li><b>"Always":</b> the next prayer and the time until it, for example <code>Asr 1h 12m</code>, next to Noodle instead of the break minutes. For people who use Fasla mainly for prayer.</li>
+      <li><b>"Never":</b> the bar never mentions prayer; the menu still does.</li>
+      <li class="no">While the screen is shared: never, whatever the setting.</li>
+    </ul>
+  </div>
+  <div class="box"><h3>The menu</h3>
+    <ul class="rules one">
+      <li>One row under the break rows: <code>Next prayer · Asr 14:39 · in 1 h 12 min</code>.</li>
+      <li>It opens to today's list: Fajr, Sunrise (Fajr ends), Dhuhr, Asr, Maghrib, Isha, with times. The next one is bold. Past ones are plain: no ticks, no grey "missed".</li>
+      <li>A footer line: <code>Cairo · Egyptian General Authority of Survey</code>. Clicking it opens the prayer settings.</li>
+      <li><code>Pause prayer reminders ▸</code> For today · For 3 days · For 7 days · Until I turn them back on.</li>
+      <li>While paused: <code>Prayer reminders paused until Sunday</code> and <code>Turn back on</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- =============================================================== EDGES -->
+<h2 id="edges">9 · Edge cases</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Case</th><th>What Fasla does</th></tr></thead>
+<tbody>
+<tr><td>Travel: the computer's time zone changes</td><td>Times stay for the chosen city (a person flying home still wants their own city until they say otherwise). When the computer's zone differs from the city's for an hour, one quiet card: "Your clock is now on Dubai time. Prayer times are still for Cairo." Buttons <span class="kbd">Change city</span> (search pre-filled with that zone's cities) and <span class="kbd">Keep Cairo</span>. Asked once per zone. Times are always shown in the computer's clock.</td></tr>
+<tr><td>DST night</td><td>Each day is computed for the city's local date and turned into exact instants, so nothing shifts. Tests cover Cairo 24 April and 29 to 30 October 2026, London 29 March and 25 October 2026. I computed Cairo on those days: times move by one hour on the right day.</td></tr>
+<tr><td>The clock is changed by hand or by a sync</td><td>A jump of more than 2 minutes rebuilds the schedule. A prayer that the jump skipped over follows the wake rule (card only if its time is still open). Never two cards for one prayer: each has an id like <code>asr@2026-12-17</code>, remembered for 2 days.</td></tr>
+<tr><td>After midnight: Isha or Maghrib past 00:00</td><td>The schedule is a running list from yesterday's Isha to tomorrow's Fajr. "Next prayer" is the first instant after now. Isha of 21 June shown at 00:29 is still "Isha", not tomorrow's.</td></tr>
+<tr><td>High latitudes where Isha never comes</td><td>Above 48°: the recommended rule (one seventh), changeable under Advanced. Above 65°: the city is not offered in version 1, with a line: "Times this far north aren't reliable yet. Choose a city further south and adjust each prayer to your mosque."</td></tr>
+<tr><td>The user changes city or preset</td><td>The schedule is rebuilt at once. Any heads-up or card waiting is cancelled. A prayer that has already started in the new city shows nothing.</td></tr>
+<tr><td>First run, before a city is chosen</td><td>Prayer reminders are off. Turning them on opens the city picker, suggesting cities from the computer's time zone. Until a city is saved the switch falls back to off. Nothing about prayer appears in the bar or menu.</td></tr>
+<tr><td>The app starts in the middle of a prayer's time</td><td>No card for a prayer that began more than 10 minutes ago. The menu shows the next one.</td></tr>
+<tr><td>A prayer turned off</td><td>No heads-up, no card. It still appears in the menu list, so the day reads correctly.</td></tr>
+<tr><td>Windows time zone data wrong (Egypt 2026)</td><td>Fasla trusts the platform. The test that compares a Cairo summer date catches it in our CI; on users' machines, the per-prayer adjustment is the escape hatch.</td></tr>
+</tbody></table></div>
+
+<!-- =============================================================== SETTINGS -->
+<h2 id="settings">10 · Settings</h2>
+<p>A new group, "Prayer times", after "Other". Its description: "Worked out on this computer from the city you choose. Nothing is sent anywhere." Everything below the first switch is hidden until it is on. Rows marked new kind need a row type both settings windows do not draw yet.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Row</th><th>Default</th><th>Key (type)</th><th>Row kind</th></tr></thead>
+<tbody>
+<tr class="mapgroup"><td colspan="4">Prayer times</td></tr>
+<tr><td>Prayer reminders · "A quiet card at each prayer time"</td><td>off</td><td><code>prayer-enabled</code> (b)</td><td>switch</td></tr>
+<tr><td>City · "Cairo, Egypt" · Change</td><td>none</td><td><code>prayer-place</code> (s, JSON)</td><td>new kind: place</td></tr>
+<tr><td>Calculation method · "Suggested for Egypt"</td><td>Suggested for the country</td><td><code>prayer-method</code> (s, <code>auto</code> or a preset id)</td><td>new kind: choice</td></tr>
+<tr><td>Asr · Standard (Shafi'i, Maliki, Hanbali) or Hanafi</td><td>Suggested for the country</td><td><code>prayer-asr</code> (s, <code>auto</code>, <code>standard</code>, <code>hanafi</code>)</td><td>choice</td></tr>
+<tr><td>Heads-up before each prayer · Minutes</td><td>10 (0 to 30; 0 is none)</td><td><code>prayer-heads-up-min</code> (i)</td><td>spin</td></tr>
+<tr><td>Prayers: a row each with a switch and "Match your mosque: ±minutes"</td><td>Fajr, Dhuhr, Asr, Maghrib, Isha on, 0; Sunrise (Fajr ends) off, 0</td><td><code>prayer-on-fajr</code> … <code>prayer-on-isha</code>, <code>prayer-on-sunrise</code> (b); <code>prayer-adjust-fajr</code> … (i, −30 to 30)</td><td>new kind: prayer table</td></tr>
+<tr><td>Sound at prayer time · None, Soft chime, Adhan</td><td>None</td><td><code>prayer-sound</code> (s)</td><td>choice</td></tr>
+<tr><td>A second reminder if I don't answer</td><td>on</td><td><code>prayer-repeat</code> (b)</td><td>switch</td></tr>
+<tr><td>Show the next prayer in the bar · During the heads-up, Always, Never</td><td>During the heads-up</td><td><code>prayer-bar</code> (s, <code>soon</code>, <code>always</code>, <code>never</code>)</td><td>choice</td></tr>
+<tr><td>Prayer names · English, Arabic, Both</td><td>Both on cards, English in the bar</td><td><code>prayer-names</code> (s, <code>both</code>, <code>en</code>, <code>ar</code>)</td><td>choice</td></tr>
+<tr><td>Noodle on prayer cards · "Show the character beside the prayer card"</td><td>on</td><td><code>prayer-noodle</code> (b)</td><td>switch</td></tr>
+<tr><td>Sunrise in the menu · "List sunrise with today's times"</td><td>on</td><td><code>prayer-menu-sunrise</code> (b)</td><td>switch</td></tr>
+<tr class="mapgroup"><td colspan="4">Fridays</td></tr>
+<tr><td>Call Friday's Dhuhr Jumu'ah</td><td>on</td><td><code>prayer-jumuah</code> (b)</td><td>switch</td></tr>
+<tr><td>Heads-up before Jumu'ah · Minutes</td><td>30 (0 to 90)</td><td><code>prayer-jumuah-heads-up-min</code> (i)</td><td>spin, depends on the switch</td></tr>
+<tr class="mapgroup"><td colspan="4">Advanced (folded)</td></tr>
+<tr><td>Far north or south · Automatic, Middle of the night, One seventh of the night, Twilight angle</td><td>Automatic</td><td><code>prayer-high-lat</code> (s)</td><td>choice, shown only above 48°</td></tr>
+</tbody></table></div>
+<p>24 keys, all with <code>group: 'prayer'</code> in <code>core/settings.js</code>, so the GSettings schema regenerates with <code>gjs -m tools/make_gschema.js</code> and <code>tests/settings.test.js</code> keeps checking it is not stale. The place is one JSON string, like <code>look</code>, so the city's name, coordinates and zone change together. What is remembered between runs but is not a setting (the pause, which cards were shown, the last time zone seen) goes in a fourth small document, <code>prayer</code>, next to <code>log</code>, <code>state</code> and <code>updates</code>.</p>
+<pre>// core/settings.js, new entries (shape only)
+{key: 'prayer-enabled', type: 'b', def: false, group: 'prayer',
+    title: 'Prayer reminders', sub: 'A quiet card at each prayer time', summary: 'Prayer time reminders'},
+{key: 'prayer-place', type: 's', def: '', group: 'prayer', row: 'place', dependsOn: 'prayer-enabled',
+    title: 'City', summary: 'The city for prayer times as JSON: id, name, country, lat, lon, tz'},
+{key: 'prayer-method', type: 's', def: 'auto', group: 'prayer', row: 'choice', dependsOn: 'prayer-enabled',
+    choices: 'prayerMethods', title: 'Calculation method', summary: 'Prayer time authority preset, or auto'},
+{key: 'prayer-heads-up-min', type: 'i', def: 10, min: 0, max: 30, group: 'prayer', dependsOn: 'prayer-enabled',
+    title: 'Heads-up before each prayer', sub: 'Minutes', summary: 'Minutes of heads-up before a prayer'},
+...PRAYERS.map(p =&gt; ({key: `prayer-adjust-${p}`, type: 'i', def: 0, min: -30, max: 30, group: 'prayer', row: false,
+    summary: `Minutes added to ${NAMES[p].en}`})), // drawn by the 'prayer-table' row</pre>
+
+<!-- =============================================================== PRIVACY -->
+<h2 id="privacy">11 · Privacy</h2>
+<div class="ba">
+  <div class="box"><h3>What is stored, and where</h3>
+    <ul>
+      <li>The prayer settings above, where every setting already lives: GSettings on GNOME, the desktop app's settings file on Windows and macOS.</li>
+      <li>The <code>prayer</code> document, next to the log (on GNOME in <code>~/.local/share/noodle-break/</code>): the pause end, the ids of cards shown in the last 2 days (only so a restart does not show one twice), the last time zone seen.</li>
+      <li>Nothing about prayer in the break log. "Going now" followed by an absence is logged as an ordinary <code>away</code> break.</li>
+      <li>No location permission is asked for. The city is the only place information, chosen by the user, rounded to about 1 km.</li>
+    </ul>
+  </div>
+  <div class="box"><h3>The promise</h3>
+    <p style="font-size:18px;font-weight:700;margin:4px 0 10px">"Fasla works out prayer times on your computer. Your city and your prayers never leave it."</p>
+    <p class="muted small">True because: the calculation and the city list are bundled; the only network request Fasla makes at all is the daily update check, which carries no settings (see the updates proposal); and nothing records whether anyone prayed. The adhan audio, if chosen, is bundled too.</p>
+  </div>
+</div>
+
+<!-- =============================================================== LANGUAGE -->
+<h2 id="lang">12 · Language, Arabic and the Hijri date</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Key</th><th>English</th><th>Arabic</th></tr></thead>
+<tbody>
+<tr><td>fajr</td><td>Fajr</td><td class="ar" dir="rtl"><bdi>الفجر</bdi></td></tr>
+<tr><td>sunrise</td><td>Sunrise (shown as "Sunrise (Fajr ends)" in lists)</td><td class="ar" dir="rtl"><bdi>الشروق</bdi></td></tr>
+<tr><td>dhuhr</td><td>Dhuhr</td><td class="ar" dir="rtl"><bdi>الظهر</bdi></td></tr>
+<tr><td>jumuah</td><td>Jumu'ah</td><td class="ar" dir="rtl"><bdi>الجمعة</bdi></td></tr>
+<tr><td>asr</td><td>Asr</td><td class="ar" dir="rtl"><bdi>العصر</bdi></td></tr>
+<tr><td>maghrib</td><td>Maghrib</td><td class="ar" dir="rtl"><bdi>المغرب</bdi></td></tr>
+<tr><td>isha</td><td>Isha</td><td class="ar" dir="rtl"><bdi>العشاء</bdi></td></tr>
+</tbody></table></div>
+<ul class="rules">
+  <li><b>Spelling:</b> the common English forms above, no diacritics or apostrophes except Jumu'ah. One table in <code>core/copy.js</code>, both apps use it.</li>
+  <li><b>Arabic inside an English interface:</b> each Arabic name is its own isolated run (Pango and the webview both handle bidirectional text; the HTML side wraps it in <code>&lt;bdi&gt;</code>), so "Asr · <bdi>العصر</bdi> · 14:39" never reorders.</li>
+  <li><b>A full Arabic interface</b> with right-to-left layout is a separate project for all of Fasla, not for prayer alone. Fasla's name is already Arabic; it deserves doing properly. Not in version 1.</li>
+  <li><b>Digits:</b> Western digits in the English interface. <code>Intl</code> can give Arabic-Indic digits later (it printed <span class="ar"><bdi>٥:١٢ ص</bdi></span> in GJS).</li>
+  <li class="no"><b>Hijri date: not in version 1.</b> Calendars disagree by a day. Today <code>Intl</code> says 8 Rajab 1448 in the Umm al-Qura calendar and 7 Rajab in the arithmetic "civil" one; Diyanet and the East London Mosque both say 8 Rajab, while Egypt and others follow their own moon sighting (<a href="https://cldr.unicode.org/development/development-process/design-proposals/islamic-calendar-types">CLDR on the variants</a>). A wrong date on a religious app is worse than none. Later: show it with a "±1 day" correction (decision 6).</li>
+</ul>
+
+<!-- =============================================================== CODE -->
+<h2 id="code">13 · Where it lands in the code</h2>
+<p>I read <code>core/engine.js</code>, <code>app.js</code>, <code>settings.js</code>, <code>store.js</code>, <code>surfaces.js</code>, <code>updates.js</code>, both settings windows and both shells' lock handling before writing this. The rule of <code>core/README.md</code> holds: the core decides, the platforms draw, and the core never reads a clock, file or sensor.</p>
+
+<h3>Reminder kinds</h3>
+<p>Breaks stay where they are: the engine's state machine is tuned and tested, and nothing gains from rewriting it. A kind is a small description plus a scheduler that produces dated occurrences. The App owns a list of kinds, and a small arbiter decides what each surface shows when two want it.</p>
+<pre>// core/kinds.js
+export const KINDS = {
+    break:  {id: 'break',  takeover: true,  glow: true,  sound: 'theme', priority: 2},
+    prayer: {id: 'prayer', takeover: false, glow: false, sound: 'chosen', priority: 3,
+             holdFor: ['mic', 'camera', 'video', 'dnd'],  // card waits; bar still shows
+             hideFor: ['share'],                          // nothing at all
+             countsAsBreak: true, mergeMin: 15},
+};
+
+// one occurrence, as core/prayer.js produces it
+{kind: 'prayer', id: 'asr@2026-12-17', name: 'asr', label: {en: 'Asr', ar: '<bdi>العصر</bdi>'},
+ at: 1797511140000, headsUpAt: 1797510540000, endsAt: 1797519480000, friday: false}</pre>
+
+<h3>New modules</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>core/vendor/adhan.js</code> + <code>LICENSE-adhan</code></td><td>adhan-js 4.4.6, the unminified ES bundle, unchanged.</td></tr>
+<tr><td><code>core/prayer.js</code></td><td>Pure calculation: presets (with their offsets), country suggestions, the city's local date via <code>Intl</code>, Umm al-Qura Ramadan, the high-latitude choice, and <code>schedule(cfg, now)</code> returning occurrences from yesterday's Isha to tomorrow's Fajr.</td></tr>
+<tr><td><code>core/prayers.js</code></td><td>The behaviour: heads-up, card, In 10 minutes, fold, repeat, wake rule, merge with the break, the <code>prayer</code> document (load, save, prune). Like <code>Updates</code>, it is given <code>app.view()</code> and the time, returns what to show, and emits events.</td></tr>
+<tr><td><code>core/places.js</code> and <code>core/data/cities.json</code></td><td>Search and suggestion over a city list the platform hands in. The platform reads the file; the core only searches it.</td></tr>
+<tr><td><code>tools/make_cities.py</code></td><td>Builds <code>cities.json</code> from GeoNames <code>cities15000</code>.</td></tr>
+</tbody></table></div>
+<pre>// core/prayer.js
+export const PRAYERS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+export const PRESETS = {
+    egypt:    {name: 'Egyptian General Authority of Survey', base: 'Egyptian'},
+    ummalqura:{name: 'Umm al-Qura, Makkah', base: 'UmmAlQura', ramadanIshaMin: 30},
+    kemenag:  {name: 'Kemenag, Indonesia', base: 'Singapore', offsets: {fajr: 2, dhuhr: 2, asr: 2, maghrib: 2, isha: 2}},
+    jafari:   {name: 'Shia Ithna-Ashari (Jafari)', angles: {fajr: 16, isha: 14, maghrib: 4}},
+    // ... the table in section 2
+};
+export function suggest(country) {}            // =&gt; {preset: 'egypt', asr: 'standard'}
+export function prayerConfig(get) {}           // settings =&gt; {place, preset, asr, highLat, on, adjust, headsUpMin, ...}
+export function timesFor(cfg, ymd) {}          // =&gt; {fajr: ms, sunrise: ms, ...}, or null above 65°
+export function schedule(cfg, now) {}          // =&gt; [occurrence, ...] sorted by .at</pre>
+
+<h3>Changes to existing core files</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td><code>engine.js</code></td><td>Two small public methods. <code>defer(now, until)</code>: hold the break ladder until a time, without setting <code>debt</code> (a quiet reason, <code>'prayer'</code>, that the debt line skips) and without using the one manual hold. <code>expectAway(now, {idleMin: 3, untilMs})</code>: within that window an absence of 3 minutes, not 5, counts as the break, logged as today's <code>away</code> result. Engine tests grow with both.</td></tr>
+<tr><td><code>app.js</code></td><td>Owns a <code>Prayers</code> when prayer is on; ticks it after the engine; forwards its events (<code>prayer-soon</code>, <code>prayer-due</code>, <code>prayer-repeat</code>); actions <code>prayerGo()</code>, <code>prayerLater()</code>, <code>prayerDismiss()</code>, <code>prayerPause(days)</code>; the <code>prayer</code> document through the same storage.</td></tr>
+<tr><td><code>surfaces.js</code></td><td>Card kinds <code>prayer-soon</code> and <code>prayer</code>; the arbiter order takeover, then prayer card, then nag or pressure, then nudge, then update, then toasts; the bar text; the menu row and list; the takeover's one line; sounds through <code>caps</code>.</td></tr>
+<tr><td><code>copy.js</code></td><td><code>Copy.prayer</code>: names in both scripts, the card lines, the heads-up, the menu words. Plain, no jokes. Reviewed by a practising Muslim before release.</td></tr>
+<tr><td><code>cast.js</code></td><td>The calm figure for prayer moments, from the other page's design (still, upright, no salah posture).</td></tr>
+<tr><td><code>settings.js</code></td><td>The group and 24 keys; row kinds <code>place</code>, <code>choice</code>, <code>prayer-table</code>; <code>choices</code> lists.</td></tr>
+<tr><td><code>updates.js</code></td><td><code>calm()</code> is false from a prayer's heads-up until 15 minutes after it.</td></tr>
+</tbody></table></div>
+
+<h3>What each app adds</h3>
+<div class="ba">
+  <div class="box"><h3>GNOME extension</h3>
+    <ul>
+      <li>Read <code>core/data/cities.json</code> with Gio once, when the city picker opens, and in <code>enable()</code> only if a place is set (the core needs just the saved place to calculate).</li>
+      <li>Preferences: the three new row kinds in <code>prefs.js</code> (Adw combo rows, a search entry with a list, a per-prayer list).</li>
+      <li>Sound: the chime through <code>play_from_theme</code> as today; the adhan as a bundled file through the sound player's <code>play_from_file</code> (to check on 46 to 51).</li>
+      <li>The <code>share</code> reason already exists; prayer uses it to hide.</li>
+    </ul>
+  </div>
+  <div class="box"><h3>Tauri desktop app</h3>
+    <ul>
+      <li>Bundle <code>cities.json</code> with the UI, load it with <code>fetch</code> from the app's own assets, no network.</li>
+      <li>Settings window: the same three row kinds in <code>desktop/ui/js/settings.js</code>.</li>
+      <li>Cards and pill/menu bar text from the picture, as for breaks.</li>
+      <li>Sound: an <code>&lt;audio&gt;</code> element with the bundled file.</li>
+      <li>Time zone change: compare <code>Intl.DateTimeFormat().resolvedOptions().timeZone</code> each minute; the core does the rest.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- =============================================================== PLAN -->
+<h2 id="plan">14 · Build plan</h2>
+<div class="phases">
+  <div class="phase"><span class="n">1</span><div><h3>Times you can check</h3><p>Vendor adhan; write <code>core/prayer.js</code> with the presets; <code>tests/prayer.test.js</code> against the tables in section 3; a command <code>gjs -m tools/prayer_times.js Cairo 2026-12-17</code> that prints a day.</p></div><span class="size">1 to 2 days</span>
+    <ul><li>Ships nothing to users. Anyone can compare their city with their mosque.</li></ul></div>
+  <div class="phase"><span class="n">2</span><div><h3>Cities</h3><p><code>tools/make_cities.py</code>, <code>core/data/cities.json</code>, <code>core/places.js</code> search and time zone suggestion, with tests.</p></div><span class="size">1 day</span></div>
+  <div class="phase"><span class="n">3</span><div><h3>Settings, still inert</h3><p>The 24 keys, the regenerated schema, the three row kinds in both settings windows. Choosing a city shows "Today: Fajr 05:12 · Dhuhr 11:52 …" under it, so the person checks the times before any reminder exists.</p></div><span class="size">2 to 3 days</span>
+    <ul><li>Shippable on its own as a preview behind the switch.</li></ul></div>
+  <div class="phase"><span class="n">4</span><div><h3>The behaviour in the core</h3><p><code>core/prayers.js</code>, the engine's <code>defer</code> and <code>expectAway</code>, the merge, the wake rule, the arbiter in <code>surfaces.js</code>, the copy. All tested with the fake clock before any drawing.</p></div><span class="size">3 to 4 days</span></div>
+  <div class="phase"><span class="n">5</span><div><h3>Drawing it in both apps</h3><p>The heads-up, the card, the bar text, the menu row and list, the pause, the takeover line. GNOME first (it runs today), then the desktop mock and the Windows build.</p></div><span class="size">3 days</span>
+    <ul><li>Acceptance checks on GNOME with the clock warp that already exists on D-Bus.</li></ul></div>
+  <div class="phase"><span class="n">6</span><div><h3>Edges</h3><p>Time zone change card, DST and clock jumps, the high-latitude cut-off, first run.</p></div><span class="size">2 days</span></div>
+  <div class="phase"><span class="n">7</span><div><h3>Sound, then a small trial</h3><p>Chime and adhan (an audio file with a clear licence). Then a week with a few users in Egypt, Saudi Arabia, the UK and Indonesia comparing with their mosque.</p></div><span class="size">2 days + a week</span></div>
+</div>
+
+<!-- =============================================================== TESTS -->
+<h2 id="tests">15 · Test plan</h2>
+<p>Same style as today: plain modules run with <code>gjs -m tests/&lt;name&gt;.test.js</code>, using <code>tests/harness.js</code> (<code>test</code>, <code>eq</code>, <code>ok</code>, <code>done</code>) and a clock the test controls, as <code>engine.test.js</code> and <code>updates.test.js</code> do. Runs in the existing CI job. As usual here, the runs and acceptance checks are handed to the test agent.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>What it checks</th></tr></thead>
+<tbody>
+<tr><td><code>tests/prayer.test.js</code></td><td>Published tables as fixtures, each with its source in a comment and a tolerance per prayer: Istanbul 17 Dec 2026 exact; Jakarta 17 Dec 2026 exact with the Kemenag preset; Cairo 18 Nov and 17 Jun 2026 within 2; London 17 Dec within 3. More dates added as they are collected. DST days in Cairo and London. Reykjavik 21 June (Maghrib after midnight, order kept). Tromsø returns null. Umm al-Qura Isha +30 on a Ramadan date only. Jafari preset sane. The city's local date when the computer is in another zone.</td></tr>
+<tr><td><code>tests/prayers.test.js</code></td><td>Each row of the collision table as a scenario: heads-up, card, Going now credits a break, In 10 minutes once, fold at 3 min, one repeat at +20 and not after a dismiss, nothing while sharing, card after a call, wake rule both ways, merge window edges at 15 minutes, ladder steps aside and returns at the nudge, two prayers 25 minutes apart, a restart does not repeat a card, a clock jump.</td></tr>
+<tr><td><code>tests/places.test.js</code></td><td>Search finds "Cairo", "cairo", "<bdi>القاهرة</bdi>" and "Al Mansurah"; suggestions for <code>Africa/Cairo</code>; cities above 65° are not offered; manual coordinates validated.</td></tr>
+<tr><td><code>tests/surfaces.test.js</code></td><td>What each surface shows in those scenarios; nothing about prayer in any surface while <code>share</code> is a quiet reason.</td></tr>
+<tr><td><code>tests/settings.test.js</code></td><td>Unchanged: it already fails if the gschema is stale.</td></tr>
+<tr><td>Privacy test</td><td>After a day of scenarios, the <code>log</code> document contains no prayer names or ids.</td></tr>
+</tbody></table></div>
+
+<!-- =============================================================== RISKS -->
+<h2 id="risks">16 · Risks</h2>
+<ul class="rules">
+  <li class="no"><b>A wrong time loses the user for good.</b> It is the top complaint in other apps. Guard: official-table tests per preset, the times shown in settings before reminders start, the adjustment row.</li>
+  <li class="no"><b>Copy that feels off.</b> One flippant line on a prayer card does more harm than any bug. Guard: no jokes by rule, review by practising users.</li>
+  <li class="no"><b>Platform time zone data.</b> Microsoft's 2026 Egypt DST bug shows it happens. Guard: DST tests, and trust the platform rather than bundling zone data.</li>
+  <li class="no"><b>Polar and high-latitude cities.</b> The library misbehaves above 65°. Guard: not offered in version 1.</li>
+  <li class="no"><b>Size and GNOME review.</b> 0.54 MB of cities and an audio file in an extension; unminified code only. Guard: the smaller list if needed; Opus audio.</li>
+  <li class="no"><b>Arabic city names from GeoNames.</b> Unlabelled alternate names can be Persian or Urdu. Guard: Arabic names for Arab League countries only, spot-checked for Egypt.</li>
+  <li class="no"><b>Unverified pieces:</b> GJS 1.80 (GNOME 46) not tested; the Windows app has never run on Windows; no official Umm al-Qura or Egyptian Survey Authority table could be fetched; the country-to-preset mapping is my own suggestion.</li>
+</ul>
+
+<!-- =============================================================== LATER -->
+<h2 id="later">17 · Not in version 1</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Feature</th><th>Why not now</th></tr></thead>
+<tbody>
+<tr><td>Qibla</td><td>A desktop has no compass; a static bearing is trivia. adhan has <code>Qibla</code> if it is ever wanted.</td></tr>
+<tr><td>Mosque finder</td><td>Needs a network and a location: both against decision 2.</td></tr>
+<tr><td>Quran, duas, tasbih</td><td>A different product, and a large responsibility for accuracy. Fasla is a reminder.</td></tr>
+<tr><td>Tracking prayers, streaks, make-up lists</td><td>Reads as judgement, and creates special-category data. See section 5.</td></tr>
+<tr><td>Hijri date</td><td>The off-by-one problem; see section 12.</td></tr>
+<tr><td>Suhoor and iftar reminders</td><td>Needs the start of Ramadan per country; later, with the user confirming the first day.</td></tr>
+<tr><td>Iqamah times and mosque timetables</td><td>Needs each mosque's data. The adjustments cover the common case.</td></tr>
+<tr><td>Combining prayers, travel mode</td><td>Per-prayer on/off covers it for now.</td></tr>
+<tr><td>Full Arabic interface</td><td>A project for all of Fasla.</td></tr>
+<tr><td>Morocco, Algeria, Tunisia, France, Russia presets</td><td>Each needs checking against an official table first.</td></tr>
+</tbody></table></div>
+
+<!-- =============================================================== DECISIONS -->
+<h2 id="decide">18 · Decisions for Ahmed</h2>
+<p>Answer with a number and a letter, for example "2B, 7C". The first option is my recommendation in each.</p>
+<div class="decisions">
+  <div class="decision"><h3>The heads-up</h3><ul class="opts">
+    <li class="rec"><b>A.</b> A toast for 8 seconds with no buttons, plus the bar countdown.</li>
+    <li><b>B.</b> The bar countdown only.</li>
+    <li><b>C.</b> A card with buttons, like the one at the time.</li></ul></div>
+  <div class="decision"><h3>If the card gets no answer</h3><ul class="opts">
+    <li class="rec"><b>A.</b> Fold into the bar after 3 minutes, one repeat at +20 minutes if at the desk, then silence. Repeat can be turned off.</li>
+    <li><b>B.</b> Fold, no repeat.</li>
+    <li><b>C.</b> Stay on screen until answered.</li></ul></div>
+  <div class="decision"><h3>Does "done for today" also stop prayer reminders?</h3><ul class="opts">
+    <li class="rec"><b>A.</b> No. Prayer has its own pause.</li>
+    <li><b>B.</b> Yes, everything stops until 4 in the morning.</li></ul></div>
+  <div class="decision"><h3>Do Not Disturb</h3><ul class="opts">
+    <li class="rec"><b>A.</b> Bar only; the card after DND ends if the prayer's time is still open.</li>
+    <li><b>B.</b> Show the card anyway: the user asked for prayer reminders.</li>
+    <li><b>C.</b> Nothing at all, not even the bar.</li></ul></div>
+  <div class="decision"><h3>The bar's default</h3><ul class="opts">
+    <li class="rec"><b>A.</b> Prayer only during the heads-up and just after; "Always" and "Never" as choices.</li>
+    <li><b>B.</b> Always the next prayer.</li>
+    <li><b>C.</b> Never; menu only.</li></ul></div>
+  <div class="decision"><h3>Hijri date</h3><ul class="opts">
+    <li class="rec"><b>A.</b> Not in version 1.</li>
+    <li><b>B.</b> In the menu, Umm al-Qura calendar, with a ±1 day correction in settings.</li></ul></div>
+  <div class="decision"><h3>Prayer names</h3><ul class="opts">
+    <li class="rec"><b>A.</b> Both on cards ("Asr · <bdi>العصر</bdi>"), English in the bar, with a setting.</li>
+    <li><b>B.</b> Arabic everywhere.</li>
+    <li><b>C.</b> English only, no setting.</li></ul></div>
+  <div class="decision"><h3>Jumu'ah</h3><ul class="opts">
+    <li class="rec"><b>A.</b> Friday's Dhuhr is called Jumu'ah, with its own heads-up, default 30 minutes.</li>
+    <li><b>B.</b> Called Jumu'ah, same 10 minute heads-up.</li>
+    <li><b>C.</b> Treated as Dhuhr.</li></ul></div>
+  <div class="decision"><h3>Sound choices</h3><ul class="opts">
+    <li class="rec"><b>A.</b> None (default), a soft chime, or one adhan recording with a clear licence.</li>
+    <li><b>B.</b> None or adhan.</li>
+    <li><b>C.</b> None or chime; no adhan at all.</li></ul></div>
+  <div class="decision"><h3>Merging a break with a prayer</h3><ul class="opts">
+    <li class="rec"><b>A.</b> 15 minutes either side.</li>
+    <li><b>B.</b> 10 minutes either side.</li>
+    <li><b>C.</b> Never merge; two separate reminders.</li></ul></div>
+  <div class="decision"><h3>City list</h3><ul class="opts">
+    <li class="rec"><b>A.</b> All of cities15000 (34,295 cities, 0.54 MB gzipped), plus manual coordinates.</li>
+    <li><b>B.</b> Cities of 50,000 or more (12,423 cities, 0.19 MB), plus manual coordinates.</li></ul></div>
+  <div class="decision"><h3>A prayer that began while the computer slept or was locked</h3><ul class="opts">
+    <li class="rec"><b>A.</b> One quiet card if its time is still open and the lock did not start after its reminder; otherwise nothing.</li>
+    <li><b>B.</b> Never say anything.</li>
+    <li><b>C.</b> Always a card while its time is open.</li></ul></div>
+  <div class="decision"><h3>Far north and south</h3><ul class="opts">
+    <li class="rec"><b>A.</b> Above 65°, no cities in version 1, with an explanation.</li>
+    <li><b>B.</b> Offer them with the library's polar fix and a warning.</li></ul></div>
+  <div class="decision"><h3>Pausing prayer reminders</h3><ul class="opts">
+    <li class="rec"><b>A.</b> Today, 3 days, 7 days, or until turned back on; no reason asked.</li>
+    <li><b>B.</b> Only the on/off switch in settings.</li></ul></div>
+</div>
+
+<!-- =============================================================== SOURCES -->
+<h2 id="sources">19 · Evidence and sources</h2>
+<p class="muted">Checked on 17 December 2026. Where a source was only seen as a search result, it says so.</p>
+
+<details><summary>How the numbers were produced</summary><div class="in">
+<ul>
+<li><code>npm pack adhan</code> (4.4.6) into a scratch folder outside the repository. Node 24.16 with <code>TZ=UTC</code>, <code>TZ=Africa/Cairo</code> and <code>TZ=America/Los_Angeles</code> gave identical results. GJS 1.88.0 with <code>gjs -m</code> gave the same Cairo times.</li>
+<li>Coordinates: Cairo 30.063, 31.250 (GeoNames); Riyadh 24.7136, 46.6753; Istanbul 41.0082, 28.9784; London 51.5074, −0.1278; Jakarta −6.2088, 106.8456; Oslo 59.9139, 10.7522; Reykjavik 64.1466, −21.9426; Tromsø 69.6492, 18.9553. Default rounding (nearest minute).</li>
+<li>Formatting: <code>Intl.DateTimeFormat('en-GB', {timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})</code>.</li>
+<li>City sizes: GeoNames <code>cities15000.zip</code> (3.4 MB) and <code>cities5000.zip</code> (5.7 MB) downloaded today, trimmed as described in section 4.</li>
+</ul>
+<pre>const A = await import('./adhan.esm.js');
+const p = A.CalculationMethod.Egyptian();
+const t = new A.PrayerTimes(new A.Coordinates(30.063, 31.25), new Date(2026, 10, 18), p);
+// t.fajr, t.sunrise, t.dhuhr, t.asr, t.maghrib, t.isha are Dates (exact instants)</pre>
+</div></details>
+
+<details open><summary>Sources</summary><div class="in">
+<h4>Library and calculation</h4>
+<ul class="links">
+<li><a href="https://www.npmjs.com/package/adhan">adhan on npm</a> (version, licence, release dates) and <a href="https://github.com/batoulapps/adhan-js">batoulapps/adhan-js</a>, <a href="https://github.com/batoulapps/adhan-js/blob/master/METHODS.md">METHODS.md</a> (methods, high-latitude rules, Umm al-Qura Ramadan note).</li>
+<li><a href="https://praytimes.org/docs/calculation">PrayTimes: calculation</a> (angles, Asr shadows, high latitudes, Umm al-Qura 120 minutes in Ramadan, margins) and <a href="https://praytimes.org/manual">manual</a> (LGPL, Jafari).</li>
+<li><a href="https://aladhan.com/calculation-methods">AlAdhan: calculation methods</a> (named authorities; Dubai not official).</li>
+<li><a href="https://masjidbox.com/changelog/ramadan-isha-timing-tuned-for-umm-al-qura-communities-2026-02-18">Masjidbox changelog</a> (Umm al-Qura Ramadan Isha; from search).</li>
+<li><a href="https://jurnal.umsu.ac.id/index.php/almarshad/article/download/21077/12434">Jurnal UMSU</a> on Kemenag's ihtiyat (from search), <a href="https://www.nu.or.id/nasional/kemenag-kriteria-waktu-subuh-20-derajat-benar-secara-fiqih-dan-sains-fDnQZ">NU Online: Kemenag's 20° Subuh</a>, <a href="https://nu.or.id/nasional/memahami-potensi-perbedaan-jadwal-imsakiyah-nu-online-dengan-aplikasi-lain-dan-masjid-setempat-l1ZuF">NU Online: why schedules differ</a>.</li>
+<li><a href="https://www.timeanddate.com/time/change/egypt?year=2026">timeanddate: Egypt 2026</a>, <a href="https://english.ahram.org.eg/NewsContentP/1/566547/Egypt/Egypt-to-move-clocks-forward-one-hour-on-Friday-fo.aspx">Ahram Online on summer time</a>, <a href="https://techcommunity.microsoft.com/blog/dstblog/interim-guidance-for-egypt-dst-changes-2026/4512409">Microsoft: Egypt DST 2026 issue</a>.</li>
+<li><a href="https://cldr.unicode.org/development/development-process/design-proposals/islamic-calendar-types">CLDR: Islamic calendar types</a>, <a href="https://tc39.es/proposal-intl-era-monthcode/">TC39 Intl era and month code</a> (Umm al-Qura range and fallback).</li>
+</ul>
+<h4>Published timetables</h4>
+<ul class="links">
+<li><a href="https://namazvakitleri.diyanet.gov.tr/tr-TR/9541/istanbul-icin-namaz-vakti">Diyanet: Istanbul</a> (17 December 2026, 8 Recep 1448).</li>
+<li><a href="https://www.liputan6.com/jadwal-sholat/kota-jakarta/2026/12">Liputan6: Jakarta, December 2026</a> (source named: Bimas Islam, Kemenag).</li>
+<li><a href="https://gate.ahram.org.eg/News/5981868.aspx">Al-Ahram: Cairo, 18 November 2026</a> and <a href="https://gate.ahram.org.eg/News/5673606.aspx">17 June 2026</a>.</li>
+<li><a href="https://www.eastlondonmosque.org.uk/prayer-times">East London Mosque</a> (17 December 2026, "London Salah Times").</li>
+<li><a href="https://makkahlive.net/en/prayer-times/saudi-arabia/riyadh">Makkah Live: Riyadh</a> (a calculator).</li>
+<li>Oslo, June 2026, disagreeing sites (from search only): <a href="https://www.edarabia.com/prayer-times-oslo/?date=2026-06">edarabia</a>, <a href="https://time.tz/oslo/prayer-times/fajr/">time.tz</a>.</li>
+</ul>
+<h4>Apps and their users</h4>
+<ul class="links">
+<li>GNOME: <a href="https://extensions.gnome.org/extension/3602/azan-islamic-prayer-times">Azan (3602)</a>, <a href="https://extensions.gnome.org/extension/1344/azan">Azan (1344)</a>, <a href="https://extensions.gnome.org/extension/1510/azan-islamic-prayer-times">Azan (1510)</a>, <a href="https://extensions.gnome.org/extension/6538/xazantimes">xAzanTimes</a>, <a href="https://extensions.gnome.org/extension/8920/prayer-times">Prayer Times</a>, <a href="https://extensions.gnome.org/review/70675">Sajda review</a>, <a href="https://github.com/fahrinh/azan-gnome-shell-extension/issues">Azan issues</a>.</li>
+<li>Desktop: <a href="https://github.com/DBChoco/Muezzin/issues">Muezzin issues</a>, <a href="https://github.com/apitlekays/Sajda">Sajda</a>, <a href="https://www.mintlify.com/agnanp/praydo/features/notifications">Praydo notifications</a>, <a href="https://sourceforge.net/projects/adhanbox-windows/">AdhanBox</a>, <a href="https://apps.apple.com/us/app/ipray/id998146819?mt=12">iPray</a>, <a href="https://apps.apple.com/us/app/guidance/id412759995">Guidance</a>, <a href="https://apps.apple.com/app/id6826543445">Prayer Reminder</a>.</li>
+<li>Muslim Pro: <a href="https://www.vice.com/en/article/muslim-pro-location-data-military-xmode">Vice / Motherboard</a>, <a href="https://www.aljazeera.com/news/2020/11/17/report-us-military-buying-location-data-on-popular-muslim-apps">Al Jazeera report</a>, <a href="https://www.aljazeera.com/news/2020/11/18/muslim-pro-app-denies-selling-user-data-to-us-military">Al Jazeera: the denial</a>.</li>
+<li>Phone apps: <a href="https://apps.apple.com/us/app/-/id1559086853">Pillars</a>, <a href="https://apps.apple.com/us/app/-/id6745764531">Mizan</a>, <a href="https://apps.apple.com/us/app/-/id6747736982">Salah Journal</a>, <a href="https://apps.apple.com/mx/app/iman-track/id6759482832">Iman Track</a>, <a href="https://apps.apple.com/app/id6746480579">The Confident Muslim</a>.</li>
+</ul>
+<h4>Etiquette and rulings</h4>
+<ul class="links">
+<li><a href="https://dar-alifta.org/en/fatwa/details/5979/using-the-quran-or-adhan-as-ringtones-for-mobile-phones">Dar al-Ifta (Egypt): Quran or adhan as ringtones</a>, <a href="https://islamweb.net/en/fatwa/137195/making-athaan-as-a-ringtone-in-mobile-phone-or-computer">Islamweb: adhan as a ringtone</a>.</li>
+<li><a href="https://sunnah.com/muslim:831">Sahih Muslim 831</a>, <a href="https://sunnah.com/nasai:565">Sunan an-Nasa'i 565</a> (times when voluntary prayer is disliked).</li>
+<li><a href="https://al-islam.org/tags/combining-prayers">al-islam.org: combining prayers</a>, <a href="https://islamqa.info/en/answers/147381">IslamQA 147381</a> (from search).</li>
+<li><a href="https://gdpr-info.eu/art-9-gdpr/">GDPR article 9</a> (religious beliefs as special-category data).</li>
+</ul>
+<h4>Platform and data</h4>
+<ul class="links">
+<li><a href="https://download.geonames.org/export/dump/readme.txt">GeoNames dump readme</a> (files, columns, CC BY 4.0).</li>
+<li><a href="https://gjs.guide/extensions/review-guidelines/review-guidelines.html">GNOME extension review guidelines</a> (no minified code, MIT code allowed, no telemetry).</li>
+</ul>
+</div></details>
+
+<footer>Design round i · prayer times · how it works. A proposal only: no app code, settings or tests were changed. The library and city files were downloaded to a scratch folder, not the repository. Related: <a href="index.html">The experience and mockups</a>, <a href="../h-integration/updates.html">Updates</a>.</footer>
+</main>
+<script>
+(function () {
+  var b = document.getElementById('themebtn'), order = ['auto', 'light', 'dark'];
+  function cur() { return document.documentElement.dataset.theme || 'auto'; }
+  function show() { b.textContent = 'Theme: ' + cur(); }
+  b.addEventListener('click', function () {
+    var n = order[(order.indexOf(cur()) + 1) % 3];
+    if (n === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = n;
+    try { if (n === 'auto') localStorage.removeItem('noodle-h-theme'); else localStorage.setItem('noodle-h-theme', n); } catch (e) {}
+    show();
+  });
+  show();
+})();
+</script>
+</body>
+</html>

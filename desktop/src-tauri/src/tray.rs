@@ -19,13 +19,13 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(
         app,
         &[
-            &item("break", "Take a break now")?,
+            &item("break", "Stand up now")?,
             &item("hold30", "Hold for 30 minutes")?,
             &item("hold60", "Hold for an hour")?,
             &item("release", "Release the hold")?,
             &PredefinedMenuItem::separator(app)?,
             &item("settings", "Settings")?,
-            &item("stats", "Today's stats")?,
+            &item("stats", "All history")?,
             &PredefinedMenuItem::separator(app)?,
             &item("quit", "Quit Fasla")?,
         ],

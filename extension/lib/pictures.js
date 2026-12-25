@@ -5,7 +5,9 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {drawFigure, drawTray, figure, figureKey, lookKey, normalizeLook, ratioOf, trayKey} from '../core/cast.js';
+import {actorBox, actorKey, drawActor, drawTray, lookKey, normalizeLook, trayKey} from '../core/cast.js';
+import {svgIcon} from '../core/icons.js';
+import {PICTURES, waveSvg} from '../core/wave.js';
 
 const MAX_AGE_DAYS = 30;
 
@@ -13,7 +15,7 @@ export class Pictures {
     constructor(look) {
         this._dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'fasla', 'pictures']);
         GLib.mkdir_with_parents(this._dir, 0o755);
-        this._paths = new Map();   // figureKey / trayKey -> file
+        this._paths = new Map();   // what is on it -> file
         this._live = new Set();    // Noodles on screen, redrawn when the look changes
         this._warm = [];           // pictures to draw when the shell is idle
         this._idleId = 0;
@@ -64,10 +66,25 @@ export class Pictures {
         return path;
     }
 
-    // A moment (a core/cast.js key) at a height: {path, ratio, frame}. opts: frame, blink.
-    figure(key, height, opts = {}) {
-        const path = this._file(figureKey(key, this.look, height, opts), () => drawFigure(key, this.look, height, opts).svg);
-        return {path, ratio: ratioOf(key, this.look, height, opts), frame: figure(key, height, opts).frame};
+    // Noodle as an actor (core/cast.js actorBox: every picture of him has the same frame) h px tall.
+    // opts: blink, air. The picture says its own size: the shell rasterises an SVG at that size, once.
+    actor(key, h, opts = {}) {
+        return this._file(`${h}|${actorKey(key, this.look, h, opts)}`, () => {
+            const b = actorBox(h);
+            return drawActor(key, this.look, h, opts).replace('<svg ', `<svg width="${Math.ceil(b.w)}" height="${Math.ceil(b.h)}" `);
+        });
+    }
+
+    // A line drawing of core/icons.js in a colour.
+    icon(name, colour, size) {
+        return this._file(`icon|${name}|${colour}|${size}`, () => svgIcon(name, colour, size));
+    }
+
+    // A soft round light: the floor he stands on. Smooth, so one small picture serves every size.
+    light(colour, strength) {
+        return this._file(`light|${colour}|${strength}`, () => '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="320" viewBox="0 0 400 320">' +
+            `<defs><radialGradient id="g"><stop offset="0" stop-color="${colour}" stop-opacity="${strength}"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient></defs>` +
+            '<ellipse cx="200" cy="160" rx="200" ry="160" fill="url(#g)"/></svg>');
     }
 
     // The bare head for the top bar.
@@ -75,21 +92,26 @@ export class Pictures {
         return this._file(trayKey(key, this.look), () => drawTray(key, this.look));
     }
 
-    has(key, height, opts = {}) {
-        return this._paths.has(figureKey(key, this.look, height, opts));
+    // His head and a waving glove, one of core/wave.js PICTURES.
+    wave(name) {
+        return this._file(`wave|${name}|${lookKey(this.look)}`, () => waveSvg(PICTURES[name], this.look));
     }
 
-    // Draw these ahead, one per idle moment, so showing them later costs no drawing: [[key, height, opts], ...].
+    has(key, h, opts = {}) {
+        return this._paths.has(`${h}|${actorKey(key, this.look, h, opts)}`);
+    }
+
+    // Draw these ahead, one per idle moment, so showing them later costs no drawing: [[key, h, opts], ...].
     warm(list) {
         this._warm.push(...list);
-        if (this._idleId)
+        if (this._idleId || !this._warm.length)
             return;
         this._idleId = GLib.idle_add(GLib.PRIORITY_LOW, () => {
             const job = this._warm.shift();
             if (job) {
-                const [key, height, opts = {}] = job;
-                if (!this.has(key, height, opts))
-                    this.figure(key, height, opts);
+                const [key, h, opts = {}] = job;
+                if (!this.has(key, h, opts))
+                    this.actor(key, h, opts);
             }
             if (this._warm.length)
                 return GLib.SOURCE_CONTINUE;

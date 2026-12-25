@@ -1,7 +1,9 @@
-// What Noodle looks like for a given moment: which pose, the few words next to him, the headline.
-// Pure functions over app.view(), so every desktop draws the same Noodle for the same state.
+// What Noodle's home shows for a given moment: his face, the few letters next to him, the line that fills; and the
+// words at the top of the menu. Pure functions over app.view(), so every desktop shows the same for the same state.
 import {Level} from './engine.js';
-import {REASON_LABEL} from './copy.js';
+import {REASON_LABEL, bar as B, head as H} from './copy.js';
+
+export const NUMBER_MIN = 10; // the minutes show up when this few are left
 
 export function mmss(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
@@ -12,60 +14,70 @@ export function ceilMin(ms) {
     return Math.max(0, Math.ceil(ms / 60000));
 }
 
-// The small Noodle: pose, short text, and a mood class (fresh, warn, due, late, held, brk).
-// cast is the moment for the new Noodle (core/cast.js: his pose, face and tray icon); pose is the old picture in
-// core/assets/, kept until those go (step 6 of the integration plan).
-// A paused Noodle uses the held look with the text 'off'.
-// quip names a list in copy.js.
-export function barState(v) {
+const lateMin = v => Math.max(1, Math.floor(v.overdueMs / 60000));
+
+// His face through the working hour.
+export const sitting = v => v.workFraction < .45 ? 'fresh' : v.workFraction < .8 ? 'lean' : 'slump';
+
+// The chip: {tone, cast, text, line, tally}.
+//   tone  its colours: rest, soon, due, late, brk, eye, water, held, off (core/palette.js CHIP)
+//   cast  the moment for his face (core/cast.js)
+//   text  a few letters, or ''. While there are none the line is shown instead: how much of the hour is gone, 0 to
+//         1, or null for no line
+//   tally true: one break is waiting (a small dot)
+// Eyes, water and new versions are laid over this by core/surfaces.js. One thing at a time: whatever is nearest.
+export function barState(v, {number = false} = {}) {
+    const say = (tone, cast, text = '', line = null, tally = false) => ({tone, cast, text, line, tally});
     if (v.paused)
-        return {cls: 'held', pose: 'held', cast: 'paused', text: 'off', quip: 'paused'};
+        return say('off', 'paused');
     if (v.mode === 'break')
-        return {cls: 'brk', pose: 'stretch', cast: 'brk', text: mmss(v.breakLeftMs), quip: 'brk'};
+        return say('brk', 'brk');
     if (v.heldDue)
-        return {cls: 'held', pose: 'held', cast: 'held', text: 'held', quip: 'held'};
+        return say('held', 'held', '', null, true);
     if (v.level >= Level.NAG)
-        return {cls: 'late', pose: 'knot', cast: 'late', text: `+${Math.max(1, Math.floor(v.overdueMs / 60000))}m`, quip: 'late'};
+        return say('late', 'late', B.late(lateMin(v)));
     if (v.level === Level.NUDGE)
-        return {cls: 'due', pose: 'question', cast: 'due', text: 'now', quip: 'due'};
+        return say('due', 'due', B.now);
     if (v.snoozedUntil)
-        return {cls: 'warn', pose: 'slump', cast: 'snoozed', text: `zz ${ceilMin(v.snoozedUntil - v.now)}m`, quip: 'snoozed'};
+        return say('soon', 'snoozed', B.left(ceilMin(v.snoozedUntil - v.now)));
     if (v.leftMs <= 0)
-        return {cls: 'due', pose: 'question', cast: 'due', text: 'now', quip: 'due'};
-    const mins = `${ceilMin(v.leftMs)}m`;
+        return say('due', 'due', B.now);
     if (v.held)
-        return {cls: 'held', pose: 'held', cast: 'held', text: mins, quip: 'held'};
+        return say('held', 'held');
+    if (!v.moveEnabled)
+        return say('rest', 'fresh');
+    const left = ceilMin(v.leftMs);
     if (v.level === Level.HEADSUP)
-        return {cls: 'warn', pose: 'slump', cast: 'headsUp', text: mins, quip: 'headsUp'};
-    if (v.workFraction < 0.45)
-        return {cls: 'fresh', pose: 'upright', cast: 'fresh', text: mins, quip: 'fresh'};
-    if (v.workFraction < 0.8)
-        return {cls: 'fresh', pose: 'lean', cast: 'lean', text: mins, quip: 'lean'};
-    return {cls: 'fresh', pose: 'slump', cast: 'slump', text: mins, quip: 'slump'};
+        return say('soon', 'headsUp', B.left(left));
+    return say('rest', sitting(v), number || left <= NUMBER_MIN ? B.left(left) : '', v.workFraction);
 }
 
-const reason = v => (REASON_LABEL[v.quietReasons[0]] ?? 'quiet').toUpperCase();
+const why = v => REASON_LABEL[v.quietReasons[0]] ?? 'It is quiet';
+const lower = s => s[0].toLowerCase() + s.slice(1);
 
-// The kicker and title at the top of the popover.
+// The top of the menu: {big, line}.
 export function headline(v) {
+    const words = ([big, line], n = '', w = '') => ({big: big.replace('{n}', n), line: line.replace('{why}', w)});
     if (v.paused) {
         const left = v.pausedUntil - v.now;
-        return left > 3 * 60 * 60000
-            ? {kicker: 'PAUSED · DONE FOR TODAY', title: 'Off duty till\ntomorrow'}
-            : {kicker: 'PAUSED', title: `Back on duty\nin ${ceilMin(left)} min`};
+        return left > 3 * 60 * 60000 ? words(H.paused) : words(H.pausedShort, ceilMin(left));
     }
     if (v.mode === 'break')
-        return {kicker: 'ON A BREAK', title: `${mmss(v.breakLeftMs)} left. Stay up.`};
+        return words(H.brk, mmss(v.breakLeftMs));
     if (v.heldDue)
-        return {kicker: `HELD · ${reason(v)}`, title: 'One break, on your tab'};
+        return words(H.waiting, '', why(v));
+    if (v.holdLeftMs > 0)
+        return words(H.hold, ceilMin(v.holdLeftMs));
     if (v.snoozedUntil)
-        return {kicker: `SNOOZED · ${v.snoozesLeft} LEFT`, title: `Back in ${ceilMin(v.snoozedUntil - v.now)} min`};
-    if (v.leftMs <= 0) {
-        const kicker = v.overdueMs >= 60000 ? `${Math.floor(v.overdueMs / 60000)} MIN OVERDUE` : 'BREAK IS DUE';
-        return {kicker, title: 'Stand up. Now is good.'};
+        return words(H.snoozed, ceilMin(v.snoozedUntil - v.now));
+    if (v.level >= Level.NAG)
+        return words(H.late, lateMin(v));
+    if (v.leftMs <= 0)
+        return words(H.due);
+    if (!v.moveEnabled) {
+        if (v.eyeInMs !== null)
+            return words(H.eyes, ceilMin(v.eyeInMs));
+        return v.waterInMs !== null ? words(H.water, ceilMin(v.waterInMs)) : words(H.nothing);
     }
-    return {
-        kicker: `MINUTE ${v.minute} OF ${v.cycleMin}` + (v.held ? ` · ${reason(v)}` : ''),
-        title: `${ceilMin(v.leftMs)} min till\nyou stand up`,
-    };
+    return v.held ? words(H.held, ceilMin(v.leftMs), lower(why(v))) : words(H.calm, ceilMin(v.leftMs));
 }

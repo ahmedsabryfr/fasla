@@ -69,25 +69,30 @@ export class Sensors {
             });
     }
 
-    reasons() {
+    // Everything that is going on, whatever the settings say. The prayer times look at these.
+    all() {
         if (this.forced)
             return this.forced;
-        const s = this._settings;
         const out = [];
-        if (s.get_boolean('pause-on-mic') && this._micLive())
+        if (this._micLive())
             out.push('mic');
-        if (s.get_boolean('pause-on-camera') && this._camera.cameras_in_use)
+        if (this._camera.cameras_in_use)
             out.push('camera');
-        if (s.get_boolean('pause-on-share') && this._shares.size > 0)
+        if (this._shares.size > 0)
             out.push('share');
-        if (s.get_boolean('pause-on-video') && this._anyFullscreen()) {
+        if (this._anyFullscreen()) {
             this._refreshInhibit();
             if (this._idleInhibited)
                 out.push('video');
         }
-        if (s.get_boolean('pause-on-dnd') && !this._dnd.get_boolean('show-banners'))
+        if (!this._dnd.get_boolean('show-banners'))
             out.push('dnd');
         return out;
+    }
+
+    // The ones the user lets hold a break.
+    reasons(all = this.all()) {
+        return this.forced ?? all.filter(r => this._settings.get_boolean(`pause-on-${r}`));
     }
 
     destroy() {

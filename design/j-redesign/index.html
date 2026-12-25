@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fasla, redesigned: one stage</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../h-integration/page.css">
+<link rel="stylesheet" href="../h-integration/app.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">Fasla · Proposal · Redesign</div>
+  <h1>Three ways for Fasla to show up</h1>
+  <p class="lead">Same three moments, in step. Press play, drag, or tap a moment.</p>
+</header>
+
+<section id="directions" class="pbox" style="background:none;border:0;padding:0">
+  <div class="grid3">
+    <div class="pbox dir pick"><h3>One stage <span class="tag rec">My pick</span></h3><div id="dir-c"></div><p>The bar opens. Every reminder is the same panel, and it can grow into the break.</p></div>
+    <div class="pbox dir"><h3>Out of the bar</h3><div id="dir-a"></div><p>No panels. Noodle drops onto your desktop and performs.</p></div>
+    <div class="pbox dir"><h3>The tide</h3><div id="dir-b"></div><p>One quiet line fills, rises, and drains. Noodle stays a face.</p></div>
+  </div>
+  <div id="hero-ctl"></div>
+  <p class="why"><b>Why One stage:</b> ignoring him makes one thing bigger, so it reads as one story and not five popups. It keeps the best of the second one: he still drops out of the bar.</p>
+</section>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#build">The hour</a><a href="#moves-s">Moves</a><a href="#bar">The bar</a><a href="#surfaces">Every surface</a><a href="#numbers">Numbers</a><a href="#sound">Sound</a><a href="#cost">Cost</a><a href="#decide">Decide</a><a href="#details">Details</a>
+  <button class="themebtn" type="button">Theme: auto</button>
+</nav>
+
+<h2 id="build">One hour, one build</h2>
+<div class="row1"><p class="cap">From "two minutes" to the break and back. Switch to today at any moment to compare.</p>
+<div class="seg" id="build-seg" role="group" aria-label="Design shown"><button type="button" data-v="new">New</button><button type="button" data-v="old">Today</button></div></div>
+<div class="pbox"><div id="build-new"></div><div id="build-old"></div><div id="build-ctl"></div></div>
+
+<h2 id="moves-s">Seven moves, two gears</h2>
+<div class="row1"><p class="cap">Everything uses these and nothing else. Breaks are lively. Eyes, prayer and updates are calm: slower, no bounce, no flip.</p>
+<div class="seg" id="gear" role="group" aria-label="Gear"><button type="button" data-v="lively">Lively</button><button type="button" data-v="calm">Calm</button></div></div>
+<div class="moves" id="moves"></div>
+<details class="more"><summary>Details: timing rules</summary><div><ul>
+<li>Panels pour in 420 ms and leave in 330. A lively entrance starts with a 400 ms peek, so the words are up after about 0.7 s. The research below puts most interface motion at 100 to 400 ms. Only Grow, Open and the calm gear go past that, because they cross a large part of the screen or are meant to feel slow.</li>
+<li>A button works the moment it is visible, and any click ends the entrance at once. Nobody waits for a landing.</li>
+<li>"Back" is a 5% overshoot, on size only. Opacity never overshoots: <code>core/motion.js</code> notes that on GNOME it wraps round and blinks the card out.</li>
+<li>With reduced motion on: panels fade in 150 ms, Noodle is already standing, no peek, no flip, no draining line (the seconds are written instead).</li>
+<li>These become named entries in <code>core/motion.js</code>, so both apps read the same numbers.</li>
+</ul></div></details>
+
+<h2 id="bar">The bar</h2>
+<p class="cap">His face and a line that fills. The number appears only when it matters, in the last ten minutes. One kind at a time: whatever is nearest.</p>
+<div class="pbox"><div class="pair"><div><div class="plab">Today</div><div id="bar-old"></div></div><div><div class="plab new">New</div><div id="bar-new"></div></div></div><div id="bar-ctl"></div></div>
+<p class="cap" style="margin:22px 4px 0">Every state. Left is today, right is new.</p>
+<div class="states" id="states"></div>
+
+<h2 id="surfaces">Every surface, before and after</h2>
+<p class="cap">Both sides run on one clock. "Today" is rebuilt from the shipping code, with the current Noodle.</p>
+<div id="pairs"></div>
+
+<h2 id="numbers">Numbers worth showing</h2>
+<div class="nums2">
+  <div class="pbox"><div class="plab new">Keep</div><div class="nlist"><div class="nn"><b>19 min</b>until you stand up</div><div class="nn"><b>4 times</b>you stood up today</div><div class="nn"><b>1 h 52</b>longest sit</div><div class="nn"><b>3 of 8</b>glasses</div><div class="nn"><b>14:39</b>the next prayer</div></div></div>
+  <div class="pbox"><div class="plab">Drop</div><div class="nlist"><div class="nn x"><b>31 of 55</b>minute of the cycle</div><div class="nn x"><b>Level 4 of 5</b>our ladder, not theirs</div><div class="nn x"><b>80%</b>share of breaks taken</div><div class="nn x"><b>20 s</b>until the card lets go</div><div class="nn x"><b>2 days</b>streak in the menu</div></div></div>
+</div>
+<p class="cap" style="margin-top:12px">The streak still counts. It shows on "Welcome back", on the day it grows. Prayer is never counted.</p>
+
+<h2 id="sound">Three small sounds</h2>
+<p class="cap">Tap to hear. My pick: only "Done" is on, because you are standing away from the screen when it plays.</p>
+<div class="snd">
+  <button type="button" data-s="knock"><svg viewBox="0 0 120 40" aria-hidden="true"><rect x="8" y="6" width="5" height="28" rx="2.5"/><rect x="17" y="13" width="5" height="14" rx="2.5"/><rect x="26" y="17" width="5" height="6" rx="2.5"/><rect x="52" y="8" width="5" height="24" rx="2.5"/><rect x="61" y="14" width="5" height="12" rx="2.5"/><rect x="70" y="17" width="5" height="6" rx="2.5"/></svg>Knock<small>When a panel grows. Off.</small></button>
+  <button type="button" data-s="done"><svg viewBox="0 0 120 40" aria-hidden="true"><rect x="8" y="16" width="5" height="16" rx="2.5"/><rect x="17" y="19" width="5" height="10" rx="2.5"/><rect x="34" y="11" width="5" height="18" rx="2.5"/><rect x="43" y="14" width="5" height="12" rx="2.5"/><rect x="60" y="4" width="5" height="22" rx="2.5"/><rect x="69" y="7" width="5" height="16" rx="2.5"/><rect x="78" y="10" width="5" height="10" rx="2.5"/><rect x="87" y="13" width="5" height="5" rx="2.5"/></svg>Done<small>The break is over. On.</small></button>
+  <button type="button" data-s="calm"><svg viewBox="0 0 120 40" aria-hidden="true"><rect x="8" y="10" width="5" height="20" rx="2.5"/><rect x="19" y="11" width="5" height="18" rx="2.5"/><rect x="30" y="12" width="5" height="16" rx="2.5"/><rect x="41" y="13" width="5" height="14" rx="2.5"/><rect x="52" y="14" width="5" height="12" rx="2.5"/><rect x="63" y="15" width="5" height="10" rx="2.5"/><rect x="74" y="16" width="5" height="8" rx="2.5"/><rect x="85" y="17" width="5" height="6" rx="2.5"/><rect x="96" y="18" width="5" height="4" rx="2"/></svg>One note<small>Prayer, if you want one. Off.</small></button>
+</div>
+
+<h2 id="cost">What it costs, in this order</h2>
+<div class="cost">
+  <div class="crow"><b>1</b><strong>One panel: Peek, Pour, Tuck</strong><span class="tags"><span class="tag">Medium</span><span class="tag ok">GNOME ok</span><span class="tag gap">Desktop: workaround</span></span><p>Every card changes at once. Works with today's still pictures. Risk: window tricks on Windows.</p></div>
+  <div class="crow"><b>2</b><strong>The quieter bar</strong><span class="tags"><span class="tag">Small</span><span class="tag ok">GNOME ok</span><span class="tag ok">Desktop ok</span></span><p>Risk: some people like the number. It stays as a setting.</p></div>
+  <div class="crow"><b>3</b><strong>Grow, instead of new popups</strong><span class="tags"><span class="tag">Medium</span><span class="tag ok">GNOME ok</span><span class="tag gap">Desktop: workaround</span></span><p>Risk: the move to the middle on mixed-scale screens.</p></div>
+  <div class="crow"><b>4</b><strong>The menu and its Today page</strong><span class="tags"><span class="tag">Medium</span><span class="tag ok">GNOME ok</span><span class="tag ok">Desktop ok</span></span><p>Risk: low. The old stats page stays until this is better.</p></div>
+  <div class="crow"><b>5</b><strong>Open, into the accepted Stage</strong><span class="tags"><span class="tag">Large</span><span class="tag ok">GNOME ok</span><span class="tag ok">Desktop ok</span></span><p>Most of it is the Stage work you already said yes to. Risk: blur cost on big screens.</p></div>
+  <div class="crow"><b>6</b><strong>Eyes and water in the calm gear</strong><span class="tags"><span class="tag">Small</span><span class="tag ok">GNOME ok</span><span class="tag ok">Desktop ok</span></span><p>Water needs a new timer in the core. Risk: low.</p></div>
+  <div class="crow"><b>7</b><strong>First run, settings, his clothes</strong><span class="tags"><span class="tag">Medium</span><span class="tag gap">GNOME: settings stay plain</span><span class="tag ok">Desktop ok</span></span><p>GNOME settings must use the system's own rows, with a picture of Noodle on top.</p></div>
+</div>
+<p class="cap" style="margin-top:12px"><b>Waits for after:</b> prayer times on this stage, his prayer clothes and his sister, moving arms and legs on GNOME, the Mac app's windows.</p>
+
+<h2 id="decide">Decide</h2>
+<p class="cap">My pick is A everywhere and already ticked. Change what you disagree with, then send me the line at the bottom.</p>
+<div class="dwrap"><div class="dqs">
+  <fieldset class="dq"><legend>Which direction?</legend><label>One stage</label><label>Out of the bar</label><label>The tide</label></fieldset>
+  <fieldset class="dq"><legend>The number in the bar?</legend><label>Only the last ten minutes</label><label>Always, as today</label><label>Never</label></fieldset>
+  <fieldset class="dq"><legend>You ignore the first card. Noodle…</legend><label>stays, hanging from the bar</label><label>goes away until the next step, as today</label></fieldset>
+  <fieldset class="dq"><legend>The last call before the break screen?</legend><label>The room dims and warms at the edges</label><label>Keep draining the colour too, as today</label></fieldset>
+  <fieldset class="dq"><legend>The menu leads with?</legend><label>What is next</label><label>Today's three numbers, as now</label></fieldset>
+  <fieldset class="dq"><legend>Where do stats live?</legend><label>Inside the menu, one page</label><label>In their own window, as today</label></fieldset>
+  <fieldset class="dq"><legend>Water reminders?</legend><label>Only in the bar, off until you turn them on</label><label>Only in the bar, on for everyone</label><label>No reminder, just the +1</label></fieldset>
+  <fieldset class="dq"><legend>A prayer card gets no answer. It…</legend><label>grows once, stays in the bar, and returns before the next prayer</label><label>also returns every ten minutes</label><label>also covers the screen, softly</label></fieldset>
+  <fieldset class="dq"><legend>Sounds out of the box?</legend><label>Only "Done"</label><label>All of them</label><label>None</label></fieldset>
+  <fieldset class="dq"><legend>Build order?</legend><label>Steps 1 and 2 in both apps, ship, then the rest</label><label>All of GNOME first, desktop after</label><label>Everything in one release</label></fieldset>
+</div>
+<div class="ans"><code id="ans"></code><button type="button" id="copy">Copy</button></div></div>
+
+<h2 id="details">Details</h2>
+<details class="more"><summary>What the user can see today, and what is weak</summary><div>
+<p>From the code on this branch. The pictures in <code>docs/</code> still show the older Noodle, so "Today" above is rebuilt from the code. I ran neither app for this. Windows and Mac have never been run on real machines, so how they really look there is unconfirmed.</p>
+<table class="inv"><tr><th>Surface</th><th>When</th><th>In and out today</th><th>Weak because</th></tr>
+<tr><td>Bar item (GNOME), pill (Windows), menu bar item (Mac)</td><td>Always</td><td>Text swaps at once. Pulses when near or late. Wiggles for posture</td><td>A number that changes every minute asks to be watched. Seven colours to learn</td></tr>
+<tr><td>Menu</td><td>Click</td><td>The system's menu fade</td><td>Leads with a cycle bar and three equal tiles. No room for a third or fourth kind</td></tr>
+<tr><td>Heads-up</td><td>2 min before</td><td>The bar turns amber and pulses</td><td>Easy to miss, and Noodle himself does nothing</td></tr>
+<tr><td>Break card</td><td>Due</td><td>16 px slide and fade, 260 ms. Leaves after 20 s</td><td>Seven pieces of text. He appears with the card, not from the bar</td></tr>
+<tr><td>Card on every screen</td><td>3 min ignored</td><td>Same slide</td><td>A new object in a new place. Three buttons of equal weight</td></tr>
+<tr><td>Final notice, glow, grey</td><td>8 min ignored</td><td>30 px rise. The edge glow pulses, colour drains over 6 s (GNOME)</td><td>Jumps to the middle with no link to the last card. "Level 4 of 5" is our wording</td></tr>
+<tr><td>Break screen</td><td>15 min ignored, or chosen</td><td>450 ms fade in, 350 ms out</td><td>About a dozen things to read. The accepted Stage fixes this and is not built yet</td></tr>
+<tr><td>Companion screens</td><td>During a break</td><td>Same fade</td><td>A list to read. New screens stay uncovered</td></tr>
+<tr><td>Eye rest</td><td>Every 20 min</td><td>Card, 20 s, clicks pass through</td><td>You must read the screen to learn to look away from it</td></tr>
+<tr><td>Water</td><td>Only when you open the menu, or on a break</td><td>A note at the goal</td><td>It never reminds you</td></tr>
+<tr><td>Small notes (done, skipped, snoozed, held, away)</td><td>After an action</td><td>Card for 4 to 5 s</td><td>A full card for one sentence</td></tr>
+<tr><td>Stats</td><td>Menu, then a window</td><td>A window opens</td><td>Leaves the character's world for a dialog</td></tr>
+<tr><td>Settings</td><td>Menu, then a window</td><td>A window opens</td><td>More than twenty rows, mostly minutes, in one list</td></tr>
+<tr><td>First run</td><td>3 s after install</td><td>One card for 14 s</td><td>Says hello, asks nothing. Miss it and it is gone</td></tr>
+<tr><td>Make him yours</td><td>Menu</td><td>Greyed out</td><td>Not built</td></tr>
+<tr><td>Update card</td><td>A calm moment, once a day at most</td><td>Same slide, 40 s</td><td>Looks exactly like a break card</td></tr>
+<tr><td>Call, camera, share, video, Do Not Disturb</td><td>Detected</td><td>Mint chip, "held"</td><td>Nothing says that a break is waiting, or how many</td></tr>
+<tr><td>Done for today</td><td>Menu</td><td>"off" in the bar</td><td>Fine. Only the look changes</td></tr>
+<tr><td>Errors</td><td>A failed update (desktop)</td><td>A card for 20 s</td><td>A failed save is only written to the log, so the user never knows</td></tr></table></div></details>
+
+<details class="more"><summary>What GNOME can and cannot do</summary><div><ul>
+<li><b>Panel, Pour, Grow, Tuck:</b> yes. Position, size, opacity and rotation of one actor, eased by Clutter. The words sit in fixed-size layers and are clipped, so nothing re-flows.</li>
+<li><b>Peek and the flip:</b> yes. One still picture with <code>rotation_angle_z</code>. No limb frames needed, so it can ship before full animation.</li>
+<li><b>The curved join to the bar, and his floor light:</b> workaround. GNOME's CSS has no inverted corner or soft oval, so each is drawn once and reused as a picture.</li>
+<li><b>Limbs that move</b> (panic, tapping his watch, stretches): workaround. Drawing the rig live inside the shell can drop frames for the whole desktop. Frames are made ahead of time, as the animation proposal says. Until then he holds the pose.</li>
+<li><b>Noodle in GNOME settings:</b> not live. That window is a separate process and may not use shell widgets. It gets a picture and the system's own rows.</li>
+<li><b>Everything on the bar</b> is removed in <code>disable()</code>: timers, transitions, drawn pictures. That is what reviewers check first. They also reject code that its author cannot explain, and AI-written submissions are a known problem there.</li>
+<li><b>Desktop workaround:</b> resizing a real window every frame stutters. The window opens once at its final size, see-through, and the panel grows inside it. Moving to the middle needs a second window ready behind it. Not tested on a real Windows machine.</li>
+</ul></div></details>
+
+<details class="more"><summary>What I read, and what I took from it</summary><div><ul>
+<li><a href="https://www.nngroup.com/articles/animation-duration/">Nielsen Norman Group, animation duration</a>: 100 to 400 ms, exits shorter than entrances. The lively gear follows it.</li>
+<li><a href="https://developer.apple.com/design/human-interface-guidelines/motion">Apple, motion</a>: keep it brief, make it optional, let people cancel it, avoid it on things done often. So the menu opens fast and he does not flip there.</li>
+<li><a href="https://learn.microsoft.com/en-us/windows/apps/design/motion/timing-and-easing">Windows, timing and easing</a>: 83, 167 and 250 ms for controls. Used for buttons and words.</li>
+<li><a href="https://developer.gnome.org/hig/patterns/feedback/notifications.html">GNOME, notifications</a>: do not distract needlessly, remove what is no longer valid, let people reduce them.</li>
+<li><a href="https://gjs.guide/extensions/review-guidelines/review-guidelines.html">GNOME extension review rules</a>: clean up everything, no GTK in the shell, no shell widgets in preferences.</li>
+<li><a href="https://en.wikipedia.org/wiki/Calm_technology">Calm technology</a>: stay at the edge of attention, move to the centre only when needed. That is the chip, then the panel.</li>
+<li><a href="https://office-watch.com/2026/microsoft-clippy-history-copilot/">Clippy</a>: charming once, a nuisance daily. So: one line, few words, and calm kinds never perform.</li>
+<li><a href="https://slate.com/technology/2026/09/finch-app-self-care-wellness-review.html">Finch</a>: missed goals bring encouragement, not penalties. So the streak leaves the menu and shows only when it grows.</li>
+<li><a href="https://blog.duolingo.com/world-character-visemes">Duolingo's characters</a>: a small set of named states, wired to app events. Ours is <code>core/cast.js</code>.</li>
+<li><a href="https://github.com/hovancik/stretchly">Stretchly</a>: a notice 10 or 30 s before, one postpone. <a href="https://lookaway.com/docs/introduction">LookAway</a>: a gentle heads-up, a chime at the end. <a href="https://www.dejal.com/timeout/">Time Out</a>: controls that fade until the pointer is near. <a href="https://medium.com/breaks-for-eyes/breaks-for-eyes-this-mac-app-helps-you-get-rid-of-eye-strain-e6a33c0a3e04">Breaks For Eyes</a>: blocks the screen every 20 minutes, which is too much for a 20-second rest.</li>
+<li>I read these pages and did not run the apps. For Clippy, Finch, Duolingo, calm technology and Breaks For Eyes I read search summaries only.</li>
+</ul></div></details>
+
+<details class="more"><summary>What stays from earlier decisions, and what I would change</summary><div><ul>
+<li><b>Kept:</b> Stage, the screen in use with companions, the 10-second warning, Strictness in three levels, 60 and 30 frames, light idle, a tray icon that only blinks. Stand &amp; watch also stays: its corner panel becomes this panel, hanging under the chip, and you can still move it.</li>
+<li><b>Changed:</b> the heads-up, big card and final notice were three layouts. They become one panel at three sizes.</li>
+<li><b>Changed:</b> the desktop no longer turns grey by default. It only ever worked fully on GNOME, and the dimmed room now leads into the break.</li>
+<li><b>Prayer:</b> follows your 18 December answers: it must not slip, it shows on time in a meeting too (chip and panel, no sound), and it wears no jokes. The earlier page's "one card, then silence" is out. On a shared screen I would still show the chip only, with no prayer name.</li>
+</ul></div></details>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

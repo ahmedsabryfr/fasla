@@ -133,7 +133,7 @@ figcaption { font-family: "Fredoka", sans-serif; font-size: 10.5px; letter-spaci
 
 <section>
   <h2>Outfits</h2>
-  <p class="sub">The six outfits, each in its suggested skin: neutral with dot eyes and the bare head, waving with big eyes and noodle hair, and the head with the bow (under the beanie the bow moves to the brim, under the chef's hat it peeks out; noodle hair hides under both).</p>
+  <p class="sub">The five outfits, each in its suggested skin: neutral with dot eyes and the bare head, waving with big eyes and noodle hair, and the head with the bow (under the beanie the bow moves to the brim, under the chef's hat it peeks out; noodle hair hides under both).</p>
   <div class="stage"><div class="row">${outf.map(o => fig(o.dots, 120, o.o) + fig(o.eyes, 120, o.o + ' · wave') + fig(o.head, 76, 'head')).join('<span style="width:14px"></span>')}</div></div>
 </section>
 

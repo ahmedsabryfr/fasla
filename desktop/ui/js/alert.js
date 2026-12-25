@@ -1,62 +1,53 @@
-// One per monitor: the nag card in the corner (bottom right on Windows, top right under the menu
-// bar on macOS), then the pressure card in the middle. The words come from the core/surfaces.js picture.
-import {act, emit, listen} from './bridge.js';
-import {autoFit, button, fill, h, noodle} from './dom.js';
-import {dropIn} from './motion.js';
+// The panel on every screen, one window each: you ignored the first one, the last call, and the ten seconds before the
+// break screen. The first hangs from his home, or from the edge where there is none; the others stand in the middle.
+// The way between the two is drawn by the glow window (glow.js), and this one waits for it to arrive.
+import * as Panels from '../core/panels.js';
+import {emit, invoke, label, listen} from './bridge.js';
+import {h} from './dom.js';
+import {PanelView, local} from './panel.js';
+import {roleOf, spot} from './placement.js';
 
-const root = h('div', {id: 'root'});
+const root = h('div', {class: 'scene'});
 document.body.append(root);
-autoFit(root);
-
-let shownId = null;
-let counter = null;
-
-const buttons = list => h('div', {class: 'btns'}, list.map(b => button(b.label, b.style, () => act(b.action, b.arg))));
-
-// He stands on the card's own floor at its left, hands on his head.
-function nag(a) {
-    const fig = noodle(a.cast, 0, {stage: 'nag'});
-    return h('div', {class: 'nag'},
-        h('div', {class: 'card'}, fig.el,
-            h('div', {class: 'nag-col'},
-                h('div', {class: 'kicker hot', text: a.kicker}),
-                h('div', {class: 'card-title big', text: a.title}),
-                h('div', {class: 'card-body', text: a.body}),
-                buttons(a.buttons),
-                a.otherScreen && h('div', {class: 'card-foot line'}, h('span', {class: 'dim', text: a.otherScreen})))));
-}
-
-function pressure(a) {
-    // He stands on the card's top edge, hands on hips, looking down at you
-    const fig = noodle(a.cast, 0, {stage: 'pressure', breathe: false});
-    counter = h('div', {class: 'counter', text: a.counter});
-    // Noodle goes after the card so his feet stand in front of its top edge
-    return h('div', {class: 'press'},
-        h('div', {class: 'card'},
-            h('div', {class: 'kicker hot', text: a.kicker}),
-            h('div', {class: 'loud', text: a.title}),
-            h('div', {class: 'card-body', text: a.body}),
-            counter,
-            buttons(a.buttons)),
-        fig.el);
-}
+const view = new PanelView(root);
+const {i} = roleOf(label);
+let fitted = '', middle = false, small = null;
 
 listen('state', s => {
-    const a = s.alert;
-    if (!a) {
-        shownId = null;
-        counter = null;
-        fill(root);
+    if (!s.geo?.monitors[i])
+        return;
+    const p = s.panel?.every ? s.panel : null;
+    if (s.panel && !p)
+        small = s.panel; // it may grow into this window in a moment
+    let at = null, how = s.take ? 'freeze' : null;
+    if (p) {
+        const where = spot(p.kind, i, s.geo, Panels);
+        at = local(where);
+        const key = `${p.middle} ${where.win.w}x${where.win.h}`;
+        if (key !== fitted) {
+            fitted = key;
+            invoke('fit', {w: where.win.w, h: where.win.h});
+        }
+        if (p.middle && !middle)
+            how = 'wait';
+        middle = p.middle;
+    } else if (middle && !s.take) {
+        // it tucks away over more of the screen than this window has: the glow window does that too
+        middle = false;
+        view.clear();
         return;
     }
-    if (a.id !== shownId) {
-        shownId = a.id;
-        counter = null;
-        fill(root, a.kind === 'nag' ? nag(a) : pressure(a));
-        dropIn(root.firstElementChild, a.kind);
+    // he was hanging from his home on this screen already
+    if (p && !view.p && !p.middle && s.panel.kind === 'late' && at.home.nx !== null)
+        view.hang = {at};
+    // a prayer card that was up where he lives goes on from its own size
+    if (p && !view.p && small?.stage === p.stage && at.home.nx !== null) {
+        const was = spot(small.kind, i, s.geo, Panels), {win} = spot(p.kind, i, s.geo, Panels);
+        view.set(small, null, local({...was, win}));
+        view._go('hold');
+        view._frame();
     }
-    if (counter)
-        counter.textContent = a.counter;
+    view.set(p, null, at, how);
 });
 
 emit('hello');

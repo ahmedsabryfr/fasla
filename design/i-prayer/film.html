@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prayer times in Fasla: the film</title>
+<meta name="description" content="A narrated film of the prayer times proposal. Drag to any moment.">
+<meta name="theme-color" content="#1a0d17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%23c3b8ff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../h-integration/app.css">
+<link rel="stylesheet" href="prayer.css">
+<link rel="stylesheet" href="film.css">
+<script type="module" src="film.js"></script>
+</head>
+<body class="app prtok">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" data-nozoom>
+  <defs>
+    <g id="sy" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></g>
+    <!-- the five prayers and sunrise, in the app's line style: 24 box, 2.2 round stroke -->
+    <symbol id="i-fajr" viewBox="0 0 24 24"><path d="M3 18.5h18M8.5 18.5a3.5 3.5 0 0 1 7 0M12 11.5v1.6"/><path d="M18.5 4.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></symbol>
+    <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 7v3M5.3 11.3l2 2M18.7 11.3l-2 2"/></symbol>
+    <symbol id="i-dhuhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/></symbol>
+    <symbol id="i-asr" viewBox="0 0 24 24"><circle cx="7" cy="7.5" r="3.2"/><path d="M11 20v-8M11 20l10-1.4M3 20h4"/></symbol>
+    <symbol id="i-maghrib" viewBox="0 0 24 24"><path d="M3 16.5h18M7 16.5a5 5 0 0 1 10 0M7.5 20h9M10.5 23h3"/></symbol>
+    <symbol id="i-isha" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/><path d="M17.5 4l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v11h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-stand" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 8.5v6.5M12 15l-3 6M12 15l3 6M7 11l5-2 5 2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-water" viewBox="0 0 24 24"><path d="M6 4h12l-1.5 16h-9zM6.7 11h10.6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M12 16.5V20M8 20h8"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 8.7a4.9 4.9 0 0 1-.5 9.8z"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></symbol>
+  </defs>
+</svg>
+<div class="f-page">
+  <section class="f-player" id="player" aria-label="Film player">
+    <div class="f-box" id="box">
+      <div class="f-stage" id="stage" role="img" aria-label="The film's picture. The transcript has the words."><div id="scenes" inert></div></div>
+      <button class="f-big" id="big" type="button" aria-label="Play the film"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14.5-8.5z"/></svg></button>
+    </div>
+    <div class="f-under">
+      <div class="f-cap" id="cap"></div>
+      <div class="f-line" id="line" role="slider" tabindex="0" aria-label="Time in the film" aria-valuemin="0"><div class="trk" id="trk"></div><i class="knob" id="knob"></i><div class="f-tip" id="tip"></div></div>
+      <div class="f-ctl">
+        <button class="play" id="play" type="button" aria-label="Play"></button>
+        <button id="prev" type="button" aria-label="Previous chapter" title="Previous chapter"><svg viewBox="0 0 24 24"><path d="M5 5h2.6v14H5zM20 5v14L9 12z"/></svg></button>
+        <button id="next" type="button" aria-label="Next chapter" title="Next chapter"><svg viewBox="0 0 24 24"><path d="M16.4 5H19v14h-2.6zM4 5v14l11-7z"/></svg></button>
+        <span class="time"><b id="now">0:00</b> / <span id="total">0:00</span></span>
+        <button id="speed" type="button" aria-label="Speed">1x</button>
+        <button id="cc" type="button" aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button>
+        <button id="fs" type="button" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 4h6v2.5H6.5V10H4zM14 4h6v6h-2.5V6.5H14zM4 14h2.5v3.5H10V20H4zM17.5 14H20v6h-6v-2.5h3.5z"/></svg></button>
+      </div>
+      <div class="f-note" id="note" role="status"></div>
+    </div>
+  </section>
+  <aside class="f-tr" id="tr" aria-label="Transcript" tabindex="-1"></aside>
+</div>
+</body>
+</html>

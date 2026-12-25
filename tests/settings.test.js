@@ -2,7 +2,7 @@
 // and each platform gets the rows and words it should.
 import GLib from 'gi://GLib';
 import {DEFAULTS} from '../core/engine.js';
-import {BY_KEY, SETTINGS, defaults, engineConfig, normalize, rowsFor, settingsFor} from '../core/settings.js';
+import {BY_KEY, PAGES, SETTINGS, STRICTNESS, defaults, engineConfig, normalize, rowsFor, settingsFor, strictnessOf} from '../core/settings.js';
 import {SCHEMA_FILE, gschemaXml} from '../tools/gschema.js';
 import {done, eq, ok, test} from './harness.js';
 
@@ -27,6 +27,14 @@ const SHIPPED = {
     'look': ['s', '{"face":"dots","top":"bare","outfit":"desk"}'],
     // added with the update check
     'update-check': ['b', true],
+    // added with the redesign: three switches, one choice, and the small ones
+    'move-enabled': ['b', true], 'water-enabled': ['b', false], 'strictness': ['s', ''], 'bar-number': ['b', false],
+    'sound-grow': ['b', false], 'grayscale': ['b', false],
+    // added with the prayer times
+    'prayer-enabled': ['b', true], 'prayer-place': ['s', ''], 'prayer-method': ['s', 'auto'], 'prayer-asr': ['s', 'standard'],
+    'prayer-high-lat': ['s', 'auto'], 'prayer-strictness': ['s', 'ladder'], 'prayer-heads-up-min': ['i', 10, 0, 30],
+    'prayer-jumuah': ['b', true], 'prayer-jumuah-heads-up-min': ['i', 30, 0, 90], 'prayer-bar': ['s', 'soon'], 'prayer-names': ['s', 'both'],
+    ...Object.fromEntries(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].flatMap(k => [[`prayer-on-${k}`, ['b', true]], [`prayer-adjust-${k}`, ['i', 0, -30, 30]]])),
 };
 
 test('every GNOME key keeps its name, type, default and range', () => {
@@ -44,12 +52,13 @@ test('the engine defaults are the ones it always had', () => {
         eyeEnabled: true, eyeEveryMin: 20, eyeSec: 20, postureEnabled: true, moveEveryMin: 50, moveMin: 5, headsUpMin: 2,
         nagAfterMin: 3, pressureAfterMin: 8, takeoverEnabled: true, takeoverAfterMin: 15, maxSnoozes: 2, snoozeMin: 5,
         typingGapSec: 3, typingWaitSec: 30, awayBreakMin: 5, graceSec: 60, holdCeilingMin: 90,
+        moveEnabled: true, strictness: 'balanced', waterEnabled: false, waterEveryMin: 60, waterAskMin: 5,
     }));
 });
 
-test('the settings-to-engine map covers the 13 engine settings', () => {
+test('the settings-to-engine map covers the engine settings', () => {
     const c = engineConfig(key => BY_KEY[key].def);
-    eq(Object.keys(c).length, 13);
+    eq(Object.keys(c).length, 16);
     eq(c.moveEveryMin, 50);
     eq(engineConfig(key => key === 'snooze-min' ? 7 : BY_KEY[key].def).snoozeMin, 7);
 });
@@ -57,7 +66,7 @@ test('the settings-to-engine map covers the 13 engine settings', () => {
 test('each platform has its own keys', () => {
     const keys = p => settingsFor(p).map(s => s.key);
     ok(keys('windows').includes('feedback-toasts') && keys('mac').includes('feedback-toasts'), 'desktop lacks feedback-toasts');
-    ok(keys('windows').includes('grayscale') && !keys('mac').includes('grayscale') && !keys('gnome').includes('grayscale'), 'grayscale');
+    ok(keys('windows').includes('grayscale') && !keys('mac').includes('grayscale') && keys('gnome').includes('grayscale'), 'grayscale');
     ok(!keys('windows').includes('debug') && !keys('mac').includes('prefs-page'), 'GNOME-only keys on the desktop');
     eq(defaults('mac')['feedback-toasts'], true);
 });
@@ -70,22 +79,31 @@ test('normalize clamps, fills in and drops', () => {
 
 test('rows follow the platform and its words', () => {
     const row = (p, key) => rowsFor(p).flatMap(g => g.rows).find(r => r.key === key);
-    eq(row('gnome', 'heads-up-min').title, 'Warning in the bar');
-    eq(row('windows', 'heads-up-min').title, 'Warning in the pill');
-    eq(row('mac', 'heads-up-min').title, 'Warning in the menu bar');
     eq(row('mac', 'nag-after-min').title, 'Bigger card on every display');
     eq(row('gnome', 'pause-on-share').sub, null);
     eq(row('gnome', 'intro-shown').kind, 'intro');
-    ok(!row('gnome', 'debug') && !row('mac', 'grayscale'), 'hidden rows drawn');
+    ok(!row('gnome', 'debug') && !row('mac', 'grayscale') && !row('gnome', 'takeover-enabled'), 'hidden rows drawn');
     eq(row('gnome', 'eye-sec').dependsOn, 'eye-enabled');
-    // the GNOME rows, in the order prefs.js always had them
-    eq(rowsFor('gnome').flatMap(g => g.rows).map(r => r.key), [
-        'move-every-min', 'move-min', 'eye-enabled', 'eye-every-min', 'eye-sec', 'posture-enabled',
-        'heads-up-min', 'nag-after-min', 'pressure-after-min', 'takeover-enabled', 'takeover-after-min', 'max-snoozes', 'snooze-min',
-        'pause-on-mic', 'pause-on-camera', 'pause-on-share', 'pause-on-video', 'pause-on-dnd',
-        'water-goal', 'sounds', 'feedback-toasts', 'intro-shown',
-        'update-check',
-    ]);
+    // four switches and one choice up front, the numbers one level down
+    for (const p of ['gnome', 'windows', 'mac']) {
+        eq(rowsFor(p).filter(g => g.page === 'main').flatMap(g => g.rows).map(r => [r.key, r.kind]),
+            [['move-enabled', 'switch'], ['eye-enabled', 'switch'], ['water-enabled', 'switch'], ['prayer-enabled', 'switch'], ['strictness', 'choice']], p);
+        ok(rowsFor(p).every(g => g.page === 'main' || g.page in PAGES), `${p}: a group on no page`);
+    }
+});
+
+test('strictness: the old takeover switch decides until one is chosen', () => {
+    const of = o => strictnessOf(k => ({strictness: '', 'takeover-enabled': true, ...o})[k]);
+    eq([of({}), of({'takeover-enabled': false}), of({'takeover-enabled': false, strictness: 'strict'}), of({strictness: 'nonsense'})],
+        ['balanced', 'gentle', 'strict', 'balanced']);
+    eq(normalize({strictness: 'nonsense'}, 'mac').strictness, '');
+    for (const s of STRICTNESS)
+        ok(s.say(defaults('gnome')).length < 48, s.id);
+});
+
+test('water is spread over the day', () => {
+    const every = goal => engineConfig(key => key === 'water-goal' ? goal : BY_KEY[key].def).waterEveryMin;
+    eq([every(8), every(4), every(16)], [60, 120, 30]);
 });
 
 test('every setting has words where it is drawn', () => {
